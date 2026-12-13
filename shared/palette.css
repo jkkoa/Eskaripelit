@@ -95,6 +95,8 @@
   --mist-slip-front: #E6ECE9;
   --mist-puddle-back: #C9E2DF;
   --mist-puddle-front: #D8EAE8;
+  --hub-blob-fill: #E8EEEC;
+  --hub-blob-prep: #DFE9E6;
   --wordmark-shadow: #A8CFCB;
   --wordmark-stroke: #26211D;
 
@@ -119,7 +121,7 @@
   --shadow-card: 0 6px 18px rgba(47, 41, 36, 0.07), 0 2px 5px rgba(47, 41, 36, 0.04);
   --shadow-modal: 0 16px 40px rgba(34, 42, 40, 0.18);
   --shadow-end: 0 18px 44px rgba(34, 42, 40, 0.16);
-  --backdrop: rgba(34, 42, 40, 0.34);
+  --backdrop: rgba(34, 42, 40, 0.28);
 
   /* Tactile 3D Lip Depths (for non-SVG inner game tiles) */
   --lip-sm: 2px;
@@ -143,22 +145,23 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
   --dur-press-in: 55ms;
-  --dur-press-out: 125ms;
-  --dur-fast: 100ms;
-  --dur-quick: 160ms;
-  --dur-settle: 210ms;
-  --dur-emphasis: 260ms;
-  --dur-stamp: 320ms;
-  --dur-wiggle: 340ms;
-  --dur-hold: 450ms;
-  --dur-hop: 520ms;
-  --stagger-step: 28ms;
+  --dur-press-out: 185ms;
+  --dur-fast: 190ms;
+  --dur-quick: 280ms;
+  --dur-settle: 360ms;
+  --dur-emphasis: 460ms;
+  --dur-celebrate: 680ms;
+  --dur-stamp: 540ms;
+  --dur-wiggle: 520ms;
+  --dur-hold: 480ms;
+  --dur-hop: 720ms;
+  --stagger-step: 55ms;
 
   /* Motion Scale: 1 = full movement, 0 under prefers-reduced-motion */
   --motion: 1;
-  --rise-sm: calc(var(--motion) * 4px);
-  --rise-md: calc(var(--motion) * 6px);
-  --rise-lg: calc(var(--motion) * 12px);
+  --rise-sm: calc(var(--motion) * 5px);
+  --rise-md: calc(var(--motion) * 10px);
+  --rise-lg: calc(var(--motion) * 16px);
   --zoom-xs: calc(1 - var(--motion) * 0.02);
   --zoom-sm: calc(1 - var(--motion) * 0.04);
   --zoom-md: calc(1 - var(--motion) * 0.1);

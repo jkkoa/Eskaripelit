@@ -64,25 +64,27 @@
 /* Tactile Curtain Overlay */
 .curtain {
   position: absolute;
-  inset: 0;
+  inset: 7px;
+  border-radius: var(--radius-art);
   background-color: var(--brand-soft);
   background-image: radial-gradient(var(--brand-dot) 1.2px, transparent 1.2px);
   background-size: 16px 16px;
-  border-bottom: 2.5px solid var(--brand-border);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
   cursor: pointer;
+  opacity: 1;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
+  will-change: transform, opacity;
   transition: transform var(--dur-quick) var(--ease-out), opacity var(--dur-quick) ease;
   z-index: 10;
 }
 
 .curtain.open {
   transition-duration: var(--curtain-open);
-  transform: translate3d(0, -103%, 0);
+  transform: translate3d(0, -12%, 0) scale(0.98);
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -100,7 +102,7 @@
   width: clamp(112px, 14vh, 138px);
   height: clamp(112px, 14vh, 138px);
   border-radius: var(--radius-card);
-  border: 2px solid var(--ink-line);
+  border: 1.65px solid var(--ink-line);
   background: var(--brand);
   color: #FFFFFF;
   cursor: pointer;

@@ -1,8 +1,8 @@
-/* Eskaripelit — Offline PWA Service Worker (eskaripelit-cache-v1)
+/* Eskaripelit — Offline PWA Service Worker (eskaripelit-cache-v2)
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'eskaripelit-cache-v1';
+const CACHE_NAME = 'eskaripelit-cache-v2';
 
 const CORE_ASSETS = [
   './',

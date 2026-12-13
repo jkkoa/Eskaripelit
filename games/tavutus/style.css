@@ -234,21 +234,16 @@
 .btn-taputa {
   flex: 1 1 0;
   min-height: clamp(96px, 13.5vh, 126px);
-  border-radius: var(--radius-art);
-  border: 2px solid var(--ink-line);
-  background: var(--brand);
+  --riso-fill: var(--brand);
+  --riso-under: var(--brand-deep);
+  --riso-dx: 4px;
+  --riso-dy: 5px;
+  --riso-sw: 1.65px;
+  --grain-op: 0.82;
   color: #FFFFFF;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 4px 5px 0 0 var(--brand-deep);
-  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              background-color var(--dur-fast) ease;
 }
 
-.btn-taputa svg {
+.btn-taputa > .riso-face > .riso-content > svg {
   width: clamp(44px, 6.2vh, 58px);
   height: clamp(44px, 6.2vh, 58px);
   stroke: currentColor;
@@ -256,15 +251,6 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.btn-taputa:active:not(:disabled),
-.btn-taputa.pressed:not(:disabled) {
-  --press-t: var(--dur-press-in);
-  --press-e: var(--ease-press);
-  transform: translate3d(4px, 5px, 0);
-  box-shadow: 0 0 0 0 var(--brand-deep);
-  background: var(--brand-deep);
 }
 
 .btn-taputa:disabled {
@@ -275,12 +261,10 @@
 .btn-valmis {
   min-height: clamp(96px, 13.5vh, 126px);
   min-width: clamp(134px, 18vw, 180px);
-  border-radius: var(--radius-art);
-  padding: 0;
   flex: 0 0 auto;
 }
 
-.btn-valmis svg {
+.btn-valmis > .riso-face > .riso-content > svg {
   width: clamp(38px, 5.2vh, 48px);
   height: clamp(38px, 5.2vh, 48px);
   stroke: currentColor;

@@ -1,8 +1,8 @@
-/* Eskaripelit — Shared UI Engine (v8 Final)
+/* Eskaripelit — Shared UI Engine
  * Provides: RisoShapes SVG engine, Grain & Fjord Mist injectors, Icons,
  * Zero-PII Config (eskaripelit:v1:config), Session Played Stamps (eskaripelit:v1:played),
- * Fast Tap / Fast Link / Swap Content, Option B Progress Beads,
- * Icon-Only Exit Modal, T-Rex End Screen, and Consolidated Hub + Asetukset controller.
+ * Fast Tap / Swap Content, Option B Progress Beads, Unified Risograph Game Chrome,
+ * Icon-Only Exit Modal, T-Rex End Screen, and Simplified Hub + Morphing Blob Setup.
  */
 window.EskariUI = (() => {
   /* ========================================================================
@@ -31,10 +31,36 @@ window.EskariUI = (() => {
       <line x1="6" y1="6" x2="18" y2="18"></line>
     </svg>`;
 
-  const ICON_GEAR = `
+  const ICON_TEACHER = `
     <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="3.2"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      <polygon points="12 4.5 2.5 9.5 12 14.5 21.5 9.5 12 4.5"></polygon>
+      <path d="M6.5 12v4.6c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6V12"></path>
+      <path d="M20.5 10.2v5.3"></path>
+    </svg>`;
+
+  const ICON_TAULU = `
+    <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="12" rx="2"></rect>
+      <line x1="7" y1="9.5" x2="13.5" y2="9.5"></line>
+      <line x1="7" y1="13" x2="11.5" y2="13"></line>
+      <line x1="9" y1="16.5" x2="7" y2="20.5"></line>
+      <line x1="15" y1="16.5" x2="17" y2="20.5"></line>
+    </svg>`;
+
+  const ICON_KID = `
+    <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12.8" r="7.4"></circle>
+      <path d="M9.6 5.8c.7-1.6 2.6-2.2 4.1-1.3"></path>
+      <circle cx="9.4" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+      <circle cx="14.6" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+      <path d="M9.2 15.2c.8 1.2 1.8 1.7 2.8 1.7s2-.5 2.8-1.7"></path>
+    </svg>`;
+
+  const ICON_LOCK = `
+    <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="10.8" width="14" height="9.7" rx="2.2"></rect>
+      <path d="M8.2 10.8V7.8a3.8 3.8 0 0 1 7.6 0v3"></path>
+      <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle>
     </svg>`;
 
   const ICON_EYE = `
@@ -95,13 +121,6 @@ window.EskariUI = (() => {
         <circle cx="14" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
         <circle cx="10" cy="14" r="2.2" fill="currentColor" stroke="none"></circle>
       </svg>`,
-    dots: `
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="7.4"></circle>
-        <circle cx="7.4" cy="8.2" r="1.4" fill="currentColor" stroke="none"></circle>
-        <circle cx="12.6" cy="8.6" r="1.4" fill="currentColor" stroke="none"></circle>
-        <circle cx="10" cy="12.8" r="1.4" fill="currentColor" stroke="none"></circle>
-      </svg>`,
     tenframe: `
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="2.2" y="5" width="15.6" height="10" rx="2"></rect>
@@ -131,7 +150,7 @@ window.EskariUI = (() => {
   };
 
   /* ========================================================================
-     RISOSHAPES SVG ENGINE (Extracted from all_organic_riso_prototype.html)
+     RISOSHAPES SVG ENGINE
      ======================================================================== */
   const RisoShapes = (() => {
     const PATHS = {
@@ -207,6 +226,10 @@ window.EskariUI = (() => {
         vb: '0 0 120 84',
         d: 'M18,5.2 C47,2.8 77,2.6 103.5,5.8 C114,7.4 116.8,17 116.4,37.5 C116,57.5 114.6,71 106.8,76.8 C99,81.8 81,81.6 58,81.8 C34,82 15,79.6 8.8,72.8 C3.6,66.2 3.2,49.5 3.6,33.5 C4,16.2 7.5,7 18,5.2 Z'
       },
+      'blob-tray': {
+        vb: '0 0 520 260',
+        d: 'M42,18 C148,4 374,6 476,18 C506,22 515,54 516,130 C517,204 504,238 470,246 C366,258 152,256 46,246 C14,242 5,204 4,132 C3,56 14,22 42,18 Z'
+      },
       'bead-0': { vb: '0 0 28 28', d: 'M14.5,2.4 C21.2,2.2 25.8,6.8 25.6,13.8 C25.4,20.8 20.6,25.6 13.6,25.5 C6.8,25.4 2.4,20.5 2.5,13.6 C2.6,6.8 7.8,2.6 14.5,2.4 Z' },
       'bead-1': { vb: '0 0 28 28', d: 'M13.6,2.5 C20.6,2.8 25.7,7.6 25.5,14.5 C25.3,21.2 20.2,25.7 13.2,25.4 C6.5,25.1 2.2,20.1 2.6,13.2 C3,6.5 7.4,2.2 13.6,2.5 Z' },
       'bead-2': { vb: '0 0 28 28', d: 'M14.2,2.2 C21,2.5 25.5,7.2 25.7,14.2 C25.9,21 20.8,25.5 14,25.7 C7.2,25.9 2.5,20.8 2.3,14 C2.1,7.2 7.5,2 14.2,2.2 Z' },
@@ -261,10 +284,29 @@ window.EskariUI = (() => {
     /* Wrap an existing button element's innerHTML in Risograph SVG layers in-place */
     function decorateBtn(node, shape = 'pebble-0', innerHtml = null) {
       if (!node) return;
+      if (node.classList.contains('riso-btn') && innerHtml === null) return;
       const content = innerHtml !== null ? innerHtml : node.innerHTML;
       const pair = svgPair(shape, 'none');
       node.classList.add('riso-btn');
       node.innerHTML = `${pair.under}<span class="riso-face">${pair.top}<span class="riso-content">${content}</span></span>`;
+    }
+
+    /* Inject non-destructive Risograph SVG surface backdrop onto stage/compare cards */
+    function decorateCardSurface(node, shape = 'sheet-wide') {
+      if (!node || node.querySelector(':scope > .riso-stage-svg')) return;
+      const s = PATHS[shape] || PATHS['sheet-wide'];
+      node.classList.add('riso-card-surface');
+      const underTpl = document.createElement('template');
+      underTpl.innerHTML = `
+        <svg class="riso-stage-svg riso-stage-svg--under" viewBox="${s.vb}" preserveAspectRatio="none" aria-hidden="true">
+          <path d="${s.d}" />
+        </svg>
+        <svg class="riso-stage-svg riso-stage-svg--top" viewBox="${s.vb}" preserveAspectRatio="none" aria-hidden="true">
+          <path class="riso-fill-path" d="${s.d}" />
+          <path class="riso-grain-path" d="${s.d}" />
+          <path class="riso-stroke-path" d="${s.d}" />
+        </svg>`;
+      node.prepend(underTpl.content);
     }
 
     function setBtnContent(node, innerHtml) {
@@ -274,11 +316,11 @@ window.EskariUI = (() => {
       else node.innerHTML = innerHtml;
     }
 
-    return { PATHS, svgPair, btn, sheet, bead, beatBead, decorateBtn, setBtnContent };
+    return { PATHS, svgPair, btn, sheet, bead, beatBead, decorateBtn, decorateCardSurface, setBtnContent };
   })();
 
   /* ========================================================================
-     SHARED GRAIN DEFS & BORDERLESS FJORD MIST GROUND INJECTORS
+     SHARED GRAIN DEFS, FJORD MIST GROUND & UNIFIED GAME RISO CHROME
      ======================================================================== */
   function injectGrainDefs() {
     if (document.getElementById('eskari-riso-defs')) return;
@@ -320,10 +362,41 @@ window.EskariUI = (() => {
     target.prepend(div);
   }
 
-  /* Auto-inject grain defs & ground atmosphere as soon as DOM is ready */
+  /* Upgrade in-game stage cards & static dock buttons to match Hub Risograph craft */
+  function enhanceGameChrome() {
+    if (document.body.dataset.surface !== 'game') return;
+
+    document.querySelectorAll('.stage-card').forEach((card) => {
+      RisoShapes.decorateCardSurface(card, 'sheet-wide');
+    });
+
+    document.querySelectorAll('.compare-card').forEach((card, idx) => {
+      RisoShapes.decorateCardSurface(card, idx % 2 === 0 ? 'sheet-panel' : 'sheet-wide');
+    });
+
+    // Decorate gameplay dock action buttons with authentic hand-cut Riso SVG shells
+    document.querySelectorAll('.answer-dock button').forEach((btn, idx) => {
+      if (btn.classList.contains('riso-btn')) return;
+      if (btn.classList.contains('num-btn')) return;
+      if (btn.classList.contains('choice-tile')) return;
+      if (btn.classList.contains('sym-btn')) {
+        RisoShapes.decorateBtn(btn, `pebble-${idx % 5}`);
+        return;
+      }
+      if (btn.classList.contains('btn-taputa')) {
+        RisoShapes.decorateBtn(btn, 'lozenge-wide');
+        return;
+      }
+      if (btn.matches('.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary')) {
+        RisoShapes.decorateBtn(btn, 'lozenge-wide');
+      }
+    });
+  }
+
   function initAtmosphere() {
     injectGrainDefs();
     injectGroundAtmosphere(document.body);
+    enhanceGameChrome();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAtmosphere, { once: true });
@@ -367,7 +440,7 @@ window.EskariUI = (() => {
     return {
       version: 1,
       playMode: 'player',
-      stationMode: 'free',
+      kidLocked: false,
       hiddenIds: [],
       lastGameId: catalog[0] ? catalog[0].id : 'subitisaatio',
       games
@@ -379,7 +452,6 @@ window.EskariUI = (() => {
     const cfg = cloneDefaultsForGame(game);
     const groups = Array.isArray(game.groups) ? game.groups : [];
 
-    // First pass: validate raw option values against schema
     for (const grp of groups) {
       if (grp.type === 'kuvat') {
         const allowed = new Set(grp.opts.map(o => o.id));
@@ -395,7 +467,6 @@ window.EskariUI = (() => {
       }
     }
 
-    // Second pass: enforce disabledWhen invariants (preserving saved non-forced formats for Vertailu 1-20)
     for (const grp of groups) {
       if (grp.type === 'seg' && typeof grp.disabledWhen === 'function') {
         if (grp.disabledWhen(cfg, cfg[grp.key])) {
@@ -420,12 +491,11 @@ window.EskariUI = (() => {
     const validIds = new Set(catalog.map(g => g.id));
 
     const playMode = raw.playMode === 'teacher' ? 'teacher' : 'player';
-    const stationMode = raw.stationMode === 'each-once' ? 'each-once' : 'free';
+    const kidLocked = Boolean(raw.kidLocked);
 
     let hiddenIds = Array.isArray(raw.hiddenIds)
       ? Array.from(new Set(raw.hiddenIds.filter(id => validIds.has(id))))
       : [];
-    // Guardrail: at least 1 game must remain visible
     if (catalog.length > 0 && hiddenIds.length >= catalog.length) {
       hiddenIds = hiddenIds.filter(id => id !== catalog[0].id);
       if (hiddenIds.length >= catalog.length) hiddenIds = [];
@@ -442,7 +512,7 @@ window.EskariUI = (() => {
     return {
       version: 1,
       playMode,
-      stationMode,
+      kidLocked,
       hiddenIds,
       lastGameId,
       games
@@ -472,8 +542,7 @@ window.EskariUI = (() => {
   }
 
   function resetConfig() {
-    const fresh = makeDefaultConfig();
-    return saveConfig(fresh);
+    return saveConfig(makeDefaultConfig());
   }
 
   function setLastGameId(gameId) {
@@ -496,8 +565,9 @@ window.EskariUI = (() => {
         }
       }
     }
-    base.playMode = cfg.playMode;
-    base.stationMode = cfg.stationMode;
+    // Locked Kid Mode ALWAYS launches in Pelaaja mode (never accidentally Taulu!)
+    base.playMode = cfg.kidLocked ? 'player' : cfg.playMode;
+    base.kidLocked = cfg.kidLocked;
     return base;
   }
 
@@ -508,34 +578,11 @@ window.EskariUI = (() => {
     return vis.length ? vis : (catalog.length ? [catalog[0]] : []);
   }
 
-  function isConfigCustomized(cfg = loadConfig()) {
-    const def = makeDefaultConfig();
-    if (cfg.playMode !== def.playMode) return true;
-    if (cfg.stationMode !== def.stationMode) return true;
-    if ((cfg.hiddenIds || []).length > 0) return true;
-    for (const g of getCatalog()) {
-      const a = cfg.games[g.id] || {};
-      const b = def.games[g.id] || {};
-      for (const key of Object.keys(b)) {
-        const av = a[key];
-        const bv = b[key];
-        if (Array.isArray(bv)) {
-          if (!Array.isArray(av) || av.length !== bv.length) return true;
-          const setA = new Set(av);
-          if (bv.some(x => !setA.has(x))) return true;
-        } else if (av !== bv) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
   /* ========================================================================
      ZERO-PII SESSION PLAYED STAMPS (eskaripelit:v1:played)
      ======================================================================== */
   function makeEmptyPlayed() {
-    return { playedIds: [], justPlayedId: null, updatedAt: Date.now() };
+    return { playedIds: [], justPlayedId: null, stationCelebrated: false, updatedAt: Date.now() };
   }
 
   function loadPlayed() {
@@ -562,7 +609,12 @@ window.EskariUI = (() => {
       ? Array.from(new Set(parsed.playedIds.filter(id => validIds.has(id))))
       : [];
     const justPlayedId = validIds.has(parsed.justPlayedId) ? parsed.justPlayedId : null;
-    const clean = { playedIds, justPlayedId, updatedAt: updatedAt || Date.now() };
+    const clean = {
+      playedIds,
+      justPlayedId,
+      stationCelebrated: Boolean(parsed.stationCelebrated),
+      updatedAt: updatedAt || Date.now()
+    };
     memoryPlayed = clean;
     return clean;
   }
@@ -571,6 +623,7 @@ window.EskariUI = (() => {
     const clean = {
       playedIds: Array.isArray(data.playedIds) ? Array.from(new Set(data.playedIds)) : [],
       justPlayedId: data.justPlayedId || null,
+      stationCelebrated: Boolean(data.stationCelebrated),
       updatedAt: Date.now()
     };
     memoryPlayed = clean;
@@ -636,12 +689,13 @@ window.EskariUI = (() => {
     const motion = parseFloat(cs.getPropertyValue('--motion'));
     const motionVal = Number.isFinite(motion) ? motion : 1;
     tokenCache = {
-      fast: motionMs('--dur-fast') || 100,
-      quick: motionMs('--dur-quick') || 160,
+      fast: motionMs('--dur-fast') || 190,
+      quick: motionMs('--dur-quick') || 280,
+      settle: motionMs('--dur-settle') || 360,
       motion: motionVal,
-      riseMd: 6 * motionVal,
-      easeOut: cs.getPropertyValue('--ease-out').trim() || 'ease-out',
-      easeIn: cs.getPropertyValue('--ease-in').trim() || 'ease-in'
+      riseMd: 10 * motionVal,
+      easeOut: cs.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)',
+      easeIn: cs.getPropertyValue('--ease-in').trim() || 'cubic-bezier(0.4, 0, 1, 1)'
     };
     return tokenCache;
   }
@@ -650,7 +704,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     FADE-THROUGH CONTENT SWAP (Turn Changes)
+     FADE-THROUGH CONTENT SWAP (Turn Changes — Warm Picture-Book Pace)
      ======================================================================== */
   const swapStates = new WeakMap();
 
@@ -815,7 +869,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     0ms POINTERDOWN FAST TAP & FAST LINK
+     0ms POINTERDOWN FAST TAP
      ======================================================================== */
   function bindFastTap(node, handler, opts = {}) {
     if (!node) return;
@@ -878,7 +932,7 @@ window.EskariUI = (() => {
         lastTouchTime = releaseNow;
         clearRelease();
         const inside = fireOnUp && ev.type === 'pointerup' && releasedInside(ev);
-        scheduleUnpress(fireOnUp && !inside ? 0 : Math.max(0, 70 - (releaseNow - pressStart)));
+        scheduleUnpress(fireOnUp && !inside ? 0 : Math.max(0, 80 - (releaseNow - pressStart)));
         if (inside) {
           if (node.disabled || (guard && !guard())) return;
           handler(ev);
@@ -904,7 +958,7 @@ window.EskariUI = (() => {
       clearTimeout(pressTimer);
       node.classList.add('pressed');
       handler(e);
-      scheduleUnpress(95);
+      scheduleUnpress(110);
     });
   }
 
@@ -921,7 +975,6 @@ window.EskariUI = (() => {
     container.classList.remove('hidden');
     container.classList.add('progress-beads');
 
-    // Grow/shrink by delta so existing done beads never replay animation
     while (container.children.length < total) {
       const idx = container.children.length;
       const tpl = document.createElement('template');
@@ -953,7 +1006,6 @@ window.EskariUI = (() => {
     decorateTopbarTool(triggerBtn, ICON_HOME, 'pebble-3');
     triggerBtn.setAttribute('aria-label', 'Päävalikko');
 
-    // Render 100% non-reader icon-only Risograph exit modal (▶ continue / ⌂ return to Hub)
     modal.innerHTML = RisoShapes.sheet({
       shape: 'sheet-panel',
       cls: 'exit-modal-sheet',
@@ -1051,11 +1103,10 @@ window.EskariUI = (() => {
       };
       modal.addEventListener('animationend', onEnd);
       detachCloseEnd = () => modal.removeEventListener('animationend', onEnd);
-      closeTimer = setTimeout(finishHide, motionMs('--dur-fast') + 60);
+      closeTimer = setTimeout(finishHide, motionMs('--dur-quick') + 80);
     };
 
     bindFastTap(triggerBtn, open);
-    // Release-confirmed on both pebbles so an accidental brush on iPad or 65" board never misfires
     bindFastTap(cancelBtn, () => close(), { on: 'up' });
     bindFastTap(confirmBtn, () => {
       if (modal.classList.contains('is-closing')) return;
@@ -1077,7 +1128,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     UNIFIED T-REX ICON-ONLY END SCREEN (With §3 Station Variety Hierarchy)
+     UNIFIED T-REX ICON-ONLY END SCREEN (Auto Kaikki Kerran -> Free Play)
      ======================================================================== */
   function createEndScreen({ container, gameId, onReplay, compactMascot = false, hasGallery = false }) {
     if (!container) return { show: () => {}, hide: () => {} };
@@ -1121,33 +1172,32 @@ window.EskariUI = (() => {
 
     function show() {
       const cfg = loadConfig();
-      const played = markGamePlayed(gameId);
       const visibleGames = getVisibleGames(cfg);
+      const played = cfg.kidLocked ? markGamePlayed(gameId) : loadPlayed();
       const playedSet = new Set(played.playedIds);
 
-      const isEachOnce = cfg.stationMode === 'each-once' && visibleGames.length >= 2;
-      const hasOtherUnplayed = visibleGames.some(g => g.id !== gameId && !playedSet.has(g.id));
+      const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
+      // Locked Kid Mode with 2+ games defaults to Kaikki kerran until all are done, then unlocks Free Play
+      const isEachOncePhase = cfg.kidLocked && visibleGames.length >= 2 && !allVisiblePlayed;
+      const justFinishedStation = cfg.kidLocked && allVisiblePlayed && !played.stationCelebrated;
 
-      if (isEachOnce) {
-        // Kaikki kerran: hide ↻, leaving ⌂ as sole primary Sage button
+      if (isEachOncePhase) {
         btnReplay.classList.add('hidden');
         btnHome.classList.add('is-primary');
         btnHome.classList.remove('is-neutral');
+      } else if (justFinishedStation) {
+        // Station complete! Highlight ⌂ so child returns to see T-Rex celebrate & wake up Free Play
+        btnReplay.classList.remove('hidden');
+        btnHome.classList.add('is-primary');
+        btnHome.classList.remove('is-neutral');
+        btnReplay.classList.add('is-neutral');
+        btnReplay.classList.remove('is-primary');
       } else {
         btnReplay.classList.remove('hidden');
-        if (hasOtherUnplayed) {
-          // Vapaa with other unplayed visible games: ⌂ is primary Sage, ↻ is calm neutral
-          btnHome.classList.add('is-primary');
-          btnHome.classList.remove('is-neutral');
-          btnReplay.classList.add('is-neutral');
-          btnReplay.classList.remove('is-primary');
-        } else {
-          // All visible games played OR only 1 visible game: ↻ is primary Sage, ⌂ is neutral
-          btnReplay.classList.add('is-primary');
-          btnReplay.classList.remove('is-neutral');
-          btnHome.classList.add('is-neutral');
-          btnHome.classList.remove('is-primary');
-        }
+        btnReplay.classList.add('is-primary');
+        btnReplay.classList.remove('is-neutral');
+        btnHome.classList.add('is-neutral');
+        btnHome.classList.remove('is-primary');
       }
 
       container.classList.remove('hidden');
@@ -1165,13 +1215,14 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     CONSOLIDATED ESKARIPELIT HUB + HOLD-TO-OPEN ASETUKSET SHEET
+     CONSOLIDATED ESKARIPELIT HUB (Teacher Default + Morphing Blob Setup + Kid Mode)
      ======================================================================== */
-  function renderWordmarkSvg(word = 'ESKARIPELIT') {
-    const text = word.toUpperCase();
-    return `<svg class="hub-wordmark-svg" viewBox="0 0 592 80" role="img" aria-label="${text}">
-      <text x="296" y="67" text-anchor="middle" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">${text}</text>
-      <text x="296" y="67" text-anchor="middle" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">${text}</text>
+  function renderWordmarkSvg() {
+    return `<svg class="hub-wordmark-svg" viewBox="0 0 388 156" role="img" aria-label="ESKARIPELIT">
+      <text x="6" y="68" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARI-</text>
+      <text x="6" y="68" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARI-</text>
+      <text x="6" y="140" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">PELIT</text>
+      <text x="6" y="140" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">PELIT</text>
     </svg>`;
   }
 
@@ -1180,122 +1231,426 @@ window.EskariUI = (() => {
     const overlayRoot = document.getElementById('asetukset-root');
     if (!screenRoot || !overlayRoot) return;
 
-    let teacherOpen = false;
-    let selectedGameId = loadConfig().lastGameId;
-    let resetConfirmPending = false;
-    let resetConfirmTimer = 0;
+    // Hub mode when unlocked: 'teacher' (Opettaja default), 'taulu' (Taulu), 'kid-prep' (Lapsi prep)
+    let hubMode = loadConfig().playMode === 'teacher' ? 'taulu' : 'teacher';
+    let openSetupGameId = null;
+    let isMorphing = false;
     let initialEntranceDone = false;
 
-    const HOLD_DURATION_MS = 450;
-
-    function clearResetConfirm() {
-      resetConfirmPending = false;
-      if (resetConfirmTimer) {
-        clearTimeout(resetConfirmTimer);
-        resetConfirmTimer = 0;
-      }
-    }
+    const HOLD_DURATION_MS = 480;
 
     function goToGame(gameId) {
       setLastGameId(gameId);
       window.location.assign(`./games/${gameId}/index.html`);
     }
 
-    function renderHubView({ animateEntrance = false, justPlayedId = null, stationCompleteWake = false } = {}) {
+    /* Mount ONE persistent zero-flicker setup overlay shell */
+    overlayRoot.innerHTML = `
+      <div id="blob-setup-overlay" class="setup-overlay hidden" role="dialog" aria-modal="true" aria-label="Pelin asetukset">
+        <div class="setup-backdrop" data-setup-backdrop="1"></div>
+        ${RisoShapes.sheet({
+          shape: 'sheet-panel',
+          cls: 'setup-sheet',
+          attrs: 'id="blob-setup-sheet" tabindex="-1"',
+          inner: `
+            <div class="setup-head">
+              <div class="setup-title-wrap">
+                <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
+                <h2 id="setup-title" class="setup-title"></h2>
+                <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
+              </div>
+              ${RisoShapes.btn({
+                shape: 'pebble-3',
+                cls: 'setup-close-btn',
+                attrs: 'id="btn-setup-close" aria-label="Sulje"',
+                inner: ICON_CLOSE
+              })}
+            </div>
+            <div id="setup-groups" class="setup-groups"></div>
+            <div class="setup-footer">
+              ${RisoShapes.btn({
+                shape: 'lozenge-full',
+                cls: 'setup-launch-btn',
+                attrs: 'id="btn-setup-primary"',
+                inner: `${ICON_PLAY}<span>Aloita</span>`
+              })}
+            </div>`
+        })}
+      </div>`;
+
+    const setupOverlay = document.getElementById('blob-setup-overlay');
+    const setupBackdrop = setupOverlay.querySelector('.setup-backdrop');
+    const setupSheet = document.getElementById('blob-setup-sheet');
+    const setupThumb = document.getElementById('setup-thumb');
+    const setupTitle = document.getElementById('setup-title');
+    const setupModeTag = document.getElementById('setup-mode-tag');
+    const setupGroups = document.getElementById('setup-groups');
+    const btnSetupClose = document.getElementById('btn-setup-close');
+    const btnSetupPrimary = document.getElementById('btn-setup-primary');
+
+    /* Build option rows for a single game cleanly (zero modal rebuild) */
+    function renderSetupGroups(gameId) {
+      const cfg = loadConfig();
+      const game = getCatalog().find(g => g.id === gameId);
+      if (!game) return;
+      const selCfg = cfg.games[game.id] || {};
+
+      const html = (game.groups || []).map((grp) => {
+        if (typeof grp.visibleWhen === 'function' && !grp.visibleWhen(selCfg)) {
+          return '';
+        }
+
+        if (grp.type === 'kuvat') {
+          const forced = typeof grp.forcedWhen === 'function' ? grp.forcedWhen(selCfg) : null;
+          const activeSet = new Set(forced || selCfg[grp.key] || []);
+          const colsCls = grp.cols === 4 ? 'kuvat-grid kuvat-grid--4' : 'kuvat-grid kuvat-grid--5';
+          const tiles = grp.opts.map((opt, idx) => {
+            const lockedOut = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.id);
+            const on = activeSet.has(opt.id);
+            const disabledAttr = lockedOut ? 'disabled' : '';
+            return RisoShapes.btn({
+              shape: `tile-wide-${idx % 5}`,
+              cls: `kuva-tile ${on ? 'is-active' : ''} ${lockedOut ? 'is-locked' : ''}`,
+              attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" ${disabledAttr} aria-pressed="${on}"`,
+              inner: `${on ? '<span class="kuva-check" aria-hidden="true">✓</span>' : ''}${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
+            });
+          }).join('');
+          return `<div class="setup-group"><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
+        }
+
+        const pills = grp.opts.map((opt, idx) => {
+          const isDisabled = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.v);
+          const isActive = !isDisabled && selCfg[grp.key] === opt.v;
+          const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
+          return RisoShapes.btn({
+            shape: `lozenge-pill-${idx % 3}`,
+            cls: `seg-pill ${isActive ? 'is-active' : ''}`,
+            attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" ${isDisabled ? 'disabled' : ''} aria-pressed="${isActive}" ${ariaLbl}`,
+            inner: opt.l
+          });
+        }).join('');
+        return `<div class="setup-group"><div class="setup-group-label">${grp.label}</div><div class="seg-row">${pills}</div></div>`;
+      }).join('');
+
+      setupGroups.innerHTML = html;
+      wireSetupGroupButtons();
+    }
+
+    /* Patch option states in-place on click — zero flicker, zero outer sheet rebuild */
+    function wireSetupGroupButtons() {
+      setupGroups.querySelectorAll('[data-opt-act="set-opt"]').forEach((btn) => {
+        bindFastTap(btn, () => {
+          if (btn.disabled) return;
+          const cfg = loadConfig();
+          const gid = btn.dataset.game;
+          const key = btn.dataset.key;
+          const val = btn.dataset.val;
+          if (!cfg.games[gid]) cfg.games[gid] = {};
+          cfg.games[gid][key] = val;
+          saveConfig(cfg);
+          renderSetupGroups(gid);
+        });
+      });
+
+      setupGroups.querySelectorAll('[data-opt-act="toggle-kuva"]').forEach((btn) => {
+        bindFastTap(btn, () => {
+          if (btn.disabled) return;
+          const cfg = loadConfig();
+          const gid = btn.dataset.game;
+          const key = btn.dataset.key;
+          const val = btn.dataset.val;
+          const cur = Array.isArray(cfg.games[gid][key]) ? cfg.games[gid][key].slice() : [];
+          const idx = cur.indexOf(val);
+          if (idx >= 0) {
+            if (cur.length > 1) cur.splice(idx, 1);
+          } else {
+            cur.push(val);
+          }
+          cfg.games[gid][key] = cur;
+          saveConfig(cfg);
+          renderSetupGroups(gid);
+        });
+      });
+    }
+
+    function openBlobSetup(gameId) {
+      if (isMorphing) return;
+      const game = getCatalog().find(g => g.id === gameId);
+      if (!game) return;
+      openSetupGameId = gameId;
+      setLastGameId(gameId);
+
+      const isTaulu = hubMode === 'taulu';
+      const isKidPrep = hubMode === 'kid-prep';
+
+      setupThumb.style.background = game.bgVar;
+      setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
+      setupTitle.textContent = game.title;
+      setupModeTag.classList.toggle('hidden', !isTaulu);
+
+      btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
+      btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
+      RisoShapes.setBtnContent(
+        btnSetupPrimary,
+        isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
+      );
+
+      renderSetupGroups(gameId);
+
+      const tray = screenRoot.querySelector('.hub-tray');
+      const fromRect = tray ? tray.getBoundingClientRect() : null;
+
+      setupOverlay.classList.remove('hidden');
+      if (tray) tray.classList.add('is-morphed-open');
+
+      const tk = motionTokens();
+      if (fromRect && tk.motion > 0 && typeof setupSheet.animate === 'function') {
+        isMorphing = true;
+        const toRect = setupSheet.getBoundingClientRect();
+        const fromCx = fromRect.left + fromRect.width / 2;
+        const fromCy = fromRect.top + fromRect.height / 2;
+        const toCx = toRect.left + toRect.width / 2;
+        const toCy = toRect.top + toRect.height / 2;
+        const dx = fromCx - toCx;
+        const dy = fromCy - toCy;
+        const sx = Math.max(0.45, Math.min(1.15, fromRect.width / Math.max(1, toRect.width)));
+        const sy = Math.max(0.32, Math.min(1.05, fromRect.height / Math.max(1, toRect.height)));
+
+        setupBackdrop.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: tk.quick, easing: tk.easeOut, fill: 'both' }
+        );
+
+        const anim = setupSheet.animate(
+          [
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0.45 },
+            { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+          ],
+          { duration: tk.settle, easing: tk.easeOut, fill: 'both' }
+        );
+        anim.finished.then(() => { isMorphing = false; }, () => { isMorphing = false; });
+      }
+    }
+
+    function closeBlobSetup({ immediate = false } = {}) {
+      if (!openSetupGameId && setupOverlay.classList.contains('hidden')) return;
+      const tray = screenRoot.querySelector('.hub-tray');
+      openSetupGameId = null;
+
+      const tk = motionTokens();
+      if (immediate || !tray || tk.motion === 0 || typeof setupSheet.animate !== 'function') {
+        if (tray) tray.classList.remove('is-morphed-open');
+        setupOverlay.classList.add('hidden');
+        isMorphing = false;
+        return;
+      }
+
+      isMorphing = true;
+      const fromRect = setupSheet.getBoundingClientRect();
+      const toRect = tray.getBoundingClientRect();
+      const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+      const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+      const sx = Math.max(0.45, Math.min(1.15, toRect.width / Math.max(1, fromRect.width)));
+      const sy = Math.max(0.32, Math.min(1.05, toRect.height / Math.max(1, fromRect.height)));
+
+      tray.classList.remove('is-morphed-open');
+
+      setupBackdrop.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
+      );
+
+      const anim = setupSheet.animate(
+        [
+          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0 }
+        ],
+        { duration: tk.quick, easing: tk.easeIn, fill: 'forwards' }
+      );
+      anim.finished.then(() => {
+        setupOverlay.classList.add('hidden');
+        anim.cancel();
+        isMorphing = false;
+      }, () => {
+        setupOverlay.classList.add('hidden');
+        isMorphing = false;
+      });
+    }
+
+    bindFastTap(btnSetupClose, () => closeBlobSetup());
+    bindFastTap(btnSetupPrimary, () => {
+      if (!openSetupGameId) return;
+      if (hubMode === 'kid-prep') {
+        closeBlobSetup();
+      } else {
+        goToGame(openSetupGameId);
+      }
+    });
+    setupBackdrop.addEventListener('pointerdown', (e) => {
+      if (e.isPrimary && e.button === 0) {
+        e.preventDefault();
+        closeBlobSetup();
+      }
+    });
+
+    function renderHubView({ animateEntrance = false, justPlayedId = null, stationCompleteHop = false } = {}) {
       const cfg = loadConfig();
       const played = loadPlayed();
+      const catalog = getCatalog();
+      const hiddenSet = new Set(cfg.hiddenIds);
       const visibleGames = getVisibleGames(cfg);
       const playedSet = new Set(played.playedIds);
 
-      const isTaulu = cfg.playMode === 'teacher';
-      const isCustom = !isTaulu && isConfigCustomized(cfg);
-      const isEachOnce = cfg.stationMode === 'each-once' && visibleGames.length >= 2;
+      const isLocked = cfg.kidLocked;
+      const isKidPrep = !isLocked && hubMode === 'kid-prep';
+      const isTaulu = !isLocked && hubMode === 'taulu';
 
-      // Group visible games by domain (preserving domain order)
+      // In Locked Kid Mode show only included games; in Teacher / Taulu / Kid-Prep show all games
+      const shownGames = isLocked ? visibleGames : catalog;
+
+      // Auto Kaikki kerran -> Free Play in Locked Kid Mode (keeps quiet Sage ✓ visible after wake!)
+      const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
+      const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
+
+      // Group shown games by domain (preserving domain order)
       const domainOrder = getDomains().map(d => d.id);
       const domainGroups = [];
       for (const domId of domainOrder) {
-        const list = visibleGames.filter(g => g.domain === domId);
+        const list = shownGames.filter(g => g.domain === domId);
         if (list.length > 0) domainGroups.push({ domain: domId, games: list });
       }
-      // Also support any future unlisted domain cleanly
       const knownDom = new Set(domainOrder);
-      const extraGames = visibleGames.filter(g => !knownDom.has(g.domain));
+      const extraGames = shownGames.filter(g => !knownDom.has(g.domain));
       if (extraGames.length > 0) domainGroups.push({ domain: 'other', games: extraGames });
 
-      const totalVisible = visibleGames.length;
-      const isSmallCurated = totalVisible <= 5;
+      const totalShown = shownGames.length;
+      const isSmallCurated = totalShown <= 5;
       const isMultiDomain = domainGroups.length > 1;
       const layoutMode = isSmallCurated
         ? 'curated'
         : (isMultiDomain ? 'grouped' : 'single-large');
 
-      // Compute landscape row count for masthead sizing
       let landRows = 1;
       if (!isSmallCurated) {
-        if (isMultiDomain) {
-          landRows = domainGroups.reduce((sum, grp) => sum + Math.ceil(grp.games.length / 6), 0);
-        } else {
-          landRows = Math.ceil(totalVisible / 6);
-        }
+        landRows = isMultiDomain
+          ? domainGroups.reduce((sum, grp) => sum + Math.ceil(grp.games.length / 6), 0)
+          : Math.ceil(totalShown / 6);
       }
 
       let pebbleIdx = 0;
       const renderPebble = (g) => {
         const idx = pebbleIdx++;
-        const isPlayed = playedSet.has(g.id);
-        const isJustPlayed = justPlayedId === g.id && isPlayed;
-        const isRested = isEachOnce && isPlayed;
+        const isIncluded = !hiddenSet.has(g.id);
+        const isPlayed = (isLocked || isKidPrep) && playedSet.has(g.id);
+        const isJustPlayed = isLocked && justPlayedId === g.id && isPlayed;
+        const isRested = enforceEachOnce && isPlayed;
         const enterCls = animateEntrance ? ' is-entering' : '';
         const restedCls = isRested ? ' is-rested' : '';
+        const excludedCls = isKidPrep && !isIncluded ? ' is-excluded' : '';
         const stampCls = isJustPlayed ? ' is-stamp-in' : '';
-        const badgeHtml = isPlayed
-          ? `<span class="played-stamp${stampCls}" aria-hidden="true">${ICON_CHECK}</span>`
-          : '';
+
+        let cornerHtml = '';
+        if (isKidPrep) {
+          const disableOff = isIncluded && visibleGames.length <= 1;
+          cornerHtml = `<span class="kid-toggle-badge ${isIncluded ? 'is-on' : ''}${disableOff ? ' is-locked-on' : ''}" data-hub-toggle="${g.id}" role="checkbox" aria-checked="${isIncluded}" aria-label="${g.title}: ${isIncluded ? 'mukana' : 'piilotettu'}">${isIncluded ? ICON_CHECK : ''}</span>`;
+        } else if (isPlayed) {
+          cornerHtml = `<span class="played-stamp${stampCls}" aria-hidden="true">${ICON_CHECK}</span>`;
+        }
+
         const staggerStyle = animateEntrance ? `style="--stagger-i:${idx}"` : '';
+        const ariaState = isKidPrep
+          ? (isIncluded ? ' (mukana)' : ' (piilotettu)')
+          : (isPlayed ? ' (pelattu)' : '');
 
         return RisoShapes.btn({
           shape: `pebble-${idx % 5}`,
-          cls: `hub-stamp tint-${g.tint}${enterCls}${restedCls}`,
-          attrs: `data-hub-act="launch" data-game="${g.id}" ${staggerStyle} aria-label="${g.title}${isPlayed ? ' (pelattu)' : ''}" title="${g.title}"`,
-          inner: `<div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>${badgeHtml}`
+          cls: `hub-stamp tint-${g.tint}${enterCls}${restedCls}${excludedCls}`,
+          attrs: `data-hub-act="pebble" data-game="${g.id}" ${staggerStyle} aria-label="${g.title}${ariaState}" title="${g.title}"`,
+          inner: `<div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>${cornerHtml}`
         });
       };
 
       let gridHtml = '';
       if (isSmallCurated) {
-        // 1 serene centered row on Landscape/Taulu; wider pure-space gap if 2+ domains mixed
         gridHtml = domainGroups.map((grp, gIdx) => {
           const items = grp.games.map(renderPebble).join('');
           const sep = gIdx > 0 ? '<span class="hub-domain-spacer" aria-hidden="true"></span>' : '';
           return `${sep}<div class="hub-domain-inline" data-domain="${grp.domain}" data-count="${grp.games.length}">${items}</div>`;
         }).join('');
       } else {
-        // Multi-domain ≥ 6 games (or large single domain): each domain is its own clean block
         gridHtml = domainGroups.map((grp) => {
           const items = grp.games.map(renderPebble).join('');
           return `<div class="hub-domain-block" data-domain="${grp.domain}" data-count="${grp.games.length}">${items}</div>`;
         }).join('');
       }
 
-      const gearCls = isTaulu ? 'is-taulu' : (isCustom ? 'is-custom' : '');
-      const customDotHtml = isCustom ? '<span class="gear-custom-dot" aria-hidden="true"></span>' : '';
-      const holdRingHtml = `<svg class="gear-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
+      // Top-right corner: Icon-only 3-mode bar when unlocked, OR quiet hold-to-unlock 🔒 when locked
+      let topRightHtml = '';
+      if (isLocked) {
+        const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
+        topRightHtml = RisoShapes.btn({
+          shape: 'pebble-2',
+          cls: 'hub-lock-btn',
+          attrs: 'id="btn-hub-lock" aria-label="Avaa opettajatila (pidä pohjassa)" title="Pidä pohjassa avataksesi"',
+          inner: `${ICON_LOCK}${holdRingHtml}`
+        });
+      } else {
+        topRightHtml = `
+          <div class="hub-mode-bar" role="group" aria-label="Tila">
+            ${RisoShapes.btn({
+              shape: 'pebble-0',
+              cls: `hub-mode-ico ${hubMode === 'teacher' ? 'is-active-teacher' : ''}`,
+              attrs: `data-mode-btn="teacher" aria-pressed="${hubMode === 'teacher'}" aria-label="Opettaja" title="Opettaja"`,
+              inner: ICON_TEACHER
+            })}
+            ${RisoShapes.btn({
+              shape: 'pebble-1',
+              cls: `hub-mode-ico ${hubMode === 'taulu' ? 'is-active-taulu' : ''}`,
+              attrs: `data-mode-btn="taulu" aria-pressed="${hubMode === 'taulu'}" aria-label="Taulu" title="Taulu"`,
+              inner: ICON_TAULU
+            })}
+            ${RisoShapes.btn({
+              shape: 'pebble-3',
+              cls: `hub-mode-ico ${hubMode === 'kid-prep' ? 'is-active-kid' : ''}`,
+              attrs: `data-mode-btn="kid-prep" aria-pressed="${hubMode === 'kid-prep'}" aria-label="Lapsitila" title="Lapsitila"`,
+              inner: ICON_KID
+            })}
+          </div>`;
+      }
 
-      const mascotStageCls = stationCompleteWake ? 'masthead-mascot-stage is-station-hop' : 'masthead-mascot-stage';
+      // Inside the bottom of the faint blob: Valmis (+ Nollaa ✓ only when stamps exist) during Kid Prep
+      let trayActionsHtml = '';
+      if (isKidPrep) {
+        const hasStamps = played.playedIds.length > 0;
+        const resetStampsHtml = hasStamps
+          ? RisoShapes.btn({
+              shape: 'lozenge-pill-0',
+              cls: 'hub-nollaa-btn',
+              attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
+              inner: 'Nollaa ✓'
+            })
+          : '';
+        trayActionsHtml = `
+          <div class="hub-tray-actions">
+            ${resetStampsHtml}
+            ${RisoShapes.btn({
+              shape: 'lozenge-wide',
+              cls: 'hub-valmis-btn',
+              attrs: 'id="btn-hub-valmis"',
+              inner: `${ICON_CHECK}<span>Valmis</span>`
+            })}
+          </div>`;
+      }
+
+      const mascotStageCls = stationCompleteHop ? 'masthead-mascot-stage is-station-hop' : 'masthead-mascot-stage';
+      const trayCls = `hub-tray${isKidPrep ? ' is-kid-prep' : ''}${isTaulu ? ' is-taulu' : ''}${openSetupGameId ? ' is-morphed-open' : ''}`;
+      const blobPath = RisoShapes.PATHS['blob-tray'];
 
       screenRoot.innerHTML = `
-        <main class="screen hub-screen">
-          <div class="hub-teacher-corner">
-            ${RisoShapes.btn({
-              shape: 'pebble-2',
-              cls: `hub-gear-btn ${gearCls}`,
-              attrs: 'id="btn-hub-gear" aria-label="Asetukset (pidä pohjassa)" title="Pidä pohjassa avataksesi asetukset"',
-              inner: `${ICON_GEAR}${customDotHtml}${holdRingHtml}`
-            })}
-          </div>
+        <main class="screen hub-screen${isTaulu ? ' is-taulu-mode' : ''}${isLocked ? ' is-kid-locked' : ''}">
+          <div class="hub-top-corner">${topRightHtml}</div>
 
-          <div class="hub-inner" data-layout="${layoutMode}" data-rows="${Math.min(landRows, 2)}" data-count="${totalVisible}">
+          <div class="hub-inner" data-layout="${layoutMode}" data-rows="${Math.min(landRows, 2)}" data-count="${totalShown}">
             <header class="hub-masthead">
               <div class="${mascotStageCls}">
                 <svg class="masthead-puddle" viewBox="0 0 240 200" aria-hidden="true">
@@ -1305,21 +1660,98 @@ window.EskariUI = (() => {
                 </svg>
                 <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="async" draggable="false" />
               </div>
-              <div class="hub-wordmark-wrap">${renderWordmarkSvg('ESKARIPELIT')}</div>
+              <div class="hub-wordmark-wrap">${renderWordmarkSvg()}</div>
             </header>
 
-            <nav class="hub-grid" data-layout="${layoutMode}" data-count="${totalVisible}" data-domains="${domainGroups.length}" aria-label="Valitse peli">
-              ${gridHtml}
-            </nav>
+            <section class="${trayCls}" aria-label="Pelivalikko">
+              <svg class="hub-blob-svg" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
+                <path class="hub-blob-fill" d="${blobPath.d}" />
+                <path class="hub-blob-grain" d="${blobPath.d}" />
+              </svg>
+              <nav class="hub-grid" data-layout="${layoutMode}" data-count="${totalShown}" data-domains="${domainGroups.length}" aria-label="Valitse peli">
+                ${gridHtml}
+              </nav>
+              ${trayActionsHtml}
+            </section>
           </div>
         </main>`;
 
-      wireGearHold(document.getElementById('btn-hub-gear'));
-      wireHubPebbles();
+      if (isLocked) {
+        wireLockHold(document.getElementById('btn-hub-lock'));
+      } else {
+        wireModeBar();
+      }
+      if (isKidPrep) {
+        wireKidPrepControls();
+      }
+      wireHubPebbles({ isLocked, isKidPrep, enforceEachOnce, playedSet });
     }
 
-    function wireGearHold(gearBtn) {
-      if (!gearBtn) return;
+    function wireModeBar() {
+      screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+        bindFastTap(btn, () => {
+          const next = btn.dataset.modeBtn;
+          if (next === hubMode) return;
+          closeBlobSetup({ immediate: true });
+          hubMode = next;
+          const cfg = loadConfig();
+          if (next === 'taulu') {
+            cfg.playMode = 'teacher';
+            saveConfig(cfg);
+          } else if (next === 'teacher') {
+            cfg.playMode = 'player';
+            saveConfig(cfg);
+          }
+          renderHubView();
+        });
+      });
+    }
+
+    function wireKidPrepControls() {
+      const valmisBtn = document.getElementById('btn-hub-valmis');
+      if (valmisBtn) {
+        bindFastTap(valmisBtn, () => {
+          closeBlobSetup({ immediate: true });
+          const cfg = loadConfig();
+          cfg.kidLocked = true;
+          saveConfig(cfg);
+          renderHubView();
+        });
+      }
+
+      const nollaaBtn = document.getElementById('btn-hub-nollaa');
+      if (nollaaBtn) {
+        bindFastTap(nollaaBtn, () => {
+          clearPlayed();
+          renderHubView();
+        });
+      }
+
+      // Corner toggle badges on each pebble (stopPropagation so body click doesn't open setup)
+      screenRoot.querySelectorAll('[data-hub-toggle]').forEach((badge) => {
+        badge.addEventListener('pointerdown', (e) => {
+          if (!e.isPrimary || e.button > 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const gid = badge.dataset.hubToggle;
+          const cfg = loadConfig();
+          const set = new Set(cfg.hiddenIds);
+          if (set.has(gid)) {
+            set.delete(gid);
+          } else if (getVisibleGames(cfg).length > 1) {
+            set.add(gid);
+          } else {
+            return;
+          }
+          cfg.hiddenIds = Array.from(set);
+          saveConfig(cfg);
+          renderHubView();
+        });
+      });
+    }
+
+    function wireLockHold(lockBtn) {
+      if (!lockBtn) return;
       let holdTimer = 0;
       let activeId = null;
       let detach = null;
@@ -1334,25 +1766,34 @@ window.EskariUI = (() => {
           detach = null;
         }
         activeId = null;
-        gearBtn.classList.remove('is-holding', 'pressed');
+        lockBtn.classList.remove('is-holding', 'pressed');
       };
 
-      const insideGear = (ev) => {
-        const r = gearBtn.getBoundingClientRect();
+      const unlockToKidPrep = () => {
+        cancelHold();
+        const cfg = loadConfig();
+        cfg.kidLocked = false;
+        saveConfig(cfg);
+        hubMode = 'kid-prep';
+        renderHubView();
+      };
+
+      const insideLock = (ev) => {
+        const r = lockBtn.getBoundingClientRect();
         return ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12
           && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 12;
       };
 
-      gearBtn.addEventListener('pointerdown', (e) => {
+      lockBtn.addEventListener('pointerdown', (e) => {
         if (!e.isPrimary || e.button > 0) return;
         e.preventDefault();
         cancelHold();
         activeId = e.pointerId;
-        gearBtn.classList.add('pressed', 'is-holding');
+        lockBtn.classList.add('pressed', 'is-holding');
 
         const onMove = (ev) => {
           if (ev.pointerId !== activeId) return;
-          if (!insideGear(ev)) cancelHold();
+          if (!insideLock(ev)) cancelHold();
         };
         const onEnd = (ev) => {
           if (ev.type !== 'blur' && ev.pointerId !== activeId) return;
@@ -1370,453 +1811,65 @@ window.EskariUI = (() => {
           window.removeEventListener('blur', onEnd);
         };
 
-        holdTimer = setTimeout(() => {
-          cancelHold();
-          openTeacherSheet();
-        }, HOLD_DURATION_MS);
+        holdTimer = setTimeout(unlockToKidPrep, HOLD_DURATION_MS);
       });
 
-      // Keyboard Enter / Space opens immediately (spec §2)
-      gearBtn.addEventListener('keydown', (e) => {
+      lockBtn.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          cancelHold();
-          openTeacherSheet();
+          unlockToKidPrep();
         }
       });
     }
 
-    function wireHubPebbles() {
-      const cfg = loadConfig();
-      const played = loadPlayed();
-      const visibleGames = getVisibleGames(cfg);
-      const playedSet = new Set(played.playedIds);
-      const isEachOnce = cfg.stationMode === 'each-once' && visibleGames.length >= 2;
-
-      screenRoot.querySelectorAll('[data-hub-act="launch"]').forEach((btn) => {
+    function wireHubPebbles({ isLocked, isKidPrep, enforceEachOnce, playedSet }) {
+      screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
         const gameId = btn.dataset.game;
-        bindFastTap(btn, () => {
-          if (isEachOnce && playedSet.has(gameId)) {
-            // Soft friendly wiggle nudge (never red, never harsh)
-            btn.classList.remove('is-wiggle');
-            void btn.offsetWidth;
-            btn.classList.add('is-wiggle');
-            return;
-          }
-          goToGame(gameId);
-        });
-      });
-    }
-
-    function openTeacherSheet() {
-      const cfg = loadConfig();
-      selectedGameId = cfg.lastGameId;
-      clearResetConfirm();
-      teacherOpen = true;
-      renderTeacherSheet();
-    }
-
-    function closeTeacherSheet() {
-      clearResetConfirm();
-      teacherOpen = false;
-      overlayRoot.innerHTML = '';
-    }
-
-    function renderTeacherSheet() {
-      if (!teacherOpen) {
-        overlayRoot.innerHTML = '';
-        return;
-      }
-
-      const cfg = loadConfig();
-      const played = loadPlayed();
-      const catalog = getCatalog();
-      const domains = getDomains();
-      const hiddenSet = new Set(cfg.hiddenIds);
-      const visibleGames = getVisibleGames(cfg);
-      const hasStamps = played.playedIds.length > 0;
-
-      if (!catalog.some(g => g.id === selectedGameId)) {
-        selectedGameId = catalog[0].id;
-      }
-      const selGame = catalog.find(g => g.id === selectedGameId) || catalog[0];
-      const selCfg = cfg.games[selGame.id] || {};
-      const isSelHidden = hiddenSet.has(selGame.id);
-
-      // Left Rail: domain-grouped with 1-tap domain quick toggle
-      const railHtml = domains.map((dom) => {
-        const domGames = catalog.filter(g => g.domain === dom.id);
-        if (!domGames.length) return '';
-        const domVisibleCount = domGames.filter(g => !hiddenSet.has(g.id)).length;
-        const allDomOn = domVisibleCount === domGames.length;
-        const otherVisibleCount = visibleGames.length - domVisibleCount;
-        // Disable turning off the whole domain if no other domain has any visible game
-        const canToggleOff = otherVisibleCount > 0;
-        const domBtnDisabled = allDomOn && !canToggleOff;
-        const domToggleLabel = allDomOn ? 'Piilota' : 'Näytä';
-
-        const rowsHtml = domGames.map((g) => {
-          const on = !hiddenSet.has(g.id);
-          const disableOff = on && visibleGames.length <= 1;
-          const isPlayed = played.playedIds.includes(g.id);
-          return `
-            <div class="ts-game-row ${g.id === selGame.id ? 'is-selected' : ''} ${!on ? 'is-hidden-kid' : ''}" data-ts-act="select-game" data-game="${g.id}" role="button" tabindex="0">
-              <div class="ts-game-thumb" style="background:${g.bgVar}" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
-              <span class="ts-game-name">${g.title}${isPlayed ? ' ✓' : ''}</span>
-              <button type="button" class="vis-switch ${on ? 'is-on' : ''}" data-ts-act="toggle-vis" data-game="${g.id}" ${disableOff ? 'disabled' : ''} aria-pressed="${on}" aria-label="${g.title}: ${on ? 'näkyy' : 'piilotettu'}"></button>
-            </div>`;
-        }).join('');
-
-        return `
-          <div class="ts-domain-section">
-            <div class="ts-domain-head">
-              <span class="ts-domain-title">${dom.label}</span>
-              <button type="button" class="ts-domain-toggle" data-ts-act="toggle-domain" data-domain="${dom.id}" ${domBtnDisabled ? 'disabled' : ''}>${domToggleLabel}</button>
-            </div>
-            <div class="ts-domain-list">${rowsHtml}</div>
-          </div>`;
-      }).join('');
-
-      // Right Panel: full declarative option schema for selected game
-      const groupsHtml = (selGame.groups || []).map((grp) => {
-        if (typeof grp.visibleWhen === 'function' && !grp.visibleWhen(selCfg)) {
-          return '';
-        }
-
-        if (grp.type === 'kuvat') {
-          const forced = typeof grp.forcedWhen === 'function' ? grp.forcedWhen(selCfg) : null;
-          const activeSet = new Set(forced || selCfg[grp.key] || []);
-          const colsCls = grp.cols === 3 ? 'kuvat-grid kuvat-grid--3' : 'kuvat-grid kuvat-grid--5';
-          const tiles = grp.opts.map((opt, idx) => {
-            const lockedOut = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.id);
-            const on = activeSet.has(opt.id);
-            const disabledAttr = lockedOut ? 'disabled' : '';
-            return RisoShapes.btn({
-              shape: `tile-wide-${idx % 5}`,
-              cls: `kuva-tile ${on ? 'is-active' : ''} ${lockedOut ? 'is-locked' : ''}`,
-              attrs: `data-ts-act="toggle-kuva" data-game="${selGame.id}" data-key="${grp.key}" data-val="${opt.id}" ${disabledAttr} aria-pressed="${on}"`,
-              inner: `${on ? '<span class="kuva-check" aria-hidden="true">✓</span>' : ''}${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
-            });
-          }).join('');
-          return `<div class="setup-group"><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
-        }
-
-        const pills = grp.opts.map((opt, idx) => {
-          const isDisabled = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.v);
-          const isActive = !isDisabled && selCfg[grp.key] === opt.v;
-          const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
-          return RisoShapes.btn({
-            shape: `lozenge-pill-${idx % 3}`,
-            cls: `seg-pill ${isActive ? 'is-active' : ''}`,
-            attrs: `data-ts-act="set-opt" data-game="${selGame.id}" data-key="${grp.key}" data-val="${opt.v}" ${isDisabled ? 'disabled' : ''} aria-pressed="${isActive}" ${ariaLbl}`,
-            inner: opt.l
-          });
-        }).join('');
-        return `<div class="setup-group"><div class="setup-group-label">${grp.label}</div><div class="seg-row">${pills}</div></div>`;
-      }).join('');
-
-      const isTaulu = cfg.playMode === 'teacher';
-      const inner = `
-        <div class="ts-header">
-          <h2 class="ts-title">Asetukset</h2>
-          <div class="ts-header-controls">
-            <div class="ts-mode-wrap" role="group" aria-label="Tila">
-              ${RisoShapes.btn({
-                shape: 'lozenge-pill-0',
-                cls: `ts-mode-btn ${!isTaulu ? 'is-active-player' : ''}`,
-                attrs: 'data-ts-act="set-mode" data-val="player" aria-pressed="' + (!isTaulu) + '"',
-                inner: 'Pelaaja'
-              })}
-              ${RisoShapes.btn({
-                shape: 'lozenge-pill-1',
-                cls: `ts-mode-btn ${isTaulu ? 'is-active-taulu' : ''}`,
-                attrs: 'data-ts-act="set-mode" data-val="teacher" aria-pressed="' + isTaulu + '"',
-                inner: 'Taulu'
-              })}
-            </div>
-            ${RisoShapes.btn({
-              shape: 'pebble-3',
-              cls: 'ts-close-btn',
-              attrs: 'data-ts-act="close" aria-label="Sulje asetukset"',
-              inner: ICON_CLOSE
-            })}
-          </div>
-        </div>
-
-        <div class="ts-station-row">
-          <div class="ts-station-group">
-            <span class="ts-mini-label">Vaihtelu</span>
-            ${RisoShapes.btn({
-              shape: 'lozenge-pill-0',
-              cls: `ts-station-btn ${cfg.stationMode === 'free' ? 'is-active' : ''}`,
-              attrs: 'data-ts-act="set-station" data-val="free" aria-pressed="' + (cfg.stationMode === 'free') + '"',
-              inner: 'Vapaa'
-            })}
-            ${RisoShapes.btn({
-              shape: 'lozenge-pill-1',
-              cls: `ts-station-btn ${cfg.stationMode === 'each-once' ? 'is-active' : ''}`,
-              attrs: 'data-ts-act="set-station" data-val="each-once" aria-pressed="' + (cfg.stationMode === 'each-once') + '"',
-              inner: 'Kaikki kerran'
-            })}
-          </div>
-          ${RisoShapes.btn({
-            shape: 'lozenge-pill-2',
-            cls: 'ts-clear-stamps-btn',
-            attrs: `data-ts-act="clear-stamps" ${hasStamps ? '' : 'disabled'} aria-label="Nollaa pelatut leimat"`,
-            inner: 'Nollaa ✓'
-          })}
-        </div>
-
-        <div class="ts-body">
-          <div class="ts-games-col">
-            <div class="ts-games-list">${railHtml}</div>
-          </div>
-
-          <div class="ts-detail-col">
-            <div class="ts-detail-head">
-              <div class="ts-game-thumb" style="background:${selGame.bgVar}" aria-hidden="true">${window.EskariHubIcons.render(selGame.id)}</div>
-              <h3 class="ts-detail-title">${selGame.title}</h3>
-              ${isSelHidden ? '<span class="ts-hidden-note">Piilotettu Hubista</span>' : ''}
-            </div>
-            <div class="ts-groups">${groupsHtml}</div>
-            <div class="ts-footer">
-              ${RisoShapes.btn({
-                shape: 'lozenge-pill-0',
-                cls: `ts-reset-btn ${resetConfirmPending ? 'is-confirm' : ''}`,
-                attrs: 'data-ts-act="reset-config"',
-                inner: resetConfirmPending ? 'Vahvista?' : 'Palauta'
-              })}
-              ${RisoShapes.btn({
-                shape: 'lozenge-full',
-                cls: `ts-launch-btn ${isTaulu ? 'is-taulu' : ''}`,
-                attrs: `data-ts-act="launch" data-game="${selGame.id}"`,
-                inner: `${ICON_PLAY}<span>Aloita</span>`
-              })}
-            </div>
-          </div>
-        </div>`;
-
-      overlayRoot.innerHTML = `<div class="teacher-backdrop" data-ts-backdrop="1" role="dialog" aria-modal="true" aria-label="Asetukset">${RisoShapes.sheet({ shape: 'sheet-panel', cls: 'teacher-sheet', inner })}</div>`;
-      wireTeacherSheetEvents();
-    }
-
-    function wireTeacherSheetEvents() {
-      const backdrop = overlayRoot.querySelector('.teacher-backdrop');
-      if (!backdrop) return;
-
-      backdrop.addEventListener('pointerdown', (e) => {
-        if (e.target === backdrop && e.isPrimary && e.button === 0) {
-          e.preventDefault();
-          closeTeacherSheet();
-        }
-      });
-
-      // Visibility switches: stopPropagation on pointerdown + instant toggle
-      backdrop.querySelectorAll('[data-ts-act="toggle-vis"]').forEach((sw) => {
-        sw.addEventListener('pointerdown', (e) => e.stopPropagation());
-        bindFastTap(sw, (e) => {
-          e.stopPropagation();
-          if (sw.disabled) return;
-          const id = sw.dataset.game;
-          const cfg = loadConfig();
-          const set = new Set(cfg.hiddenIds);
-          if (set.has(id)) {
-            set.delete(id);
-          } else if (getVisibleGames(cfg).length > 1) {
-            set.add(id);
-          }
-          cfg.hiddenIds = Array.from(set);
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // Domain quick toggles
-      backdrop.querySelectorAll('[data-ts-act="toggle-domain"]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          if (btn.disabled) return;
-          const domId = btn.dataset.domain;
-          const cfg = loadConfig();
-          const set = new Set(cfg.hiddenIds);
-          const domGames = getCatalog().filter(g => g.domain === domId);
-          const allOn = domGames.every(g => !set.has(g.id));
-          if (allOn) {
-            // Hide all in this domain if at least 1 game outside remains visible
-            const remainingVisible = getCatalog().filter(g => g.domain !== domId && !set.has(g.id)).length;
-            if (remainingVisible > 0) {
-              domGames.forEach(g => set.add(g.id));
+        bindFastTap(btn, (e) => {
+          if (e && e.target && e.target.closest('[data-hub-toggle]')) return;
+          if (isLocked) {
+            if (enforceEachOnce && playedSet.has(gameId)) {
+              btn.classList.remove('is-wiggle');
+              void btn.offsetWidth;
+              btn.classList.add('is-wiggle');
+              return;
             }
+            goToGame(gameId);
           } else {
-            domGames.forEach(g => set.delete(g.id));
-          }
-          cfg.hiddenIds = Array.from(set);
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // Select game row
-      backdrop.querySelectorAll('[data-ts-act="select-game"]').forEach((row) => {
-        row.addEventListener('click', (e) => {
-          if (e.target.closest('.vis-switch')) return;
-          selectedGameId = row.dataset.game;
-          clearResetConfirm();
-          renderTeacherSheet();
-        });
-        row.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectedGameId = row.dataset.game;
-            clearResetConfirm();
-            renderTeacherSheet();
+            openBlobSetup(gameId);
           }
         });
       });
-
-      // Play mode (Pelaaja | Taulu)
-      backdrop.querySelectorAll('[data-ts-act="set-mode"]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          const cfg = loadConfig();
-          cfg.playMode = btn.dataset.val === 'teacher' ? 'teacher' : 'player';
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // Station mode (Vapaa | Kaikki kerran)
-      backdrop.querySelectorAll('[data-ts-act="set-station"]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          const cfg = loadConfig();
-          cfg.stationMode = btn.dataset.val === 'each-once' ? 'each-once' : 'free';
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // 1-tap Nollaa ✓ (clears session played stamps ONLY)
-      const clearStampsBtn = backdrop.querySelector('[data-ts-act="clear-stamps"]');
-      if (clearStampsBtn) {
-        bindFastTap(clearStampsBtn, () => {
-          if (clearStampsBtn.disabled) return;
-          clearPlayed();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      }
-
-      // Single-select game option pills
-      backdrop.querySelectorAll('[data-ts-act="set-opt"]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          if (btn.disabled) return;
-          const cfg = loadConfig();
-          const gid = btn.dataset.game;
-          const key = btn.dataset.key;
-          const val = btn.dataset.val;
-          if (!cfg.games[gid]) cfg.games[gid] = {};
-          cfg.games[gid][key] = val;
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // Multi-select Kuvat tiles
-      backdrop.querySelectorAll('[data-ts-act="toggle-kuva"]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          if (btn.disabled) return;
-          const cfg = loadConfig();
-          const gid = btn.dataset.game;
-          const key = btn.dataset.key;
-          const val = btn.dataset.val;
-          const cur = Array.isArray(cfg.games[gid][key]) ? cfg.games[gid][key].slice() : [];
-          const idx = cur.indexOf(val);
-          if (idx >= 0) {
-            if (cur.length > 1) cur.splice(idx, 1);
-          } else {
-            cur.push(val);
-          }
-          cfg.games[gid][key] = cur;
-          saveConfig(cfg);
-          clearResetConfirm();
-          renderHubView();
-          renderTeacherSheet();
-        });
-      });
-
-      // 2-step inline confirm Palauta (release-confirmed on: 'up')
-      const resetBtn = backdrop.querySelector('[data-ts-act="reset-config"]');
-      if (resetBtn) {
-        bindFastTap(resetBtn, () => {
-          if (!resetConfirmPending) {
-            resetConfirmPending = true;
-            resetConfirmTimer = setTimeout(() => {
-              resetConfirmPending = false;
-              resetConfirmTimer = 0;
-              if (teacherOpen) renderTeacherSheet();
-            }, 3500);
-            renderTeacherSheet();
-          } else {
-            clearResetConfirm();
-            resetConfig();
-            selectedGameId = loadConfig().lastGameId;
-            renderHubView();
-            renderTeacherSheet();
-          }
-        }, { on: 'up' });
-      }
-
-      // Direct ▶ Aloita launch (works even if hidden from kids' Hub)
-      const launchBtn = backdrop.querySelector('[data-ts-act="launch"]');
-      if (launchBtn) {
-        bindFastTap(launchBtn, () => {
-          goToGame(launchBtn.dataset.game);
-        });
-      }
-
-      // Close × button
-      const closeBtn = backdrop.querySelector('[data-ts-act="close"]');
-      if (closeBtn) {
-        bindFastTap(closeBtn, closeTeacherSheet);
-      }
     }
 
     function bootHubState({ fromBfcache = false } = {}) {
-      if (fromBfcache && teacherOpen) {
-        closeTeacherSheet();
+      if (fromBfcache && openSetupGameId) {
+        closeBlobSetup({ immediate: true });
       }
       const cfg = loadConfig();
+      if (!cfg.kidLocked) {
+        hubMode = cfg.playMode === 'teacher' ? 'taulu' : 'teacher';
+      }
       const visibleGames = getVisibleGames(cfg);
       const visibleIds = visibleGames.map(g => g.id);
       const justPlayedId = consumeJustPlayed();
       const played = loadPlayed();
       const playedSet = new Set(played.playedIds);
 
-      // Station-Complete Auto-Wake (§3): if >= 2 visible games and ALL visible games are stamped ✓
-      const allVisiblePlayed = visibleIds.length >= 2 && visibleIds.every(id => playedSet.has(id));
-      if (allVisiblePlayed) {
-        // Show the final stamp briefly, celebrate with T-Rex hop, then gently clear stamps
-        renderHubView({ animateEntrance: false, justPlayedId, stationCompleteWake: true });
-        setTimeout(() => {
-          clearPlayed();
-          renderHubView({ animateEntrance: false, justPlayedId: null, stationCompleteWake: false });
-        }, 720);
-      } else {
-        const shouldAnimate = !initialEntranceDone && !fromBfcache;
-        initialEntranceDone = true;
-        renderHubView({ animateEntrance: shouldAnimate, justPlayedId, stationCompleteWake: false });
+      // Station complete celebration: once all visible games in Kid Mode are played, celebrate & wake Free Play (keeping quiet ✓ stamps!)
+      const allVisiblePlayed = cfg.kidLocked && visibleIds.length >= 2 && visibleIds.every(id => playedSet.has(id));
+      let stationCompleteHop = false;
+      if (allVisiblePlayed && !played.stationCelebrated) {
+        stationCompleteHop = true;
+        played.stationCelebrated = true;
+        savePlayed(played);
       }
+
+      const shouldAnimate = !initialEntranceDone && !fromBfcache;
+      initialEntranceDone = true;
+      renderHubView({ animateEntrance: shouldAnimate, justPlayedId, stationCompleteHop });
     }
 
-    // Re-read storage cleanly on bfcache return (iPad Safari back/forward)
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {
         bootHubState({ fromBfcache: true });
@@ -1824,9 +1877,9 @@ window.EskariUI = (() => {
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && teacherOpen) {
+      if (e.key === 'Escape' && openSetupGameId) {
         e.preventDefault();
-        closeTeacherSheet();
+        closeBlobSetup();
       }
     });
 
@@ -1838,7 +1891,10 @@ window.EskariUI = (() => {
     MASCOT_TREX_URL,
     ICON_HOME,
     ICON_CLOSE,
-    ICON_GEAR,
+    ICON_TEACHER,
+    ICON_TAULU,
+    ICON_KID,
+    ICON_LOCK,
     ICON_EYE,
     ICON_ARROW_RIGHT,
     ICON_CHECK,
@@ -1851,13 +1907,13 @@ window.EskariUI = (() => {
     RisoShapes,
     injectGrainDefs,
     injectGroundAtmosphere,
+    enhanceGameChrome,
     loadConfig,
     saveConfig,
     resetConfig,
     setLastGameId,
     getGameConfig,
     getVisibleGames,
-    isConfigCustomized,
     loadPlayed,
     markGamePlayed,
     clearPlayed,
