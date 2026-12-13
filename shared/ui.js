@@ -1,8 +1,9 @@
 /* Eskaripelit — Shared UI Engine
- * Provides: RisoShapes SVG engine, Grain & Fjord Mist injectors, Icons,
+ * Provides: RisoShapes SVG engine, Soy-Ink Grain defs, Icons,
  * Zero-PII Config (eskaripelit:v1:config), Session Played Stamps (eskaripelit:v1:played),
- * Fast Tap / Swap Content, Option B Progress Beads, Unified Risograph Game Chrome,
- * Icon-Only Exit Modal, T-Rex End Screen, and Simplified Hub + Morphing Blob Setup.
+ * Fast Tap / Smooth Overlapped Swap Content, Option B Progress Beads,
+ * Unified Risograph Game Chrome, Zero-Popup In-Card Exit & End Screens,
+ * and Persistent Zero-Flicker Hub with In-Place Morphing Organic Blob Setup.
  */
 window.EskariUI = (() => {
   /* ========================================================================
@@ -228,7 +229,7 @@ window.EskariUI = (() => {
       },
       'blob-tray': {
         vb: '0 0 520 260',
-        d: 'M42,18 C148,4 374,6 476,18 C506,22 515,54 516,130 C517,204 504,238 470,246 C366,258 152,256 46,246 C14,242 5,204 4,132 C3,56 14,22 42,18 Z'
+        d: 'M34,14 C144,4 378,5 486,14 C508,17 515,44 516,130 C517,214 506,242 480,248 C372,256 146,255 38,248 C13,244 5,212 4,132 C3,46 12,17 34,14 Z'
       },
       'bead-0': { vb: '0 0 28 28', d: 'M14.5,2.4 C21.2,2.2 25.8,6.8 25.6,13.8 C25.4,20.8 20.6,25.6 13.6,25.5 C6.8,25.4 2.4,20.5 2.5,13.6 C2.6,6.8 7.8,2.6 14.5,2.4 Z' },
       'bead-1': { vb: '0 0 28 28', d: 'M13.6,2.5 C20.6,2.8 25.7,7.6 25.5,14.5 C25.3,21.2 20.2,25.7 13.2,25.4 C6.5,25.1 2.2,20.1 2.6,13.2 C3,6.5 7.4,2.2 13.6,2.5 Z' },
@@ -281,7 +282,6 @@ window.EskariUI = (() => {
       </svg></span>`;
     }
 
-    /* Wrap an existing button element's innerHTML in Risograph SVG layers in-place */
     function decorateBtn(node, shape = 'pebble-0', innerHtml = null) {
       if (!node) return;
       if (node.classList.contains('riso-btn') && innerHtml === null) return;
@@ -291,7 +291,6 @@ window.EskariUI = (() => {
       node.innerHTML = `${pair.under}<span class="riso-face">${pair.top}<span class="riso-content">${content}</span></span>`;
     }
 
-    /* Inject non-destructive Risograph SVG surface backdrop onto stage/compare cards */
     function decorateCardSurface(node, shape = 'sheet-wide') {
       if (!node || node.querySelector(':scope > .riso-stage-svg')) return;
       const s = PATHS[shape] || PATHS['sheet-wide'];
@@ -320,7 +319,7 @@ window.EskariUI = (() => {
   })();
 
   /* ========================================================================
-     SHARED GRAIN DEFS, FJORD MIST GROUND & UNIFIED GAME RISO CHROME
+     SHARED GRAIN DEFS & UNIFIED GAME RISO CHROME (NO CORNER PAPER CUTOUTS)
      ======================================================================== */
   function injectGrainDefs() {
     if (document.getElementById('eskari-riso-defs')) return;
@@ -343,26 +342,9 @@ window.EskariUI = (() => {
     document.body.prepend(svg);
   }
 
-  function injectGroundAtmosphere(target = document.body) {
-    if (!target || target.querySelector(':scope > .ground-layer')) return;
-    const div = document.createElement('div');
-    div.className = 'ground-layer';
-    div.setAttribute('aria-hidden', 'true');
-    div.innerHTML = `
-      <svg class="ground-corner-bl" viewBox="0 0 240 110" preserveAspectRatio="none">
-        <path class="ground-slip-left" d="M-10,115 L-10,56 C44,44 106,52 162,74 C194,86 218,98 232,115 Z" />
-        <path class="ground-slip-grain" d="M-10,115 L-10,56 C44,44 106,52 162,74 C194,86 218,98 232,115 Z" />
-      </svg>
-      <svg class="ground-corner-br" viewBox="0 0 380 210" preserveAspectRatio="none">
-        <path class="ground-slip-back" d="M98,215 C146,164 218,110 296,74 C332,58 360,46 390,38 L390,215 Z" />
-        <path class="ground-slip-grain" d="M98,215 C146,164 218,110 296,74 C332,58 360,46 390,38 L390,215 Z" />
-        <path class="ground-slip-front" d="M138,215 C186,174 252,130 326,96 C352,84 374,76 390,70 L390,215 Z" />
-        <path class="ground-slip-grain" d="M138,215 C186,174 252,130 326,96 C352,84 374,76 390,70 L390,215 Z" />
-      </svg>`;
-    target.prepend(div);
-  }
+  /* Kept as no-op export: bottom corner paper cutouts removed everywhere */
+  function injectGroundAtmosphere() {}
 
-  /* Upgrade in-game stage cards & static dock buttons to match Hub Risograph craft */
   function enhanceGameChrome() {
     if (document.body.dataset.surface !== 'game') return;
 
@@ -374,7 +356,6 @@ window.EskariUI = (() => {
       RisoShapes.decorateCardSurface(card, idx % 2 === 0 ? 'sheet-panel' : 'sheet-wide');
     });
 
-    // Decorate gameplay dock action buttons with authentic hand-cut Riso SVG shells
     document.querySelectorAll('.answer-dock button').forEach((btn, idx) => {
       if (btn.classList.contains('riso-btn')) return;
       if (btn.classList.contains('num-btn')) return;
@@ -395,7 +376,6 @@ window.EskariUI = (() => {
 
   function initAtmosphere() {
     injectGrainDefs();
-    injectGroundAtmosphere(document.body);
     enhanceGameChrome();
   }
   if (document.readyState === 'loading') {
@@ -565,7 +545,6 @@ window.EskariUI = (() => {
         }
       }
     }
-    // Locked Kid Mode ALWAYS launches in Pelaaja mode (never accidentally Taulu!)
     base.playMode = cfg.kidLocked ? 'player' : cfg.playMode;
     base.kidLocked = cfg.kidLocked;
     return base;
@@ -704,7 +683,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     FADE-THROUGH CONTENT SWAP (Turn Changes — Warm Picture-Book Pace)
+     OVERLAPPED FADE-THROUGH CONTENT SWAP (Smooth Turn Changes, Zero Blink)
      ======================================================================== */
   const swapStates = new WeakMap();
 
@@ -739,12 +718,6 @@ window.EskariUI = (() => {
       if (!n.closest('svg')) n.removeAttribute('id');
     });
     ghost.classList.add('swap-ghost');
-    const stageCard = node.closest('.stage-card');
-    if (stageCard) {
-      if (stageCard.classList.contains('state-correct')) ghost.classList.add('from-correct');
-      if (stageCard.classList.contains('state-retry')) ghost.classList.add('from-retry');
-      if (stageCard.classList.contains('state-teacher-focus')) ghost.classList.add('from-teacher-focus');
-    }
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
     Object.assign(ghost.style, {
@@ -776,17 +749,19 @@ window.EskariUI = (() => {
     const t = motionTokens();
     const entries = nodes.map((node) => {
       clearSwapNode(node);
-      if (!animate) return { node, state: null };
+      if (!animate || t.motion === 0) return { node, state: null };
       const ghost = makeGhost(node);
       if (!ghost) return { node, state: null };
       const parsedFrom = parseFloat(ghost.dataset.fromOpacity);
       const fromOpacity = Number.isFinite(parsedFrom) ? parsedFrom : 1;
       const ghostAnim = typeof ghost.animate === 'function'
-        ? ghost.animate([{ opacity: fromOpacity }, { opacity: 0 }], {
-            duration: t.fast,
-            easing: t.easeIn,
-            fill: 'forwards'
-          })
+        ? ghost.animate(
+            [
+              { opacity: fromOpacity, translate: '0 0' },
+              { opacity: 0, translate: `0 -${Math.round(t.riseMd * 0.4)}px` }
+            ],
+            { duration: t.fast, easing: t.easeIn, fill: 'forwards' }
+          )
         : null;
       node.style.opacity = '0';
       node.style.pointerEvents = 'none';
@@ -811,7 +786,8 @@ window.EskariUI = (() => {
         const tk = motionTokens();
         for (const { node, state } of entries) {
           if (!state || swapStates.get(node) !== state) continue;
-          const delay = Math.max(0, tk.fast - (performance.now() - started));
+          // Gentle overlap (~55% through outgoing fade) eliminates blank flash
+          const overlapDelay = Math.max(0, Math.round(tk.fast * 0.55) - (performance.now() - started));
           const isHiddenNow = node.classList.contains('hidden') || node.getClientRects().length === 0;
           node.style.removeProperty('opacity');
           if (!isHiddenNow && typeof node.animate === 'function') {
@@ -820,7 +796,7 @@ window.EskariUI = (() => {
                 { opacity: 0, translate: `0 ${tk.riseMd}px` },
                 { opacity: 1, translate: '0 0' }
               ],
-              { duration: tk.quick, delay, easing: tk.easeOut, fill: 'backwards' }
+              { duration: tk.quick, delay: overlapDelay, easing: tk.easeOut, fill: 'backwards' }
             );
             state.reveal.finished.then(() => {
               if (swapStates.get(node) === state) swapStates.delete(node);
@@ -829,14 +805,10 @@ window.EskariUI = (() => {
           state.timer = setTimeout(() => {
             state.blocking = false;
             node.style.removeProperty('pointer-events');
-            if (state.ghost) {
-              state.ghost.remove();
-              state.ghost = null;
-            }
             if (!state.reveal && swapStates.get(node) === state) {
               swapStates.delete(node);
             }
-          }, delay);
+          }, overlapDelay + 40);
         }
       },
       cancel() {
@@ -993,7 +965,29 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     TOPBAR MUTED UTILITY PEBBLES & 100% NON-READER ICON-ONLY EXIT MODAL
+     HOST STAGE CARD RESOLVER (Supports Single .stage-card & Vertailu 2-Card Stage)
+     ======================================================================== */
+  function resolveInCardHost() {
+    const stageCard = document.querySelector('.stage-card:not(.compare-overlay-card)');
+    if (stageCard) {
+      RisoShapes.decorateCardSurface(stageCard, 'sheet-wide');
+      return { host: stageCard, isCompare: false };
+    }
+    const stageZone = document.querySelector('.stage-zone');
+    if (!stageZone) return { host: null, isCompare: false };
+
+    let overlayCard = stageZone.querySelector(':scope > .compare-overlay-card');
+    if (!overlayCard) {
+      overlayCard = document.createElement('div');
+      overlayCard.className = 'stage-card compare-overlay-card';
+      RisoShapes.decorateCardSurface(overlayCard, 'sheet-wide');
+      stageZone.appendChild(overlayCard);
+    }
+    return { host: overlayCard, isCompare: true };
+  }
+
+  /* ========================================================================
+     TOPBAR MUTED UTILITY PEBBLES & ZERO-POPUP IN-CARD EXIT CONTROLS
      ======================================================================== */
   function decorateTopbarTool(btn, iconHtml, shape = 'pebble-1') {
     if (!btn) return;
@@ -1002,165 +996,128 @@ window.EskariUI = (() => {
   }
 
   function wireExitModal({ triggerBtn, modal, onConfirm }) {
-    if (!triggerBtn || !modal) return null;
+    if (!triggerBtn) return null;
     decorateTopbarTool(triggerBtn, ICON_HOME, 'pebble-3');
     triggerBtn.setAttribute('aria-label', 'Päävalikko');
+    if (modal) modal.classList.add('hidden');
 
-    modal.innerHTML = RisoShapes.sheet({
-      shape: 'sheet-panel',
-      cls: 'exit-modal-sheet',
-      attrs: 'tabindex="-1"',
-      inner: `
-        <div class="exit-modal-actions">
-          ${RisoShapes.btn({
-            shape: 'pebble-0',
-            cls: 'exit-icon-btn is-continue',
-            attrs: 'data-exit-act="cancel" aria-label="Jatka"',
-            inner: ICON_PLAY
-          })}
-          ${RisoShapes.btn({
-            shape: 'pebble-2',
-            cls: 'exit-icon-btn is-home',
-            attrs: 'data-exit-act="confirm" aria-label="Päävalikko"',
-            inner: ICON_HOME
-          })}
-        </div>`
-    });
+    const { host, isCompare } = resolveInCardHost();
+    const gameScreen = document.querySelector('.game-screen');
+    if (!host) return null;
 
-    const modalCard = modal.querySelector('.exit-modal-sheet');
-    const cancelBtn = modal.querySelector('[data-exit-act="cancel"]');
-    const confirmBtn = modal.querySelector('[data-exit-act="confirm"]');
+    const exitLayer = document.createElement('div');
+    exitLayer.className = 'in-card-overlay in-card-exit';
+    exitLayer.setAttribute('role', 'region');
+    exitLayer.setAttribute('aria-label', 'Päävalikko');
+    exitLayer.setAttribute('aria-hidden', 'true');
+    exitLayer.innerHTML = `
+      <div class="in-card-exit-actions">
+        ${RisoShapes.btn({
+          shape: 'pebble-0',
+          cls: 'exit-icon-btn is-continue',
+          attrs: 'data-exit-act="cancel" aria-label="Jatka"',
+          inner: ICON_PLAY
+        })}
+        ${RisoShapes.btn({
+          shape: 'pebble-2',
+          cls: 'exit-icon-btn is-home',
+          attrs: 'data-exit-act="confirm" aria-label="Päävalikko"',
+          inner: ICON_HOME
+        })}
+      </div>`;
+    host.appendChild(exitLayer);
 
-    let closeTimer = 0;
-    let detachCloseEnd = null;
-    let restoreFocusEl = null;
+    const cancelBtn = exitLayer.querySelector('[data-exit-act="cancel"]');
+    const confirmBtn = exitLayer.querySelector('[data-exit-act="confirm"]');
+    let isOpen = false;
 
-    const cleanupClose = () => {
-      clearTimeout(closeTimer);
-      closeTimer = 0;
-      if (detachCloseEnd) {
-        detachCloseEnd();
-        detachCloseEnd = null;
-      }
-    };
-
-    const focusables = [cancelBtn, confirmBtn].filter(Boolean);
-    const onModalKeydown = (e) => {
-      if (e.key !== 'Tab' || focusables.length === 0) return;
-      if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !modal.contains(active)) {
-          e.preventDefault();
-          last.focus({ preventScroll: true });
-        }
-      } else if (active === last || !modal.contains(active)) {
-        e.preventDefault();
-        first.focus({ preventScroll: true });
-      }
-    };
-
-    const finishHide = () => {
-      cleanupClose();
-      window.removeEventListener('keydown', onModalKeydown);
-      modal.classList.remove('is-closing');
-      modal.classList.add('hidden');
-      if (restoreFocusEl && typeof restoreFocusEl.focus === 'function' && restoreFocusEl.isConnected) {
-        restoreFocusEl.focus({ preventScroll: true });
-      }
-      restoreFocusEl = null;
-    };
-
-    const open = () => {
-      if (!modal.classList.contains('hidden') && !modal.classList.contains('is-closing')) return;
-      cleanupClose();
-      const active = document.activeElement;
-      restoreFocusEl = active && active !== document.body ? active : null;
-      modal.classList.remove('is-closing', 'hidden');
-      window.addEventListener('keydown', onModalKeydown);
-      if (restoreFocusEl && cancelBtn && typeof cancelBtn.focus === 'function') {
-        cancelBtn.focus({ preventScroll: true });
-      } else if (restoreFocusEl && modalCard) {
-        modalCard.focus({ preventScroll: true });
-      }
-    };
-
-    const close = (opts = {}) => {
-      if (modal.classList.contains('hidden')) return;
-      if (opts.immediate) {
-        restoreFocusEl = null;
-        finishHide();
-        return;
-      }
-      if (modal.classList.contains('is-closing')) return;
-      modal.classList.add('is-closing');
-
-      const onEnd = (e) => {
-        if (e.target !== modal) return;
-        finishHide();
-      };
-      modal.addEventListener('animationend', onEnd);
-      detachCloseEnd = () => modal.removeEventListener('animationend', onEnd);
-      closeTimer = setTimeout(finishHide, motionMs('--dur-quick') + 80);
-    };
-
-    bindFastTap(triggerBtn, open);
-    bindFastTap(cancelBtn, () => close(), { on: 'up' });
-    bindFastTap(confirmBtn, () => {
-      if (modal.classList.contains('is-closing')) return;
-      close({ immediate: true });
+    const goHome = () => {
       if (typeof onConfirm === 'function') {
         onConfirm();
       } else {
         window.location.assign(`${ROOT_BASE}index.html`);
       }
-    }, { on: 'up' });
+    };
 
-    modal.addEventListener('pointerdown', (e) => {
-      if (e.target !== modal || !e.isPrimary || e.button > 0) return;
-      e.preventDefault();
+    const open = () => {
+      // If round already ended (in-card End is showing ⌂), tapping topbar ⌂ goes straight home
+      if (gameScreen && gameScreen.classList.contains('is-round-ended')) {
+        goHome();
+        return;
+      }
+      if (isOpen) {
+        close();
+        return;
+      }
+      isOpen = true;
+      host.classList.add('is-exit-open');
+      if (isCompare) host.classList.add('is-visible');
+      if (gameScreen) gameScreen.classList.add('is-exit-active');
+      if (modal) modal.classList.remove('hidden');
+      exitLayer.setAttribute('aria-hidden', 'false');
+    };
+
+    const close = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      host.classList.remove('is-exit-open');
+      if (isCompare && !host.classList.contains('is-end-open')) {
+        host.classList.remove('is-visible');
+      }
+      if (gameScreen) gameScreen.classList.remove('is-exit-active');
+      if (modal) modal.classList.add('hidden');
+      exitLayer.setAttribute('aria-hidden', 'true');
+    };
+
+    bindFastTap(triggerBtn, open);
+    bindFastTap(cancelBtn, () => close(), { on: 'up' });
+    bindFastTap(confirmBtn, () => {
       close();
-    });
+      goHome();
+    }, { on: 'up' });
 
     return { open, close };
   }
 
   /* ========================================================================
-     UNIFIED T-REX ICON-ONLY END SCREEN (Auto Kaikki Kerran -> Free Play)
+     ZERO-POPUP IN-CARD T-REX END SCREEN (Auto Kaikki Kerran -> Free Play)
      ======================================================================== */
   function createEndScreen({ container, gameId, onReplay, compactMascot = false, hasGallery = false }) {
-    if (!container) return { show: () => {}, hide: () => {} };
+    if (container) container.classList.add('hidden');
 
-    const cardCls = hasGallery ? 'end-card end-gallery-card' : 'end-card';
+    const { host, isCompare } = resolveInCardHost();
+    const gameScreen = document.querySelector('.game-screen');
+    if (!host) return { show: () => {}, hide: () => {}, canReplay: () => false, galleryGrid: null };
+
     const mascotCls = compactMascot ? 'end-mascot end-mascot--compact' : 'end-mascot';
     const gallerySlot = hasGallery ? '<div id="gallery-grid" class="gallery-grid" role="list"></div>' : '';
 
-    container.innerHTML = RisoShapes.sheet({
-      shape: 'sheet-panel',
-      cls: cardCls,
-      inner: `
-        <img class="${mascotCls}" src="${MASCOT_TREX_URL}" alt="" decoding="async" draggable="false" />
-        ${gallerySlot}
-        <div class="end-actions">
-          ${RisoShapes.btn({
-            shape: 'pebble-0',
-            cls: 'end-icon-btn is-replay',
-            attrs: 'data-end-act="replay" aria-label="Uudestaan"',
-            inner: ICON_REPLAY
-          })}
-          ${RisoShapes.btn({
-            shape: 'pebble-2',
-            cls: 'end-icon-btn is-home',
-            attrs: 'data-end-act="home" aria-label="Päävalikko"',
-            inner: ICON_HOME
-          })}
-        </div>`
-    });
+    const endLayer = document.createElement('div');
+    endLayer.className = `in-card-overlay in-card-end${hasGallery ? ' has-gallery' : ''}`;
+    endLayer.setAttribute('role', 'region');
+    endLayer.setAttribute('aria-label', 'Kierros valmis');
+    endLayer.setAttribute('aria-hidden', 'true');
+    endLayer.innerHTML = `
+      <img class="${mascotCls}" src="${MASCOT_TREX_URL}" alt="" decoding="async" draggable="false" />
+      ${gallerySlot}
+      <div class="end-actions">
+        ${RisoShapes.btn({
+          shape: 'pebble-0',
+          cls: 'end-icon-btn is-replay',
+          attrs: 'data-end-act="replay" aria-label="Uudestaan"',
+          inner: ICON_REPLAY
+        })}
+        ${RisoShapes.btn({
+          shape: 'pebble-2',
+          cls: 'end-icon-btn is-home',
+          attrs: 'data-end-act="home" aria-label="Päävalikko"',
+          inner: ICON_HOME
+        })}
+      </div>`;
+    host.appendChild(endLayer);
 
-    const btnReplay = container.querySelector('[data-end-act="replay"]');
-    const btnHome = container.querySelector('[data-end-act="home"]');
+    const btnReplay = endLayer.querySelector('[data-end-act="replay"]');
+    const btnHome = endLayer.querySelector('[data-end-act="home"]');
 
     bindFastTap(btnReplay, () => {
       if (typeof onReplay === 'function') onReplay();
@@ -1177,7 +1134,6 @@ window.EskariUI = (() => {
       const playedSet = new Set(played.playedIds);
 
       const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
-      // Locked Kid Mode with 2+ games defaults to Kaikki kerran until all are done, then unlocks Free Play
       const isEachOncePhase = cfg.kidLocked && visibleGames.length >= 2 && !allVisiblePlayed;
       const justFinishedStation = cfg.kidLocked && allVisiblePlayed && !played.stationCelebrated;
 
@@ -1186,7 +1142,6 @@ window.EskariUI = (() => {
         btnHome.classList.add('is-primary');
         btnHome.classList.remove('is-neutral');
       } else if (justFinishedStation) {
-        // Station complete! Highlight ⌂ so child returns to see T-Rex celebrate & wake up Free Play
         btnReplay.classList.remove('hidden');
         btnHome.classList.add('is-primary');
         btnHome.classList.remove('is-neutral');
@@ -1200,87 +1155,203 @@ window.EskariUI = (() => {
         btnHome.classList.remove('is-primary');
       }
 
-      container.classList.remove('hidden');
+      host.classList.remove('is-exit-open');
+      host.classList.add('is-end-open');
+      if (isCompare) host.classList.add('is-visible');
+      if (gameScreen) {
+        gameScreen.classList.remove('is-exit-active');
+        gameScreen.classList.add('is-round-ended');
+        if (hasGallery) gameScreen.classList.add('is-end-gallery');
+      }
+      if (container) container.classList.remove('hidden');
+      endLayer.setAttribute('aria-hidden', 'false');
     }
 
     function hide() {
-      container.classList.add('hidden');
+      host.classList.remove('is-end-open');
+      if (isCompare && !host.classList.contains('is-exit-open')) {
+        host.classList.remove('is-visible');
+      }
+      if (gameScreen) {
+        gameScreen.classList.remove('is-round-ended', 'is-end-gallery');
+      }
+      if (container) container.classList.add('hidden');
+      endLayer.setAttribute('aria-hidden', 'true');
     }
 
     function canReplay() {
       return !btnReplay.classList.contains('hidden');
     }
 
-    return { show, hide, canReplay, galleryGrid: container.querySelector('#gallery-grid') };
+    return { show, hide, canReplay, galleryGrid: endLayer.querySelector('#gallery-grid') };
   }
 
   /* ========================================================================
-     CONSOLIDATED ESKARIPELIT HUB (Teacher Default + Morphing Blob Setup + Kid Mode)
+     PERSISTENT ZERO-POPUP ESKARIPELIT HUB (IN-PLACE BLOB MORPH)
      ======================================================================== */
-  function renderWordmarkSvg() {
-    return `<svg class="hub-wordmark-svg" viewBox="0 0 388 156" role="img" aria-label="ESKARIPELIT">
-      <text x="6" y="68" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARI-</text>
-      <text x="6" y="68" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARI-</text>
-      <text x="6" y="140" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">PELIT</text>
-      <text x="6" y="140" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">PELIT</text>
+  function renderWordmarkLandscapeSvg() {
+    return `<svg class="hub-wordmark-svg hub-wordmark-land" viewBox="0 0 566 82" role="img" aria-label="ESKARIPELIT">
+      <text x="4" y="69" textLength="552" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARIPELIT</text>
+      <text x="4" y="69" textLength="552" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARIPELIT</text>
+    </svg>`;
+  }
+
+  function renderWordmarkPortraitSvg() {
+    return `<svg class="hub-wordmark-svg hub-wordmark-port" viewBox="0 0 366 164" role="img" aria-label="ESKARIPELIT">
+      <text class="wm-line-1" x="6" y="64" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARI-</text>
+      <text class="wm-line-1" x="6" y="64" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARI-</text>
+      <text class="wm-line-2" x="6" y="150" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">PELIT</text>
+      <text class="wm-line-2" x="6" y="150" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">PELIT</text>
     </svg>`;
   }
 
   function initHub() {
     const screenRoot = document.getElementById('hub-root');
     const overlayRoot = document.getElementById('asetukset-root');
-    if (!screenRoot || !overlayRoot) return;
+    if (!screenRoot) return;
+    if (overlayRoot) overlayRoot.innerHTML = '';
 
-    // Hub mode when unlocked: 'teacher' (Opettaja default), 'taulu' (Taulu), 'kid-prep' (Lapsi prep)
     let hubMode = loadConfig().playMode === 'teacher' ? 'taulu' : 'teacher';
     let openSetupGameId = null;
-    let isMorphing = false;
+    let heightAnim = null;
     let initialEntranceDone = false;
 
     const HOLD_DURATION_MS = 480;
+    const catalog = getCatalog();
+    const blobPath = RisoShapes.PATHS['blob-tray'];
 
     function goToGame(gameId) {
       setLastGameId(gameId);
       window.location.assign(`./games/${gameId}/index.html`);
     }
 
-    /* Mount ONE persistent zero-flicker setup overlay shell */
-    overlayRoot.innerHTML = `
-      <div id="blob-setup-overlay" class="setup-overlay hidden" role="dialog" aria-modal="true" aria-label="Pelin asetukset">
-        <div class="setup-backdrop" data-setup-backdrop="1"></div>
-        ${RisoShapes.sheet({
-          shape: 'sheet-panel',
-          cls: 'setup-sheet',
-          attrs: 'id="blob-setup-sheet" tabindex="-1"',
-          inner: `
-            <div class="setup-head">
-              <div class="setup-title-wrap">
-                <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
-                <h2 id="setup-title" class="setup-title"></h2>
-                <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
-              </div>
-              ${RisoShapes.btn({
-                shape: 'pebble-3',
-                cls: 'setup-close-btn',
-                attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                inner: ICON_CLOSE
-              })}
-            </div>
-            <div id="setup-groups" class="setup-groups"></div>
-            <div class="setup-footer">
-              ${RisoShapes.btn({
-                shape: 'lozenge-full',
-                cls: 'setup-launch-btn',
-                attrs: 'id="btn-setup-primary"',
-                inner: `${ICON_PLAY}<span>Aloita</span>`
-              })}
-            </div>`
-        })}
-      </div>`;
+    /* Mount persistent Hub DOM ONCE — never nuked on mode/toggle/setup changes! */
+    const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
 
-    const setupOverlay = document.getElementById('blob-setup-overlay');
-    const setupBackdrop = setupOverlay.querySelector('.setup-backdrop');
-    const setupSheet = document.getElementById('blob-setup-sheet');
+    const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
+      shape: `pebble-${idx % 5}`,
+      cls: `hub-stamp tint-${g.tint}`,
+      attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
+      inner: `
+        <div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
+        <span class="played-stamp hidden" data-stamp-for="${g.id}" aria-hidden="true">${ICON_CHECK}</span>
+        <span class="kid-toggle-badge" data-hub-toggle="${g.id}" role="checkbox" aria-checked="true" aria-label="${g.title}: mukana">${ICON_CHECK}</span>`
+    })).join('');
+
+    screenRoot.innerHTML = `
+      <main id="hub-screen" class="screen hub-screen">
+        <div class="hub-top-corner">
+          <div id="hub-mode-bar" class="hub-mode-bar" role="group" aria-label="Tila">
+            ${RisoShapes.btn({
+              shape: 'pebble-0',
+              cls: 'hub-mode-ico',
+              attrs: 'data-mode-btn="teacher" aria-pressed="true" aria-label="Opettaja" title="Opettaja"',
+              inner: ICON_TEACHER
+            })}
+            ${RisoShapes.btn({
+              shape: 'pebble-1',
+              cls: 'hub-mode-ico',
+              attrs: 'data-mode-btn="taulu" aria-pressed="false" aria-label="Taulu" title="Taulu"',
+              inner: ICON_TAULU
+            })}
+            ${RisoShapes.btn({
+              shape: 'pebble-3',
+              cls: 'hub-mode-ico',
+              attrs: 'data-mode-btn="kid-prep" aria-pressed="false" aria-label="Lapsitila" title="Lapsitila"',
+              inner: ICON_KID
+            })}
+          </div>
+          ${RisoShapes.btn({
+            shape: 'pebble-2',
+            cls: 'hub-lock-btn',
+            attrs: 'id="btn-hub-lock" aria-label="Avaa opettajatila (pidä pohjassa)" title="Pidä pohjassa avataksesi"',
+            inner: `${ICON_LOCK}${holdRingHtml}`
+          })}
+        </div>
+
+        <div id="hub-inner" class="hub-inner">
+          <header class="hub-masthead">
+            <div id="hub-mascot-stage" class="masthead-mascot-stage">
+              <svg class="masthead-puddle" viewBox="0 0 240 200" aria-hidden="true">
+                <path d="M26,124 C18,86 48,46 102,38 C158,30 214,62 220,112 C226,158 184,186 120,186 C62,186 33,158 26,124 Z" fill="var(--mist-puddle-back)" transform="translate(7 7)" />
+                <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="var(--mist-puddle-front)" style="mix-blend-mode:multiply" />
+                <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="url(#riso-grain-pat)" opacity="0.72" />
+              </svg>
+              <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="async" draggable="false" />
+            </div>
+            <div class="hub-wordmark-wrap">
+              ${renderWordmarkLandscapeSvg()}
+              ${renderWordmarkPortraitSvg()}
+            </div>
+          </header>
+
+          <section id="hub-tray" class="hub-tray" aria-label="Pelivalikko">
+            <svg class="hub-blob-svg hub-blob-svg--under" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
+              <path d="${blobPath.d}" />
+            </svg>
+            <svg class="hub-blob-svg hub-blob-svg--top" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
+              <path class="hub-blob-fill" d="${blobPath.d}" />
+              <path class="hub-blob-grain" d="${blobPath.d}" />
+              <path class="hub-blob-stroke" d="${blobPath.d}" />
+            </svg>
+
+            <div id="hub-tray-pebbles" class="hub-tray-pebbles">
+              <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
+                ${pebblesHtml}
+              </nav>
+              <div id="hub-tray-footer" class="hub-tray-footer" aria-hidden="true">
+                ${RisoShapes.btn({
+                  shape: 'lozenge-pill-0',
+                  cls: 'hub-nollaa-btn hidden',
+                  attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
+                  inner: 'Nollaa ✓'
+                })}
+                ${RisoShapes.btn({
+                  shape: 'lozenge-wide',
+                  cls: 'hub-valmis-btn',
+                  attrs: 'id="btn-hub-valmis"',
+                  inner: `${ICON_CHECK}<span>Valmis</span>`
+                })}
+              </div>
+            </div>
+
+            <div id="hub-tray-setup" class="hub-tray-setup" role="region" aria-label="Pelin asetukset" aria-hidden="true">
+              <div class="setup-head">
+                <div class="setup-title-wrap">
+                  <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
+                  <h2 id="setup-title" class="setup-title"></h2>
+                  <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
+                </div>
+                ${RisoShapes.btn({
+                  shape: 'pebble-3',
+                  cls: 'setup-close-btn',
+                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
+                  inner: ICON_CLOSE
+                })}
+              </div>
+              <div id="setup-groups" class="setup-groups"></div>
+              <div class="setup-footer">
+                ${RisoShapes.btn({
+                  shape: 'lozenge-full',
+                  cls: 'setup-launch-btn',
+                  attrs: 'id="btn-setup-primary"',
+                  inner: `${ICON_PLAY}<span>Aloita</span>`
+                })}
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>`;
+
+    const hubScreen = document.getElementById('hub-screen');
+    const hubMascotStage = document.getElementById('hub-mascot-stage');
+    const hubTray = document.getElementById('hub-tray');
+    const hubGrid = document.getElementById('hub-grid');
+    const hubTrayFooter = document.getElementById('hub-tray-footer');
+    const hubTraySetup = document.getElementById('hub-tray-setup');
+    const btnValmis = document.getElementById('btn-hub-valmis');
+    const btnNollaa = document.getElementById('btn-hub-nollaa');
+    const btnLock = document.getElementById('btn-hub-lock');
     const setupThumb = document.getElementById('setup-thumb');
     const setupTitle = document.getElementById('setup-title');
     const setupModeTag = document.getElementById('setup-mode-tag');
@@ -1288,10 +1359,30 @@ window.EskariUI = (() => {
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
-    /* Build option rows for a single game cleanly (zero modal rebuild) */
+    /* Smoothly animate .hub-tray height whenever content changes (in-place blob morph!) */
+    function animateTrayHeight(mutate) {
+      const tk = motionTokens();
+      if (heightAnim) {
+        heightAnim.cancel();
+        heightAnim = null;
+      }
+      const fromH = hubTray.getBoundingClientRect().height;
+      mutate();
+      if (tk.motion === 0 || typeof hubTray.animate !== 'function' || fromH <= 0) return;
+
+      const toH = hubTray.getBoundingClientRect().height;
+      if (Math.abs(toH - fromH) < 2) return;
+
+      heightAnim = hubTray.animate(
+        [{ height: `${fromH}px` }, { height: `${toH}px` }],
+        { duration: tk.settle, easing: tk.easeOut }
+      );
+      heightAnim.finished.then(() => { heightAnim = null; }, () => { heightAnim = null; });
+    }
+
     function renderSetupGroups(gameId) {
       const cfg = loadConfig();
-      const game = getCatalog().find(g => g.id === gameId);
+      const game = catalog.find(g => g.id === gameId);
       if (!game) return;
       const selCfg = cfg.games[game.id] || {};
 
@@ -1336,7 +1427,6 @@ window.EskariUI = (() => {
       wireSetupGroupButtons();
     }
 
-    /* Patch option states in-place on click — zero flicker, zero outer sheet rebuild */
     function wireSetupGroupButtons() {
       setupGroups.querySelectorAll('[data-opt-act="set-opt"]').forEach((btn) => {
         bindFastTap(btn, () => {
@@ -1348,7 +1438,7 @@ window.EskariUI = (() => {
           if (!cfg.games[gid]) cfg.games[gid] = {};
           cfg.games[gid][key] = val;
           saveConfig(cfg);
-          renderSetupGroups(gid);
+          animateTrayHeight(() => renderSetupGroups(gid));
         });
       });
 
@@ -1374,8 +1464,7 @@ window.EskariUI = (() => {
     }
 
     function openBlobSetup(gameId) {
-      if (isMorphing) return;
-      const game = getCatalog().find(g => g.id === gameId);
+      const game = catalog.find(g => g.id === gameId);
       if (!game) return;
       openSetupGameId = gameId;
       setLastGameId(gameId);
@@ -1383,375 +1472,225 @@ window.EskariUI = (() => {
       const isTaulu = hubMode === 'taulu';
       const isKidPrep = hubMode === 'kid-prep';
 
-      setupThumb.style.background = game.bgVar;
-      setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
-      setupTitle.textContent = game.title;
-      setupModeTag.classList.toggle('hidden', !isTaulu);
+      animateTrayHeight(() => {
+        setupThumb.style.background = game.bgVar;
+        setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
+        setupTitle.textContent = game.title;
+        setupModeTag.classList.toggle('hidden', !isTaulu);
 
-      btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
-      btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
-      RisoShapes.setBtnContent(
-        btnSetupPrimary,
-        isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
-      );
-
-      renderSetupGroups(gameId);
-
-      const tray = screenRoot.querySelector('.hub-tray');
-      const fromRect = tray ? tray.getBoundingClientRect() : null;
-
-      setupOverlay.classList.remove('hidden');
-      if (tray) tray.classList.add('is-morphed-open');
-
-      const tk = motionTokens();
-      if (fromRect && tk.motion > 0 && typeof setupSheet.animate === 'function') {
-        isMorphing = true;
-        const toRect = setupSheet.getBoundingClientRect();
-        const fromCx = fromRect.left + fromRect.width / 2;
-        const fromCy = fromRect.top + fromRect.height / 2;
-        const toCx = toRect.left + toRect.width / 2;
-        const toCy = toRect.top + toRect.height / 2;
-        const dx = fromCx - toCx;
-        const dy = fromCy - toCy;
-        const sx = Math.max(0.45, Math.min(1.15, fromRect.width / Math.max(1, toRect.width)));
-        const sy = Math.max(0.32, Math.min(1.05, fromRect.height / Math.max(1, toRect.height)));
-
-        setupBackdrop.animate(
-          [{ opacity: 0 }, { opacity: 1 }],
-          { duration: tk.quick, easing: tk.easeOut, fill: 'both' }
+        btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
+        btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
+        RisoShapes.setBtnContent(
+          btnSetupPrimary,
+          isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
         );
 
-        const anim = setupSheet.animate(
-          [
-            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0.45 },
-            { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
-          ],
-          { duration: tk.settle, easing: tk.easeOut, fill: 'both' }
-        );
-        anim.finished.then(() => { isMorphing = false; }, () => { isMorphing = false; });
-      }
+        renderSetupGroups(gameId);
+        hubTray.classList.add('is-setup-open');
+        hubTraySetup.setAttribute('aria-hidden', 'false');
+      });
     }
 
     function closeBlobSetup({ immediate = false } = {}) {
-      if (!openSetupGameId && setupOverlay.classList.contains('hidden')) return;
-      const tray = screenRoot.querySelector('.hub-tray');
+      if (!openSetupGameId && !hubTray.classList.contains('is-setup-open')) return;
       openSetupGameId = null;
-
-      const tk = motionTokens();
-      if (immediate || !tray || tk.motion === 0 || typeof setupSheet.animate !== 'function') {
-        if (tray) tray.classList.remove('is-morphed-open');
-        setupOverlay.classList.add('hidden');
-        isMorphing = false;
-        return;
-      }
-
-      isMorphing = true;
-      const fromRect = setupSheet.getBoundingClientRect();
-      const toRect = tray.getBoundingClientRect();
-      const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
-      const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
-      const sx = Math.max(0.45, Math.min(1.15, toRect.width / Math.max(1, fromRect.width)));
-      const sy = Math.max(0.32, Math.min(1.05, toRect.height / Math.max(1, fromRect.height)));
-
-      tray.classList.remove('is-morphed-open');
-
-      setupBackdrop.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
-      );
-
-      const anim = setupSheet.animate(
-        [
-          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity: 0 }
-        ],
-        { duration: tk.quick, easing: tk.easeIn, fill: 'forwards' }
-      );
-      anim.finished.then(() => {
-        setupOverlay.classList.add('hidden');
-        anim.cancel();
-        isMorphing = false;
-      }, () => {
-        setupOverlay.classList.add('hidden');
-        isMorphing = false;
-      });
+      const applyClose = () => {
+        hubTray.classList.remove('is-setup-open');
+        hubTraySetup.setAttribute('aria-hidden', 'true');
+      };
+      if (immediate) applyClose();
+      else animateTrayHeight(applyClose);
     }
 
-    bindFastTap(btnSetupClose, () => closeBlobSetup());
-    bindFastTap(btnSetupPrimary, () => {
-      if (!openSetupGameId) return;
-      if (hubMode === 'kid-prep') {
-        closeBlobSetup();
-      } else {
-        goToGame(openSetupGameId);
-      }
-    });
-    setupBackdrop.addEventListener('pointerdown', (e) => {
-      if (e.isPrimary && e.button === 0) {
-        e.preventDefault();
-        closeBlobSetup();
-      }
-    });
+    /* Update existing Hub DOM in place — ZERO full-page rebuild, ZERO flicker! */
+    function syncHubState({ animateEntrance = false, justPlayedId = null, stationCompleteHop = false, animateHeight = false } = {}) {
+      const applySync = () => {
+        const cfg = loadConfig();
+        const played = loadPlayed();
+        const hiddenSet = new Set(cfg.hiddenIds);
+        const visibleGames = getVisibleGames(cfg);
+        const playedSet = new Set(played.playedIds);
 
-    function renderHubView({ animateEntrance = false, justPlayedId = null, stationCompleteHop = false } = {}) {
-      const cfg = loadConfig();
-      const played = loadPlayed();
-      const catalog = getCatalog();
-      const hiddenSet = new Set(cfg.hiddenIds);
-      const visibleGames = getVisibleGames(cfg);
-      const playedSet = new Set(played.playedIds);
+        const isLocked = cfg.kidLocked;
+        const isKidPrep = !isLocked && hubMode === 'kid-prep';
+        const isTaulu = !isLocked && hubMode === 'taulu';
 
-      const isLocked = cfg.kidLocked;
-      const isKidPrep = !isLocked && hubMode === 'kid-prep';
-      const isTaulu = !isLocked && hubMode === 'taulu';
+        const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
+        const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
+        const shownCount = isLocked ? visibleGames.length : catalog.length;
 
-      // In Locked Kid Mode show only included games; in Teacher / Taulu / Kid-Prep show all games
-      const shownGames = isLocked ? visibleGames : catalog;
+        hubScreen.classList.toggle('is-kid-locked', isLocked);
+        hubScreen.classList.toggle('is-kid-prep', isKidPrep);
+        hubScreen.classList.toggle('is-taulu-mode', isTaulu);
 
-      // Auto Kaikki kerran -> Free Play in Locked Kid Mode (keeps quiet Sage ✓ visible after wake!)
-      const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
-      const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
+        hubTray.classList.toggle('is-kid-prep', isKidPrep);
+        hubTray.classList.toggle('is-taulu', isTaulu);
 
-      // Group shown games by domain (preserving domain order)
-      const domainOrder = getDomains().map(d => d.id);
-      const domainGroups = [];
-      for (const domId of domainOrder) {
-        const list = shownGames.filter(g => g.domain === domId);
-        if (list.length > 0) domainGroups.push({ domain: domId, games: list });
-      }
-      const knownDom = new Set(domainOrder);
-      const extraGames = shownGames.filter(g => !knownDom.has(g.domain));
-      if (extraGames.length > 0) domainGroups.push({ domain: 'other', games: extraGames });
+        hubGrid.dataset.count = String(shownCount);
+        hubTrayFooter.setAttribute('aria-hidden', String(!isKidPrep));
+        btnNollaa.classList.toggle('hidden', played.playedIds.length === 0);
 
-      const totalShown = shownGames.length;
-      const isSmallCurated = totalShown <= 5;
-      const isMultiDomain = domainGroups.length > 1;
-      const layoutMode = isSmallCurated
-        ? 'curated'
-        : (isMultiDomain ? 'grouped' : 'single-large');
+        // Mode bar active icons
+        screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+          const m = btn.dataset.modeBtn;
+          const active = !isLocked && hubMode === m;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('is-active-teacher', active && m === 'teacher');
+          btn.classList.toggle('is-active-taulu', active && m === 'taulu');
+          btn.classList.toggle('is-active-kid', active && m === 'kid-prep');
+        });
 
-      let landRows = 1;
-      if (!isSmallCurated) {
-        landRows = isMultiDomain
-          ? domainGroups.reduce((sum, grp) => sum + Math.ceil(grp.games.length / 6), 0)
-          : Math.ceil(totalShown / 6);
-      }
-
-      let pebbleIdx = 0;
-      const renderPebble = (g) => {
-        const idx = pebbleIdx++;
-        const isIncluded = !hiddenSet.has(g.id);
-        const isPlayed = (isLocked || isKidPrep) && playedSet.has(g.id);
-        const isJustPlayed = isLocked && justPlayedId === g.id && isPlayed;
-        const isRested = enforceEachOnce && isPlayed;
-        const enterCls = animateEntrance ? ' is-entering' : '';
-        const restedCls = isRested ? ' is-rested' : '';
-        const excludedCls = isKidPrep && !isIncluded ? ' is-excluded' : '';
-        const stampCls = isJustPlayed ? ' is-stamp-in' : '';
-
-        let cornerHtml = '';
-        if (isKidPrep) {
-          const disableOff = isIncluded && visibleGames.length <= 1;
-          cornerHtml = `<span class="kid-toggle-badge ${isIncluded ? 'is-on' : ''}${disableOff ? ' is-locked-on' : ''}" data-hub-toggle="${g.id}" role="checkbox" aria-checked="${isIncluded}" aria-label="${g.title}: ${isIncluded ? 'mukana' : 'piilotettu'}">${isIncluded ? ICON_CHECK : ''}</span>`;
-        } else if (isPlayed) {
-          cornerHtml = `<span class="played-stamp${stampCls}" aria-hidden="true">${ICON_CHECK}</span>`;
+        // Mascot celebration hop
+        hubMascotStage.classList.remove('is-station-hop');
+        if (stationCompleteHop) {
+          void hubMascotStage.offsetWidth;
+          hubMascotStage.classList.add('is-station-hop');
         }
 
-        const staggerStyle = animateEntrance ? `style="--stagger-i:${idx}"` : '';
-        const ariaState = isKidPrep
-          ? (isIncluded ? ' (mukana)' : ' (piilotettu)')
-          : (isPlayed ? ' (pelattu)' : '');
+        // Patch each pebble in place
+        screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
+          const gid = btn.dataset.game;
+          const game = catalog.find(g => g.id === gid);
+          const isIncluded = !hiddenSet.has(gid);
+          const isPlayed = (isLocked || isKidPrep) && playedSet.has(gid);
+          const isJustPlayed = isLocked && justPlayedId === gid && isPlayed;
+          const isRested = enforceEachOnce && isPlayed;
+          const disableOff = isIncluded && visibleGames.length <= 1;
 
-        return RisoShapes.btn({
-          shape: `pebble-${idx % 5}`,
-          cls: `hub-stamp tint-${g.tint}${enterCls}${restedCls}${excludedCls}`,
-          attrs: `data-hub-act="pebble" data-game="${g.id}" ${staggerStyle} aria-label="${g.title}${ariaState}" title="${g.title}"`,
-          inner: `<div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>${cornerHtml}`
+          btn.classList.toggle('is-hidden-game', isLocked && !isIncluded);
+          btn.classList.toggle('is-excluded', isKidPrep && !isIncluded);
+          btn.classList.toggle('is-rested', isRested);
+          if (animateEntrance) btn.classList.add('is-entering');
+          else btn.classList.remove('is-entering');
+
+          const ariaState = isKidPrep
+            ? (isIncluded ? ' (mukana)' : ' (piilotettu)')
+            : (isPlayed ? ' (pelattu)' : '');
+          if (game) btn.setAttribute('aria-label', `${game.title}${ariaState}`);
+
+          const stamp = btn.querySelector(`[data-stamp-for="${gid}"]`);
+          if (stamp) {
+            const showStamp = isPlayed && !isKidPrep;
+            stamp.classList.toggle('hidden', !showStamp);
+            stamp.classList.toggle('is-stamp-in', Boolean(showStamp && isJustPlayed));
+          }
+
+          const toggle = btn.querySelector(`[data-hub-toggle="${gid}"]`);
+          if (toggle) {
+            toggle.classList.toggle('is-on', isIncluded);
+            toggle.classList.toggle('is-locked-on', disableOff);
+            toggle.setAttribute('aria-checked', String(isIncluded));
+            if (game) toggle.setAttribute('aria-label', `${game.title}: ${isIncluded ? 'mukana' : 'piilotettu'}`);
+            toggle.innerHTML = isIncluded ? ICON_CHECK : '';
+          }
         });
       };
 
-      let gridHtml = '';
-      if (isSmallCurated) {
-        gridHtml = domainGroups.map((grp, gIdx) => {
-          const items = grp.games.map(renderPebble).join('');
-          const sep = gIdx > 0 ? '<span class="hub-domain-spacer" aria-hidden="true"></span>' : '';
-          return `${sep}<div class="hub-domain-inline" data-domain="${grp.domain}" data-count="${grp.games.length}">${items}</div>`;
-        }).join('');
-      } else {
-        gridHtml = domainGroups.map((grp) => {
-          const items = grp.games.map(renderPebble).join('');
-          return `<div class="hub-domain-block" data-domain="${grp.domain}" data-count="${grp.games.length}">${items}</div>`;
-        }).join('');
-      }
-
-      // Top-right corner: Icon-only 3-mode bar when unlocked, OR quiet hold-to-unlock 🔒 when locked
-      let topRightHtml = '';
-      if (isLocked) {
-        const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
-        topRightHtml = RisoShapes.btn({
-          shape: 'pebble-2',
-          cls: 'hub-lock-btn',
-          attrs: 'id="btn-hub-lock" aria-label="Avaa opettajatila (pidä pohjassa)" title="Pidä pohjassa avataksesi"',
-          inner: `${ICON_LOCK}${holdRingHtml}`
-        });
-      } else {
-        topRightHtml = `
-          <div class="hub-mode-bar" role="group" aria-label="Tila">
-            ${RisoShapes.btn({
-              shape: 'pebble-0',
-              cls: `hub-mode-ico ${hubMode === 'teacher' ? 'is-active-teacher' : ''}`,
-              attrs: `data-mode-btn="teacher" aria-pressed="${hubMode === 'teacher'}" aria-label="Opettaja" title="Opettaja"`,
-              inner: ICON_TEACHER
-            })}
-            ${RisoShapes.btn({
-              shape: 'pebble-1',
-              cls: `hub-mode-ico ${hubMode === 'taulu' ? 'is-active-taulu' : ''}`,
-              attrs: `data-mode-btn="taulu" aria-pressed="${hubMode === 'taulu'}" aria-label="Taulu" title="Taulu"`,
-              inner: ICON_TAULU
-            })}
-            ${RisoShapes.btn({
-              shape: 'pebble-3',
-              cls: `hub-mode-ico ${hubMode === 'kid-prep' ? 'is-active-kid' : ''}`,
-              attrs: `data-mode-btn="kid-prep" aria-pressed="${hubMode === 'kid-prep'}" aria-label="Lapsitila" title="Lapsitila"`,
-              inner: ICON_KID
-            })}
-          </div>`;
-      }
-
-      // Inside the bottom of the faint blob: Valmis (+ Nollaa ✓ only when stamps exist) during Kid Prep
-      let trayActionsHtml = '';
-      if (isKidPrep) {
-        const hasStamps = played.playedIds.length > 0;
-        const resetStampsHtml = hasStamps
-          ? RisoShapes.btn({
-              shape: 'lozenge-pill-0',
-              cls: 'hub-nollaa-btn',
-              attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
-              inner: 'Nollaa ✓'
-            })
-          : '';
-        trayActionsHtml = `
-          <div class="hub-tray-actions">
-            ${resetStampsHtml}
-            ${RisoShapes.btn({
-              shape: 'lozenge-wide',
-              cls: 'hub-valmis-btn',
-              attrs: 'id="btn-hub-valmis"',
-              inner: `${ICON_CHECK}<span>Valmis</span>`
-            })}
-          </div>`;
-      }
-
-      const mascotStageCls = stationCompleteHop ? 'masthead-mascot-stage is-station-hop' : 'masthead-mascot-stage';
-      const trayCls = `hub-tray${isKidPrep ? ' is-kid-prep' : ''}${isTaulu ? ' is-taulu' : ''}${openSetupGameId ? ' is-morphed-open' : ''}`;
-      const blobPath = RisoShapes.PATHS['blob-tray'];
-
-      screenRoot.innerHTML = `
-        <main class="screen hub-screen${isTaulu ? ' is-taulu-mode' : ''}${isLocked ? ' is-kid-locked' : ''}">
-          <div class="hub-top-corner">${topRightHtml}</div>
-
-          <div class="hub-inner" data-layout="${layoutMode}" data-rows="${Math.min(landRows, 2)}" data-count="${totalShown}">
-            <header class="hub-masthead">
-              <div class="${mascotStageCls}">
-                <svg class="masthead-puddle" viewBox="0 0 240 200" aria-hidden="true">
-                  <path d="M26,124 C18,86 48,46 102,38 C158,30 214,62 220,112 C226,158 184,186 120,186 C62,186 33,158 26,124 Z" fill="var(--mist-puddle-back)" transform="translate(7 7)" />
-                  <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="var(--mist-puddle-front)" style="mix-blend-mode:multiply" />
-                  <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="url(#riso-grain-pat)" opacity="0.72" />
-                </svg>
-                <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="async" draggable="false" />
-              </div>
-              <div class="hub-wordmark-wrap">${renderWordmarkSvg()}</div>
-            </header>
-
-            <section class="${trayCls}" aria-label="Pelivalikko">
-              <svg class="hub-blob-svg" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
-                <path class="hub-blob-fill" d="${blobPath.d}" />
-                <path class="hub-blob-grain" d="${blobPath.d}" />
-              </svg>
-              <nav class="hub-grid" data-layout="${layoutMode}" data-count="${totalShown}" data-domains="${domainGroups.length}" aria-label="Valitse peli">
-                ${gridHtml}
-              </nav>
-              ${trayActionsHtml}
-            </section>
-          </div>
-        </main>`;
-
-      if (isLocked) {
-        wireLockHold(document.getElementById('btn-hub-lock'));
-      } else {
-        wireModeBar();
-      }
-      if (isKidPrep) {
-        wireKidPrepControls();
-      }
-      wireHubPebbles({ isLocked, isKidPrep, enforceEachOnce, playedSet });
+      if (animateHeight) animateTrayHeight(applySync);
+      else applySync();
     }
 
-    function wireModeBar() {
-      screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-        bindFastTap(btn, () => {
-          const next = btn.dataset.modeBtn;
-          if (next === hubMode) return;
-          closeBlobSetup({ immediate: true });
-          hubMode = next;
-          const cfg = loadConfig();
-          if (next === 'taulu') {
-            cfg.playMode = 'teacher';
-            saveConfig(cfg);
-          } else if (next === 'teacher') {
-            cfg.playMode = 'player';
-            saveConfig(cfg);
-          }
-          renderHubView();
-        });
-      });
-    }
+    /* Wire persistent Hub events ONCE */
+    bindFastTap(btnSetupClose, () => closeBlobSetup());
+    bindFastTap(btnSetupPrimary, () => {
+      if (!openSetupGameId) return;
+      if (hubMode === 'kid-prep') closeBlobSetup();
+      else goToGame(openSetupGameId);
+    });
 
-    function wireKidPrepControls() {
-      const valmisBtn = document.getElementById('btn-hub-valmis');
-      if (valmisBtn) {
-        bindFastTap(valmisBtn, () => {
-          closeBlobSetup({ immediate: true });
-          const cfg = loadConfig();
-          cfg.kidLocked = true;
+    // Clicking outside the blob smoothly folds open setup card back into faint blob
+    const hubTopCorner = screenRoot.querySelector('.hub-top-corner');
+    hubScreen.addEventListener('pointerdown', (e) => {
+      if (!openSetupGameId || !e.isPrimary || e.button > 0) return;
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+      if (path.includes(hubTray) || (hubTopCorner && path.includes(hubTopCorner))) return;
+      if (e.target && e.target.closest && (e.target.closest('#hub-tray') || e.target.closest('.hub-top-corner'))) return;
+      closeBlobSetup();
+    });
+
+    // Mode bar icons (Opettaja | Taulu | Lapsitila)
+    screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+      bindFastTap(btn, () => {
+        const next = btn.dataset.modeBtn;
+        if (next === hubMode) return;
+        hubMode = next;
+        const cfg = loadConfig();
+        if (next === 'taulu') {
+          cfg.playMode = 'teacher';
           saveConfig(cfg);
-          renderHubView();
-        });
-      }
+        } else if (next === 'teacher') {
+          cfg.playMode = 'player';
+          saveConfig(cfg);
+        }
+        closeBlobSetup({ immediate: true });
+        syncHubState({ animateHeight: true });
+      });
+    });
 
-      const nollaaBtn = document.getElementById('btn-hub-nollaa');
-      if (nollaaBtn) {
-        bindFastTap(nollaaBtn, () => {
-          clearPlayed();
-          renderHubView();
-        });
-      }
+    // Compact bottom-right Valmis & Nollaa ✓ inside blob
+    bindFastTap(btnValmis, () => {
+      closeBlobSetup({ immediate: true });
+      const cfg = loadConfig();
+      cfg.kidLocked = true;
+      saveConfig(cfg);
+      syncHubState({ animateHeight: true });
+    });
 
-      // Corner toggle badges on each pebble (stopPropagation so body click doesn't open setup)
-      screenRoot.querySelectorAll('[data-hub-toggle]').forEach((badge) => {
-        badge.addEventListener('pointerdown', (e) => {
-          if (!e.isPrimary || e.button > 0) return;
-          e.preventDefault();
-          e.stopPropagation();
-          const gid = badge.dataset.hubToggle;
-          const cfg = loadConfig();
-          const set = new Set(cfg.hiddenIds);
-          if (set.has(gid)) {
-            set.delete(gid);
-          } else if (getVisibleGames(cfg).length > 1) {
-            set.add(gid);
-          } else {
+    bindFastTap(btnNollaa, () => {
+      clearPlayed();
+      syncHubState();
+    });
+
+    // Corner toggle badges on pebbles (Lapsitila prep)
+    screenRoot.querySelectorAll('[data-hub-toggle]').forEach((badge) => {
+      badge.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button > 0) return;
+        if (hubMode !== 'kid-prep' || loadConfig().kidLocked) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const gid = badge.dataset.hubToggle;
+        const cfg = loadConfig();
+        const set = new Set(cfg.hiddenIds);
+        if (set.has(gid)) {
+          set.delete(gid);
+        } else if (getVisibleGames(cfg).length > 1) {
+          set.add(gid);
+        } else {
+          return;
+        }
+        cfg.hiddenIds = Array.from(set);
+        saveConfig(cfg);
+        syncHubState();
+      });
+    });
+
+    // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), in-place blob setup otherwise
+    screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
+      const gameId = btn.dataset.game;
+      bindFastTap(btn, (e) => {
+        if (e && e.target && e.target.closest('[data-hub-toggle]')) return;
+        const cfg = loadConfig();
+        if (cfg.kidLocked) {
+          const played = loadPlayed();
+          const visibleGames = getVisibleGames(cfg);
+          const playedSet = new Set(played.playedIds);
+          const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
+          const enforceEachOnce = visibleGames.length >= 2 && !allVisiblePlayed;
+          if (enforceEachOnce && playedSet.has(gameId)) {
+            btn.classList.remove('is-wiggle');
+            void btn.offsetWidth;
+            btn.classList.add('is-wiggle');
             return;
           }
-          cfg.hiddenIds = Array.from(set);
-          saveConfig(cfg);
-          renderHubView();
-        });
+          goToGame(gameId);
+        } else {
+          openBlobSetup(gameId);
+        }
       });
-    }
+    });
 
-    function wireLockHold(lockBtn) {
-      if (!lockBtn) return;
+    // Hold-to-unlock 🔒 padlock (Option A: unlocks directly into Lapsitila prep)
+    (() => {
       let holdTimer = 0;
       let activeId = null;
       let detach = null;
@@ -1766,7 +1705,7 @@ window.EskariUI = (() => {
           detach = null;
         }
         activeId = null;
-        lockBtn.classList.remove('is-holding', 'pressed');
+        btnLock.classList.remove('is-holding', 'pressed');
       };
 
       const unlockToKidPrep = () => {
@@ -1775,21 +1714,21 @@ window.EskariUI = (() => {
         cfg.kidLocked = false;
         saveConfig(cfg);
         hubMode = 'kid-prep';
-        renderHubView();
+        syncHubState({ animateHeight: true });
       };
 
       const insideLock = (ev) => {
-        const r = lockBtn.getBoundingClientRect();
+        const r = btnLock.getBoundingClientRect();
         return ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12
           && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 12;
       };
 
-      lockBtn.addEventListener('pointerdown', (e) => {
+      btnLock.addEventListener('pointerdown', (e) => {
         if (!e.isPrimary || e.button > 0) return;
         e.preventDefault();
         cancelHold();
         activeId = e.pointerId;
-        lockBtn.classList.add('pressed', 'is-holding');
+        btnLock.classList.add('pressed', 'is-holding');
 
         const onMove = (ev) => {
           if (ev.pointerId !== activeId) return;
@@ -1814,33 +1753,13 @@ window.EskariUI = (() => {
         holdTimer = setTimeout(unlockToKidPrep, HOLD_DURATION_MS);
       });
 
-      lockBtn.addEventListener('keydown', (e) => {
+      btnLock.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           unlockToKidPrep();
         }
       });
-    }
-
-    function wireHubPebbles({ isLocked, isKidPrep, enforceEachOnce, playedSet }) {
-      screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
-        const gameId = btn.dataset.game;
-        bindFastTap(btn, (e) => {
-          if (e && e.target && e.target.closest('[data-hub-toggle]')) return;
-          if (isLocked) {
-            if (enforceEachOnce && playedSet.has(gameId)) {
-              btn.classList.remove('is-wiggle');
-              void btn.offsetWidth;
-              btn.classList.add('is-wiggle');
-              return;
-            }
-            goToGame(gameId);
-          } else {
-            openBlobSetup(gameId);
-          }
-        });
-      });
-    }
+    })();
 
     function bootHubState({ fromBfcache = false } = {}) {
       if (fromBfcache && openSetupGameId) {
@@ -1856,7 +1775,6 @@ window.EskariUI = (() => {
       const played = loadPlayed();
       const playedSet = new Set(played.playedIds);
 
-      // Station complete celebration: once all visible games in Kid Mode are played, celebrate & wake Free Play (keeping quiet ✓ stamps!)
       const allVisiblePlayed = cfg.kidLocked && visibleIds.length >= 2 && visibleIds.every(id => playedSet.has(id));
       let stationCompleteHop = false;
       if (allVisiblePlayed && !played.stationCelebrated) {
@@ -1867,13 +1785,11 @@ window.EskariUI = (() => {
 
       const shouldAnimate = !initialEntranceDone && !fromBfcache;
       initialEntranceDone = true;
-      renderHubView({ animateEntrance: shouldAnimate, justPlayedId, stationCompleteHop });
+      syncHubState({ animateEntrance: shouldAnimate, justPlayedId, stationCompleteHop });
     }
 
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) {
-        bootHubState({ fromBfcache: true });
-      }
+      if (e.persisted) bootHubState({ fromBfcache: true });
     });
 
     window.addEventListener('keydown', (e) => {
