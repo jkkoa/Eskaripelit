@@ -111,6 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity var(--dur-quick) var(--ease-out);
 }
 
 .compare-card .qty-svg {
@@ -200,7 +201,7 @@
   align-items: center;
   justify-content: center;
   padding: 12px;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+  transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease, opacity var(--dur-quick) ease;
 }
 
 .compare-slot.quiet {

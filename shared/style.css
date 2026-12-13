@@ -82,12 +82,18 @@ html.is-embedded body::before {
   display: none;
 }
 
-html.is-embedded:not(.is-stage-live) .game-screen:not(.hidden) .stage-zone,
+/* Never replay initial entrance animations when embedded stage or View Transition settles */
+html.is-embedded .game-screen:not(.hidden) .stage-zone,
+html.is-vt-reveal .game-screen:not(.hidden) .stage-zone,
+html.is-vt-settled .game-screen:not(.hidden) .stage-zone,
+html.is-vt-reveal .hub-stamp.is-entering,
+html.is-vt-settled .hub-stamp.is-entering,
 html.is-embedded:not(.is-stage-live) .answer-dock > :not(.hidden),
 html.is-embedded:not(.is-stage-live) #teacher-bar > :not(.hidden),
-html.is-vt-reveal .game-screen:not(.hidden) .stage-zone,
 html.is-vt-reveal .answer-dock > :not(.hidden),
-html.is-vt-reveal .hub-stamp.is-entering {
+html.is-vt-reveal #teacher-bar > :not(.hidden),
+.answer-dock > .is-dock-settled,
+#teacher-bar > .is-dock-settled {
   animation: none;
 }
 
@@ -103,8 +109,8 @@ html.is-vt-reveal .hub-stamp.is-entering {
   transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
   pointer-events: none;
   will-change: opacity, transform;
-  transition: opacity var(--dur-stage-out) var(--ease-in),
-              transform var(--dur-stage-out) var(--ease-in);
+  transition: opacity var(--dur-stage-out) var(--ease-stage-out),
+              transform var(--dur-stage-out) var(--ease-stage-out);
 }
 
 .game-stage-host:not(.is-mounted) {
@@ -150,7 +156,7 @@ button {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--dur-quick);
+  animation-duration: var(--dur-stage-in);
   animation-timing-function: var(--ease-out);
 }
 
@@ -378,8 +384,8 @@ button {
   opacity: 0;
   transform: scale(var(--zoom-xs));
   pointer-events: none;
-  transition: opacity var(--dur-stage-out) var(--ease-in),
-              transform var(--dur-stage-out) var(--ease-in);
+  transition: opacity var(--dur-stage-out) var(--ease-stage-out),
+              transform var(--dur-stage-out) var(--ease-stage-out);
 }
 
 /* Top-Right Corner: Subdued Mode Selector & Locked 🔒 (identical quiet weight) */
@@ -695,6 +701,17 @@ button {
   opacity: 0;
 }
 
+/* Instant transition-free reset when closing setup while Hub is completely offscreen */
+.hub-tray.is-instant-snap,
+.hub-tray.is-instant-snap::after,
+.hub-tray.is-instant-snap .hub-tray-setup-bg,
+.hub-tray.is-instant-snap .hub-tray-pebbles,
+.hub-tray.is-instant-snap .hub-tray-setup,
+.hub-tray.is-instant-snap .hub-tray-footer {
+  transition: none !important;
+  animation: none !important;
+}
+
 /* Dedicated Pre-Painted Setup Card Surface (GPU opacity + scale only, zero box-shadow paint) */
 .hub-tray-setup-bg {
   position: absolute;
@@ -742,8 +759,8 @@ button {
   opacity: 1;
   transform: scale(1);
   will-change: opacity, transform;
-  transition: opacity var(--dur-fast) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-settle) var(--ease-out);
 }
 
 .hub-tray.is-setup-open .hub-tray-pebbles {
@@ -1182,6 +1199,7 @@ button {
   font-size: clamp(0.84rem, 1.1vw, 0.98rem);
   font-weight: 700;
   color: var(--ink);
+  transition: opacity var(--dur-quick) ease;
 }
 
 .seg-pill > .riso-face > .riso-content {
@@ -1222,6 +1240,7 @@ button {
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   color: var(--ink-soft);
+  transition: opacity var(--dur-quick) ease;
 }
 
 .kuva-tile.is-active {
@@ -1270,6 +1289,16 @@ button {
   justify-content: center;
   font-size: 9px;
   font-weight: 700;
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-spring);
+}
+
+.kuva-tile.is-active .kuva-check {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .setup-footer {
@@ -1692,7 +1721,7 @@ button {
 }
 
 #teacher-bar > :not(.hidden) {
-  animation: dockEnter var(--dur-fast) var(--ease-out) backwards;
+  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
 .dock-action-bar {

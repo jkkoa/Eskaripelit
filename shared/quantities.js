@@ -16,22 +16,25 @@ window.EskariQuantities = (() => {
     return src ? new URL('../img/hands/', src).href : '../../img/hands/';
   })();
 
-  // Preload & decode all 5 hand assets asynchronously during idle time
+  // Preload & decode all 5 hand assets eagerly so turn 1 never pops in
   const PRELOADED_HANDS = [];
+  const handReadyPromises = [];
   if (typeof Image !== 'undefined') {
-    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 16));
-    scheduleIdle(() => {
-      for (let i = 1; i <= 5; i++) {
-        const preload = new Image();
-        preload.decoding = 'async';
-        preload.src = `${HANDS_BASE}hand-${i}.webp`;
-        if (typeof preload.decode === 'function') {
-          preload.decode().catch(() => {});
-        }
-        PRELOADED_HANDS.push(preload);
-      }
-    });
+    for (let i = 1; i <= 5; i++) {
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = `${HANDS_BASE}hand-${i}.webp`;
+      const p = typeof preload.decode === 'function'
+        ? preload.decode().catch(() => {})
+        : new Promise((resolve) => {
+            preload.onload = resolve;
+            preload.onerror = resolve;
+          });
+      handReadyPromises.push(p);
+      PRELOADED_HANDS.push(preload);
+    }
   }
+  const ready = Promise.all(handReadyPromises);
 
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -296,5 +299,5 @@ window.EskariQuantities = (() => {
     }
   }
 
-  return { render };
+  return { render, ready };
 })();

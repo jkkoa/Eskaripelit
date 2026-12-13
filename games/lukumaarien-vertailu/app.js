@@ -27,6 +27,10 @@
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
 
+  if (config.formats.has('fingers') && EskariQuantities && EskariQuantities.ready && typeof EskariUI.waitForReady === 'function') {
+    EskariUI.waitForReady(EskariQuantities.ready);
+  }
+
   const el = {
     gameScreen: document.getElementById('game-screen'),
     progressDots: document.getElementById('progress-dots'),

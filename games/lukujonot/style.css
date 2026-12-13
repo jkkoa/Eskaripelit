@@ -120,7 +120,8 @@
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
               border-color var(--dur-fast) ease,
-              color var(--dur-fast) ease;
+              color var(--dur-fast) ease,
+              opacity var(--dur-fast) ease;
 }
 
 .sort-slot.is-next-target {
