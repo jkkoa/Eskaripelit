@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F5F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Vertailu" />
+  <title>Vertailu – Eskaripelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../shared/palette.css" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="../../shared/math.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "source": "list", "urls": ["../../index.html"], "eagerness": "moderate" }
+      ]
+    }
+  </script>
+</head>
+<body data-surface="game">
+  <main id="game-screen" class="screen game-screen compare-screen">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-beads" aria-label="Edistyminen"></div>
+      <div id="task-pill" class="task-pill hidden" aria-live="polite"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" aria-label="Päävalikko"></button>
+      </div>
+    </header>
+
+    <div class="play-cluster stage-lg">
+      <section class="stage-zone">
+        <div class="compare-stage">
+          <div id="card-left" class="compare-card" role="button" tabindex="0" aria-label="Vasen kortti">
+            <div id="stim-left" class="stimulus-layer"></div>
+            <div id="badge-left" class="reveal-badge hidden" aria-live="polite"></div>
+            <div id="align-left" class="align-strip hidden" aria-hidden="true"></div>
+          </div>
+
+          <div id="compare-slot" class="compare-slot" aria-live="polite">
+            <span id="slot-placeholder" class="slot-placeholder" aria-hidden="true">?</span>
+            <div id="slot-stick" class="slot-visual hidden"></div>
+          </div>
+
+          <div id="card-right" class="compare-card" role="button" tabindex="0" aria-label="Oikea kortti">
+            <div id="stim-right" class="stimulus-layer"></div>
+            <div id="badge-right" class="reveal-badge hidden" aria-live="polite"></div>
+            <div id="align-right" class="align-strip hidden" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="answer-dock">
+        <div id="symbol-bar" class="symbol-bar" role="group" aria-label="Vertailumerkit">
+          <button type="button" class="sym-btn" data-rel="gt" aria-label="Suurempi kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true">
+              <polyline points="24,20 76,50 24,80"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="sym-btn" data-rel="eq" aria-label="Yhtä suuri kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true">
+              <line x1="20" y1="36" x2="80" y2="36"></line>
+              <line x1="20" y1="64" x2="80" y2="64"></line>
+            </svg>
+          </button>
+          <button type="button" class="sym-btn" data-rel="lt" aria-label="Pienempi kuin">
+            <svg viewBox="0 0 100 100" class="rel-svg" aria-hidden="true">
+              <polyline points="76,20 24,50 76,80"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+        </div>
+
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Päävalikko"></div>
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis"></div>
+
+  <script src="../../shared/games.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="../../shared/quantities.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

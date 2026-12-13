@@ -1,0 +1,368 @@
+/* Sarjoittaminen — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+.strip-workspace,
+.matrix-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.strip-workspace {
+  gap: clamp(14px, 2.2vh, 22px);
+}
+
+.pattern-row {
+  --cols: 6;
+  --row-max: 780px;
+  --tile-gap: clamp(8px, 1.3vw, 14px);
+  width: min(100%, var(--row-max));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--tile-gap);
+  align-items: center;
+}
+
+.pat-tile {
+  aspect-ratio: 1 / 1;
+  max-height: clamp(76px, 16.5vh, 134px);
+  width: 100%;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(6px, 1vw, 10px);
+  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+}
+
+.pat-tile svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.pat-q {
+  font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.pat-tile.is-active-slot {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 3px 4px 0 0 var(--brand-riso);
+}
+
+.pat-tile.is-queued-slot {
+  background: var(--bg-page);
+  border-style: dashed;
+  border-color: var(--border-strong);
+  color: var(--ink-faded);
+  box-shadow: none;
+}
+
+.pat-tile.is-filled-slot {
+  background: var(--surface);
+  border-color: var(--sage);
+  box-shadow: 3px 4px 0 0 var(--sage-riso);
+}
+
+.pat-tile.is-verified {
+  background: var(--surface);
+  border-color: var(--sage);
+  box-shadow: 3px 4px 0 0 var(--sage-riso);
+}
+
+.pat-tile.is-teacher-verified {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 3px 4px 0 0 var(--accent-riso);
+}
+
+.reveal-pop {
+  animation: patPop var(--dur-settle) var(--ease-out) backwards;
+}
+
+@keyframes patPop {
+  from {
+    opacity: 0;
+    transform: scale(var(--zoom-lg));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.unit-bar {
+  --cols: 6;
+  --row-max: 780px;
+  --tile-gap: clamp(8px, 1.3vw, 14px);
+  width: min(100%, var(--row-max));
+  height: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--tile-gap);
+  align-items: center;
+  transition: opacity var(--dur-settle) ease;
+}
+
+.unit-bar.is-concealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unit-bar.is-hidden-bar {
+  display: none;
+}
+
+.unit-seg {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  opacity: 0.72;
+  transition: background-color var(--dur-quick) ease;
+}
+
+.unit-seg.is-partial {
+  opacity: 0.42;
+}
+
+.stage-card.state-retry .unit-seg,
+.swap-ghost.from-retry .unit-seg {
+  background: var(--ochre-deep);
+  opacity: 0.85;
+}
+
+.stage-card.state-correct .unit-seg,
+.swap-ghost.from-correct .unit-seg {
+  background: var(--sage);
+  opacity: 0.85;
+}
+
+.stage-card.state-teacher-focus .unit-seg,
+.swap-ghost.from-teacher-focus .unit-seg {
+  background: var(--accent);
+  opacity: 0.88;
+}
+
+.matrix-grid {
+  --dim: 2;
+  --cell-size: clamp(114px, 21vh, 166px);
+  display: grid;
+  grid-template-columns: repeat(var(--dim), var(--cell-size));
+  grid-template-rows: repeat(var(--dim), var(--cell-size));
+  gap: clamp(12px, 2vw, 20px);
+  align-items: center;
+  justify-items: center;
+}
+
+.matrix-grid.dim-3 {
+  --dim: 3;
+  --cell-size: clamp(84px, 14.5vh, 118px);
+  gap: clamp(9px, 1.4vw, 14px);
+}
+
+.mat-tile {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 1.2vh, 12px);
+  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+}
+
+.matrix-grid.dim-3 .mat-tile {
+  border-radius: var(--radius-btn);
+  padding: clamp(5px, 0.9vh, 8px);
+}
+
+.mat-tile svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.mat-tile.is-active-slot {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 3px 4px 0 0 var(--brand-riso);
+}
+
+.stage-card.state-retry .mat-tile.is-axis-hint,
+.swap-ghost.from-retry .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+}
+
+.stage-card.state-correct .mat-tile.is-axis-hint,
+.swap-ghost.from-correct .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--sage);
+  box-shadow: 3px 4px 0 0 var(--sage-riso);
+}
+
+.stage-card.state-teacher-focus .mat-tile.is-axis-hint,
+.swap-ghost.from-teacher-focus .mat-tile.is-axis-hint {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 3px 4px 0 0 var(--accent-riso);
+}
+
+.mat-tile.is-verified {
+  background: var(--surface);
+  border-color: var(--sage);
+  box-shadow: 3px 4px 0 0 var(--sage-riso);
+}
+
+.mat-tile.is-teacher-verified {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 3px 4px 0 0 var(--accent-riso);
+}
+
+.choice-pad {
+  display: grid;
+  gap: clamp(12px, 1.8vw, 20px);
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice-pad.choices-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 450px;
+}
+
+.choice-pad.choices-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 580px;
+}
+
+.choice-btn {
+  height: clamp(76px, 11.4vh, 98px);
+  padding: clamp(6px, 1vh, 10px);
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--ink-line);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 3.5px 4.5px 0 0 var(--surface-riso);
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              opacity var(--dur-fast) ease;
+}
+
+.choice-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.choice-btn:active:not(:disabled),
+.choice-btn.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(3.5px, 4.5px, 0);
+  box-shadow: 0 0 0 0 var(--brand-riso);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.choice-btn:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+  cursor: default;
+}
+
+.choice-btn.wrong {
+  background: var(--muted-fill);
+  border-color: var(--muted-ink);
+  opacity: 0.36;
+  transform: translate3d(3.5px, 4.5px, 0);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+@media (hover: hover) {
+  .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
+    border-color: var(--brand);
+    background: var(--bg-page);
+  }
+}
+
+.pattern-screen.mode-teacher .pat-tile {
+  max-height: clamp(98px, 18.5vh, 172px);
+}
+
+.pattern-screen.mode-teacher .pattern-row,
+.pattern-screen.mode-teacher .unit-bar {
+  --row-max: 1240px;
+}
+
+.pattern-screen.mode-teacher .matrix-grid {
+  --cell-size: clamp(150px, 26vh, 230px);
+}
+
+.pattern-screen.mode-teacher .matrix-grid.dim-3 {
+  --cell-size: clamp(110px, 18vh, 166px);
+}
+
+@media (max-width: 720px) {
+  .pat-tile {
+    border-radius: var(--radius-control);
+    padding: 4px;
+  }
+  .pat-q {
+    font-size: 1.45rem;
+  }
+  .matrix-grid {
+    --cell-size: clamp(96px, 34vw, 136px);
+    gap: 10px;
+  }
+  .matrix-grid.dim-3 {
+    --cell-size: clamp(76px, 24vw, 102px);
+    gap: 8px;
+  }
+  .choice-pad {
+    gap: 8px;
+  }
+  .choice-btn {
+    height: 68px;
+    border-radius: var(--radius-btn);
+  }
+}
+
+@media (max-height: 660px) {
+  .matrix-grid {
+    --cell-size: clamp(92px, 19vh, 134px);
+  }
+  .matrix-grid.dim-3 {
+    --cell-size: clamp(72px, 14vh, 96px);
+  }
+  .choice-btn {
+    height: 62px;
+  }
+}

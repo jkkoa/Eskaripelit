@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F5F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Eskaripelit" />
+  <title>Eskaripelit</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="preload" href="./fonts/fredoka-var.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="./fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./img/mascot/trex-hero.webp" as="image" type="image/webp" />
+  <link rel="stylesheet" href="./shared/palette.css" />
+  <link rel="stylesheet" href="./shared/style.css" />
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        {
+          "source": "list",
+          "urls": [
+            "./games/subitisaatio/index.html",
+            "./games/lukumaarien-vertailu/index.html",
+            "./games/lukusuora/index.html",
+            "./games/lukujonot/index.html",
+            "./games/sarjoittaminen/index.html",
+            "./games/tavutus/index.html"
+          ],
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
+</head>
+<body data-surface="page">
+  <div id="hub-root"></div>
+  <div id="asetukset-root"></div>
+
+  <script src="./shared/games.js"></script>
+  <script src="./shared/hub-icons.js"></script>
+  <script src="./shared/ui.js"></script>
+  <script>
+    window.EskariUI.registerSW('./sw.js');
+    window.EskariUI.initHub();
+  </script>
+</body>
+</html>

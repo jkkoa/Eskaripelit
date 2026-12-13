@@ -1,0 +1,176 @@
+/* Eskaripelit — Locked Unified Nordic Risograph Palette (v8 Final)
+ * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
+ *
+ * Semantic rules:
+ * - Neutral Cotton Ground (#F4F5F3) across Hub, Asetukset, Gameplay, Modals, End screen, and PWA.
+ * - Lead highlight: Fjord Petrol (--brand).
+ * - Teacher Taulu controls & reveals: Chalkboard Slate (--accent).
+ * - Correct / Next / Completed ✓: Sage (--sage).
+ * - Kid Retry (sole retry cue — NEVER red on kid answers): Sunny Marigold Ochre (--ochre).
+ * - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
+ */
+
+:root {
+  /* Unified Neutral Cotton Ground & Paper Surfaces */
+  --bg-page: #F4F5F3;
+  --bg-game: #F4F5F3;
+  --bg-page-veil: rgba(244, 245, 243, 0.94);
+
+  --surface: #FFFFFF;
+  --surface-riso: #CFD5D2;
+  --surface-soft: #ECEFEA;
+  --surface-soft-riso: #C4CCC8;
+
+  /* Muted Neutral Chrome (Topbar utility pebbles, disabled & tried states) */
+  --muted-fill: #E2E6E4;
+  --muted-under: #D4DBD8;
+  --muted-ink: #89918D;
+
+  --border: #D4DBD8;
+  --border-strong: #B4BEBA;
+  --outline: #3A332D;
+  --outline-soft: #5A534C;
+
+  --btn-disabled-bg: #DCE1DF;
+  --btn-disabled-ink: #89918D;
+
+  /* Warm Charcoal Ink */
+  --ink: #2F2924;
+  --ink-deep: #1E1915;
+  --ink-line: #3A332D;
+  --ink-soft: #5B5751;
+  --ink-faded: #89918D;
+
+  /* Lead Highlight: Fjord Petrol */
+  --brand: #215D63;
+  --brand-deep: #154146;
+  --brand-soft: #D8EAE8;
+  --brand-riso: #9BC4C0;
+  --brand-ink: #143D41;
+  --brand-border: rgba(33, 93, 99, 0.44);
+  --brand-dot: rgba(33, 93, 99, 0.16);
+
+  /* Teacher Taulu: Chalkboard Slate */
+  --accent: #4A5560;
+  --accent-deep: #313A42;
+  --accent-soft: #E5EBF0;
+  --accent-riso: #B3C0CC;
+  --accent-ink: #2C353D;
+
+  /* Correct / Next / Completed ✓: Sage */
+  --sage: #3B7B54;
+  --sage-deep: #285A3C;
+  --sage-soft: #DCF0E3;
+  --sage-riso: #9BCAA8;
+
+  /* Kid Retry (sole retry cue — never red on kid answers): Sunny Marigold Ochre */
+  --ochre: #DF9726;
+  --ochre-deep: #B57314;
+  --ochre-soft: #FFE9AE;
+  --ochre-riso: #E39B29;
+  --ochre-ink: #724508;
+
+  /* Hub Crayon Pastels (Per-Game Identity) */
+  --crayon-butter: #FCF0C4;
+  --crayon-butter-riso: #E3C46C;
+  --crayon-sky: #D8ECF8;
+  --crayon-sky-riso: #9AC4DD;
+  --crayon-sage: #D9F0E1;
+  --crayon-sage-riso: #9BCAA8;
+  --crayon-apricot: #FDE2D0;
+  --crayon-apricot-riso: #E4AC8A;
+  --crayon-berry: #F8DCE5;
+  --crayon-berry-riso: #D9A2B4;
+
+  /* Hand-Drawn Hub Icon Ink Accents */
+  --art-coral: #DC8465;
+  --art-sky: #6BA0BF;
+  --art-sage: #5E9973;
+  --art-berry: #C5788A;
+  --art-ochre: #E3A746;
+  --art-fjord: #3B7E84;
+
+  /* Layer 1 Static Atmosphere — Borderless Fjord Mist & Wordmark Offset */
+  --mist-slip-back: #D8EAE8;
+  --mist-slip-front: #E6ECE9;
+  --mist-puddle-back: #C9E2DF;
+  --mist-puddle-front: #D8EAE8;
+  --wordmark-shadow: #A8CFCB;
+  --wordmark-stroke: #26211D;
+
+  /* Sheet & Rail Structural Dividers */
+  --sheet-divider: #D3DAD7;
+  --rail-border: #D8DFDC;
+
+  /* Organic Hand-Cut Radii (all *.css files must use these tokens) */
+  --radius-card: 26px 22px 28px 23px / 23px 27px 22px 26px;
+  --radius-art: 20px 17px 22px 18px / 18px 21px 17px 20px;
+  --radius-tile: 18px 15px 19px 16px / 16px 19px 15px 18px;
+  --radius-btn: 16px 14px 17px 15px / 15px 17px 14px 16px;
+  --radius-control: 13px 11px 14px 12px / 12px 14px 11px 13px;
+  --radius-thumb: 10px;
+  --radius-dot: 54% 46% 52% 48% / 47% 53% 48% 52%;
+  --radius-pill: 999px;
+
+  /* Elevation & Backdrops */
+  --shadow-tile: 0 5px 14px rgba(47, 41, 36, 0.06);
+  --shadow-btn: 0 3px 8px rgba(47, 41, 36, 0.06);
+  --shadow-badge: 0 4px 12px rgba(47, 41, 36, 0.1);
+  --shadow-card: 0 6px 18px rgba(47, 41, 36, 0.07), 0 2px 5px rgba(47, 41, 36, 0.04);
+  --shadow-modal: 0 16px 40px rgba(34, 42, 40, 0.18);
+  --shadow-end: 0 18px 44px rgba(34, 42, 40, 0.16);
+  --backdrop: rgba(34, 42, 40, 0.34);
+
+  /* Tactile 3D Lip Depths (for non-SVG inner game tiles) */
+  --lip-sm: 2px;
+  --lip-md: 3px;
+  --lip-lg: 4px;
+
+  /* Stage Width Presets (iPad + 65" Clevertouch Taulu) */
+  --stage-sm: 660px;
+  --stage-md: 790px;
+  --stage-lg: 960px;
+  --stage-taulu-sm: 940px;
+  --stage-taulu-md: 1180px;
+  --stage-taulu-lg: 1440px;
+
+  /* Keyboard Focus Ring */
+  --focus-offset: 3px;
+  --focus-width: 3px;
+
+  /* Motion Tokens — THE ONLY FILE WHERE RAW CSS DURATIONS LIVE */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press-in: 55ms;
+  --dur-press-out: 125ms;
+  --dur-fast: 100ms;
+  --dur-quick: 160ms;
+  --dur-settle: 210ms;
+  --dur-emphasis: 260ms;
+  --dur-stamp: 320ms;
+  --dur-wiggle: 340ms;
+  --dur-hold: 450ms;
+  --dur-hop: 520ms;
+  --stagger-step: 28ms;
+
+  /* Motion Scale: 1 = full movement, 0 under prefers-reduced-motion */
+  --motion: 1;
+  --rise-sm: calc(var(--motion) * 4px);
+  --rise-md: calc(var(--motion) * 6px);
+  --rise-lg: calc(var(--motion) * 12px);
+  --zoom-xs: calc(1 - var(--motion) * 0.02);
+  --zoom-sm: calc(1 - var(--motion) * 0.04);
+  --zoom-md: calc(1 - var(--motion) * 0.1);
+  --zoom-lg: calc(1 - var(--motion) * 0.2);
+
+  /* Typography */
+  --font-main: 'EskariReader', 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'FredokaDisplay', 'EskariReader', system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
+}

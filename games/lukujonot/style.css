@@ -1,0 +1,419 @@
+/* Lukujonot — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+.sort-workspace {
+  --sort-row-max: 640px;
+  --bookend-w: clamp(66px, 9.2vw, 108px);
+  --bookend-gap: clamp(8px, 1.4vw, 16px);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 30px);
+}
+
+.sort-slots-band {
+  width: 100%;
+  max-width: calc(var(--sort-row-max) + 2 * (var(--bookend-w) + var(--bookend-gap)));
+  display: grid;
+  grid-template-columns: var(--bookend-w) minmax(0, 1fr) var(--bookend-w);
+  gap: var(--bookend-gap);
+  align-items: center;
+}
+
+/* §6 fix: High-contrast bookends + quiet directional cue (‹ / ›) so Taakse & Sekoitus flips are unmistakable */
+.sort-bookend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--brand-soft);
+  border: 2px solid var(--brand-riso);
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--brand-ink);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, border-color var(--dur-quick) ease;
+}
+
+.bookend-cue {
+  font-size: 0.9em;
+  opacity: 0.72;
+  line-height: 1;
+}
+
+.sort-bookend-left {
+  justify-self: end;
+}
+
+.sort-bookend-right {
+  justify-self: start;
+}
+
+.stage-card.state-retry .sort-bookend,
+.swap-ghost.from-retry .sort-bookend {
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+  color: var(--ochre-ink);
+}
+
+.stage-card.state-correct .sort-bookend,
+.swap-ghost.from-correct .sort-bookend {
+  background: var(--surface);
+  border-color: var(--sage);
+  color: var(--sage-deep);
+}
+
+.stage-card.state-teacher-focus .sort-bookend,
+.swap-ghost.from-teacher-focus .sort-bookend {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+.sort-slots-row,
+.sort-bank {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+  align-items: center;
+  justify-items: center;
+  padding: 4px;
+}
+
+.sort-bank {
+  max-width: calc(var(--sort-row-max) + 2 * (var(--bookend-w) + var(--bookend-gap)));
+  padding: 4px calc(var(--bookend-w) + var(--bookend-gap) + 4px);
+  transition: opacity var(--dur-settle) ease;
+}
+
+.sort-bank.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bank-cell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sort-slot {
+  width: 100%;
+  max-width: 144px;
+  height: clamp(82px, 14vh, 118px);
+  border-radius: var(--radius-tile);
+  border: 2.5px dashed var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: default;
+  touch-action: none;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              color var(--dur-fast) ease;
+}
+
+.sort-slot.is-next-target {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.sort-slot.is-drag-over {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: scale(calc(1 + var(--motion) * 0.05));
+}
+
+.sort-slot.is-filled {
+  border-style: solid;
+  border-color: var(--ink-line);
+  background: var(--surface);
+  color: var(--brand-ink);
+  box-shadow: 3px 4px 0 0 var(--brand-riso);
+  cursor: grab;
+}
+
+.sort-slot.is-filled:active,
+.sort-slot.is-filled.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(3px, 4px, 0);
+  box-shadow: 0 0 0 0 var(--brand-riso);
+}
+
+.sort-slot.is-locked {
+  border-style: solid;
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  cursor: default;
+}
+
+.sort-slot.is-misplaced {
+  border-style: solid;
+  border-color: var(--ochre-deep);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+}
+
+.sort-slot.is-verified {
+  border-style: solid;
+  border-color: var(--ink-line);
+  background: var(--sage);
+  color: #FFFFFF;
+  box-shadow: 3px 4px 0 0 var(--sage-deep);
+  cursor: default;
+}
+
+.sort-slot.is-teacher-verified {
+  border-style: solid;
+  border-color: var(--ink-line);
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 3px 4px 0 0 var(--accent-deep);
+  cursor: default;
+}
+
+.sort-slot.is-dragging-source {
+  opacity: 0.25;
+}
+
+.bank-tile {
+  width: 100%;
+  max-width: 144px;
+  height: clamp(78px, 13.2vh, 110px);
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink-deep);
+  font-family: inherit;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              opacity var(--dur-fast) ease;
+}
+
+.bank-tile:active:not(:disabled),
+.bank-tile.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(3px, 4px, 0);
+  box-shadow: 0 0 0 0 var(--brand-riso);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.bank-tile.is-placed {
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.bank-tile.is-dragging-source {
+  opacity: 0.25;
+}
+
+.sort-slot.is-landing {
+  animation: slotLand var(--dur-quick) var(--ease-out) backwards;
+}
+
+@keyframes slotLand {
+  from {
+    transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-sm));
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (hover: hover) {
+  .bank-tile:not(:disabled):not(.is-placed):hover,
+  .sort-slot.is-filled:not(:disabled):hover {
+    border-color: var(--brand);
+    background: var(--bg-page);
+  }
+}
+
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  pointer-events: none;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--brand);
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-family: var(--font-main);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-modal);
+  will-change: transform;
+}
+
+.seq-workspace {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.seq-row {
+  width: min(100%, 800px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.8vw, 20px);
+  align-items: center;
+}
+
+.seq-tile {
+  aspect-ratio: 1 / 0.92;
+  max-height: clamp(92px, 18vh, 142px);
+  width: 100%;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink-deep);
+  font-size: clamp(1.95rem, 4.3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3.5px 4.5px 0 0 var(--surface-riso);
+  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+}
+
+.seq-tile.is-missing {
+  background: var(--brand-soft);
+  border: 2.5px solid var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 3.5px 4.5px 0 0 var(--brand-riso);
+}
+
+.seq-tile.is-neighbor-hint {
+  border-color: var(--ochre-deep);
+  background: var(--surface);
+  color: var(--ochre-ink);
+  box-shadow: 3.5px 4.5px 0 0 var(--ochre-riso);
+}
+
+.seq-tile.is-verified {
+  background: var(--sage);
+  border-color: var(--ink-line);
+  color: #FFFFFF;
+  box-shadow: 3.5px 4.5px 0 0 var(--sage-deep);
+}
+
+.seq-tile.is-teacher-verified {
+  background: var(--accent);
+  border-color: var(--ink-line);
+  color: #FFFFFF;
+  box-shadow: 3.5px 4.5px 0 0 var(--accent-deep);
+}
+
+.reveal-fade {
+  animation: seqFadeIn var(--dur-quick) var(--ease-out) backwards;
+}
+
+@keyframes seqFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.seq-screen.mode-teacher .sort-workspace {
+  --sort-row-max: 960px;
+  --bookend-w: clamp(88px, 9.2vw, 136px);
+  --bookend-gap: clamp(14px, 1.8vw, 24px);
+}
+
+.seq-screen.mode-teacher .sort-bookend {
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+}
+
+.seq-screen.mode-teacher .sort-slot,
+.seq-screen.mode-teacher .bank-tile {
+  max-width: 185px;
+  height: clamp(104px, 16vh, 148px);
+  font-size: clamp(2.5rem, 4.4vw, 3.6rem);
+}
+
+.seq-screen.mode-teacher .seq-row {
+  width: min(100%, 1180px);
+}
+
+.seq-screen.mode-teacher .seq-tile {
+  max-height: clamp(118px, 20vh, 178px);
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+}
+
+@media (max-width: 720px) {
+  .sort-workspace {
+    --bookend-w: 58px;
+    --bookend-gap: 6px;
+  }
+  .sort-bookend {
+    font-size: 1.25rem;
+    padding: 5px 6px;
+  }
+  .sort-slot,
+  .bank-tile {
+    height: 70px;
+    border-radius: var(--radius-btn);
+    font-size: 1.6rem;
+  }
+  .seq-tile {
+    border-radius: var(--radius-btn);
+    font-size: 1.55rem;
+  }
+}
+
+@media (max-height: 660px) {
+  .sort-slot,
+  .bank-tile {
+    height: 68px;
+  }
+}

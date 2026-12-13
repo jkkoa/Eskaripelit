@@ -1,0 +1,688 @@
+/* Tavutus — Rhythmic Syllable Counting Game Engine (v8 Final)
+ * Direct launch from Hub config, Finite 8 or ∞ circle time, session-only topbar mute (§5),
+ * §6 retry cap + lit-chip touch undo + zero false-green celebration (gentle ochre count-up model),
+ * §6 stratified round builder (friendly 2–3 syllable warm-up + balanced lengths),
+ * muted ⌂ exit modal, T-Rex + 8-word tappable gallery End screen.
+ */
+(() => {
+  const { EskariUI, EskariAudio, EskariArt, EskariScheduler } = window;
+  const GAME_ID = 'tavutus';
+  const ALL_WORDS = window.ESKARI_WORDS || [];
+  const WORD_BY_ID = new Map(ALL_WORDS.map(w => [w.id, w]));
+
+  EskariUI.registerSW('../../sw.js');
+  EskariUI.setLastGameId(GAME_ID);
+
+  const MAX_BEATS = 5;
+  const TAP_DEBOUNCE_MS = 85;
+  const ROUND_LENGTH = 8;
+
+  const REVEAL_START_DELAY_MS = 240;
+  const SYLLABLE_BEAT_MS = 620;
+  const CHIP_PULSE_MS = 420;
+  const GALLERY_BEAT_MS = 580;
+
+  const saved = EskariUI.getGameConfig(GAME_ID);
+  const config = {
+    roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
+    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player',
+    audioId: saved.audio === 'off' ? 'off' : 'on'
+  };
+
+  const el = {
+    gameScreen: document.getElementById('game-screen'),
+    progressDots: document.getElementById('progress-dots'),
+    btnSound: document.getElementById('btn-sound'),
+    btnExit: document.getElementById('btn-exit'),
+
+    stageCard: document.getElementById('stage-card'),
+    wordImg: document.getElementById('word-img'),
+    stripSlot: document.querySelector('.stage-strip-slot'),
+    revealBadge: document.getElementById('reveal-badge'),
+    beatRow: document.getElementById('beat-row'),
+    syllableStrip: document.getElementById('syllable-strip'),
+
+    answerDock: document.querySelector('.answer-dock'),
+    tapDock: document.getElementById('tap-dock'),
+    btnTaputa: document.getElementById('btn-taputa'),
+    btnValmis: document.getElementById('btn-valmis'),
+
+    nextBar: document.getElementById('next-bar'),
+    btnReplay: document.getElementById('btn-replay'),
+    btnNext: document.getElementById('btn-next'),
+
+    teacherBar: document.getElementById('teacher-bar'),
+    btnGmReveal: document.getElementById('btn-gm-reveal'),
+    btnGmReplay: document.getElementById('btn-gm-replay'),
+    btnGmNext: document.getElementById('btn-gm-next'),
+
+    exitModal: document.getElementById('exit-modal'),
+    endScreen: document.getElementById('end-screen')
+  };
+
+  /* Static icons, muted topbar utility pebbles & shared modals */
+  EskariUI.decorateTopbarTool(el.btnSound, EskariUI.ICON_SOUND_ON, 'pebble-1');
+  el.btnTaputa.innerHTML = EskariUI.ICON_DRUM;
+  el.btnValmis.innerHTML = EskariUI.ICON_CHECK;
+  el.btnReplay.innerHTML = EskariUI.ICON_REPLAY;
+  el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
+  el.btnGmReplay.innerHTML = EskariUI.ICON_REPLAY;
+  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
+
+  function syncSoundButton() {
+    const muted = EskariAudio.isMuted();
+    EskariUI.RisoShapes.setBtnContent(el.btnSound, muted ? EskariUI.ICON_SOUND_OFF : EskariUI.ICON_SOUND_ON);
+    el.btnSound.classList.toggle('muted', muted);
+    el.btnSound.setAttribute('aria-pressed', String(!muted));
+  }
+
+  // §5: Session-only mute toggle — does NOT overwrite saved Asetukset audio preference
+  EskariUI.bindFastTap(el.btnSound, () => {
+    EskariAudio.setMuted(!EskariAudio.isMuted());
+    syncSoundButton();
+  });
+
+  const exitModalCtrl = EskariUI.wireExitModal({
+    triggerBtn: el.btnExit,
+    modal: el.exitModal,
+    onConfirm: () => {
+      clearPlaybackTimers();
+      EskariUI.clearSwap([el.wordImg, el.stripSlot, el.revealBadge]);
+      window.location.assign('../../index.html');
+    }
+  });
+
+  const endScreenCtrl = EskariUI.createEndScreen({
+    container: el.endScreen,
+    gameId: GAME_ID,
+    onReplay: startGame,
+    compactMascot: true,
+    hasGallery: true
+  });
+
+  /* §6 Stratified Round Builder:
+   * Starts each 8-word round with a friendly 2–3 syllable warm-up and balances
+   * syllable lengths (1..5) across the round.
+   */
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function buildStratifiedWordPool(openEnded) {
+    const byLen = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    for (const w of ALL_WORDS) {
+      const len = Math.max(1, Math.min(5, w.syllables.length));
+      byLen[len].push(w.id);
+    }
+    for (const k of [1, 2, 3, 4, 5]) byLen[k] = shuffle(byLen[k]);
+
+    const take = (len, n) => byLen[len].splice(0, n);
+    // Warm-up: 2-syllable then 3-syllable friendly opening
+    const warmup = [...take(2, 1), ...take(3, 1)];
+    // Balanced core: 1×1-syl, 2×2-syl, 1×3-syl, 1×4-syl, 1×5-syl = 6 more (total 8)
+    const rest8 = shuffle([
+      ...take(1, 1),
+      ...take(2, 2),
+      ...take(3, 1),
+      ...take(4, 1),
+      ...take(5, 1)
+    ]);
+
+    const firstEight = [...warmup, ...rest8];
+    if (!openEnded) return firstEight;
+
+    // For ∞ circle time, append all remaining words shuffled after the warm-up block
+    const remaining = shuffle([...byLen[1], ...byLen[2], ...byLen[3], ...byLen[4], ...byLen[5]]);
+    return [...firstEight, ...remaining];
+  }
+
+  /* Game state */
+  let session = null;
+  let currentWord = null;
+  let beats = 0;
+  let attempts = 0;
+  let phase = 'idle'; // 'solving' | 'retry' | 'retry-model' | 'solved' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let lastTapAt = 0;
+  let playbackTimers = [];
+  let solvedWords = [];
+  let cardRenderToken = 0;
+  let currentSyllableChips = [];
+  let canAdvance = false;
+
+  function clearPlaybackTimers() {
+    playbackTimers.forEach(t => clearTimeout(t));
+    playbackTimers = [];
+  }
+
+  function enableAdvanceNextFrame() {
+    canAdvance = false;
+    requestAnimationFrame(() => {
+      if (phase === 'solved' || phase === 'teacher-revealed') canAdvance = true;
+    });
+  }
+
+  let cachedEaseOut = '';
+  function getEaseOut() {
+    if (!cachedEaseOut) {
+      cachedEaseOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out';
+    }
+    return cachedEaseOut;
+  }
+
+  function startGame() {
+    clearPlaybackTimers();
+    endScreenCtrl.hide();
+    EskariAudio.setMuted(config.audioId === 'off');
+    if (config.audioId === 'on') EskariAudio.unlock();
+    syncSoundButton();
+
+    const openEnded = config.roundId === 'vapaa';
+    const isTeacher = config.modeId === 'teacher';
+    const pool = buildStratifiedWordPool(openEnded);
+
+    session = EskariScheduler.createSession({
+      pool,
+      roundLength: ROUND_LENGTH,
+      openEnded,
+      preserveOrder: true,
+      maxExtraTurns: isTeacher ? 0 : 3
+    });
+
+    solvedWords = [];
+    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
+    el.answerDock.classList.toggle('compact', isTeacher);
+    el.progressDots.classList.toggle('hidden', openEnded);
+
+    // Preload opening word art eagerly
+    EskariArt.preloadIdle(pool.slice(0, 10));
+    loadCurrentCard(false);
+  }
+
+  function renderProgressDots() {
+    if (!session) return;
+    EskariUI.renderProgressDots(el.progressDots, session.progress());
+  }
+
+  function renderEmergingBeats() {
+    const showBeats = phase === 'solving';
+    el.beatRow.classList.toggle('hidden', !showBeats);
+
+    if (showBeats) {
+      while (el.beatRow.children.length < beats) {
+        const idx = el.beatRow.children.length;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'beat-dot';
+        dot.setAttribute('aria-label', `${idx + 1}`);
+        EskariUI.bindFastTap(dot, () => handleBeatDotUndo(idx));
+        el.beatRow.appendChild(dot);
+      }
+      while (el.beatRow.children.length > beats) {
+        el.beatRow.removeChild(el.beatRow.lastChild);
+      }
+    }
+
+    el.btnValmis.disabled = beats === 0;
+  }
+
+  function handleBeatDotUndo(idx) {
+    if (phase !== 'solving') return;
+    const now = performance.now();
+    if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
+    lastTapAt = now;
+
+    beats = (idx + 1 === beats) ? beats - 1 : idx + 1;
+    EskariAudio.playSoftTap();
+    renderEmergingBeats();
+  }
+
+  function loadCurrentCard(animate = false) {
+    if (animate && (!canAdvance || EskariUI.isSwapping(el.wordImg))) return;
+    canAdvance = false;
+    clearPlaybackTimers();
+    if (!session || session.isDone()) {
+      showEndGallery();
+      return;
+    }
+
+    const entry = session.current();
+    currentWord = WORD_BY_ID.get(entry.key) || ALL_WORDS[0];
+    beats = 0;
+    attempts = 0;
+
+    const isTeacher = config.modeId === 'teacher';
+    phase = isTeacher ? 'teacher-wait' : 'solving';
+
+    renderProgressDots();
+
+    el.wordImg.style.removeProperty('visibility');
+    const imgSwap = EskariUI.beginSwap(el.wordImg, { animate });
+    const stageSwap = EskariUI.beginSwap([el.stripSlot, el.revealBadge], { animate });
+
+    el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
+    el.revealBadge.classList.add('hidden');
+    el.revealBadge.classList.remove('teacher');
+    el.revealBadge.textContent = '';
+    el.beatRow.textContent = '';
+    el.syllableStrip.classList.add('hidden');
+    el.syllableStrip.textContent = '';
+    currentSyllableChips = [];
+    el.btnValmis.classList.remove('is-chosen', 'pressed');
+    el.btnTaputa.disabled = false;
+    stageSwap.commit();
+
+    const token = ++cardRenderToken;
+    const altText = currentWord.syllables.join('').toLowerCase();
+    const preloadNext = () => {
+      if (token !== cardRenderToken || !session) return;
+      const nextEntry = session.peekNext();
+      if (nextEntry) EskariArt.preloadOne(nextEntry.key);
+    };
+
+    if (EskariArt.isDecoded(currentWord.id)) {
+      el.wordImg.src = EskariArt.wordUrl(currentWord.id);
+      el.wordImg.alt = altText;
+      imgSwap.commit();
+      preloadNext();
+    } else {
+      if (!animate) el.wordImg.style.visibility = 'hidden';
+      EskariArt.preloadOne(currentWord.id).then(({ url }) => {
+        if (token !== cardRenderToken) {
+          imgSwap.cancel();
+          return;
+        }
+        el.wordImg.src = url;
+        el.wordImg.alt = altText;
+        el.wordImg.style.removeProperty('visibility');
+        imgSwap.commit();
+        preloadNext();
+      });
+    }
+
+    if (isTeacher) {
+      el.beatRow.classList.add('hidden');
+      el.tapDock.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.teacherBar.classList.remove('hidden');
+      el.btnGmReveal.classList.remove('hidden');
+      el.btnGmReplay.classList.add('hidden');
+      el.btnGmNext.classList.add('hidden');
+    } else {
+      el.teacherBar.classList.add('hidden');
+      el.nextBar.classList.add('hidden');
+      el.tapDock.classList.remove('hidden');
+      renderEmergingBeats();
+    }
+  }
+
+  function buildSyllableStrip(mode) {
+    el.beatRow.classList.add('hidden');
+    const frag = document.createDocumentFragment();
+    const chips = [];
+
+    currentWord.syllables.forEach((syl, idx) => {
+      if (idx > 0) {
+        const hyp = document.createElement('span');
+        hyp.className = 'syl-hyphen';
+        hyp.textContent = '–';
+        hyp.setAttribute('aria-hidden', 'true');
+        frag.appendChild(hyp);
+      }
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = mode === 'solved' || mode === 'teacher' ? 'syl-chip pending' : 'syl-chip';
+      chip.textContent = syl;
+      chip.dataset.idx = String(idx);
+
+      EskariUI.bindFastTap(chip, () => {
+        // §6 fix: during retry, tapping any lit syllable chip cleanly trims/undoes beats
+        if (phase === 'retry' && idx < beats) {
+          const now = performance.now();
+          if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
+          lastTapAt = now;
+          beats = (idx + 1 === beats) ? beats - 1 : idx + 1;
+          EskariAudio.playSoftTap();
+          syncRetrySyllables();
+          return;
+        }
+        if (phase === 'retry-model') return;
+        EskariAudio.playSyllable(idx);
+        pulseChip(chip);
+      });
+
+      chips.push(chip);
+      frag.appendChild(chip);
+    });
+
+    currentSyllableChips = chips;
+    el.syllableStrip.replaceChildren(frag);
+    el.syllableStrip.classList.remove('hidden');
+  }
+
+  function syncRetrySyllables() {
+    for (let idx = 0; idx < currentSyllableChips.length; idx++) {
+      const chip = currentSyllableChips[idx];
+      chip.classList.remove('model-lit');
+      chip.classList.toggle('lit', idx < beats);
+      if (idx === beats - 1) pulseChip(chip);
+    }
+    el.btnValmis.disabled = beats === 0;
+    el.btnTaputa.disabled = beats >= currentWord.syllables.length;
+  }
+
+  function pulseChip(chip) {
+    if (EskariUI.prefersReducedMotion()) return;
+    if (typeof chip.animate === 'function') {
+      chip.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.11)', offset: 0.4 },
+          { transform: 'scale(1)' }
+        ],
+        { duration: CHIP_PULSE_MS, easing: getEaseOut() }
+      );
+      return;
+    }
+    chip.classList.add('pulse');
+    const t = setTimeout(() => chip.classList.remove('pulse'), CHIP_PULSE_MS);
+    playbackTimers.push(t);
+  }
+
+  function tickBadge(num, isTeacher) {
+    el.revealBadge.textContent = String(num);
+    el.revealBadge.classList.remove('hidden');
+    el.revealBadge.classList.toggle('teacher', isTeacher);
+    if (EskariUI.prefersReducedMotion()) return;
+    if (typeof el.revealBadge.animate === 'function') {
+      el.revealBadge.animate(
+        [
+          { transform: 'scale(0.84)' },
+          { transform: 'scale(1.12)', offset: 0.45 },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 340, easing: getEaseOut() }
+      );
+    }
+  }
+
+  function playCountUpReveal(word = currentWord, isTeacher = false) {
+    clearPlaybackTimers();
+    const chips = currentSyllableChips;
+    const activeCls = isTeacher ? 'teacher-lit' : 'solved';
+
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.remove('solved', 'teacher-lit', 'lit', 'model-lit', 'pulse');
+      chips[i].classList.add('pending');
+    }
+
+    word.syllables.forEach((_, idx) => {
+      const t = setTimeout(() => {
+        const chip = chips[idx];
+        if (chip) {
+          chip.classList.remove('pending');
+          chip.classList.add(activeCls);
+          pulseChip(chip);
+        }
+        tickBadge(idx + 1, isTeacher);
+        EskariAudio.playSyllable(idx);
+      }, REVEAL_START_DELAY_MS + idx * SYLLABLE_BEAT_MS);
+      playbackTimers.push(t);
+    });
+  }
+
+  /* §6 fix: Calm ochre slow count-up model if Attempt 2+ is still incorrect
+   * (zero false-green celebration — child then taps through cleanly to earn green) */
+  function playCalmOchreModel() {
+    clearPlaybackTimers();
+    phase = 'retry-model';
+    beats = 0;
+    el.btnTaputa.disabled = true;
+    el.btnValmis.disabled = true;
+
+    const chips = currentSyllableChips;
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.remove('lit', 'model-lit', 'pulse');
+    }
+
+    currentWord.syllables.forEach((_, idx) => {
+      const t = setTimeout(() => {
+        const chip = chips[idx];
+        if (chip) {
+          chip.classList.add('model-lit');
+          pulseChip(chip);
+        }
+        EskariAudio.playSyllable(idx);
+      }, REVEAL_START_DELAY_MS + idx * SYLLABLE_BEAT_MS);
+      playbackTimers.push(t);
+    });
+
+    const endT = setTimeout(() => {
+      for (let i = 0; i < chips.length; i++) {
+        chips[i].classList.remove('model-lit', 'lit');
+      }
+      phase = 'retry';
+      beats = 0;
+      el.btnTaputa.disabled = false;
+      el.btnValmis.disabled = true;
+    }, REVEAL_START_DELAY_MS + currentWord.syllables.length * SYLLABLE_BEAT_MS + 320);
+    playbackTimers.push(endT);
+  }
+
+  function handleTaputa() {
+    if (phase !== 'solving' && phase !== 'retry') return;
+    if (EskariUI.isSwapping(el.wordImg) || EskariUI.isSwapping(el.stripSlot)) return;
+
+    const now = performance.now();
+    if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
+    lastTapAt = now;
+
+    // §6 fix: cap drum taps at currentWord.syllables.length during retry
+    const cap = phase === 'retry' ? currentWord.syllables.length : MAX_BEATS;
+    if (beats >= cap) return;
+
+    beats += 1;
+    EskariAudio.playSyllable(beats - 1);
+
+    if (phase === 'solving') {
+      renderEmergingBeats();
+    } else {
+      syncRetrySyllables();
+    }
+  }
+
+  function handleValmis() {
+    if ((phase !== 'solving' && phase !== 'retry') || beats === 0) return;
+    if (EskariUI.isSwapping(el.wordImg) || EskariUI.isSwapping(el.stripSlot)) return;
+
+    attempts += 1;
+    const target = currentWord.syllables.length;
+    const isExact = beats === target;
+
+    if (isExact) {
+      const wasFirstTryCorrect = attempts === 1;
+      completePlayerCard(wasFirstTryCorrect);
+    } else if (phase === 'solving') {
+      // Attempt 1 miss: enter calm ochre guided retry with hyphenated syllables
+      phase = 'retry';
+      beats = 0;
+      el.stageCard.classList.add('state-retry');
+      EskariAudio.playSoftTap();
+      buildSyllableStrip('retry');
+      syncRetrySyllables();
+    } else {
+      // §6 fix: Attempt 2+ miss: replay slow count-up model in calm ochre, let child tap cleanly
+      playCalmOchreModel();
+    }
+  }
+
+  function completePlayerCard(wasFirstTryCorrect) {
+    phase = 'solved';
+    beats = currentWord.syllables.length;
+
+    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    el.stageCard.classList.add('state-correct');
+
+    buildSyllableStrip('solved');
+    playCountUpReveal(currentWord, false);
+
+    if (!solvedWords.some(w => w.id === currentWord.id)) {
+      solvedWords.push(currentWord);
+    }
+
+    session.record({ correct: wasFirstTryCorrect });
+    renderProgressDots();
+
+    el.btnTaputa.disabled = true;
+    EskariUI.markChosen(el.btnValmis);
+    el.tapDock.classList.add('hidden');
+    el.nextBar.classList.remove('hidden');
+    enableAdvanceNextFrame();
+  }
+
+  function handleTeacherReveal() {
+    if (phase !== 'teacher-wait') return;
+    if (EskariUI.isSwapping(el.wordImg)) return;
+    phase = 'teacher-revealed';
+
+    el.stageCard.classList.add('state-teacher-focus');
+    buildSyllableStrip('teacher');
+    playCountUpReveal(currentWord, true);
+
+    if (!solvedWords.some(w => w.id === currentWord.id)) {
+      solvedWords.push(currentWord);
+    }
+
+    session.record({ correct: true });
+    renderProgressDots();
+
+    el.btnGmReveal.classList.add('hidden');
+    el.btnGmReplay.classList.remove('hidden');
+    el.btnGmNext.classList.remove('hidden');
+    enableAdvanceNextFrame();
+  }
+
+  function showEndGallery() {
+    clearPlaybackTimers();
+    phase = 'end';
+
+    const grid = endScreenCtrl.galleryGrid;
+    if (grid) {
+      const frag = document.createDocumentFragment();
+      const displayWords = solvedWords.slice(0, ROUND_LENGTH);
+
+      displayWords.forEach(word => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'gallery-card';
+        card.setAttribute('role', 'listitem');
+        const sylMarkup = word.syllables
+          .map((s, idx) => `${idx > 0 ? '<span>–</span>' : ''}<span class="gallery-syl" data-idx="${idx}">${s}</span>`)
+          .join('');
+        card.innerHTML = `
+          <span class="gallery-count">${word.syllables.length}</span>
+          <img class="gallery-img" src="${EskariArt.wordUrl(word.id)}" alt="" decoding="async" draggable="false" />
+          <span class="gallery-word">${sylMarkup}</span>`;
+        EskariUI.bindFastTap(card, () => playGalleryCard(card, word));
+        frag.appendChild(card);
+      });
+
+      grid.replaceChildren(frag);
+    }
+
+    endScreenCtrl.show();
+    EskariAudio.playRoundComplete();
+  }
+
+  function playGalleryCard(cardEl, word) {
+    clearPlaybackTimers();
+    const grid = endScreenCtrl.galleryGrid;
+    if (grid) {
+      grid.querySelectorAll('.gallery-card.playing').forEach(c => {
+        c.classList.remove('playing');
+        c.querySelectorAll('.gallery-syl.lit').forEach(s => s.classList.remove('lit'));
+      });
+    }
+    cardEl.classList.add('playing');
+    const sylEls = cardEl.querySelectorAll('.gallery-syl');
+
+    word.syllables.forEach((_, idx) => {
+      const t = setTimeout(() => {
+        sylEls.forEach((s, i) => s.classList.toggle('lit', i === idx));
+        EskariAudio.playSyllable(idx);
+      }, idx * GALLERY_BEAT_MS);
+      playbackTimers.push(t);
+    });
+
+    const endT = setTimeout(() => {
+      cardEl.classList.remove('playing');
+      sylEls.forEach(s => s.classList.remove('lit'));
+    }, word.syllables.length * GALLERY_BEAT_MS + 260);
+    playbackTimers.push(endT);
+  }
+
+  EskariUI.bindFastTap(el.btnTaputa, handleTaputa);
+  EskariUI.bindFastTap(el.btnValmis, handleValmis);
+  EskariUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
+  const goToNextCard = () => loadCurrentCard(true);
+  EskariUI.bindFastTap(el.btnNext, goToNextCard);
+
+  EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
+  EskariUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, true));
+  EskariUI.bindFastTap(el.btnGmNext, goToNextCard);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (phase === 'end') return;
+      if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
+      else exitModalCtrl.close();
+      return;
+    }
+    if (!el.exitModal.classList.contains('hidden')) return;
+    if (phase === 'end') {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        if (endScreenCtrl.canReplay()) startGame();
+        else window.location.assign('../../index.html');
+      }
+      return;
+    }
+    if (phase === 'solving' || phase === 'retry') {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleTaputa();
+      } else if (e.key === 'Enter' && beats > 0) {
+        e.preventDefault();
+        handleValmis();
+      } else if (e.key === 'Backspace' && beats > 0) {
+        e.preventDefault();
+        beats -= 1;
+        EskariAudio.playSoftTap();
+        if (phase === 'solving') renderEmergingBeats();
+        else syncRetrySyllables();
+      }
+    } else if (phase === 'solved') {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        goToNextCard();
+      }
+    } else if (phase === 'teacher-wait') {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        handleTeacherReveal();
+      }
+    } else if (phase === 'teacher-revealed') {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        goToNextCard();
+      }
+    }
+  });
+
+  startGame();
+})();
