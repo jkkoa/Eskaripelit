@@ -171,6 +171,7 @@
   --dur-wiggle: 560ms;
   --dur-hold: 480ms;
   --dur-hop: 780ms;
+  --dur-cross-delay: 210ms;
   --stagger-step: 60ms;
 
   /* Motion Scale: 1 = full movement, 0 under prefers-reduced-motion */
@@ -191,5 +192,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0;
+    --dur-cross-delay: 0ms;
   }
 }

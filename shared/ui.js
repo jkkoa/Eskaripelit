@@ -1751,7 +1751,7 @@ window.EskariUI = (() => {
     function revealActiveStage(stage) {
       if (!stage || stage !== activeStage || stage.revealed || stage.closing) return;
       const tk = motionTokens();
-      const minElapsed = tk.motion === 0 ? 0 : stage.pressBeat + Math.round(tk.stageOut * 0.78);
+      const minElapsed = tk.motion === 0 ? 0 : stage.pressBeat + tk.stageOut;
       const remaining = Math.max(0, minElapsed - (performance.now() - stage.launchedAt));
       clearTimeout(stage.revealTimer);
       stage.revealTimer = setTimeout(() => {
@@ -1887,7 +1887,7 @@ window.EskariUI = (() => {
         stageHost.classList.remove('is-visible');
         stageHost.setAttribute('aria-hidden', 'true');
 
-        const hubInDelay = (reduced || !stage.revealed) ? 0 : Math.round(tk.stageOut * 0.78);
+        const hubInDelay = (reduced || !stage.revealed) ? 0 : tk.stageOut;
         const celebDelay = reduced ? 0 : hubInDelay + Math.round(tk.stageIn * 0.55);
         const teardownDelay = (reduced || !stage.revealed) ? 0 : tk.stageOut + 120;
 

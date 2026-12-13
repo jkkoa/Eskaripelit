@@ -404,8 +404,6 @@ button {
 .hub-lock-btn {
   grid-area: corner;
   will-change: opacity, transform;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
 }
 
 .hub-mode-bar {
@@ -415,12 +413,16 @@ button {
   gap: 8px;
   opacity: 1;
   transform: scale(1);
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-quick) var(--ease-out) var(--dur-cross-delay);
 }
 
 .hub-screen.is-kid-locked .hub-mode-bar {
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 /* Collapsible drawer: slides smoothly out to the left of the active mode button */
@@ -525,12 +527,16 @@ button {
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .hub-screen.is-kid-locked .hub-lock-btn {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-quick) var(--ease-out) var(--dur-cross-delay);
 }
 
 .hub-lock-btn > .riso-face > .riso-content > .ui-ico {
@@ -712,11 +718,11 @@ button {
   animation: none !important;
 }
 
-/* Dedicated Pre-Painted Setup Card Surface (GPU opacity + scale only, zero box-shadow paint) */
+/* Dedicated Pre-Painted Setup Card Surface (above pebbles so setup card never splits around them) */
 .hub-tray-setup-bg {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   border-radius: var(--radius-tray);
   background: var(--surface);
   border: var(--stroke-w) solid var(--ink-line);
@@ -725,8 +731,8 @@ button {
   transform: scale(var(--zoom-xs));
   pointer-events: none;
   will-change: opacity, transform;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .hub-tray-setup-bg::after {
@@ -743,13 +749,15 @@ button {
 .hub-tray.is-setup-open .hub-tray-setup-bg {
   opacity: 1;
   transform: scale(1);
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 /* Layer A: Permanent Grid-Stacked Game Pebbles + Overlaid GPU-Composited Valmis Footer */
 .hub-tray-pebbles {
   grid-area: tray;
   position: relative;
-  z-index: 2;
+  z-index: 1;
   width: 100%;
   height: 100%;
   padding: var(--tray-pad-y) var(--tray-pad-x);
@@ -759,14 +767,16 @@ button {
   opacity: 1;
   transform: scale(1);
   will-change: opacity, transform;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 .hub-tray.is-setup-open .hub-tray-pebbles {
   opacity: 0;
   transform: scale(var(--zoom-sm));
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 /* 2-Row Portrait-Inspired Grid (3x2 for 6 games, expands >3 cols only for 7+ games) */
@@ -1079,17 +1089,19 @@ button {
   align-items: stretch;
   gap: clamp(9px, 1.3vh, 15px);
   opacity: 0;
-  transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
+  transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-xs));
   pointer-events: none;
   will-change: opacity, transform;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .hub-tray.is-setup-open .hub-tray-setup {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 .setup-head {
@@ -1716,11 +1728,11 @@ button {
   grid-area: dock;
 }
 
-.answer-dock > :not(.hidden) {
+.answer-dock > :not(.hidden):not(.is-dock-settled) {
   animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
-#teacher-bar > :not(.hidden) {
+#teacher-bar > :not(.hidden):not(.is-dock-settled) {
   animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
@@ -1972,8 +1984,8 @@ button {
 }
 
 .stage-card > :not(.in-card-overlay) {
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-quick) var(--ease-out) var(--dur-cross-delay);
 }
 
 /* Mid-game Exit (in-card): puzzle softens cleanly (no expensive blur repaint) */
@@ -1981,6 +1993,8 @@ button {
   opacity: 0.1;
   transform: scale(0.985);
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 /* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white cotton */
@@ -1994,6 +2008,8 @@ button {
 .stage-card.is-end-open > :not(.in-card-overlay) {
   opacity: 0;
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 /* Soften dock on Exit, hide cleanly on End */
@@ -2018,10 +2034,10 @@ button {
   max-height: clamp(460px, 78vh, 660px);
 }
 
-/* Vertailu (2-card stage): smoothly cross-fade 2 compare cards <-> single centered overlay card */
+/* Vertailu (2-card stage): ghost-free fade-through 2 compare cards <-> single centered overlay card */
 .compare-stage {
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 .game-screen.is-exit-active .compare-stage,
@@ -2029,6 +2045,8 @@ button {
   opacity: 0;
   transform: scale(0.97);
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .compare-overlay-card {
@@ -2041,14 +2059,16 @@ button {
   transform: scale(0.96);
   pointer-events: none;
   z-index: 6;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .compare-overlay-card.is-visible {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 /* Shared In-Card Overlay Container (Exit & End live right inside the stage card) */
@@ -2065,8 +2085,8 @@ button {
   opacity: 0;
   transform: scale(0.96);
   pointer-events: none;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
 }
 
 .stage-card.is-exit-open .in-card-exit,
@@ -2074,6 +2094,8 @@ button {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 .in-card-exit-actions {
