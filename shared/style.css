@@ -351,6 +351,19 @@ button {
   to   { stroke-dashoffset: 0; }
 }
 
+@keyframes trexStompFlip {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes eggRock {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  24%  { transform: translate3d(0, calc(var(--motion) * -1.5px), 0) rotate(calc(var(--motion) * -9deg)); }
+  52%  { transform: translate3d(0, calc(var(--motion) * -1px), 0) rotate(calc(var(--motion) * 8deg)); }
+  78%  { transform: translate3d(0, 0, 0) rotate(calc(var(--motion) * -4deg)); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
 .swap-ghost,
 .swap-ghost * {
   animation: none !important;
@@ -615,7 +628,7 @@ button {
   isolation: isolate;
 }
 
-.masthead-mascot-stage.is-station-hop .masthead-mascot-img {
+.masthead-mascot-stage.is-station-hop .masthead-mascot-wrap {
   animation: trexStationHop var(--dur-hop) var(--ease-out);
 }
 
@@ -628,16 +641,55 @@ button {
   pointer-events: none;
 }
 
-.masthead-mascot-img {
+.masthead-mascot-wrap {
   position: relative;
   z-index: 1;
   height: 100%;
-  width: auto;
+  aspect-ratio: 592 / 640;
   max-width: 100%;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.masthead-mascot-img {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   object-position: bottom center;
   display: block;
   pointer-events: none;
+}
+
+.masthead-blink-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.masthead-mascot-stage.is-blinking .masthead-blink-overlay {
+  opacity: 1;
+}
+
+.masthead-blink-overlay .blink-patch {
+  fill: var(--mascot-skin);
+}
+
+.masthead-blink-overlay .blink-grain {
+  fill: url(#riso-grain-pat);
+  opacity: 0.34;
+}
+
+.masthead-blink-overlay .blink-line {
+  fill: none;
+  stroke: var(--mascot-ink);
+  stroke-width: 5.2;
+  stroke-linecap: round;
 }
 
 .hub-wordmark-wrap {
@@ -1541,6 +1593,110 @@ button {
   stroke-width: 2.75px;
 }
 
+/* Finish-Line Riso Dino Egg (Progress Trail) */
+.prog-egg {
+  position: relative;
+  width: clamp(22px, min(2.4vw, 3.1vh), 32px);
+  height: clamp(27px, min(2.9vw, 3.8vh), 39px);
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform-origin: 50% 88%;
+  transition: transform var(--dur-settle) var(--ease-out);
+}
+
+.prog-egg > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.prog-egg .egg-under {
+  fill: var(--egg-under);
+  transform: translate(1.4px, 1.8px);
+  transition: fill var(--dur-quick) ease;
+}
+
+.prog-egg .egg-shell {
+  fill: var(--egg-shell);
+  transition: fill var(--dur-quick) ease;
+}
+
+.prog-egg .egg-spot {
+  fill: var(--egg-spot);
+  opacity: 0.86;
+}
+
+.prog-egg .egg-grain {
+  fill: url(#riso-grain-pat);
+  opacity: 0.45;
+}
+
+.prog-egg .egg-stroke {
+  fill: none;
+  stroke: var(--ink-line);
+  stroke-width: 1.55px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--dur-quick) ease;
+}
+
+.prog-egg .egg-crack-1,
+.prog-egg .egg-crack-2 {
+  fill: none;
+  stroke: var(--ink-line);
+  stroke-width: 1.45px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.prog-egg .egg-sparkle {
+  fill: var(--sage);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  transition: opacity var(--dur-quick) ease, transform var(--dur-settle) var(--ease-spring);
+}
+
+.prog-egg.is-cracking-1 .egg-crack-1,
+.prog-egg.is-cracking-2 .egg-crack-1,
+.prog-egg.is-hatched .egg-crack-1 {
+  opacity: 1;
+}
+
+.prog-egg.is-cracking-2 .egg-crack-2,
+.prog-egg.is-hatched .egg-crack-2 {
+  opacity: 1;
+}
+
+.prog-egg.is-egg-rock {
+  animation: eggRock var(--dur-egg-rock) var(--ease-out);
+}
+
+.prog-egg.is-hatched {
+  transform: scale(calc(1 + var(--motion) * 0.12));
+}
+
+.prog-egg.is-hatched .egg-under {
+  fill: var(--sage-riso);
+}
+
+.prog-egg.is-hatched .egg-stroke {
+  stroke: var(--sage-deep);
+}
+
+.prog-egg.is-hatched .egg-sparkle {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .topbar-tools {
   grid-column: 3;
   justify-self: end;
@@ -1950,6 +2106,11 @@ button {
   height: clamp(22px, 1.9vw, 30px);
 }
 
+.game-screen.mode-teacher .prog-egg {
+  width: clamp(26px, 2.25vw, 36px);
+  height: clamp(32px, 2.75vw, 44px);
+}
+
 .game-screen.mode-teacher .icon-pebble {
   width: clamp(50px, 4.4vw, 62px);
   height: clamp(50px, 4.4vw, 62px);
@@ -2136,6 +2297,40 @@ button {
 
 .end-mascot--compact {
   height: clamp(72px, 11vh, 108px);
+}
+
+.end-mascot--flipbook {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  aspect-ratio: 15 / 16;
+}
+
+.end-mascot-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: calc(var(--celebrate-frames, 4) * 100%);
+  max-width: none;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.stage-card.is-end-open .end-mascot--flipbook .end-mascot-strip {
+  animation: trexStompFlip var(--dur-stomp) steps(4, end) infinite;
+}
+
+.stage-card.is-end-open .end-mascot--flipbook[data-frames="3"] .end-mascot-strip {
+  animation: trexStompFlip var(--dur-stomp) steps(3, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-card.is-end-open .end-mascot--flipbook .end-mascot-strip {
+    animation: none;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .end-actions {

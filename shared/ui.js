@@ -16,6 +16,15 @@ window.EskariUI = (() => {
 
   const TEXTURE_SOY_URL = `${ROOT_BASE}img/textures/soy-ink-grain-2x.webp`;
   const MASCOT_TREX_URL = `${ROOT_BASE}img/mascot/trex-hero.webp`;
+  const END_CELEBRATIONS = [
+    {
+      id: 'stomp',
+      url: `${ROOT_BASE}img/mascot/trex-celebrate-stomp.webp`,
+      frames: 4,
+      ratio: '15 / 16'
+    }
+  ];
+  let lastCelebrationIdx = -1;
 
   /* ========================================================================
      SEAMLESS EMBEDDED GAME STAGE BRIDGE & STANDALONE MPA FALLBACK
@@ -327,6 +336,24 @@ window.EskariUI = (() => {
       </svg></span>`;
     }
 
+    function egg() {
+      const d = 'M14,3.4 C20.1,3.4 24.6,12.1 24.6,20.4 C24.6,27.5 20.3,31.2 14,31.2 C7.7,31.2 3.4,27.5 3.4,20.4 C3.4,12.1 7.9,3.4 14,3.4 Z';
+      return `<span class="prog-egg" data-egg-stage="0" aria-hidden="true"><svg viewBox="0 0 28 34">
+        <path class="egg-under" d="${d}" />
+        <path class="egg-shell" d="${d}" />
+        <ellipse class="egg-spot" cx="10.2" cy="12.2" rx="2.3" ry="2.8" transform="rotate(-14 10.2 12.2)" />
+        <ellipse class="egg-spot" cx="18.6" cy="22.8" rx="2.7" ry="2.2" transform="rotate(16 18.6 22.8)" />
+        <circle class="egg-spot" cx="9.8" cy="24.2" r="1.5" />
+        <path class="egg-grain" d="${d}" />
+        <path class="egg-crack-1" d="M17.2,8.4 L15.0,11.6 L17.3,13.9" />
+        <path class="egg-crack-2" d="M5.4,18.2 L9.5,15.8 L13.4,18.8 L17.5,15.3 L22.6,17.8" />
+        <path class="egg-stroke" d="${d}" />
+        <circle class="egg-sparkle" cx="14" cy="0.6" r="1.65" />
+        <circle class="egg-sparkle" cx="21.4" cy="3.2" r="1.25" />
+        <circle class="egg-sparkle" cx="6.8" cy="3.4" r="1.2" />
+      </svg></span>`;
+    }
+
     function decorateBtn(node, _shape = 'pebble-0', innerHtml = null) {
       if (!node) return;
       if (node.classList.contains('riso-btn') && innerHtml === null) return;
@@ -347,7 +374,7 @@ window.EskariUI = (() => {
       else node.innerHTML = innerHtml;
     }
 
-    return { PATHS, btn, sheet, bead, beatBead, decorateBtn, decorateCardSurface, setBtnContent };
+    return { PATHS, btn, sheet, bead, beatBead, egg, decorateBtn, decorateCardSurface, setBtnContent };
   })();
 
   /* ========================================================================
@@ -1005,7 +1032,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     OPTION B MONOCHROME FJORD PETROL PROGRESS BEADS
+     OPTION B MONOCHROME FJORD PETROL PROGRESS BEADS + FINISH-LINE DINO EGG
      ======================================================================== */
   function renderProgressDots(container, { completed, total, openEnded = false }) {
     if (!container) return;
@@ -1017,20 +1044,52 @@ window.EskariUI = (() => {
     container.classList.remove('hidden');
     container.classList.add('progress-beads');
 
-    while (container.children.length < total) {
-      const idx = container.children.length;
+    let eggEl = container.querySelector(':scope > .prog-egg');
+    if (!eggEl) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = RisoShapes.egg();
+      eggEl = tpl.content.firstElementChild;
+      container.appendChild(eggEl);
+    }
+
+    let beads = container.querySelectorAll(':scope > .prog-bead');
+    while (beads.length < total) {
+      const idx = beads.length;
       const tpl = document.createElement('template');
       tpl.innerHTML = RisoShapes.bead(idx);
-      container.appendChild(tpl.content.firstElementChild);
+      container.insertBefore(tpl.content.firstElementChild, eggEl);
+      beads = container.querySelectorAll(':scope > .prog-bead');
     }
-    while (container.children.length > total) {
-      container.lastElementChild.remove();
+    while (beads.length > total) {
+      beads[beads.length - 1].remove();
+      beads = container.querySelectorAll(':scope > .prog-bead');
     }
 
     for (let i = 0; i < total; i++) {
-      const bead = container.children[i];
+      const bead = beads[i];
       bead.classList.toggle('done', i < completed);
       bead.classList.toggle('current', i === completed);
+    }
+
+    // Finish-line Dino Egg progression: quiet -> hairline crack (2 left) -> full crack (1 left) -> hatched
+    const remaining = Math.max(0, total - completed);
+    let stage = 0;
+    if (completed >= total) stage = 3;
+    else if (remaining === 1) stage = 2;
+    else if (remaining === 2) stage = 1;
+
+    const prevStage = Number(eggEl.dataset.eggStage) || 0;
+    eggEl.dataset.eggStage = String(stage);
+    eggEl.classList.toggle('is-cracking-1', stage === 1);
+    eggEl.classList.toggle('is-cracking-2', stage === 2);
+    eggEl.classList.toggle('is-hatched', stage === 3);
+
+    if (stage > prevStage && (stage === 1 || stage === 2)) {
+      eggEl.classList.remove('is-egg-rock');
+      void eggEl.offsetWidth;
+      eggEl.classList.add('is-egg-rock');
+    } else if (stage === 0) {
+      eggEl.classList.remove('is-egg-rock');
     }
   }
 
@@ -1154,6 +1213,16 @@ window.EskariUI = (() => {
   /* ========================================================================
      ZERO-POPUP IN-CARD T-REX END SCREEN (Auto Kaikki Kerran -> Free Play)
      ======================================================================== */
+  function pickNextCelebration() {
+    if (END_CELEBRATIONS.length <= 1) {
+      lastCelebrationIdx = 0;
+      return END_CELEBRATIONS[0];
+    }
+    let idx = (lastCelebrationIdx + 1) % END_CELEBRATIONS.length;
+    lastCelebrationIdx = idx;
+    return END_CELEBRATIONS[idx];
+  }
+
   function createEndScreen({ container, gameId, onReplay, compactMascot = false, hasGallery = false }) {
     if (container) container.classList.add('hidden');
 
@@ -1161,6 +1230,7 @@ window.EskariUI = (() => {
     const gameScreen = document.querySelector('.game-screen');
     if (!host) return { show: () => {}, hide: () => {}, canReplay: () => false, galleryGrid: null };
 
+    const initialCel = END_CELEBRATIONS[0];
     const mascotCls = compactMascot ? 'end-mascot end-mascot--compact' : 'end-mascot';
     const gallerySlot = hasGallery ? '<div id="gallery-grid" class="gallery-grid" role="list"></div>' : '';
 
@@ -1170,7 +1240,9 @@ window.EskariUI = (() => {
     endLayer.setAttribute('aria-label', 'Kierros valmis');
     endLayer.setAttribute('aria-hidden', 'true');
     endLayer.innerHTML = `
-      <img class="${mascotCls}" src="${MASCOT_TREX_URL}" alt="" decoding="async" draggable="false" />
+      <div class="${mascotCls} end-mascot--flipbook" data-frames="${initialCel.frames}" style="--celebrate-frames:${initialCel.frames};aspect-ratio:${initialCel.ratio}" aria-hidden="true">
+        <img class="end-mascot-strip" src="${initialCel.url}" alt="" decoding="async" draggable="false" />
+      </div>
       ${gallerySlot}
       <div class="end-actions">
         ${RisoShapes.btn({
@@ -1188,6 +1260,8 @@ window.EskariUI = (() => {
       </div>`;
     host.appendChild(endLayer);
 
+    const mascotBox = endLayer.querySelector('.end-mascot--flipbook');
+    const mascotStrip = endLayer.querySelector('.end-mascot-strip');
     const btnReplay = endLayer.querySelector('[data-end-act="replay"]');
     const btnHome = endLayer.querySelector('[data-end-act="home"]');
 
@@ -1200,6 +1274,16 @@ window.EskariUI = (() => {
     });
 
     function show() {
+      const cel = pickNextCelebration();
+      if (mascotBox && mascotStrip && cel) {
+        mascotBox.dataset.frames = String(cel.frames);
+        mascotBox.style.setProperty('--celebrate-frames', String(cel.frames));
+        mascotBox.style.aspectRatio = cel.ratio;
+        if (mascotStrip.getAttribute('src') !== cel.url) {
+          mascotStrip.setAttribute('src', cel.url);
+        }
+      }
+
       const cfg = loadConfig();
       const visibleGames = getVisibleGames(cfg);
       const played = cfg.kidLocked ? markGamePlayed(gameId) : loadPlayed();
@@ -1361,7 +1445,17 @@ window.EskariUI = (() => {
                 <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="var(--mist-puddle-front)" style="mix-blend-mode:multiply" />
                 <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="url(#riso-grain-pat)" opacity="0.72" />
               </svg>
-              <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="sync" draggable="false" />
+              <div class="masthead-mascot-wrap">
+                <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="sync" draggable="false" />
+                <svg class="masthead-blink-overlay" viewBox="0 0 592 640" aria-hidden="true">
+                  <circle class="blink-patch" cx="247" cy="104" r="31" />
+                  <circle class="blink-grain" cx="247" cy="104" r="31" />
+                  <path class="blink-line" d="M225 105 Q246 114 268 111" />
+                  <circle class="blink-patch" cx="367" cy="150" r="32" />
+                  <circle class="blink-grain" cx="367" cy="150" r="32" />
+                  <path class="blink-line" d="M344 148 Q366 158 388 157" />
+                </svg>
+              </div>
             </div>
             <div class="hub-wordmark-wrap">
               ${renderWordmarkSvg()}
@@ -2297,6 +2391,74 @@ window.EskariUI = (() => {
         closeBlobSetup();
       }
     });
+
+    /* Calm, natural Hub T-Rex eye-blink scheduler (pauses when hidden, playing, or reduced-motion) */
+    (() => {
+      let blinkWaitTimer = 0;
+      let blinkHoldTimer = 0;
+
+      const clearBlinkTimers = () => {
+        clearTimeout(blinkWaitTimer);
+        clearTimeout(blinkHoldTimer);
+        blinkWaitTimer = 0;
+        blinkHoldTimer = 0;
+        hubMascotStage.classList.remove('is-blinking');
+      };
+
+      const scheduleNextBlink = (delayMs) => {
+        clearTimeout(blinkWaitTimer);
+        if (document.hidden || prefersReducedMotion()) return;
+        const wait = typeof delayMs === 'number'
+          ? delayMs
+          : (4600 + Math.round(Math.random() * 3400));
+        blinkWaitTimer = setTimeout(() => {
+          blinkWaitTimer = 0;
+          if (document.hidden || prefersReducedMotion()) return;
+          if (activeStage || openSetupGameId) {
+            scheduleNextBlink(3200);
+            return;
+          }
+          const holdMs = Math.max(110, motionMs('--dur-blink') || 150);
+          hubMascotStage.classList.add('is-blinking');
+          blinkHoldTimer = setTimeout(() => {
+            blinkHoldTimer = 0;
+            hubMascotStage.classList.remove('is-blinking');
+            // Occasional natural double-blink (~16%)
+            if (Math.random() < 0.16 && !document.hidden && !activeStage && !openSetupGameId) {
+              blinkWaitTimer = setTimeout(() => {
+                blinkWaitTimer = 0;
+                if (document.hidden || prefersReducedMotion() || activeStage || openSetupGameId) {
+                  scheduleNextBlink();
+                  return;
+                }
+                hubMascotStage.classList.add('is-blinking');
+                blinkHoldTimer = setTimeout(() => {
+                  blinkHoldTimer = 0;
+                  hubMascotStage.classList.remove('is-blinking');
+                  scheduleNextBlink();
+                }, Math.round(holdMs * 0.85));
+              }, 210);
+            } else {
+              scheduleNextBlink();
+            }
+          }, holdMs);
+        }, wait);
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearBlinkTimers();
+        else scheduleNextBlink(2600);
+      });
+
+      if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', () => {
+          if (prefersReducedMotion()) clearBlinkTimers();
+          else scheduleNextBlink(2600);
+        });
+      }
+
+      scheduleNextBlink(3400);
+    })();
 
     bootHubState({ fromBfcache: false });
   }

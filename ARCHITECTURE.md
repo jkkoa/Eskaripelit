@@ -46,8 +46,9 @@
 
 - **No per-game `#setup-screen`:** Launching from the setup card's `▶ Aloita` or 1-tap Locked Kid Hub starts gameplay immediately with saved settings.
 - **Finite 8 rounds across all 6 games:** `ROUND_LENGTH = 8` (+ up to 3 expanding-retrieval review turns in `Pelaaja` mode, `maxExtraTurns: 0` in `Taulu` mode). `Tavutus` offers `8 | ∞` and live session-only topbar mute (`🔊/🔇`).
-- **Option B Progress Beads:** Monochrome Fjord Petrol organic beads (solid petrol done, crisp white hollow ring with mist halo for current, quiet muted upcoming).
-- **100% Non-Reader Exit Modal & End Screen:** Topbar muted `⌂` opens a text-free Risograph sheet (`▶` continue / `⌂` Hub, release-confirmed `on: 'up'`, zero red buttons). Every End screen features `trex-hero.webp` and icon-only `↻` / `⌂` controls (`Tavutus` preserves its interactive 8-word tappable mini-gallery).
+- **Option B Progress Beads + Finish-Line Dino Egg:** Monochrome Fjord Petrol organic beads (solid petrol done, crisp white hollow ring with mist halo for current, quiet muted upcoming) leading to a hand-drawn inline Riso SVG **Dino Egg** at the finish line (dead still while thinking; subtle cracks + one-shot rock on the final two turns; hatches with sage sparkles on completion; hides automatically in `Tavutus` `∞` mode).
+- **100% Non-Reader Exit Modal & End Screen:** Topbar muted `⌂` opens a text-free Risograph sheet (`▶` continue / `⌂` Hub, release-confirmed `on: 'up'`, zero red buttons). Every End screen plays a GPU-composited `steps(4)` T-Rex celebration flipbook (`img/mascot/trex-celebrate-stomp.webp`, static Frame 1 under `prefers-reduced-motion`, rotation-ready for additional celebrations) paired with icon-only `↻` / `⌂` controls (`Tavutus` preserves its interactive 8-word tappable mini-gallery).
+- **Hub Mascot Idle Blink:** A tiny pixel-locked SVG eyelid overlay (`viewBox="0 0 592 640"`) sits over `trex-hero.webp` for calm cel-style blinks every ~5–8 s (automatically paused while hidden, playing, configuring, or under `prefers-reduced-motion`).
 
 ## Directory Layout
 
@@ -55,5 +56,5 @@
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `tavutus`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`) and OFL Fredoka variable (`fredoka-var.ttf`)
-- `img/` — `mascot/trex-hero.webp`, `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `mascot/trex-hero.webp`, `mascot/trex-celebrate-stomp.webp`, `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
 - `scripts/check-ui.mjs` — Zero-dependency automated UI, token, schema, and service-worker precache guardrail script

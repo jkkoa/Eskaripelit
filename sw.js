@@ -1,8 +1,8 @@
-/* Eskaripelit — Offline PWA Service Worker (eskaripelit-cache-v9)
+/* Eskaripelit — Offline PWA Service Worker (eskaripelit-cache-v10)
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'eskaripelit-cache-v9';
+const CACHE_NAME = 'eskaripelit-cache-v10';
 
 const CORE_ASSETS = [
   './',
@@ -52,6 +52,7 @@ const MEDIA_ASSETS = [
   './fonts/andika-bold.woff2',
   './fonts/fredoka-var.ttf',
   './img/mascot/trex-hero.webp',
+  './img/mascot/trex-celebrate-stomp.webp',
   './img/textures/cotton-paper-2x.webp',
   './img/textures/soy-ink-grain-2x.webp',
   './img/hands/hand-1.webp',
