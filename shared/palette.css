@@ -97,6 +97,7 @@
   --mist-puddle-front: #D8EAE8;
   --hub-blob-fill: #E8EEEC;
   --hub-blob-prep: #DFE9E6;
+  --excluded-veil: rgba(244, 245, 243, 0.62);
   --wordmark-shadow: #A8CFCB;
   --wordmark-stroke: #26211D;
 
@@ -162,6 +163,8 @@
   --dur-quick: 240ms;
   --dur-settle: 320ms;
   --dur-emphasis: 420ms;
+  --dur-stage-out: 180ms;
+  --dur-stage-in: 260ms;
   --dur-celebrate: 640ms;
   --dur-stamp: 480ms;
   --dur-wiggle: 480ms;

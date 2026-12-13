@@ -226,7 +226,7 @@
     modal: el.exitModal,
     onConfirm: () => {
       EskariUI.clearSwap([el.stripWorkspace, el.matrixWorkspace]);
-      window.location.assign('../../index.html');
+      EskariUI.goHome();
     }
   });
 
@@ -1183,7 +1183,7 @@
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startSession();
-        else window.location.assign('../../index.html');
+        else EskariUI.goHome();
       }
       return;
     }

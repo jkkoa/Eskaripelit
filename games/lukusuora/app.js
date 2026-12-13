@@ -92,7 +92,7 @@
     onConfirm: () => {
       EskariUI.clearSwap(el.promptRow);
       cancelPendingDragFrame();
-      window.location.assign('../../index.html');
+      EskariUI.goHome();
     }
   });
 
@@ -1022,7 +1022,7 @@
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startRound();
-        else window.location.assign('../../index.html');
+        else EskariUI.goHome();
       }
       return;
     }

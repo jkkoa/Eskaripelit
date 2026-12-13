@@ -18,6 +18,111 @@ window.EskariUI = (() => {
   const MASCOT_TREX_URL = `${ROOT_BASE}img/mascot/trex-hero.webp`;
 
   /* ========================================================================
+     SEAMLESS EMBEDDED GAME STAGE BRIDGE & STANDALONE MPA FALLBACK
+     ======================================================================== */
+  const IS_EMBEDDED_GAME = (() => {
+    try {
+      return window.self !== window.top
+        && window.location.protocol.startsWith('http')
+        && window.parent.location.origin === window.location.origin
+        && document.body?.dataset?.surface !== 'page';
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  if (IS_EMBEDDED_GAME) {
+    document.documentElement.classList.add('is-embedded');
+  }
+
+  // Standalone MPA fallback: prevent double-fade when native @view-transition runs
+  window.addEventListener('pagereveal', (e) => {
+    if (e.viewTransition) {
+      document.documentElement.classList.add('is-vt-reveal');
+      e.viewTransition.finished.finally(() => {
+        document.documentElement.classList.remove('is-vt-reveal');
+      });
+    }
+  });
+
+  const stageReadyPromises = [];
+  let stageReadySent = false;
+  let exitingToHub = false;
+
+  function waitForReady(promise) {
+    if (promise && typeof promise.then === 'function') {
+      stageReadyPromises.push(promise.catch(() => {}));
+    }
+  }
+
+  function signalEmbeddedGameReady() {
+    if (!IS_EMBEDDED_GAME || stageReadySent) return;
+    stageReadySent = true;
+
+    const waitFonts = document.fonts && document.fonts.ready
+      ? document.fonts.ready.catch(() => {})
+      : Promise.resolve();
+    const waitRegistered = () => Promise.all(stageReadyPromises.slice());
+    const waitStageImages = () => {
+      const imgs = Array.from(document.querySelectorAll('.stage-zone img'))
+        .filter((img) => img.currentSrc || img.getAttribute('src'));
+      return Promise.all(imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }));
+    };
+    const cap = (p, ms) => Promise.race([p, new Promise((resolve) => setTimeout(resolve, ms))]);
+
+    Promise.resolve()
+      .then(() => cap(Promise.all([waitFonts, waitRegistered()]).then(waitStageImages), 420))
+      .then(() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            try {
+              window.parent.postMessage({ type: 'eskari:game-ready' }, window.location.origin);
+            } catch (_) {}
+            setTimeout(() => {
+              document.documentElement.classList.add('is-stage-live');
+            }, 340);
+          });
+        });
+      });
+  }
+
+  if (IS_EMBEDDED_GAME) {
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.data && e.data.type === 'eskari:stage-live') {
+        document.documentElement.classList.add('is-stage-live');
+      }
+    });
+    if (document.readyState === 'complete') {
+      signalEmbeddedGameReady();
+    } else {
+      window.addEventListener('load', signalEmbeddedGameReady, { once: true });
+    }
+  }
+
+  function goHome() {
+    if (IS_EMBEDDED_GAME) {
+      if (exitingToHub) return;
+      exitingToHub = true;
+      try {
+        window.parent.postMessage({ type: 'eskari:exit-to-hub' }, window.location.origin);
+        return;
+      } catch (_) {
+        exitingToHub = false;
+      }
+    }
+    window.location.assign(`${ROOT_BASE}index.html`);
+  }
+
+  /* ========================================================================
      UNIVERSAL UI ICONS (Clean hand-balanced stroke glyphs)
      ======================================================================== */
   const ICON_HOME = `
@@ -384,7 +489,28 @@ window.EskariUI = (() => {
     };
   }
 
+  let pendingConfigTimer = 0;
+
+  function flushPendingConfig() {
+    if (!pendingConfigTimer) return;
+    clearTimeout(pendingConfigTimer);
+    pendingConfigTimer = 0;
+    if (memoryConfig) {
+      try {
+        window.localStorage.setItem(CONFIG_KEY, JSON.stringify(memoryConfig));
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener('pagehide', flushPendingConfig);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushPendingConfig();
+  });
+
   function loadConfig() {
+    if (pendingConfigTimer && memoryConfig) {
+      return validateConfig(memoryConfig);
+    }
     let parsed = null;
     try {
       const str = window.localStorage.getItem(CONFIG_KEY);
@@ -397,12 +523,25 @@ window.EskariUI = (() => {
     return validated;
   }
 
-  function saveConfig(cfg) {
+  function saveConfig(cfg, { deferStorage = false } = {}) {
     const validated = validateConfig(cfg);
     memoryConfig = validated;
-    try {
-      window.localStorage.setItem(CONFIG_KEY, JSON.stringify(validated));
-    } catch (_) {}
+    if (pendingConfigTimer) {
+      clearTimeout(pendingConfigTimer);
+      pendingConfigTimer = 0;
+    }
+    if (deferStorage) {
+      pendingConfigTimer = setTimeout(() => {
+        pendingConfigTimer = 0;
+        try {
+          window.localStorage.setItem(CONFIG_KEY, JSON.stringify(memoryConfig));
+        } catch (_) {}
+      }, 90);
+    } else {
+      try {
+        window.localStorage.setItem(CONFIG_KEY, JSON.stringify(validated));
+      } catch (_) {}
+    }
     return validated;
   }
 
@@ -410,11 +549,11 @@ window.EskariUI = (() => {
     return saveConfig(makeDefaultConfig());
   }
 
-  function setLastGameId(gameId) {
+  function setLastGameId(gameId, opts = {}) {
     const cfg = loadConfig();
     if (getCatalog().some(g => g.id === gameId)) {
       cfg.lastGameId = gameId;
-      saveConfig(cfg);
+      saveConfig(cfg, opts);
     }
   }
 
@@ -920,18 +1059,18 @@ window.EskariUI = (() => {
     const confirmBtn = exitLayer.querySelector('[data-exit-act="confirm"]');
     let isOpen = false;
 
-    const goHome = () => {
+    const confirmExit = () => {
       if (typeof onConfirm === 'function') {
         onConfirm();
       } else {
-        window.location.assign(`${ROOT_BASE}index.html`);
+        goHome();
       }
     };
 
     const open = () => {
       // If round already ended (in-card End is showing ⌂), tapping topbar ⌂ goes straight home
       if (gameScreen && gameScreen.classList.contains('is-round-ended')) {
-        goHome();
+        confirmExit();
         return;
       }
       if (isOpen) {
@@ -962,7 +1101,7 @@ window.EskariUI = (() => {
     bindFastTap(cancelBtn, () => close(), { on: 'up' });
     bindFastTap(confirmBtn, () => {
       close();
-      goHome();
+      confirmExit();
     }, { on: 'up' });
 
     return { open, close };
@@ -1013,7 +1152,7 @@ window.EskariUI = (() => {
     });
 
     bindFastTap(btnHome, () => {
-      window.location.assign(`${ROOT_BASE}index.html`);
+      goHome();
     });
 
     function show() {
@@ -1076,10 +1215,10 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     PERSISTENT ZERO-POPUP ESKARIPELIT HUB (CENTERED HERO + COLLAPSIBLE MODE)
+     PERSISTENT ZERO-POPUP ESKARIPELIT HUB (GPU-ONLY TRANSITIONS + STAGE HOST)
      ======================================================================== */
   function renderWordmarkSvg() {
-    return `<svg class="hub-wordmark-svg" viewBox="0 0 510 86" role="img" aria-label="ESKARIPELIT">
+    return `<svg class="hub-wordmark-svg" viewBox="14 8 486 64" role="img" aria-label="ESKARIPELIT">
       <text x="255" y="66" text-anchor="middle" fill="var(--wordmark-shadow)" transform="translate(4 4.5)">ESKARIPELIT</text>
       <text x="255" y="66" text-anchor="middle" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARIPELIT</text>
     </svg>`;
@@ -1088,31 +1227,43 @@ window.EskariUI = (() => {
   function initHub() {
     const screenRoot = document.getElementById('hub-root');
     const overlayRoot = document.getElementById('asetukset-root');
+    const stageHost = document.getElementById('game-stage-host');
     if (!screenRoot) return;
     if (overlayRoot) overlayRoot.innerHTML = '';
+
+    if (window.location.hash && window.location.hash.startsWith('#peli=')) {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (_) {}
+    }
 
     let hubMode = loadConfig().playMode === 'teacher' ? 'taulu' : 'teacher';
     let modeDrawerOpen = false;
     let openSetupGameId = null;
-    let heightAnim = null;
+    let setupOpenRaf = 0;
     let initialEntranceDone = false;
+    let activeStage = null;
+    let ignoringPopstate = false;
+    const pebbleAnims = new WeakMap();
 
     const HOLD_DURATION_MS = 480;
     const catalog = getCatalog();
 
     const MODE_META = {
-      teacher: { icon: ICON_TEACHER, label: 'Opettaja', cls: 'is-active-teacher' },
-      taulu: { icon: ICON_TAULU, label: 'Taulu', cls: 'is-active-taulu' },
-      'kid-prep': { icon: ICON_KID, label: 'Lapsitila', cls: 'is-active-kid' }
+      teacher: { label: 'Opettaja' },
+      taulu: { label: 'Taulu' },
+      'kid-prep': { label: 'Lapsitila' }
     };
-
-    function goToGame(gameId) {
-      setLastGameId(gameId);
-      window.location.assign(`./games/${gameId}/index.html`);
-    }
 
     /* Mount persistent Hub DOM ONCE — never nuked on mode/toggle/setup changes! */
     const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
+
+    const triggerIconsHtml = `
+      <span class="hub-mode-trigger-stack" aria-hidden="true">
+        <span class="hub-mode-trigger-ico" data-trigger-ico="teacher">${ICON_TEACHER}</span>
+        <span class="hub-mode-trigger-ico" data-trigger-ico="taulu">${ICON_TAULU}</span>
+        <span class="hub-mode-trigger-ico" data-trigger-ico="kid-prep">${ICON_KID}</span>
+      </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
       cls: `hub-stamp tint-${g.tint}`,
@@ -1147,7 +1298,7 @@ window.EskariUI = (() => {
             ${RisoShapes.btn({
               cls: 'hub-mode-ico hub-mode-trigger',
               attrs: 'id="btn-hub-mode-toggle" aria-expanded="false" aria-label="Vaihda tilaa" title="Vaihda tilaa"',
-              inner: ICON_TEACHER
+              inner: triggerIconsHtml
             })}
           </div>
           ${RisoShapes.btn({
@@ -1157,7 +1308,7 @@ window.EskariUI = (() => {
           })}
         </div>
 
-        <div id="hub-inner" class="hub-inner">
+        <div id="hub-inner" class="hub-inner" data-wide="false">
           <header class="hub-masthead">
             <div id="hub-mascot-stage" class="masthead-mascot-stage">
               <svg class="masthead-puddle" viewBox="0 0 240 200" aria-hidden="true">
@@ -1165,7 +1316,7 @@ window.EskariUI = (() => {
                 <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="var(--mist-puddle-front)" style="mix-blend-mode:multiply" />
                 <path d="M22,122 C16,82 48,42 106,36 C164,30 214,66 218,116 C222,162 180,184 116,184 C58,184 28,158 22,122 Z" fill="url(#riso-grain-pat)" opacity="0.72" />
               </svg>
-              <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="async" draggable="false" />
+              <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="sync" draggable="false" />
             </div>
             <div class="hub-wordmark-wrap">
               ${renderWordmarkSvg()}
@@ -1173,6 +1324,7 @@ window.EskariUI = (() => {
           </header>
 
           <section id="hub-tray" class="hub-tray" aria-label="Pelivalikko">
+            <div class="hub-tray-setup-bg" aria-hidden="true"></div>
             <div id="hub-tray-pebbles" class="hub-tray-pebbles">
               <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
                 ${pebblesHtml}
@@ -1218,6 +1370,7 @@ window.EskariUI = (() => {
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
+    const hubInner = document.getElementById('hub-inner');
     const hubModeBar = document.getElementById('hub-mode-bar');
     const hubModeDrawer = document.getElementById('hub-mode-drawer');
     const btnModeToggle = document.getElementById('btn-hub-mode-toggle');
@@ -1236,6 +1389,10 @@ window.EskariUI = (() => {
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
+    const pebbleNodes = Array.from(screenRoot.querySelectorAll('[data-hub-act="pebble"]'));
+    const triggerIcoNodes = Array.from(btnModeToggle.querySelectorAll('[data-trigger-ico]'));
+    const drawerModeBtns = Array.from(hubModeDrawer.querySelectorAll('[data-mode-btn]'));
+
     function setModeDrawerOpen(open) {
       modeDrawerOpen = Boolean(open);
       hubModeBar.classList.toggle('is-expanded', modeDrawerOpen);
@@ -1243,25 +1400,69 @@ window.EskariUI = (() => {
       btnModeToggle.setAttribute('aria-expanded', String(modeDrawerOpen));
     }
 
-    /* Smoothly animate .hub-tray height only when switching between pebbles <-> constant-height setup */
-    function animateTrayHeight(mutate) {
+    /* GPU-Only FLIP for Pebble Layout Changes (Lock <-> Unlock with Curated Subsets) */
+    function animatePebbleFlip(mutate) {
       const tk = motionTokens();
-      if (heightAnim) {
-        heightAnim.cancel();
-        heightAnim = null;
+      const canAnimate = tk.motion !== 0 && typeof Element.prototype.animate === 'function';
+      const beforeRects = new Map();
+
+      if (canAnimate) {
+        for (const btn of pebbleNodes) {
+          const prevAnim = pebbleAnims.get(btn);
+          if (prevAnim) {
+            prevAnim.cancel();
+            pebbleAnims.delete(btn);
+          }
+          if (!btn.classList.contains('is-hidden-game')) {
+            beforeRects.set(btn, btn.getBoundingClientRect());
+          }
+        }
       }
-      const fromH = hubTray.getBoundingClientRect().height;
+
       mutate();
-      if (tk.motion === 0 || typeof hubTray.animate !== 'function' || fromH <= 0) return;
 
-      const toH = hubTray.getBoundingClientRect().height;
-      if (Math.abs(toH - fromH) < 2) return;
+      if (!canAnimate) return;
 
-      heightAnim = hubTray.animate(
-        [{ height: `${fromH}px` }, { height: `${toH}px` }],
-        { duration: tk.settle, easing: tk.easeOut }
-      );
-      heightAnim.finished.then(() => { heightAnim = null; }, () => { heightAnim = null; });
+      for (const btn of pebbleNodes) {
+        if (btn.classList.contains('is-hidden-game')) continue;
+        const after = btn.getBoundingClientRect();
+        if (after.width <= 0 || after.height <= 0) continue;
+
+        const before = beforeRects.get(btn);
+        let anim = null;
+        if (before && before.width > 0 && before.height > 0) {
+          const dx = before.left - after.left;
+          const dy = before.top - after.top;
+          const sx = before.width / after.width;
+          const sy = before.height / after.height;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(sx - 1) > 0.01 || Math.abs(sy - 1) > 0.01) {
+            anim = btn.animate(
+              [
+                { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})` },
+                { transform: 'translate3d(0, 0, 0) scale(1, 1)' }
+              ],
+              { duration: tk.settle, easing: tk.easeOut }
+            );
+          }
+        } else {
+          anim = btn.animate(
+            [
+              { opacity: 0, transform: 'scale(0.86)' },
+              { opacity: 1, transform: 'scale(1)' }
+            ],
+            { duration: tk.quick, easing: tk.easeOut }
+          );
+        }
+
+        if (anim) {
+          pebbleAnims.set(btn, anim);
+          anim.finished.then(() => {
+            if (pebbleAnims.get(btn) === anim) pebbleAnims.delete(btn);
+          }, () => {
+            if (pebbleAnims.get(btn) === anim) pebbleAnims.delete(btn);
+          });
+        }
+      }
     }
 
     function renderSetupGroups(gameId) {
@@ -1350,43 +1551,241 @@ window.EskariUI = (() => {
       if (!game) return;
       setModeDrawerOpen(false);
       openSetupGameId = gameId;
-      setLastGameId(gameId);
+      setLastGameId(gameId, { deferStorage: true });
 
       const isTaulu = hubMode === 'taulu';
       const isKidPrep = hubMode === 'kid-prep';
 
-      animateTrayHeight(() => {
-        setupThumb.style.background = game.bgVar;
-        setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
-        setupTitle.textContent = game.title;
-        setupModeTag.classList.toggle('hidden', !isTaulu);
+      setupThumb.style.background = game.bgVar;
+      setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
+      setupTitle.textContent = game.title;
+      setupModeTag.classList.toggle('hidden', !isTaulu);
 
-        btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
-        btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
-        RisoShapes.setBtnContent(
-          btnSetupPrimary,
-          isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
-        );
+      btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
+      btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
+      RisoShapes.setBtnContent(
+        btnSetupPrimary,
+        isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
+      );
 
-        renderSetupGroups(gameId);
+      // Build setup controls while still invisible (opacity: 0), then reveal cleanly on next frame
+      renderSetupGroups(gameId);
+
+      if (setupOpenRaf) cancelAnimationFrame(setupOpenRaf);
+      setupOpenRaf = requestAnimationFrame(() => {
+        setupOpenRaf = 0;
+        if (openSetupGameId !== gameId) return;
         hubTray.classList.add('is-setup-open');
         hubTraySetup.setAttribute('aria-hidden', 'false');
       });
     }
 
     function closeBlobSetup({ immediate = false } = {}) {
+      if (setupOpenRaf) {
+        cancelAnimationFrame(setupOpenRaf);
+        setupOpenRaf = 0;
+      }
       if (!openSetupGameId && !hubTray.classList.contains('is-setup-open')) return;
       openSetupGameId = null;
-      const applyClose = () => {
-        hubTray.classList.remove('is-setup-open');
-        hubTraySetup.setAttribute('aria-hidden', 'true');
-      };
-      if (immediate) applyClose();
-      else animateTrayHeight(applyClose);
+      hubTray.classList.remove('is-setup-open');
+      hubTraySetup.setAttribute('aria-hidden', 'true');
+      if (immediate) {
+        void hubTray.offsetWidth;
+      }
     }
 
-    /* Update existing Hub DOM in place — ZERO full-page rebuild, ZERO flicker! */
-    function syncHubState({ animateEntrance = false, justPlayedId = null, stationCompleteHop = false, animateHeight = false } = {}) {
+    /* Seamless Isolated-Iframe Game Stage Host (Zero-Flash Hub <-> Game Transitions) */
+    function revealActiveStage(stage) {
+      if (!stage || stage !== activeStage || stage.revealed || stage.closing) return;
+      const minElapsed = motionTokens().motion === 0 ? 0 : 115;
+      const remaining = Math.max(0, minElapsed - (performance.now() - stage.launchedAt));
+      clearTimeout(stage.revealTimer);
+      stage.revealTimer = setTimeout(() => {
+        if (!stage || stage !== activeStage || stage.revealed || stage.closing) return;
+        stage.revealed = true;
+        clearTimeout(stage.fallbackTimer);
+        requestAnimationFrame(() => {
+          if (!stage || stage !== activeStage || stage.closing) return;
+          stageHost.classList.add('is-visible');
+          stageHost.setAttribute('aria-hidden', 'false');
+          try {
+            if (stage.frame && stage.frame.contentWindow) {
+              stage.frame.contentWindow.focus();
+            }
+          } catch (_) {}
+          const inMs = motionMs('--dur-stage-in') || 260;
+          stage.liveTimer = setTimeout(() => {
+            if (!stage || stage !== activeStage || stage.closing) return;
+            try {
+              stage.frame.contentWindow.postMessage({ type: 'eskari:stage-live' }, window.location.origin);
+            } catch (_) {}
+          }, inMs);
+        });
+      }, remaining);
+    }
+
+    function goToGame(gameId, { fromPopstate = false } = {}) {
+      const game = catalog.find(g => g.id === gameId);
+      if (!game) return;
+      setLastGameId(gameId);
+      flushPendingConfig();
+
+      if (!stageHost || !window.location.protocol.startsWith('http')) {
+        window.location.assign(`./games/${gameId}/index.html`);
+        return;
+      }
+      if (activeStage) return;
+
+      setModeDrawerOpen(false);
+
+      const frame = document.createElement('iframe');
+      frame.className = 'game-stage-frame';
+      frame.title = game.title;
+      frame.setAttribute('allow', 'autoplay');
+      frame.src = `./games/${gameId}/index.html`;
+
+      stageHost.textContent = '';
+      stageHost.appendChild(frame);
+      stageHost.classList.add('is-mounted');
+      stageHost.classList.remove('is-visible');
+      stageHost.setAttribute('aria-hidden', 'true');
+
+      const stage = {
+        gameId,
+        frame,
+        launchedAt: performance.now(),
+        ready: false,
+        revealed: false,
+        closing: false,
+        hubExitTimer: 0,
+        revealTimer: 0,
+        fallbackTimer: 0,
+        liveTimer: 0,
+        cleanupTimer: 0
+      };
+      activeStage = stage;
+
+      if (!fromPopstate) {
+        try {
+          window.history.pushState({ eskariGame: gameId }, '', `#peli=${encodeURIComponent(gameId)}`);
+        } catch (_) {}
+      }
+
+      // Let the crisp 50ms tactile press land before Hub glides out on the GPU
+      const pressBeat = motionTokens().motion === 0 ? 0 : 45;
+      stage.hubExitTimer = setTimeout(() => {
+        if (activeStage === stage && !stage.closing) {
+          hubScreen.classList.add('is-game-active');
+        }
+      }, pressBeat);
+
+      frame.addEventListener('load', () => {
+        if (activeStage !== stage || stage.closing || stage.revealed) return;
+        // Safety reveal if iframe loaded but message was delayed
+        clearTimeout(stage.fallbackTimer);
+        stage.fallbackTimer = setTimeout(() => revealActiveStage(stage), 220);
+      }, { once: true });
+
+      stage.fallbackTimer = setTimeout(() => revealActiveStage(stage), 650);
+    }
+
+    function closeGameStage({ fromPopstate = false } = {}) {
+      const stage = activeStage;
+      if (!stage || stage.closing) return;
+      stage.closing = true;
+      clearTimeout(stage.hubExitTimer);
+      clearTimeout(stage.revealTimer);
+      clearTimeout(stage.fallbackTimer);
+      clearTimeout(stage.liveTimer);
+
+      // Update Hub state cleanly while Hub is still offscreen (opacity: 0)
+      closeBlobSetup({ immediate: true });
+      const celebration = bootHubState({ fromBfcache: true, deferCelebration: true });
+
+      stageHost.classList.remove('is-visible');
+      stageHost.setAttribute('aria-hidden', 'true');
+
+      const reduced = motionTokens().motion === 0;
+      const hubInDelay = reduced ? 0 : 55;
+      const celebDelay = reduced ? 0 : 165;
+      const teardownDelay = reduced ? 0 : (motionMs('--dur-stage-out') || 180) + 40;
+
+      setTimeout(() => {
+        hubScreen.classList.remove('is-game-active');
+      }, hubInDelay);
+
+      if (celebration && (celebration.justPlayedId || celebration.stationCompleteHop)) {
+        setTimeout(() => {
+          triggerCelebration(celebration);
+        }, celebDelay);
+      }
+
+      stage.cleanupTimer = setTimeout(() => {
+        try {
+          stage.frame.src = 'about:blank';
+        } catch (_) {}
+        stage.frame.remove();
+        stageHost.classList.remove('is-mounted');
+        if (activeStage === stage) activeStage = null;
+      }, teardownDelay);
+
+      if (!fromPopstate) {
+        if (window.history.state && window.history.state.eskariGame) {
+          ignoringPopstate = true;
+          window.history.back();
+          setTimeout(() => { ignoringPopstate = false; }, 160);
+        } else if (window.location.hash && window.location.hash.startsWith('#peli=')) {
+          try {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (_) {}
+        }
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin) return;
+      if (!activeStage || !activeStage.frame || e.source !== activeStage.frame.contentWindow) return;
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'eskari:game-ready') {
+        activeStage.ready = true;
+        revealActiveStage(activeStage);
+      } else if (msg.type === 'eskari:exit-to-hub') {
+        closeGameStage({ fromPopstate: false });
+      }
+    });
+
+    window.addEventListener('popstate', (e) => {
+      if (ignoringPopstate) {
+        ignoringPopstate = false;
+        return;
+      }
+      const nextGame = e.state && e.state.eskariGame;
+      if (activeStage && !nextGame) {
+        closeGameStage({ fromPopstate: true });
+      } else if (!activeStage && nextGame) {
+        goToGame(nextGame, { fromPopstate: true });
+      }
+    });
+
+    function triggerCelebration({ justPlayedId = null, stationCompleteHop = false } = {}) {
+      if (justPlayedId) {
+        const stamp = screenRoot.querySelector(`[data-stamp-for="${justPlayedId}"]`);
+        if (stamp && !stamp.classList.contains('hidden')) {
+          stamp.classList.remove('is-stamp-in');
+          void stamp.offsetWidth;
+          stamp.classList.add('is-stamp-in');
+        }
+      }
+      if (stationCompleteHop) {
+        hubMascotStage.classList.remove('is-station-hop');
+        void hubMascotStage.offsetWidth;
+        hubMascotStage.classList.add('is-station-hop');
+      }
+    }
+
+    /* Update existing Hub DOM in place — ZERO full-page rebuild, ZERO innerHTML churn, ZERO layout height jump! */
+    function syncHubState({ animateEntrance = false, justPlayedId = null, stationCompleteHop = false, animateFlip = false } = {}) {
       const applySync = () => {
         const cfg = loadConfig();
         const played = loadPlayed();
@@ -1401,6 +1800,7 @@ window.EskariUI = (() => {
         const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
         const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
         const shownCount = isLocked ? visibleGames.length : catalog.length;
+        const shownCols = shownCount > 6 ? Math.ceil(shownCount / 2) : 3;
 
         hubScreen.classList.toggle('is-kid-locked', isLocked);
         hubScreen.classList.toggle('is-kid-prep', isKidPrep);
@@ -1409,26 +1809,29 @@ window.EskariUI = (() => {
         hubTray.classList.toggle('is-kid-prep', isKidPrep);
         hubTray.classList.toggle('is-taulu', isTaulu);
 
+        // Keep compact 3-col tray for <= 6 games; expand row width ONLY for 7+ games
+        hubInner.dataset.wide = shownCount > 6 ? 'true' : 'false';
+        hubInner.style.setProperty('--hub-cols', String(shownCols));
         hubGrid.dataset.count = String(shownCount);
+
         hubTrayFooter.setAttribute('aria-hidden', String(!isKidPrep));
         btnNollaa.classList.toggle('hidden', played.playedIds.length === 0);
 
         if (isLocked) setModeDrawerOpen(false);
 
-        // Collapsible mode selector: active button shows current mode, drawer holds the other two
+        // Subdued lock-weight mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
         const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
-        RisoShapes.setBtnContent(btnModeToggle, activeMeta.icon);
-        btnModeToggle.classList.remove('is-active-teacher', 'is-active-taulu', 'is-active-kid');
-        btnModeToggle.classList.add(activeMeta.cls);
+        for (const ico of triggerIcoNodes) {
+          ico.classList.toggle('is-shown', ico.dataset.triggerIco === hubMode);
+        }
         btnModeToggle.setAttribute('aria-label', `${activeMeta.label} (vaihda tilaa)`);
         btnModeToggle.setAttribute('title', `${activeMeta.label} – vaihda tilaa`);
 
-        hubModeDrawer.querySelectorAll('[data-mode-btn]').forEach((btn) => {
-          const m = btn.dataset.modeBtn;
-          const isCurrent = m === hubMode;
+        for (const btn of drawerModeBtns) {
+          const isCurrent = btn.dataset.modeBtn === hubMode;
           btn.classList.toggle('is-drawer-hidden', isCurrent);
           btn.setAttribute('aria-pressed', 'false');
-        });
+        }
 
         // Mascot celebration hop
         hubMascotStage.classList.remove('is-station-hop');
@@ -1437,8 +1840,8 @@ window.EskariUI = (() => {
           hubMascotStage.classList.add('is-station-hop');
         }
 
-        // Patch each pebble in place
-        screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
+        // Patch each pebble in place (zero innerHTML rewrite)
+        for (const btn of pebbleNodes) {
           const gid = btn.dataset.game;
           const game = catalog.find(g => g.id === gid);
           const isIncluded = !hiddenSet.has(gid);
@@ -1471,12 +1874,11 @@ window.EskariUI = (() => {
             toggle.classList.toggle('is-locked-on', disableOff);
             toggle.setAttribute('aria-checked', String(isIncluded));
             if (game) toggle.setAttribute('aria-label', `${game.title}: ${isIncluded ? 'mukana' : 'piilotettu'}`);
-            toggle.innerHTML = isIncluded ? ICON_CHECK : '';
           }
-        });
+        }
       };
 
-      if (animateHeight) animateTrayHeight(applySync);
+      if (animateFlip) animatePebbleFlip(applySync);
       else applySync();
     }
 
@@ -1511,7 +1913,7 @@ window.EskariUI = (() => {
     });
 
     // Drawer mode buttons switch mode & immediately collapse drawer
-    hubModeDrawer.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+    drawerModeBtns.forEach((btn) => {
       bindFastTap(btn, () => {
         const next = btn.dataset.modeBtn;
         setModeDrawerOpen(false);
@@ -1520,13 +1922,13 @@ window.EskariUI = (() => {
         const cfg = loadConfig();
         if (next === 'taulu') {
           cfg.playMode = 'teacher';
-          saveConfig(cfg);
+          saveConfig(cfg, { deferStorage: true });
         } else if (next === 'teacher') {
           cfg.playMode = 'player';
-          saveConfig(cfg);
+          saveConfig(cfg, { deferStorage: true });
         }
-        closeBlobSetup({ immediate: true });
-        syncHubState({ animateHeight: true });
+        closeBlobSetup();
+        syncHubState();
       });
     });
 
@@ -1536,8 +1938,8 @@ window.EskariUI = (() => {
       closeBlobSetup({ immediate: true });
       const cfg = loadConfig();
       cfg.kidLocked = true;
-      saveConfig(cfg);
-      syncHubState({ animateHeight: true });
+      saveConfig(cfg, { deferStorage: true });
+      syncHubState({ animateFlip: true });
     });
 
     bindFastTap(btnNollaa, () => {
@@ -1563,13 +1965,13 @@ window.EskariUI = (() => {
           return;
         }
         cfg.hiddenIds = Array.from(set);
-        saveConfig(cfg);
+        saveConfig(cfg, { deferStorage: true });
         syncHubState();
       });
     });
 
     // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), in-place blob setup otherwise
-    screenRoot.querySelectorAll('[data-hub-act="pebble"]').forEach((btn) => {
+    pebbleNodes.forEach((btn) => {
       const gameId = btn.dataset.game;
       bindFastTap(btn, (e) => {
         if (e && e.target && e.target.closest('[data-hub-toggle]')) return;
@@ -1593,7 +1995,7 @@ window.EskariUI = (() => {
       });
     });
 
-    // Hold-to-unlock 🔒 padlock (Option A: unlocks directly into Lapsitila prep)
+    // Hold-to-unlock 🔒 padlock (Option A: unlocks directly into Lapsitila prep, zero-reflow GPU FLIP)
     (() => {
       let holdTimer = 0;
       let activeId = null;
@@ -1616,9 +2018,9 @@ window.EskariUI = (() => {
         cancelHold();
         const cfg = loadConfig();
         cfg.kidLocked = false;
-        saveConfig(cfg);
+        saveConfig(cfg, { deferStorage: true });
         hubMode = 'kid-prep';
-        syncHubState({ animateHeight: true });
+        syncHubState({ animateFlip: true });
       };
 
       const insideLock = (ev) => {
@@ -1665,7 +2067,7 @@ window.EskariUI = (() => {
       });
     })();
 
-    function bootHubState({ fromBfcache = false } = {}) {
+    function bootHubState({ fromBfcache = false, deferCelebration = false } = {}) {
       if (fromBfcache && openSetupGameId) {
         closeBlobSetup({ immediate: true });
       }
@@ -1689,7 +2091,12 @@ window.EskariUI = (() => {
 
       const shouldAnimate = !initialEntranceDone && !fromBfcache;
       initialEntranceDone = true;
-      syncHubState({ animateEntrance: shouldAnimate, justPlayedId, stationCompleteHop });
+      syncHubState({
+        animateEntrance: shouldAnimate,
+        justPlayedId: deferCelebration ? null : justPlayedId,
+        stationCompleteHop: deferCelebration ? false : stationCompleteHop
+      });
+      return { justPlayedId, stationCompleteHop };
     }
 
     window.addEventListener('pageshow', (e) => {
@@ -1697,7 +2104,7 @@ window.EskariUI = (() => {
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && openSetupGameId) {
+      if (e.key === 'Escape' && !activeStage && openSetupGameId) {
         e.preventDefault();
         closeBlobSetup();
       }
@@ -1741,6 +2148,8 @@ window.EskariUI = (() => {
     registerSW,
     prefersReducedMotion,
     motionMs,
+    waitForReady,
+    goHome,
     swapContent,
     beginSwap,
     clearSwap,

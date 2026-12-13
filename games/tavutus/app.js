@@ -88,7 +88,7 @@
     onConfirm: () => {
       clearPlaybackTimers();
       EskariUI.clearSwap([el.wordImg, el.stripSlot, el.revealBadge]);
-      window.location.assign('../../index.html');
+      EskariUI.goHome();
     }
   });
 
@@ -291,7 +291,7 @@
       preloadNext();
     } else {
       if (!animate) el.wordImg.style.visibility = 'hidden';
-      EskariArt.preloadOne(currentWord.id).then(({ url }) => {
+      const preloadDone = EskariArt.preloadOne(currentWord.id).then(({ url }) => {
         if (token !== cardRenderToken) {
           imgSwap.cancel();
           return;
@@ -302,6 +302,9 @@
         imgSwap.commit();
         preloadNext();
       });
+      if (!animate && typeof EskariUI.waitForReady === 'function') {
+        EskariUI.waitForReady(preloadDone);
+      }
     }
 
     if (isTeacher) {
@@ -648,7 +651,7 @@
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startGame();
-        else window.location.assign('../../index.html');
+        else EskariUI.goHome();
       }
       return;
     }

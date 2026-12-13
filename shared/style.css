@@ -72,6 +72,61 @@ body::before {
   background-repeat: repeat;
 }
 
+/* Seamless Embedded Game Stage (inherits parent index.html's single cotton paper ground) */
+html.is-embedded,
+html.is-embedded body {
+  background: transparent;
+}
+
+html.is-embedded body::before {
+  display: none;
+}
+
+html.is-embedded:not(.is-stage-live) .game-screen:not(.hidden) .stage-zone,
+html.is-embedded:not(.is-stage-live) .answer-dock > :not(.hidden),
+html.is-embedded:not(.is-stage-live) #teacher-bar > :not(.hidden),
+html.is-vt-reveal .game-screen:not(.hidden) .stage-zone,
+html.is-vt-reveal .answer-dock > :not(.hidden),
+html.is-vt-reveal .hub-stamp.is-entering {
+  animation: none;
+}
+
+/* Seamless Isolated-Iframe Game Stage Host (Hub index.html) */
+.game-stage-host {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  opacity: 0;
+  transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition: opacity var(--dur-stage-out) var(--ease-in),
+              transform var(--dur-stage-out) var(--ease-in);
+}
+
+.game-stage-host:not(.is-mounted) {
+  display: none;
+}
+
+.game-stage-host.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  transition: opacity var(--dur-stage-in) var(--ease-out),
+              transform var(--dur-stage-in) var(--ease-out);
+}
+
+.game-stage-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
 button {
   font-family: inherit;
 }
@@ -88,14 +143,14 @@ button {
   height: 100dvh;
 }
 
-/* Cross-Document Hub <-> Game View Transitions (Path A — Calm Cross-Fade) */
+/* Cross-Document Hub <-> Game View Transitions (Standalone MPA Fallback) */
 @view-transition {
   navigation: auto;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--dur-settle);
+  animation-duration: var(--dur-quick);
   animation-timing-function: var(--ease-out);
 }
 
@@ -297,21 +352,37 @@ button {
 }
 
 /* ==========================================================================
-   6. CONSOLIDATED ESKARIPELIT HUB (CENTERED HERO + COLLAPSIBLE MODE DRAWER)
+   6. CONSOLIDATED ESKARIPELIT HUB (CENTERED HERO + SUBDUED MODE DRAWER)
    ========================================================================== */
 .hub-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: max(clamp(16px, 2.4vh, 28px), env(safe-area-inset-top))
-           max(clamp(20px, 3vw, 48px), env(safe-area-inset-right))
-           max(clamp(18px, 2.6vh, 34px), env(safe-area-inset-bottom))
-           max(clamp(20px, 3vw, 48px), env(safe-area-inset-left));
+  padding: max(clamp(14px, 2.2vh, 26px), env(safe-area-inset-top))
+           max(clamp(18px, 2.6vw, 44px), env(safe-area-inset-right))
+           max(clamp(16px, 2.4vh, 30px), env(safe-area-inset-bottom))
+           max(clamp(18px, 2.6vw, 44px), env(safe-area-inset-left));
   overflow: hidden;
 }
 
-/* Top-Right Corner: Collapsible Mode Selector & Locked 🔒 */
+.hub-inner,
+.hub-top-corner {
+  will-change: opacity, transform;
+  transition: opacity var(--dur-stage-in) var(--ease-out),
+              transform var(--dur-stage-in) var(--ease-out);
+}
+
+.hub-screen.is-game-active .hub-inner,
+.hub-screen.is-game-active .hub-top-corner {
+  opacity: 0;
+  transform: scale(var(--zoom-xs));
+  pointer-events: none;
+  transition: opacity var(--dur-stage-out) var(--ease-in),
+              transform var(--dur-stage-out) var(--ease-in);
+}
+
+/* Top-Right Corner: Subdued Mode Selector & Locked 🔒 (identical quiet weight) */
 .hub-top-corner {
   position: absolute;
   top: max(clamp(14px, 2.2vh, 26px), env(safe-area-inset-top));
@@ -326,6 +397,7 @@ button {
 .hub-mode-bar,
 .hub-lock-btn {
   grid-area: corner;
+  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
@@ -354,6 +426,7 @@ button {
   transform: translate3d(14px, 0, 0) scale(0.92);
   transform-origin: right center;
   pointer-events: none;
+  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
@@ -365,8 +438,8 @@ button {
 }
 
 .hub-mode-ico {
-  width: clamp(44px, min(4.3vw, 5.5vh), 54px);
-  height: clamp(44px, min(4.3vw, 5.5vh), 54px);
+  width: clamp(44px, min(4.4vw, 5.6vh), 56px);
+  height: clamp(44px, min(4.4vw, 5.6vh), 56px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--muted-under);
@@ -379,32 +452,51 @@ button {
 }
 
 .hub-mode-ico > .riso-face > .riso-content > .ui-ico {
-  width: 50%;
-  height: 50%;
+  width: 48%;
+  height: 48%;
 }
 
-.hub-mode-ico.is-active-teacher {
-  --riso-fill: var(--brand);
-  --riso-under: var(--brand-deep);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.32;
-  color: #FFFFFF;
+/* Pre-mounted stacked icons on trigger button (zero innerHTML rewrite on unlock/switch) */
+.hub-mode-trigger-stack {
+  position: relative;
+  width: 48%;
+  height: 48%;
+  display: grid;
+  grid-template: 'ico' 100% / 100%;
+  place-items: center;
+  pointer-events: none;
 }
 
-.hub-mode-ico.is-active-taulu {
-  --riso-fill: var(--accent);
-  --riso-under: var(--accent-deep);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.32;
-  color: #FFFFFF;
+.hub-mode-trigger-ico {
+  grid-area: ico;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
 }
 
-.hub-mode-ico.is-active-kid {
-  --riso-fill: var(--sage);
-  --riso-under: var(--sage-deep);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.32;
-  color: #FFFFFF;
+.hub-mode-trigger-ico > .ui-ico {
+  width: 100%;
+  height: 100%;
+}
+
+.hub-mode-trigger-ico.is-shown {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Gentle light lift only while drawer is open so active option reads clearly */
+.hub-mode-bar.is-expanded .hub-mode-trigger {
+  --riso-fill: var(--surface);
+  --riso-under: var(--surface-riso);
+  --riso-stroke: var(--outline-soft);
+  --grain-op: 0.14;
+  color: var(--ink);
 }
 
 .hub-mode-ico.is-drawer-hidden {
@@ -453,7 +545,7 @@ button {
 
 .lock-hold-ring circle {
   fill: none;
-  stroke: var(--sage);
+  stroke: var(--outline-soft);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-dasharray: 151;
@@ -468,26 +560,36 @@ button {
   animation: holdRingFill var(--dur-hold) linear forwards;
 }
 
-/* Shared Master Container: Centered Hero + Consistent Tray */
+/* Shared Master Container: Portrait-Inspired Compact 2-Row Width (expands only for >6 games) */
 .hub-inner {
-  --hub-width: clamp(680px, 78vw, 1040px);
-  --hub-gap: clamp(10px, 1.2vw, 16px);
-  --mascot-h: clamp(134px, min(15vw, 21vh), 204px);
+  --hub-width: clamp(560px, min(62vw, 82vh), 720px);
+  --hub-gap: clamp(12px, min(1.4vw, 1.8vh), 16px);
+  --mascot-h: clamp(114px, min(13.5vw, 18.5vh), 176px);
+  --tray-h: clamp(418px, 58vh, 496px);
+  --tray-pad-x: clamp(22px, 2.6vw, 34px);
+  --tray-pad-y: clamp(18px, 2.2vh, 26px);
+  --tray-reserve-v: clamp(98px, 13vh, 118px);
+  --prep-lift: clamp(-24px, -2.9vh, -18px);
   width: min(92vw, var(--hub-width));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(16px, 2.4vh, 26px);
+  gap: clamp(12px, 2vh, 22px);
 }
 
-/* Centered Horizontal Hero Lockup (Landscape): T-Rex + Natural-Proportion Single-Row ESKARIPELIT */
+/* Widen row capacity automatically ONLY when catalog/visible games exceed 6 */
+.hub-inner[data-wide="true"] {
+  --hub-width: clamp(720px, min(92vw, calc(var(--hub-cols, 4) * 188px + 68px)), 1140px);
+}
+
+/* Centered Horizontal Hero Lockup (Landscape): T-Rex feet aligned cleanly with ESKARIPELIT baseline */
 .hub-masthead {
   width: 100%;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: clamp(18px, 2.4vw, 32px);
+  gap: clamp(14px, 2vw, 26px);
 }
 
 .masthead-mascot-stage {
@@ -530,16 +632,14 @@ button {
   flex: 0 1 auto;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   position: relative;
   z-index: 2;
-  /* Optical vertical alignment with T-Rex torso */
-  transform: translate3d(0, 6px, 0);
 }
 
 .hub-wordmark-svg {
-  width: clamp(320px, 44vw, 540px);
+  width: clamp(290px, min(41vw, 52vh), 460px);
   max-width: 100%;
   height: auto;
   display: block;
@@ -555,25 +655,19 @@ button {
 }
 
 /* ==========================================================================
-   7. CLEAN UNIFIED TRAY & CONSTANT-HEIGHT IN-PLACE SETUP CARD
+   7. CONSTANT-HEIGHT GPU-COMPOSITED TRAY & IN-PLACE SETUP CARD (ZERO REFLOW)
    ========================================================================== */
 .hub-tray {
   position: relative;
   width: 100%;
-  min-height: clamp(190px, 25vh, 250px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(22px, 3vh, 34px) clamp(24px, 2.8vw, 38px);
+  height: var(--tray-h);
+  display: grid;
+  grid-template: 'tray' 100% / 100%;
   border-radius: var(--radius-tray);
   background: var(--hub-blob-fill);
-  border: var(--stroke-w) solid transparent;
-  box-shadow: 0 0 0 0 transparent;
   isolation: isolate;
-  transition: background-color var(--dur-settle) var(--ease-out),
-              border-color var(--dur-settle) var(--ease-out),
-              box-shadow var(--dur-settle) var(--ease-out);
+  contain: layout style;
+  transition: background-color var(--dur-settle) var(--ease-out);
 }
 
 .hub-tray::after {
@@ -586,7 +680,7 @@ button {
   opacity: 0.24;
   pointer-events: none;
   z-index: 0;
-  transition: opacity var(--dur-settle) ease;
+  transition: opacity var(--dur-quick) ease;
 }
 
 .hub-tray.is-kid-prep:not(.is-setup-open) {
@@ -597,70 +691,120 @@ button {
   background: var(--accent-soft);
 }
 
-/* Constant-size Setup Card (identical dimensions for 1-row Tavutus through 4-row Lukujonot) */
-.hub-tray.is-setup-open {
-  height: clamp(464px, 62vh, 516px);
-  min-height: 0;
-  justify-content: flex-start;
-  padding: clamp(16px, 2.2vh, 24px) clamp(26px, 3.2vw, 42px) clamp(18px, 2.4vh, 26px);
-  background: var(--surface);
-  border-color: var(--ink-line);
-  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--surface-riso);
-}
-
 .hub-tray.is-setup-open::after {
-  opacity: 0.1;
+  opacity: 0;
 }
 
-/* Layer A: Continuous-Flow Game Pebbles + Bottom-Right Compact Valmis Footer */
-.hub-tray-pebbles {
-  position: relative;
+/* Dedicated Pre-Painted Setup Card Surface (GPU opacity + scale only, zero box-shadow paint) */
+.hub-tray-setup-bg {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  border-radius: var(--radius-tray);
+  background: var(--surface);
+  border: var(--stroke-w) solid var(--ink-line);
+  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--surface-riso);
+  opacity: 0;
+  transform: scale(var(--zoom-xs));
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-settle) var(--ease-out);
+}
+
+.hub-tray-setup-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-tray);
+  background-image: url('../img/textures/soy-ink-grain-2x.webp');
+  background-size: 82px 82px;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.hub-tray.is-setup-open .hub-tray-setup-bg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Layer A: Permanent Grid-Stacked Game Pebbles + Overlaid GPU-Composited Valmis Footer */
+.hub-tray-pebbles {
+  grid-area: tray;
+  position: relative;
+  z-index: 2;
   width: 100%;
+  height: 100%;
+  padding: var(--tray-pad-y) var(--tray-pad-x);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   opacity: 1;
   transform: scale(1);
+  will-change: opacity, transform;
   transition: opacity var(--dur-fast) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
 
 .hub-tray.is-setup-open .hub-tray-pebbles {
-  position: absolute;
-  inset: clamp(22px, 3vh, 34px) clamp(24px, 2.8vw, 38px);
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(var(--zoom-sm));
   pointer-events: none;
 }
 
-/* Continuous Flow Grid: 6 in 1 clean row Landscape, centered for curated 1-5 games */
+/* 2-Row Portrait-Inspired Grid (3x2 for 6 games, expands >3 cols only for 7+ games) */
 .hub-grid {
   width: 100%;
-  --pebble-size: calc((100% - 5 * var(--hub-gap)) / 6);
+  --grid-cols: var(--hub-cols, 3);
+  --pebble-size: min(
+    calc((100% - (var(--grid-cols) - 1) * var(--hub-gap)) / var(--grid-cols)),
+    calc((var(--tray-h) - var(--tray-reserve-v)) / 2)
+  );
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  align-content: center;
   gap: var(--hub-gap);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform var(--dur-settle) var(--ease-out);
+}
+
+.hub-tray.is-kid-prep .hub-grid {
+  transform: translate3d(0, var(--prep-lift), 0);
 }
 
 .hub-grid[data-count="1"] {
-  --pebble-size: clamp(134px, 16vw, 186px);
+  --pebble-size: min(clamp(168px, 22vw, 224px), calc(var(--tray-h) - var(--tray-reserve-v)));
 }
 
-.hub-grid[data-count="2"],
+.hub-grid[data-count="2"] {
+  --pebble-size: min(
+    calc((100% - var(--hub-gap)) / 2),
+    clamp(158px, 20vw, 206px),
+    calc(var(--tray-h) - var(--tray-reserve-v))
+  );
+}
+
 .hub-grid[data-count="3"] {
-  --pebble-size: clamp(124px, 14.5vw, 172px);
+  --pebble-size: min(
+    calc((100% - 2 * var(--hub-gap)) / 3),
+    clamp(148px, 18.5vw, 196px)
+  );
 }
 
 .hub-grid[data-count="4"] {
-  --pebble-size: clamp(118px, 13.5vw, 162px);
+  --pebble-size: min(
+    clamp(144px, 21vw, 188px),
+    calc((var(--tray-h) - var(--tray-reserve-v)) / 2)
+  );
+  max-width: calc(2 * var(--pebble-size) + var(--hub-gap) + 4px);
 }
 
-.hub-grid[data-count="5"] {
-  --pebble-size: clamp(112px, 12.6vw, 154px);
+.hub-grid[data-count="5"],
+.hub-grid[data-count="6"] {
+  --grid-cols: 3;
 }
 
 .hub-stamp {
@@ -671,7 +815,9 @@ button {
   --riso-dy: var(--offset-md-y);
   --riso-sw: var(--stroke-w);
   flex: 0 0 auto;
-  transition: opacity var(--dur-quick) ease, filter var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out);
+  will-change: transform, opacity;
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-quick) var(--ease-out);
 }
 
 .hub-stamp.is-hidden-game {
@@ -682,14 +828,25 @@ button {
   animation: pebbleDeal var(--dur-settle) var(--ease-out) calc(var(--stagger-i, 0) * var(--stagger-step)) backwards;
 }
 
-.hub-stamp.is-rested {
-  opacity: 0.5;
-  filter: saturate(0.45);
+/* Zero-filter GPU veil for rested & excluded states (smooth 60/120fps on iPad Safari) */
+.hub-stamp > .riso-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-riso);
+  background: var(--excluded-veil);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity var(--dur-quick) var(--ease-out);
 }
 
-.hub-stamp.is-excluded {
-  opacity: 0.36;
-  filter: saturate(0.28);
+.hub-stamp.is-rested > .riso-face::after {
+  opacity: 0.72;
+}
+
+.hub-stamp.is-excluded > .riso-face::after {
+  opacity: 1;
 }
 
 .hub-stamp.is-wiggle {
@@ -708,6 +865,15 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.hub-stamp.is-rested .hub-stamp-art {
+  opacity: 0.54;
+}
+
+.hub-stamp.is-excluded .hub-stamp-art {
+  opacity: 0.4;
 }
 
 .hub-stamp-art > svg {
@@ -745,7 +911,7 @@ button {
   animation: stampPop var(--dur-stamp) var(--ease-spring) backwards;
 }
 
-/* Kid-Prep Corner Toggle Badge (smoothly scales in during Lapsitila prep) */
+/* Kid-Prep Corner Toggle Badge (permanently mounted SVG, GPU scale/opacity only) */
 .kid-toggle-badge {
   position: absolute;
   top: -7px;
@@ -765,6 +931,7 @@ button {
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
+  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-spring),
               background-color var(--dur-fast) ease,
@@ -800,39 +967,45 @@ button {
   width: 66%;
   height: 66%;
   stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-spring);
 }
 
-/* Compact Bottom-Right Footer inside Tray (Valmis + conditional Nollaa ✓) */
+.kid-toggle-badge.is-on > svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Overlaid Bottom-Right Footer inside Constant-Height Tray (ZERO max-height / margin reflow) */
 .hub-tray-footer {
-  width: 100%;
+  position: absolute;
+  left: var(--tray-pad-x);
+  right: var(--tray-pad-x);
+  bottom: clamp(12px, 1.7vh, 18px);
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  max-height: 0;
-  margin-top: 0;
   opacity: 0;
-  overflow: hidden;
   pointer-events: none;
-  transform: translate3d(0, 6px, 0);
-  transition: max-height var(--dur-settle) var(--ease-out),
-              margin-top var(--dur-settle) var(--ease-out),
-              opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
+  transform: translate3d(0, var(--rise-md), 0);
+  will-change: opacity, transform;
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-settle) var(--ease-out);
 }
 
-.hub-tray.is-kid-prep .hub-tray-footer {
-  max-height: 60px;
-  margin-top: clamp(14px, 2vh, 20px);
+.hub-tray.is-kid-prep:not(.is-setup-open) .hub-tray-footer {
   opacity: 1;
-  overflow: visible;
   pointer-events: auto;
   transform: translate3d(0, 0, 0);
 }
 
 .hub-valmis-btn {
-  height: clamp(38px, 4.8vh, 46px);
-  min-width: clamp(108px, 11.5vw, 136px);
+  height: clamp(36px, 4.5vh, 44px);
+  min-width: clamp(104px, 11vw, 132px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
@@ -841,7 +1014,7 @@ button {
   --riso-sw: var(--stroke-w);
   --grain-op: 0.3;
   color: #FFFFFF;
-  font-size: clamp(0.86rem, 1.12vw, 1rem);
+  font-size: clamp(0.84rem, 1.08vw, 0.98rem);
   font-weight: 700;
 }
 
@@ -857,8 +1030,8 @@ button {
 }
 
 .hub-nollaa-btn {
-  height: clamp(36px, 4.5vh, 44px);
-  min-width: clamp(92px, 9.8vw, 118px);
+  height: clamp(34px, 4.2vh, 42px);
+  min-width: clamp(88px, 9.5vw, 114px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
@@ -866,7 +1039,7 @@ button {
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
   --riso-sw: var(--stroke-w);
-  font-size: clamp(0.8rem, 1vw, 0.92rem);
+  font-size: clamp(0.78rem, 0.98vw, 0.9rem);
   font-weight: 700;
   color: var(--sage-deep);
 }
@@ -876,29 +1049,29 @@ button {
   white-space: nowrap;
 }
 
-/* Layer B: In-Place Constant-Height Single-Game Setup */
+/* Layer B: Permanently Grid-Stacked In-Place Single-Game Setup (ZERO layout thrash) */
 .hub-tray-setup {
-  position: absolute;
-  inset: clamp(18px, 2.4vh, 28px) clamp(26px, 3.2vw, 42px) clamp(20px, 2.6vh, 30px);
-  z-index: 2;
+  grid-area: tray;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: clamp(14px, 2vh, 22px) clamp(22px, 2.8vw, 36px) clamp(16px, 2.2vh, 24px);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(12px, 1.6vh, 18px);
+  gap: clamp(9px, 1.3vh, 15px);
   opacity: 0;
-  transform: translate3d(0, 8px, 0);
+  transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
   pointer-events: none;
+  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-settle) var(--ease-out);
 }
 
 .hub-tray.is-setup-open .hub-tray-setup {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: 100%;
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
@@ -906,8 +1079,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding-bottom: clamp(10px, 1.4vh, 14px);
+  gap: 12px;
+  padding-bottom: clamp(8px, 1.1vh, 12px);
   border-bottom: 1.5px dashed var(--sheet-divider);
   flex-shrink: 0;
 }
@@ -915,19 +1088,19 @@ button {
 .setup-title-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
 .setup-thumb {
-  width: clamp(42px, 4.4vw, 50px);
-  height: clamp(42px, 4.4vw, 50px);
+  width: clamp(38px, 4vw, 48px);
+  height: clamp(38px, 4vw, 48px);
   border-radius: var(--radius-control);
   border: var(--stroke-w) solid var(--ink-line);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 5px;
   flex-shrink: 0;
 }
 
@@ -939,24 +1112,24 @@ button {
 
 .setup-title {
   margin: 0;
-  font-size: clamp(1.22rem, 1.9vw, 1.56rem);
+  font-size: clamp(1.14rem, 1.75vw, 1.48rem);
   font-weight: 700;
   color: var(--ink-deep);
 }
 
 .setup-mode-tag {
-  font-size: clamp(0.76rem, 1vw, 0.88rem);
+  font-size: clamp(0.74rem, 0.96vw, 0.86rem);
   font-weight: 700;
   color: #FFFFFF;
   background: var(--accent);
-  padding: 4px 12px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
   letter-spacing: 0.02em;
 }
 
 .setup-close-btn {
-  width: clamp(40px, 4.4vh, 46px);
-  height: clamp(40px, 4.4vh, 46px);
+  width: clamp(38px, 4.2vh, 44px);
+  height: clamp(38px, 4.2vh, 44px);
   --radius-riso: var(--radius-control);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
@@ -971,7 +1144,7 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: clamp(8px, 1.2vh, 14px);
+  gap: clamp(6px, 1vh, 12px);
   padding: 2px 4px 4px 2px;
   overflow: visible;
 }
@@ -979,11 +1152,11 @@ button {
 .setup-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .setup-group-label {
-  font-size: clamp(0.82rem, 1.04vw, 0.92rem);
+  font-size: clamp(0.8rem, 1vw, 0.9rem);
   font-weight: 700;
   color: var(--ink-soft);
   padding-left: 2px;
@@ -992,27 +1165,27 @@ button {
 .seg-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .seg-pill {
-  height: clamp(38px, 4.8vh, 46px);
-  min-width: clamp(84px, 9.4vw, 118px);
+  height: clamp(34px, 4.4vh, 44px);
+  min-width: clamp(78px, 8.8vw, 112px);
   flex: 1 1 0;
-  max-width: 196px;
+  max-width: 192px;
   --radius-riso: var(--radius-control);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
   --riso-sw: var(--stroke-w);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--surface-soft-riso);
-  font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+  font-size: clamp(0.84rem, 1.1vw, 0.98rem);
   font-weight: 700;
   color: var(--ink);
 }
 
 .seg-pill > .riso-face > .riso-content {
-  padding: 0 14px;
+  padding: 0 12px;
   white-space: nowrap;
 }
 
@@ -1029,7 +1202,7 @@ button {
 
 .kuvat-grid {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .kuvat-grid--4 {
@@ -1041,7 +1214,7 @@ button {
 }
 
 .kuva-tile {
-  height: clamp(56px, 7vh, 68px);
+  height: clamp(52px, 6.6vh, 64px);
   --radius-riso: var(--radius-btn);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
@@ -1066,12 +1239,12 @@ button {
 .kuva-tile > .riso-face > .riso-content {
   flex-direction: column;
   gap: 3px;
-  padding: 6px;
+  padding: 5px;
 }
 
 .kuva-tile > .riso-face > .riso-content > svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.85;
@@ -1079,30 +1252,30 @@ button {
 }
 
 .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
-  font-size: clamp(0.72rem, 0.92vw, 0.82rem);
+  font-size: clamp(0.7rem, 0.88vw, 0.8rem);
   font-weight: 700;
 }
 
 .kuva-check {
   position: absolute;
-  top: 5px;
-  right: 6px;
-  width: 16px;
-  height: 16px;
+  top: 4px;
+  right: 5px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   background: var(--brand);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
 }
 
 .setup-footer {
   flex-shrink: 0;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1110,7 +1283,7 @@ button {
 
 .setup-launch-btn {
   width: 100%;
-  height: clamp(48px, 6vh, 58px);
+  height: clamp(44px, 5.6vh, 54px);
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
@@ -1119,7 +1292,7 @@ button {
   --riso-sw: var(--stroke-w);
   --grain-op: 0.32;
   color: #FFFFFF;
-  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  font-size: clamp(0.96rem, 1.35vw, 1.14rem);
   font-weight: 700;
 }
 
@@ -1143,43 +1316,55 @@ button {
   height: 20px;
 }
 
-/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Stacked Mascot + Single-Row ESKARIPELIT + 3x2 Pebbles */
+/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Stacked Mascot + ESKARIPELIT + 3x2 Pebbles */
 @media (orientation: portrait) {
   .hub-inner {
     --hub-width: min(88vw, 600px);
     --hub-gap: clamp(10px, 1.8vw, 14px);
-    --mascot-h: clamp(148px, min(23vw, 18vh), 196px);
-    gap: clamp(16px, 2.4vh, 26px);
+    --mascot-h: clamp(148px, min(23vw, 18vh), 194px);
+    --tray-h: clamp(468px, 47.5vh, 502px);
+    --tray-pad-x: clamp(20px, 3.2vw, 32px);
+    --tray-pad-y: clamp(20px, 2.5vh, 28px);
+    --tray-reserve-v: clamp(106px, 11vh, 126px);
+    --prep-lift: clamp(-24px, -2.4vh, -18px);
+    gap: clamp(16px, 2.3vh, 24px);
+  }
+
+  .hub-inner[data-wide="true"] {
+    --hub-width: min(94vw, 680px);
   }
 
   .hub-masthead {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(8px, 1.3vh, 14px);
+    gap: clamp(8px, 1.2vh, 14px);
   }
 
   .hub-wordmark-wrap {
-    transform: none;
     width: 100%;
+    align-items: center;
   }
 
   .hub-wordmark-svg {
-    width: min(84%, 440px);
+    width: min(84%, 430px);
   }
 
-  .hub-tray {
-    min-height: clamp(300px, 36vh, 400px);
-    padding: clamp(22px, 2.8vh, 32px) clamp(22px, 3.4vw, 32px);
+  .hub-tray-setup {
+    gap: clamp(8px, 1vh, 12px);
+    padding: clamp(16px, 1.8vh, 20px) clamp(20px, 3.2vw, 32px) clamp(16px, 1.9vh, 22px);
   }
 
-  .hub-tray.is-setup-open {
-    height: clamp(476px, 54vh, 536px);
-    padding: clamp(18px, 2.2vh, 26px) clamp(22px, 3.4vw, 34px);
+  .setup-groups {
+    gap: clamp(6px, 0.85vh, 10px);
   }
 
-  .hub-grid {
-    --pebble-size: calc((100% - 2 * var(--hub-gap)) / 3);
+  .seg-pill {
+    height: clamp(36px, 4vh, 42px);
+  }
+
+  .setup-launch-btn {
+    height: clamp(46px, 4.9vh, 52px);
   }
 
   .hub-grid[data-count="1"] {
@@ -1195,12 +1380,8 @@ button {
   }
 
   .hub-grid[data-count="4"] {
-    --pebble-size: clamp(144px, 24vw, 178px);
+    --pebble-size: min(clamp(144px, 24vw, 178px), calc((var(--tray-h) - var(--tray-reserve-v)) / 2));
     max-width: calc(2 * var(--pebble-size) + var(--hub-gap) + 4px);
-  }
-
-  .hub-grid[data-count="5"] {
-    --pebble-size: calc((100% - 2 * var(--hub-gap)) / 3);
   }
 
   .played-stamp {
