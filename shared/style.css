@@ -110,8 +110,9 @@ button {
 }
 
 /* ==========================================================================
-   4. LAYER 2 — UNIVERSAL TWO-PASS INKED RISOGRAPH ENGINE
-   Selector guardrail: scope inner SVG rules strictly via > .riso-face > .riso-content
+   4. LAYER 2 — UNIFIED TACTILE RISOGRAPH SURFACE ENGINE (ZERO SVG WARPING)
+   Clean uniform radii, crisp 2px charcoal stroke, pinned tonal offset layer,
+   and subtle soy-ink grain — 100% GPU-composited press physics.
    ========================================================================== */
 .riso-sheet,
 .riso-btn {
@@ -122,13 +123,14 @@ button {
   color: var(--ink);
   text-decoration: none;
   isolation: isolate;
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --radius-riso: var(--radius-tile);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   --riso-stroke: var(--ink-line);
-  --riso-sw: 1.65px;
-  --grain-op: 0.16;
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.14;
 }
 
 .riso-btn {
@@ -142,25 +144,18 @@ button {
   cursor: default;
 }
 
-.riso-svg {
+/* Pinned tonal Risograph offset layer behind face */
+.riso-sheet::before,
+.riso-btn::before {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.riso-svg--under {
   z-index: 0;
+  border-radius: var(--radius-riso);
+  background: var(--riso-under);
   transform: translate3d(var(--riso-dx), var(--riso-dy), 0);
-}
-
-.riso-svg--under path {
-  fill: var(--riso-under);
-  stroke: none;
-  transition: fill var(--dur-quick) ease;
+  pointer-events: none;
+  transition: background-color var(--dur-quick) ease, opacity var(--dur-quick) ease;
 }
 
 .riso-face {
@@ -173,33 +168,28 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-riso);
+  background: var(--riso-fill);
+  border: var(--riso-sw) solid var(--riso-stroke);
   transform: translate3d(0, 0, 0);
-  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
+  will-change: transform;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
+              color var(--dur-quick) ease;
 }
 
-.riso-svg--top {
-  z-index: 0;
-}
-
-.riso-fill-path {
-  fill: var(--riso-fill);
-  stroke: none;
-  transition: fill var(--dur-quick) ease;
-}
-
-.riso-grain-path {
-  fill: url(#riso-grain-pat);
+/* Subtle soy-ink grain overlay clipped cleanly to border-radius */
+.riso-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-riso);
+  background-image: url('../img/textures/soy-ink-grain-2x.webp');
+  background-size: 82px 82px;
   opacity: var(--grain-op);
-}
-
-.riso-stroke-path {
-  fill: none;
-  stroke: var(--riso-stroke);
-  stroke-width: var(--riso-sw);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  transition: stroke var(--dur-quick) ease;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .riso-content {
@@ -230,12 +220,12 @@ button {
 }
 
 /* Hub Crayon Pastel Tints */
-.tint-butter  { --riso-fill: var(--crayon-butter);  --riso-under: var(--crayon-butter-riso);  --grain-op: 0.72; }
-.tint-sky     { --riso-fill: var(--crayon-sky);     --riso-under: var(--crayon-sky-riso);     --grain-op: 0.76; }
-.tint-sage    { --riso-fill: var(--crayon-sage);    --riso-under: var(--crayon-sage-riso);    --grain-op: 0.76; }
-.tint-apricot { --riso-fill: var(--crayon-apricot); --riso-under: var(--crayon-apricot-riso); --grain-op: 0.74; }
-.tint-berry   { --riso-fill: var(--crayon-berry);   --riso-under: var(--crayon-berry-riso);   --grain-op: 0.76; }
-.tint-fjord   { --riso-fill: var(--brand-soft);     --riso-under: var(--brand-riso);          --grain-op: 0.76; }
+.tint-butter  { --riso-fill: var(--crayon-butter);  --riso-under: var(--crayon-butter-riso);  --grain-op: 0.34; }
+.tint-sky     { --riso-fill: var(--crayon-sky);     --riso-under: var(--crayon-sky-riso);     --grain-op: 0.36; }
+.tint-sage    { --riso-fill: var(--crayon-sage);    --riso-under: var(--crayon-sage-riso);    --grain-op: 0.36; }
+.tint-apricot { --riso-fill: var(--crayon-apricot); --riso-under: var(--crayon-apricot-riso); --grain-op: 0.34; }
+.tint-berry   { --riso-fill: var(--crayon-berry);   --riso-under: var(--crayon-berry-riso);   --grain-op: 0.36; }
+.tint-fjord   { --riso-fill: var(--brand-soft);     --riso-under: var(--brand-riso);          --grain-op: 0.36; }
 
 /* Standard Stroke & Fill UI Icons */
 .ui-ico {
@@ -259,7 +249,7 @@ button {
    5. TASTEFUL COMPOSITOR-ONLY KEYFRAMES
    ========================================================================== */
 @keyframes screenSettle {
-  from { opacity: 0; transform: translate3d(0, var(--rise-md), 0); }
+  from { opacity: 0; transform: translate3d(0, var(--rise-sm), 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -269,8 +259,8 @@ button {
 }
 
 @keyframes stampPop {
-  0%   { opacity: 0; transform: scale(calc(1 + var(--motion) * 0.45)); }
-  65%  { opacity: 1; transform: scale(calc(1 - var(--motion) * 0.08)); }
+  0%   { opacity: 0; transform: scale(calc(1 + var(--motion) * 0.42)); }
+  65%  { opacity: 1; transform: scale(calc(1 - var(--motion) * 0.06)); }
   100% { opacity: 1; transform: scale(1); }
 }
 
@@ -291,34 +281,8 @@ button {
 }
 
 @keyframes dockEnter {
-  0%   { opacity: 0; transform: translate3d(0, var(--rise-sm), 0); pointer-events: none; }
-  1%   { pointer-events: auto; }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
-}
-
-@keyframes backdropEnter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes backdropExit {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-
-@keyframes modalEnter {
-  from { opacity: 0; transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs)); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes modalExit {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-xs)); }
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: translate3d(0, var(--rise-lg), 0) scale(var(--zoom-sm)); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, var(--rise-sm), 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes holdRingFill {
@@ -333,21 +297,21 @@ button {
 }
 
 /* ==========================================================================
-   6. CONSOLIDATED ESKARIPELIT HUB (ALIGNED HERO + CONSISTENT MORPHING BLOB)
+   6. CONSOLIDATED ESKARIPELIT HUB (CENTERED HERO + COLLAPSIBLE MODE DRAWER)
    ========================================================================== */
 .hub-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: max(clamp(16px, 2.4vh, 30px), env(safe-area-inset-top))
+  padding: max(clamp(16px, 2.4vh, 28px), env(safe-area-inset-top))
            max(clamp(20px, 3vw, 48px), env(safe-area-inset-right))
-           max(clamp(18px, 2.8vh, 38px), env(safe-area-inset-bottom))
+           max(clamp(18px, 2.6vh, 34px), env(safe-area-inset-bottom))
            max(clamp(20px, 3vw, 48px), env(safe-area-inset-left));
   overflow: hidden;
 }
 
-/* Top-Right Corner: Smooth Cross-Fade between Icon-Only Mode Bar & Locked 🔒 */
+/* Top-Right Corner: Collapsible Mode Selector & Locked 🔒 */
 .hub-top-corner {
   position: absolute;
   top: max(clamp(14px, 2.2vh, 26px), env(safe-area-inset-top));
@@ -369,7 +333,8 @@ button {
 .hub-mode-bar {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: flex-end;
+  gap: 8px;
   opacity: 1;
   transform: scale(1);
 }
@@ -380,16 +345,36 @@ button {
   pointer-events: none;
 }
 
+/* Collapsible drawer: slides smoothly out to the left of the active mode button */
+.hub-mode-drawer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translate3d(14px, 0, 0) scale(0.92);
+  transform-origin: right center;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-quick) var(--ease-out);
+}
+
+.hub-mode-bar.is-expanded .hub-mode-drawer {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
 .hub-mode-ico {
   width: clamp(44px, min(4.3vw, 5.5vh), 54px);
   height: clamp(44px, min(4.3vw, 5.5vh), 54px);
+  --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--muted-under);
   --riso-stroke: var(--muted-ink);
-  --riso-dx: 2px;
-  --riso-dy: 3px;
-  --riso-sw: 1.5px;
-  --grain-op: 0.36;
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w-soft);
+  --grain-op: 0.2;
   color: var(--ink-soft);
 }
 
@@ -402,7 +387,7 @@ button {
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.82;
+  --grain-op: 0.32;
   color: #FFFFFF;
 }
 
@@ -410,7 +395,7 @@ button {
   --riso-fill: var(--accent);
   --riso-under: var(--accent-deep);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.82;
+  --grain-op: 0.32;
   color: #FFFFFF;
 }
 
@@ -418,21 +403,26 @@ button {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.82;
+  --grain-op: 0.32;
   color: #FFFFFF;
+}
+
+.hub-mode-ico.is-drawer-hidden {
+  display: none;
 }
 
 /* Locked Kid Mode: Single quiet muted 🔒 pebble (hold ~480ms to unlock) */
 .hub-lock-btn {
   width: clamp(44px, min(4.4vw, 5.6vh), 56px);
   height: clamp(44px, min(4.4vw, 5.6vh), 56px);
+  --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--muted-under);
   --riso-stroke: var(--muted-ink);
-  --riso-dx: 2px;
-  --riso-dy: 3px;
-  --riso-sw: 1.5px;
-  --grain-op: 0.35;
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w-soft);
+  --grain-op: 0.2;
   color: var(--ink-soft);
   opacity: 0;
   transform: scale(0.92);
@@ -478,32 +468,32 @@ button {
   animation: holdRingFill var(--dur-hold) linear forwards;
 }
 
-/* Shared Master Width: Hero (Rex + Wordmark) and Big Faint Blob Align Edge-to-Edge */
+/* Shared Master Container: Centered Hero + Consistent Tray */
 .hub-inner {
-  --hub-width: clamp(680px, 78vw, 1080px);
-  --hub-gap: clamp(9px, 1.1vw, 15px);
-  --mascot-h: clamp(138px, min(15.5vw, 22vh), 220px);
+  --hub-width: clamp(680px, 78vw, 1040px);
+  --hub-gap: clamp(10px, 1.2vw, 16px);
+  --mascot-h: clamp(134px, min(15vw, 21vh), 204px);
   width: min(92vw, var(--hub-width));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(14px, 2.4vh, 26px);
+  gap: clamp(16px, 2.4vh, 26px);
 }
 
-/* Bottom-Aligned Hero Lockup (Bottom of ESKARIPELIT aligns cleanly with Rex's feet) */
+/* Centered Horizontal Hero Lockup (Landscape): T-Rex + Natural-Proportion Single-Row ESKARIPELIT */
 .hub-masthead {
   width: 100%;
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
-  justify-content: flex-start;
-  gap: clamp(14px, 2vw, 28px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.4vw, 32px);
 }
 
 .masthead-mascot-stage {
   position: relative;
   height: var(--mascot-h);
-  width: calc(var(--mascot-h) * 0.96);
+  width: calc(var(--mascot-h) * 0.925);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -517,9 +507,9 @@ button {
 
 .masthead-puddle {
   position: absolute;
-  inset: 14% -12% -6% -12%;
-  width: 124%;
-  height: 92%;
+  inset: 16% -14% -5% -14%;
+  width: 128%;
+  height: 89%;
   z-index: 0;
   pointer-events: none;
 }
@@ -537,18 +527,20 @@ button {
 }
 
 .hub-wordmark-wrap {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding-bottom: 3px;
+  align-items: center;
+  justify-content: center;
   position: relative;
   z-index: 2;
+  /* Optical vertical alignment with T-Rex torso */
+  transform: translate3d(0, 6px, 0);
 }
 
 .hub-wordmark-svg {
-  width: 100%;
+  width: clamp(320px, 44vw, 540px);
+  max-width: 100%;
   height: auto;
   display: block;
   overflow: visible;
@@ -557,113 +549,67 @@ button {
 .hub-wordmark-svg text {
   font-family: var(--font-display);
   font-weight: 700;
-  font-variation-settings: 'wght' 700, 'wdth' 104;
-}
-
-.hub-wordmark-land text {
-  font-size: 79px;
-  letter-spacing: 0.025em;
-}
-
-.hub-wordmark-port {
-  display: none;
-}
-
-.hub-wordmark-port .wm-line-1 {
-  font-size: 70px;
-}
-
-.hub-wordmark-port .wm-line-2 {
-  font-size: 92px;
+  font-size: 76px;
+  letter-spacing: 0.015em;
+  font-variation-settings: 'wght' 700, 'wdth' 100;
 }
 
 /* ==========================================================================
-   7. CONSISTENT-WIDTH BIG ORGANIC BLOB (TRANSFORMS IN-PLACE INTO SETUP)
+   7. CLEAN UNIFIED TRAY & CONSTANT-HEIGHT IN-PLACE SETUP CARD
    ========================================================================== */
 .hub-tray {
   position: relative;
   width: 100%;
-  min-height: clamp(190px, 26vh, 260px);
+  min-height: clamp(190px, 25vh, 250px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(24px, 3.2vh, 36px) clamp(26px, 3vw, 40px);
-  overflow: visible;
+  padding: clamp(22px, 3vh, 34px) clamp(24px, 2.8vw, 38px);
+  border-radius: var(--radius-tray);
+  background: var(--hub-blob-fill);
+  border: var(--stroke-w) solid transparent;
+  box-shadow: 0 0 0 0 transparent;
+  isolation: isolate;
+  transition: background-color var(--dur-settle) var(--ease-out),
+              border-color var(--dur-settle) var(--ease-out),
+              box-shadow var(--dur-settle) var(--ease-out);
 }
 
-.hub-tray.is-setup-open {
-  padding: clamp(22px, 2.8vh, 32px) clamp(32px, 3.8vw, 48px) clamp(26px, 3.4vh, 38px);
-}
-
-.hub-blob-svg {
+.hub-tray::after {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  border-radius: var(--radius-tray);
+  background-image: url('../img/textures/soy-ink-grain-2x.webp');
+  background-size: 82px 82px;
+  opacity: 0.24;
   pointer-events: none;
-  overflow: visible;
-}
-
-/* Pinned tonal under-pass: hidden in faint borderless mist, smoothly fades in for setup card */
-.hub-blob-svg--under {
   z-index: 0;
-  transform: translate3d(4.5px, 5.5px, 0);
-  opacity: 0;
-  transition: opacity var(--dur-settle) var(--ease-out);
-}
-
-.hub-blob-svg--under path {
-  fill: var(--surface-riso);
-}
-
-.hub-tray.is-setup-open .hub-blob-svg--under {
-  opacity: 1;
-}
-
-.hub-blob-svg--top {
-  z-index: 0;
-}
-
-.hub-blob-fill {
-  fill: var(--hub-blob-fill);
-  transition: fill var(--dur-settle) var(--ease-out);
-}
-
-.hub-tray.is-kid-prep:not(.is-setup-open) .hub-blob-fill {
-  fill: var(--hub-blob-prep);
-}
-
-.hub-tray.is-taulu:not(.is-setup-open) .hub-blob-fill {
-  fill: var(--accent-soft);
-}
-
-.hub-tray.is-setup-open .hub-blob-fill {
-  fill: var(--surface);
-}
-
-.hub-blob-grain {
-  fill: url(#riso-grain-pat);
-  opacity: 0.52;
   transition: opacity var(--dur-settle) ease;
 }
 
-.hub-tray.is-setup-open .hub-blob-grain {
-  opacity: 0.14;
+.hub-tray.is-kid-prep:not(.is-setup-open) {
+  background: var(--hub-blob-prep);
 }
 
-.hub-blob-stroke {
-  fill: none;
-  stroke: var(--ink-line);
-  stroke-width: 1.65px;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-  stroke-opacity: 0;
-  transition: stroke-opacity var(--dur-settle) var(--ease-out);
+.hub-tray.is-taulu:not(.is-setup-open) {
+  background: var(--accent-soft);
 }
 
-.hub-tray.is-setup-open .hub-blob-stroke {
-  stroke-opacity: 1;
+/* Constant-size Setup Card (identical dimensions for 1-row Tavutus through 4-row Lukujonot) */
+.hub-tray.is-setup-open {
+  height: clamp(464px, 62vh, 516px);
+  min-height: 0;
+  justify-content: flex-start;
+  padding: clamp(16px, 2.2vh, 24px) clamp(26px, 3.2vw, 42px) clamp(18px, 2.4vh, 26px);
+  background: var(--surface);
+  border-color: var(--ink-line);
+  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--surface-riso);
+}
+
+.hub-tray.is-setup-open::after {
+  opacity: 0.1;
 }
 
 /* Layer A: Continuous-Flow Game Pebbles + Bottom-Right Compact Valmis Footer */
@@ -677,13 +623,13 @@ button {
   justify-content: center;
   opacity: 1;
   transform: scale(1);
-  transition: opacity var(--dur-quick) var(--ease-out),
+  transition: opacity var(--dur-fast) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
 
 .hub-tray.is-setup-open .hub-tray-pebbles {
   position: absolute;
-  inset: clamp(22px, 3vh, 34px) clamp(26px, 3vw, 40px);
+  inset: clamp(22px, 3vh, 34px) clamp(24px, 2.8vw, 38px);
   opacity: 0;
   transform: scale(0.96);
   pointer-events: none;
@@ -720,9 +666,10 @@ button {
 .hub-stamp {
   width: var(--pebble-size);
   aspect-ratio: 1 / 1;
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
-  --riso-sw: 1.65px;
+  --radius-riso: var(--radius-art);
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --riso-sw: var(--stroke-w);
   flex: 0 0 auto;
   transition: opacity var(--dur-quick) ease, filter var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out);
 }
@@ -772,8 +719,8 @@ button {
 /* Quiet Risograph Sage ✓ Played Stamp */
 .played-stamp {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -6px;
+  right: -6px;
   width: clamp(24px, 2.6vw, 34px);
   height: clamp(24px, 2.6vw, 34px);
   border-radius: var(--radius-dot);
@@ -795,14 +742,14 @@ button {
 }
 
 .played-stamp.is-stamp-in {
-  animation: stampPop var(--dur-stamp) var(--ease-out) backwards;
+  animation: stampPop var(--dur-stamp) var(--ease-spring) backwards;
 }
 
 /* Kid-Prep Corner Toggle Badge (smoothly scales in during Lapsitila prep) */
 .kid-toggle-badge {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: -7px;
+  right: -7px;
   width: clamp(26px, 2.8vw, 34px);
   height: clamp(26px, 2.8vw, 34px);
   border-radius: var(--radius-dot);
@@ -819,7 +766,7 @@ button {
   transform: scale(0.6);
   pointer-events: none;
   transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out),
+              transform var(--dur-quick) var(--ease-spring),
               background-color var(--dur-fast) ease,
               border-color var(--dur-fast) ease;
 }
@@ -855,7 +802,7 @@ button {
   stroke-width: 3;
 }
 
-/* Compact Bottom-Right Footer inside Blob (Valmis + conditional Nollaa ✓) */
+/* Compact Bottom-Right Footer inside Tray (Valmis + conditional Nollaa ✓) */
 .hub-tray-footer {
   width: 100%;
   display: flex;
@@ -875,8 +822,8 @@ button {
 }
 
 .hub-tray.is-kid-prep .hub-tray-footer {
-  max-height: 64px;
-  margin-top: clamp(14px, 2vh, 22px);
+  max-height: 60px;
+  margin-top: clamp(14px, 2vh, 20px);
   opacity: 1;
   overflow: visible;
   pointer-events: auto;
@@ -886,12 +833,13 @@ button {
 .hub-valmis-btn {
   height: clamp(38px, 4.8vh, 46px);
   min-width: clamp(108px, 11.5vw, 136px);
+  --radius-riso: var(--radius-btn);
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --riso-dx: 2.5px;
-  --riso-dy: 3.5px;
-  --riso-sw: 1.55px;
-  --grain-op: 0.82;
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.3;
   color: #FFFFFF;
   font-size: clamp(0.86rem, 1.12vw, 1rem);
   font-weight: 700;
@@ -911,12 +859,13 @@ button {
 .hub-nollaa-btn {
   height: clamp(36px, 4.5vh, 44px);
   min-width: clamp(92px, 9.8vw, 118px);
+  --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   --riso-stroke: var(--sage);
-  --riso-dx: 2px;
-  --riso-dy: 3px;
-  --riso-sw: 1.5px;
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w);
   font-size: clamp(0.8rem, 1vw, 0.92rem);
   font-weight: 700;
   color: var(--sage-deep);
@@ -927,18 +876,17 @@ button {
   white-space: nowrap;
 }
 
-/* Layer B: In-Place Single-Game Setup Inside the Same Morphing Blob (ZERO Popup!) */
+/* Layer B: In-Place Constant-Height Single-Game Setup */
 .hub-tray-setup {
   position: absolute;
-  inset: clamp(22px, 3vh, 34px) clamp(28px, 3.4vw, 44px);
+  inset: clamp(18px, 2.4vh, 28px) clamp(26px, 3.2vw, 42px) clamp(20px, 2.6vh, 30px);
   z-index: 2;
-  width: auto;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(14px, 2vh, 22px);
+  gap: clamp(12px, 1.6vh, 18px);
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, 8px, 0);
   pointer-events: none;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-settle) var(--ease-out);
@@ -948,6 +896,7 @@ button {
   position: relative;
   inset: auto;
   width: 100%;
+  height: 100%;
   opacity: 1;
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
@@ -958,7 +907,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: clamp(10px, 1.5vh, 14px);
+  padding-bottom: clamp(10px, 1.4vh, 14px);
   border-bottom: 1.5px dashed var(--sheet-divider);
   flex-shrink: 0;
 }
@@ -971,10 +920,10 @@ button {
 }
 
 .setup-thumb {
-  width: clamp(44px, 4.6vw, 52px);
-  height: clamp(44px, 4.6vw, 52px);
+  width: clamp(42px, 4.4vw, 50px);
+  height: clamp(42px, 4.4vw, 50px);
   border-radius: var(--radius-control);
-  border: 1.65px solid var(--ink-line);
+  border: var(--stroke-w) solid var(--ink-line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -990,7 +939,7 @@ button {
 
 .setup-title {
   margin: 0;
-  font-size: clamp(1.24rem, 2vw, 1.62rem);
+  font-size: clamp(1.22rem, 1.9vw, 1.56rem);
   font-weight: 700;
   color: var(--ink-deep);
 }
@@ -1006,31 +955,35 @@ button {
 }
 
 .setup-close-btn {
-  width: clamp(40px, 4.6vh, 46px);
-  height: clamp(40px, 4.6vh, 46px);
-  --riso-dx: 2.5px;
-  --riso-dy: 3px;
-  --riso-sw: 1.6px;
+  width: clamp(40px, 4.4vh, 46px);
+  height: clamp(40px, 4.4vh, 46px);
+  --radius-riso: var(--radius-control);
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w);
   color: var(--ink);
   flex-shrink: 0;
 }
 
 .setup-groups {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 2vh, 20px);
-  padding: 2px 6px 6px 2px;
+  justify-content: flex-start;
+  gap: clamp(8px, 1.2vh, 14px);
+  padding: 2px 4px 4px 2px;
   overflow: visible;
 }
 
 .setup-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .setup-group-label {
-  font-size: clamp(0.84rem, 1.1vw, 0.98rem);
+  font-size: clamp(0.82rem, 1.04vw, 0.92rem);
   font-weight: 700;
   color: var(--ink-soft);
   padding-left: 2px;
@@ -1043,16 +996,17 @@ button {
 }
 
 .seg-pill {
-  height: clamp(44px, 5.4vh, 52px);
-  min-width: clamp(86px, 9.6vw, 120px);
+  height: clamp(38px, 4.8vh, 46px);
+  min-width: clamp(84px, 9.4vw, 118px);
   flex: 1 1 0;
   max-width: 196px;
-  --riso-dx: 2.5px;
-  --riso-dy: 3.5px;
-  --riso-sw: 1.65px;
+  --radius-riso: var(--radius-control);
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--surface-soft-riso);
-  font-size: clamp(0.88rem, 1.18vw, 1.06rem);
+  font-size: clamp(0.88rem, 1.15vw, 1.02rem);
   font-weight: 700;
   color: var(--ink);
 }
@@ -1065,7 +1019,7 @@ button {
 .seg-pill.is-active {
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
-  --grain-op: 0.84;
+  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
@@ -1087,10 +1041,11 @@ button {
 }
 
 .kuva-tile {
-  height: clamp(60px, 7.6vh, 74px);
-  --riso-dx: 2.5px;
-  --riso-dy: 3.5px;
-  --riso-sw: 1.6px;
+  height: clamp(56px, 7vh, 68px);
+  --radius-riso: var(--radius-btn);
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   color: var(--ink-soft);
@@ -1100,7 +1055,7 @@ button {
   --riso-fill: var(--brand-soft);
   --riso-under: var(--brand-riso);
   --riso-stroke: var(--brand);
-  --grain-op: 0.72;
+  --grain-op: 0.24;
   color: var(--brand-ink);
 }
 
@@ -1110,13 +1065,13 @@ button {
 
 .kuva-tile > .riso-face > .riso-content {
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 6px;
+  gap: 3px;
+  padding: 6px;
 }
 
 .kuva-tile > .riso-face > .riso-content > svg {
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.85;
@@ -1124,7 +1079,7 @@ button {
 }
 
 .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
-  font-size: clamp(0.72rem, 0.94vw, 0.84rem);
+  font-size: clamp(0.72rem, 0.92vw, 0.82rem);
   font-weight: 700;
 }
 
@@ -1146,7 +1101,8 @@ button {
 
 .setup-footer {
   flex-shrink: 0;
-  padding-top: 4px;
+  margin-top: auto;
+  padding-top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1154,15 +1110,16 @@ button {
 
 .setup-launch-btn {
   width: 100%;
-  height: clamp(50px, 6.2vh, 60px);
+  height: clamp(48px, 6vh, 58px);
+  --radius-riso: var(--radius-tile);
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
-  --riso-sw: 1.65px;
-  --grain-op: 0.82;
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.32;
   color: #FFFFFF;
-  font-size: clamp(1.02rem, 1.45vw, 1.22rem);
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
   font-weight: 700;
 }
 
@@ -1186,26 +1143,39 @@ button {
   height: 20px;
 }
 
-/* Portrait Orientation (iPad 768x1024 & 820x1180): 2-Row Equal-Width Wordmark + 3x2 Pebbles */
+/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Stacked Mascot + Single-Row ESKARIPELIT + 3x2 Pebbles */
 @media (orientation: portrait) {
   .hub-inner {
-    --hub-width: min(86vw, 600px);
+    --hub-width: min(88vw, 600px);
     --hub-gap: clamp(10px, 1.8vw, 14px);
-    --mascot-h: clamp(164px, min(25vw, 19vh), 210px);
-    gap: clamp(18px, 2.8vh, 30px);
+    --mascot-h: clamp(148px, min(23vw, 18vh), 196px);
+    gap: clamp(16px, 2.4vh, 26px);
   }
 
-  .hub-wordmark-land {
-    display: none;
+  .hub-masthead {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.3vh, 14px);
   }
 
-  .hub-wordmark-port {
-    display: block;
+  .hub-wordmark-wrap {
+    transform: none;
+    width: 100%;
+  }
+
+  .hub-wordmark-svg {
+    width: min(84%, 440px);
   }
 
   .hub-tray {
-    min-height: clamp(320px, 38vh, 420px);
-    padding: clamp(24px, 3vh, 34px) clamp(24px, 3.6vw, 34px);
+    min-height: clamp(300px, 36vh, 400px);
+    padding: clamp(22px, 2.8vh, 32px) clamp(22px, 3.4vw, 32px);
+  }
+
+  .hub-tray.is-setup-open {
+    height: clamp(476px, 54vh, 536px);
+    padding: clamp(18px, 2.2vh, 26px) clamp(22px, 3.4vw, 34px);
   }
 
   .hub-grid {
@@ -1365,10 +1335,11 @@ button {
   --riso-fill: var(--surface-soft);
   --riso-under: var(--muted-under);
   --riso-stroke: var(--muted-ink);
-  --riso-dx: 2px;
-  --riso-dy: 3px;
-  --riso-sw: 1.5px;
-  --grain-op: 0.35;
+  --radius-riso: var(--radius-btn);
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
+  --riso-sw: var(--stroke-w-soft);
+  --grain-op: 0.2;
   color: var(--ink-soft);
 }
 
@@ -1380,7 +1351,7 @@ button {
   color: var(--muted-ink);
 }
 
-/* Stage Cluster & Uniform Inked Risograph Stage Card */
+/* Stage Cluster & Unified Tactile Risograph Stage Card */
 .play-cluster {
   position: relative;
   z-index: 1;
@@ -1410,61 +1381,40 @@ button {
   justify-content: center;
 }
 
-/* Unified Hand-Cut Risograph Card Surface (.stage-card & .compare-card) */
+/* Unified Clean Risograph Card Surface (.stage-card & .compare-card) */
 .riso-card-surface {
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   --riso-stroke: var(--ink-line);
-  --riso-dx: 4.5px;
-  --riso-dy: 5.5px;
-  --riso-sw: 1.65px;
-  --grain-op: 0.16;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  overflow: visible;
+  --riso-dx: var(--offset-lg-x);
+  --riso-dy: var(--offset-lg-y);
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.1;
+  border-radius: var(--radius-card);
+  background: var(--riso-fill);
+  border: var(--riso-sw) solid var(--riso-stroke);
+  box-shadow: var(--riso-dx) var(--riso-dy) 0 0 var(--riso-under);
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
+              box-shadow var(--dur-quick) ease;
 }
 
-.riso-stage-svg {
+.riso-card-surface::after {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  border-radius: var(--radius-card);
+  background-image: url('../img/textures/soy-ink-grain-2x.webp');
+  background-size: 82px 82px;
+  opacity: var(--grain-op);
   pointer-events: none;
-  overflow: visible;
   z-index: 0;
 }
 
-.riso-stage-svg--under {
-  transform: translate(var(--riso-dx), var(--riso-dy));
-}
-
-.riso-stage-svg--under path {
-  fill: var(--riso-under);
-  transition: fill var(--dur-quick) ease;
-}
-
-.riso-stage-svg--top .riso-fill-path {
-  fill: var(--riso-fill);
-  transition: fill var(--dur-quick) ease;
-}
-
-.riso-stage-svg--top .riso-grain-path {
-  fill: url(#riso-grain-pat);
-  opacity: var(--grain-op);
-}
-
-.riso-stage-svg--top .riso-stroke-path {
-  fill: none;
-  stroke: var(--riso-stroke);
-  stroke-width: var(--riso-sw);
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-  transition: stroke var(--dur-quick) ease;
-}
-
-.riso-card-surface > :not(.riso-stage-svg) {
+.riso-card-surface > * {
+  position: relative;
   z-index: 1;
 }
 
@@ -1483,21 +1433,21 @@ button {
   --riso-fill: var(--sage-soft);
   --riso-under: var(--sage-riso);
   --riso-stroke: var(--sage);
-  --grain-op: 0.42;
+  --grain-op: 0.22;
 }
 
 .stage-card.state-teacher-focus {
   --riso-fill: var(--accent-soft);
   --riso-under: var(--accent-riso);
   --riso-stroke: var(--accent);
-  --grain-op: 0.36;
+  --grain-op: 0.2;
 }
 
 .stage-card.state-retry {
   --riso-fill: var(--ochre-soft);
   --riso-under: var(--ochre-riso);
   --riso-stroke: var(--ochre-deep);
-  --grain-op: 0.42;
+  --grain-op: 0.22;
 }
 
 /* Shared Reveal Numeral Badge */
@@ -1505,12 +1455,13 @@ button {
   position: absolute;
   top: clamp(14px, 2vh, 22px);
   right: clamp(16px, 2vw, 24px);
+  z-index: 4;
   min-width: clamp(58px, 6.8vw, 84px);
   height: clamp(58px, 6.8vw, 84px);
   padding: 0 12px;
   border-radius: var(--radius-tile);
   background: var(--sage);
-  border: 1.65px solid var(--ink-line);
+  border: var(--stroke-w) solid var(--ink-line);
   color: #FFFFFF;
   font-size: clamp(1.9rem, 3.8vw, 2.9rem);
   font-weight: 700;
@@ -1518,24 +1469,25 @@ button {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: 3px 4px 0 0 var(--sage-deep);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-deep);
 }
 
 .reveal-badge.teacher {
   background: var(--accent);
-  box-shadow: 3px 4px 0 0 var(--accent-deep);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-deep);
   color: #FFFFFF;
 }
 
 .reveal-badge.neutral {
   background: var(--surface-soft);
   border-color: var(--ink-line);
-  box-shadow: 3px 4px 0 0 var(--surface-soft-riso);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-soft-riso);
   color: var(--ink);
 }
 
 /* ==========================================================================
    9. CONSTANT-HEIGHT ANSWER DOCK & UNIFIED RISOGRAPH ACTION BUTTONS
+   Zero awkward pauses: crisp, immediate GPU-composited dock transitions.
    ========================================================================== */
 .answer-dock {
   position: relative;
@@ -1554,30 +1506,12 @@ button {
   grid-area: dock;
 }
 
-.answer-dock > .hidden {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-in) var(--dur-fast),
-              display var(--dur-fast) allow-discrete var(--dur-fast);
-}
-
-.answer-dock > #next-bar.hidden {
-  transition: opacity var(--dur-fast) var(--ease-in),
-              display var(--dur-fast) allow-discrete;
-}
-
-.answer-dock > :not(.hidden):not(#teacher-bar) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dur-fast) backwards;
-}
-
-@supports (transition-behavior: allow-discrete) {
-  .answer-dock > #next-bar:not(.hidden) {
-    animation-delay: var(--dock-next-delay, var(--dur-quick));
-  }
+.answer-dock > :not(.hidden) {
+  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
 }
 
 #teacher-bar > :not(.hidden) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
+  animation: dockEnter var(--dur-fast) var(--ease-out) backwards;
 }
 
 .dock-action-bar {
@@ -1588,7 +1522,7 @@ button {
   width: 100%;
 }
 
-/* Unified Risograph Action Buttons in Gameplay Dock (matches Hub RisoShapes) */
+/* Unified Tactile Action Buttons in Gameplay Dock */
 .btn-primary,
 .btn-brand,
 .btn-next,
@@ -1601,10 +1535,11 @@ button {
   font-weight: 700;
   flex: 1 1 0;
   max-width: 290px;
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
-  --riso-sw: 1.65px;
-  --grain-op: 0.82;
+  --radius-riso: var(--radius-tile);
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.3;
 }
 
 :is(.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary) > .riso-face > .riso-content {
@@ -1639,14 +1574,14 @@ button {
 .btn-teacher-soft {
   --riso-fill: var(--accent-soft);
   --riso-under: var(--accent-riso);
-  --grain-op: 0.45;
+  --grain-op: 0.2;
   color: var(--accent-ink);
 }
 
 .btn-secondary {
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --grain-op: 0.16;
+  --grain-op: 0.12;
   color: var(--ink);
 }
 
@@ -1678,7 +1613,7 @@ button {
   stroke-linejoin: round;
 }
 
-/* Shared Numeral Keypad & Inked Tactile Risograph Keycaps */
+/* Shared Numeral Keypad & Unified Tactile Keycaps */
 .keypad {
   display: grid;
   gap: clamp(10px, 1.5vw, 16px);
@@ -1702,7 +1637,7 @@ button {
   min-height: clamp(62px, 9.2vh, 80px);
   padding: 0 6px;
   border-radius: var(--radius-tile);
-  border: 1.65px solid var(--ink-line);
+  border: var(--stroke-w) solid var(--ink-line);
   background: var(--surface);
   color: var(--ink-deep);
   font-family: inherit;
@@ -1710,7 +1645,7 @@ button {
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -1725,7 +1660,7 @@ button {
   inset: 0;
   background-image: url('../img/textures/soy-ink-grain-2x.webp');
   background-size: 82px 82px;
-  opacity: 0.2;
+  opacity: 0.14;
   pointer-events: none;
 }
 
@@ -1733,7 +1668,7 @@ button {
 .num-btn.pressed:not(:disabled) {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(3px, 4px, 0);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 var(--brand-riso);
   background: var(--brand-soft);
   border-color: var(--brand);
@@ -1751,7 +1686,7 @@ button {
   border-color: var(--muted-ink);
   color: var(--muted-ink);
   opacity: 1;
-  transform: translate3d(3px, 4px, 0);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
 }
 
@@ -1761,7 +1696,7 @@ button {
   border-color: var(--ink-line);
   color: #FFFFFF;
   opacity: 1;
-  transform: translate3d(3px, 4px, 0);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 var(--sage-deep);
 }
 
@@ -1770,7 +1705,7 @@ button {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.82;
+  --grain-op: 0.3;
   color: #FFFFFF;
   opacity: 1;
 }
@@ -1780,7 +1715,7 @@ button {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.82;
+  --grain-op: 0.3;
   color: #FFFFFF;
   opacity: 1;
 }
@@ -1819,31 +1754,22 @@ button {
 }
 
 /* ==========================================================================
-   11. ZERO-POPUP IN-CARD EXIT & END SCREENS (SMOOTH IN-PLACE TRANSFORMS)
+   11. ZERO-POPUP IN-CARD EXIT & END SCREENS (BUTTERY GPU-ONLY TRANSITIONS)
    ========================================================================== */
 .modal-backdrop,
 .end-backdrop {
   display: none !important;
 }
 
-.stage-zone {
-  transition: max-height var(--dur-settle) var(--ease-out);
-}
-
-.stage-card {
-  transition: width var(--dur-settle) var(--ease-out);
-}
-
-.stage-card > :not(.riso-stage-svg):not(.in-card-overlay) {
+.stage-card > :not(.in-card-overlay) {
   transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out),
-              filter var(--dur-quick) ease;
+              transform var(--dur-quick) var(--ease-out);
 }
 
-/* Mid-game Exit (in-card): puzzle softens calmly while ▶ / ⌂ glide in */
-.stage-card.is-exit-open > :not(.riso-stage-svg):not(.in-card-overlay) {
-  opacity: 0.08;
-  filter: blur(1px);
+/* Mid-game Exit (in-card): puzzle softens cleanly (no expensive blur repaint) */
+.stage-card.is-exit-open > :not(.in-card-overlay) {
+  opacity: 0.1;
+  transform: scale(0.985);
   pointer-events: none;
 }
 
@@ -1852,20 +1778,17 @@ button {
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
   --riso-stroke: var(--ink-line);
-  --grain-op: 0.14;
+  --grain-op: 0.1;
 }
 
-.stage-card.is-end-open > :not(.riso-stage-svg):not(.in-card-overlay) {
+.stage-card.is-end-open > :not(.in-card-overlay) {
   opacity: 0;
   pointer-events: none;
 }
 
-/* Smoothly soften dock on Exit, collapse dock on End so card breathes spaciously */
+/* Soften dock on Exit, hide cleanly on End */
 .answer-dock {
-  transition: opacity var(--dur-quick) var(--ease-out),
-              height var(--dur-settle) var(--ease-out),
-              flex-basis var(--dur-settle) var(--ease-out),
-              margin var(--dur-settle) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out);
 }
 
 .game-screen.is-exit-active .answer-dock {
@@ -1874,11 +1797,7 @@ button {
 }
 
 .game-screen.is-round-ended .answer-dock {
-  opacity: 0;
-  flex-basis: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
+  display: none;
 }
 
 .game-screen.is-round-ended .play-cluster {
@@ -1912,7 +1831,7 @@ button {
   transform: scale(0.96);
   pointer-events: none;
   z-index: 6;
-  transition: opacity var(--dur-settle) var(--ease-out),
+  transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-settle) var(--ease-out);
 }
 
@@ -1934,9 +1853,9 @@ button {
   padding: clamp(20px, 3vh, 36px) clamp(20px, 3vw, 36px);
   gap: clamp(16px, 2.6vh, 26px);
   opacity: 0;
-  transform: scale(0.95);
+  transform: scale(0.96);
   pointer-events: none;
-  transition: opacity var(--dur-settle) var(--ease-out),
+  transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-settle) var(--ease-out);
 }
 
@@ -1957,15 +1876,16 @@ button {
 .exit-icon-btn {
   width: clamp(86px, 10.5vw, 114px);
   height: clamp(86px, 10.5vw, 114px);
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
-  --riso-sw: 1.65px;
+  --radius-riso: var(--radius-art);
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --riso-sw: var(--stroke-w);
 }
 
 .exit-icon-btn.is-continue {
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
-  --grain-op: 0.82;
+  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
@@ -1996,15 +1916,16 @@ button {
 .end-icon-btn {
   width: clamp(76px, min(9vw, 11vh), 104px);
   height: clamp(76px, min(9vw, 11vh), 104px);
-  --riso-dx: 3.5px;
-  --riso-dy: 4.5px;
-  --riso-sw: 1.65px;
+  --radius-riso: var(--radius-art);
+  --riso-dx: var(--offset-md-x);
+  --riso-dy: var(--offset-md-y);
+  --riso-sw: var(--stroke-w);
 }
 
 .end-icon-btn.is-primary {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --grain-op: 0.82;
+  --grain-op: 0.3;
   color: #FFFFFF;
 }
 

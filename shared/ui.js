@@ -151,86 +151,10 @@ window.EskariUI = (() => {
   };
 
   /* ========================================================================
-     RISOSHAPES SVG ENGINE
+     UNIFIED TACTILE RISOGRAPH SURFACE ENGINE (ZERO SVG BORDER WARPING)
      ======================================================================== */
   const RisoShapes = (() => {
     const PATHS = {
-      'sheet-wide': {
-        vb: '0 0 420 260',
-        d: 'M22,5.2 C105,2.1 235,3.1 328,5.5 C374,6.5 404,6.8 411.6,22.9 C416.6,75.4 417.5,176.8 413.3,232.7 C410.3,251.7 386.4,255.8 323.4,256.4 C218.4,257.9 100.8,256.9 28.6,254.8 C9.2,253.8 5.0,238.2 4.2,195 C2.5,124.8 4.2,54.6 7.1,22.4 C8.8,8.3 14.3,5.7 22,5.2 Z'
-      },
-      'sheet-panel': {
-        vb: '0 0 360 320',
-        d: 'M22,6 C98,2.5 232,4.5 335,7 C350,8 355,18 356,34 C358.5,112 357.5,222 354,292 C352,308 343,314 326,315.5 C242,318 118,317 29,314 C12,313 5.5,303 4.5,286 C2,210 3.5,104 6,31 C7,15 12,7 22,6 Z'
-      },
-      'sheet-tall': {
-        vb: '0 0 240 340',
-        d: 'M21,6.5 C82,2.5 164,4 218,8 C231,9.5 235,20 236,36 C238,120 237,236 234,308 C233,324 224,333 209,334.5 C154,338 78,336.5 27,333.5 C12,332 5.5,322 4.5,305 C2,226 3.5,112 5.5,33 C6.5,17 12,8 21,6.5 Z'
-      },
-      'lozenge-full': {
-        vb: '0 0 520 64',
-        d: 'M17,5.2 C140,2.2 380,2.5 503,5.6 C512.5,6.8 516.5,15 516.8,32 C517,49 512.5,57.5 502.5,58.8 C382,61.8 142,61.6 17.5,58.6 C7.5,57.4 3.4,49 3.2,32 C3,15 7.5,6.5 17,5.2 Z'
-      },
-      'lozenge-wide': {
-        vb: '0 0 260 76',
-        d: 'M20,5.8 C82,2.4 178,2.6 240,6.2 C251.5,7.6 256.5,18 256.8,38 C257,58 251.5,68.8 239.5,70.2 C178,73.6 82,73.5 20.5,70 C8.5,68.6 3.5,58 3.2,38 C3,18 8.5,7.4 20,5.8 Z'
-      },
-      'lozenge-pill-0': {
-        vb: '0 0 150 56',
-        d: 'M17,5.5 C54,2.5 100,3 133,6 C143,7.2 147,16 147.2,28 C147.4,40 143,48.8 132.5,50.5 C98,53.2 52,52.8 18,50 C7.8,48.8 3.2,40 3,28 C2.8,16 7.4,7 17,5.5 Z'
-      },
-      'lozenge-pill-1': {
-        vb: '0 0 150 56',
-        d: 'M18,4.8 C58,3 102,2.2 134,5.5 C143.5,7 147.5,15.5 147,28.5 C146.5,41 142,49.5 132,50.8 C96,52.8 50,53.5 17,50.2 C7.2,48.8 2.8,39.5 3.2,27.5 C3.6,15.5 8,6.2 18,4.8 Z'
-      },
-      'lozenge-pill-2': {
-        vb: '0 0 150 56',
-        d: 'M16.5,6 C52,2.8 98,3.4 133.5,5.2 C143.2,6.5 147.2,15.8 147.2,28 C147.2,40.2 142.8,49.2 132.8,50.6 C99,53.5 54,52.5 17.5,50.4 C7.6,49 3,40.2 2.8,28 C2.6,15.8 7.2,7.4 16.5,6 Z'
-      },
-      'pebble-0': {
-        vb: '0 0 100 100',
-        d: 'M20,6 C42,3 66,3.5 81,7 C92,10 96,20 96.5,38 C97.2,58 95.8,78 91,87.5 C86.5,95 75,96.8 54,96.8 C34,96.8 17,95.2 10.5,87 C4.5,79 3.5,62 3.8,42 C4.2,22 6.5,11 20,6 Z'
-      },
-      'pebble-1': {
-        vb: '0 0 100 100',
-        d: 'M18,7.5 C38,3.2 64,2.8 83,6.5 C93.5,9 97,21 96.5,44 C96,65 94.5,82 88,90 C81.5,96.5 66,97.2 46,96.5 C26,95.8 13,94 7.5,85 C3,77 3.2,56 4.2,36 C5.2,17 9,10 18,7.5 Z'
-      },
-      'pebble-2': {
-        vb: '0 0 100 100',
-        d: 'M22,5.5 C46,3.5 68,4.2 82,8 C92.5,11 96.8,22 96.8,42 C96.8,64 95,80 89.5,88.5 C84,96 71,96.5 50,97 C29,97.5 15,94.5 9,86 C3.5,78 3,59 3.5,39 C4,19 8.5,8.5 22,5.5 Z'
-      },
-      'pebble-3': {
-        vb: '0 0 100 100',
-        d: 'M20,6.5 C44,2.5 66,4 80,6.8 C91.5,9.5 96.2,19 97,39 C97.5,60 95.2,79 90,88 C84.5,95.5 72,97.2 52,96.5 C31,95.8 15,95 9.5,86.5 C4,78 3.8,61 4,40 C4.2,20 7.5,9.5 20,6.5 Z'
-      },
-      'pebble-4': {
-        vb: '0 0 100 100',
-        d: 'M21,5.8 C43,3.2 65,3 82.5,7.2 C93,10.2 96.5,21 96.2,43 C96,64 94.8,81 88.5,89.2 C82.5,96.2 69,96.8 49,96.8 C28,96.8 14,94.2 8.5,85.5 C3.5,77.5 3.2,58 3.8,37 C4.4,18 8.5,8.5 21,5.8 Z'
-      },
-      'tile-wide-0': {
-        vb: '0 0 120 84',
-        d: 'M17,5 C46,2.5 78,3 103,5.8 C113.5,7.2 116.5,16 116.8,36 C117.2,55 115.5,70 108,76.5 C101,81.5 84,81.8 58,81.5 C34,81.2 16,80 9.5,73.5 C3.8,67 3.2,51 3.5,35 C3.8,17 7,7.2 17,5 Z'
-      },
-      'tile-wide-1': {
-        vb: '0 0 120 84',
-        d: 'M16,6 C48,3 80,2.4 104,5.5 C114,7 117,17 116.5,38 C116,58 114.5,72 106.5,77.5 C99,82 81,81.5 56,81.8 C32,82 14,79.5 8.5,72.5 C3.5,66 3.5,48 4,33 C4.5,16 7.5,7.8 16,6 Z'
-      },
-      'tile-wide-2': {
-        vb: '0 0 120 84',
-        d: 'M18,4.8 C49,3 79,3.5 103,6 C113.5,7.5 117,16.5 117,37 C117,57 115,71 107.5,77 C100,81.8 83,81.2 60,81.6 C35,82 16,79.8 9,73 C3.5,66.5 3,50 3.5,34 C4,16.5 7.5,6.8 18,4.8 Z'
-      },
-      'tile-wide-3': {
-        vb: '0 0 120 84',
-        d: 'M17,5.5 C46,2.5 80,3.2 102.5,5.2 C113.5,6.8 116.8,16 116.6,37 C116.4,57 114.8,71.5 107,77 C99.5,81.5 82,82 57,81.4 C33,80.8 15,80.2 9,73.2 C3.8,66.8 3.4,50.5 3.8,34.5 C4.2,17 7.2,7.5 17,5.5 Z'
-      },
-      'tile-wide-4': {
-        vb: '0 0 120 84',
-        d: 'M18,5.2 C47,2.8 77,2.6 103.5,5.8 C114,7.4 116.8,17 116.4,37.5 C116,57.5 114.6,71 106.8,76.8 C99,81.8 81,81.6 58,81.8 C34,82 15,79.6 8.8,72.8 C3.6,66.2 3.2,49.5 3.6,33.5 C4,16.2 7.5,7 18,5.2 Z'
-      },
-      'blob-tray': {
-        vb: '0 0 520 260',
-        d: 'M34,14 C144,4 378,5 486,14 C508,17 515,44 516,130 C517,214 506,242 480,248 C372,256 146,255 38,248 C13,244 5,212 4,132 C3,46 12,17 34,14 Z'
-      },
       'bead-0': { vb: '0 0 28 28', d: 'M14.5,2.4 C21.2,2.2 25.8,6.8 25.6,13.8 C25.4,20.8 20.6,25.6 13.6,25.5 C6.8,25.4 2.4,20.5 2.5,13.6 C2.6,6.8 7.8,2.6 14.5,2.4 Z' },
       'bead-1': { vb: '0 0 28 28', d: 'M13.6,2.5 C20.6,2.8 25.7,7.6 25.5,14.5 C25.3,21.2 20.2,25.7 13.2,25.4 C6.5,25.1 2.2,20.1 2.6,13.2 C3,6.5 7.4,2.2 13.6,2.5 Z' },
       'bead-2': { vb: '0 0 28 28', d: 'M14.2,2.2 C21,2.5 25.5,7.2 25.7,14.2 C25.9,21 20.8,25.5 14,25.7 C7.2,25.9 2.5,20.8 2.3,14 C2.1,7.2 7.5,2 14.2,2.2 Z' },
@@ -238,28 +162,14 @@ window.EskariUI = (() => {
       'bead-4': { vb: '0 0 28 28', d: 'M14.4,2.5 C21.1,2.7 25.8,7.4 25.5,14.3 C25.2,21.1 20.1,25.5 13.4,25.5 C6.7,25.5 2.4,20.3 2.4,13.5 C2.4,6.7 7.8,2.3 14.4,2.5 Z' }
     };
 
-    function svgPair(shapeKey, preserve = 'none') {
-      const s = PATHS[shapeKey] || PATHS['pebble-0'];
-      return {
-        under: `<svg class="riso-svg riso-svg--under" viewBox="${s.vb}" preserveAspectRatio="${preserve}" aria-hidden="true"><path d="${s.d}" /></svg>`,
-        top: `<svg class="riso-svg riso-svg--top" viewBox="${s.vb}" preserveAspectRatio="${preserve}" aria-hidden="true">
-          <path class="riso-fill-path" d="${s.d}" />
-          <path class="riso-grain-path" d="${s.d}" />
-          <path class="riso-stroke-path" d="${s.d}" />
-        </svg>`
-      };
-    }
-
-    function btn({ shape = 'pebble-0', cls = '', attrs = '', inner = '', tag = 'button', preserve = 'none' }) {
-      const pair = svgPair(shape, preserve);
+    function btn({ cls = '', attrs = '', inner = '', tag = 'button' }) {
       const typeAttr = tag === 'button' ? 'type="button"' : '';
-      return `<${tag} ${typeAttr} class="riso-btn ${cls}" ${attrs}>${pair.under}<span class="riso-face">${pair.top}<span class="riso-content">${inner}</span></span></${tag}>`;
+      return `<${tag} ${typeAttr} class="riso-btn ${cls}" ${attrs}><span class="riso-face"><span class="riso-content">${inner}</span></span></${tag}>`;
     }
 
-    function sheet({ shape = 'sheet-panel', cls = '', attrs = '', inner = '', rawInner = false }) {
-      const pair = svgPair(shape, 'none');
+    function sheet({ cls = '', attrs = '', inner = '', rawInner = false }) {
       const body = rawInner ? inner : `<div class="riso-content">${inner}</div>`;
-      return `<div class="riso-sheet ${cls}" ${attrs}>${pair.under}<div class="riso-face">${pair.top}${body}</div></div>`;
+      return `<div class="riso-sheet ${cls}" ${attrs}><div class="riso-face">${body}</div></div>`;
     }
 
     function bead(idx, cls = '') {
@@ -282,30 +192,17 @@ window.EskariUI = (() => {
       </svg></span>`;
     }
 
-    function decorateBtn(node, shape = 'pebble-0', innerHtml = null) {
+    function decorateBtn(node, _shape = 'pebble-0', innerHtml = null) {
       if (!node) return;
       if (node.classList.contains('riso-btn') && innerHtml === null) return;
       const content = innerHtml !== null ? innerHtml : node.innerHTML;
-      const pair = svgPair(shape, 'none');
       node.classList.add('riso-btn');
-      node.innerHTML = `${pair.under}<span class="riso-face">${pair.top}<span class="riso-content">${content}</span></span>`;
+      node.innerHTML = `<span class="riso-face"><span class="riso-content">${content}</span></span>`;
     }
 
-    function decorateCardSurface(node, shape = 'sheet-wide') {
-      if (!node || node.querySelector(':scope > .riso-stage-svg')) return;
-      const s = PATHS[shape] || PATHS['sheet-wide'];
+    function decorateCardSurface(node) {
+      if (!node) return;
       node.classList.add('riso-card-surface');
-      const underTpl = document.createElement('template');
-      underTpl.innerHTML = `
-        <svg class="riso-stage-svg riso-stage-svg--under" viewBox="${s.vb}" preserveAspectRatio="none" aria-hidden="true">
-          <path d="${s.d}" />
-        </svg>
-        <svg class="riso-stage-svg riso-stage-svg--top" viewBox="${s.vb}" preserveAspectRatio="none" aria-hidden="true">
-          <path class="riso-fill-path" d="${s.d}" />
-          <path class="riso-grain-path" d="${s.d}" />
-          <path class="riso-stroke-path" d="${s.d}" />
-        </svg>`;
-      node.prepend(underTpl.content);
     }
 
     function setBtnContent(node, innerHtml) {
@@ -315,7 +212,7 @@ window.EskariUI = (() => {
       else node.innerHTML = innerHtml;
     }
 
-    return { PATHS, svgPair, btn, sheet, bead, beatBead, decorateBtn, decorateCardSurface, setBtnContent };
+    return { PATHS, btn, sheet, bead, beatBead, decorateBtn, decorateCardSurface, setBtnContent };
   })();
 
   /* ========================================================================
@@ -348,28 +245,16 @@ window.EskariUI = (() => {
   function enhanceGameChrome() {
     if (document.body.dataset.surface !== 'game') return;
 
-    document.querySelectorAll('.stage-card').forEach((card) => {
-      RisoShapes.decorateCardSurface(card, 'sheet-wide');
+    document.querySelectorAll('.stage-card, .compare-card').forEach((card) => {
+      RisoShapes.decorateCardSurface(card);
     });
 
-    document.querySelectorAll('.compare-card').forEach((card, idx) => {
-      RisoShapes.decorateCardSurface(card, idx % 2 === 0 ? 'sheet-panel' : 'sheet-wide');
-    });
-
-    document.querySelectorAll('.answer-dock button').forEach((btn, idx) => {
+    document.querySelectorAll('.answer-dock button').forEach((btn) => {
       if (btn.classList.contains('riso-btn')) return;
       if (btn.classList.contains('num-btn')) return;
       if (btn.classList.contains('choice-tile')) return;
-      if (btn.classList.contains('sym-btn')) {
-        RisoShapes.decorateBtn(btn, `pebble-${idx % 5}`);
-        return;
-      }
-      if (btn.classList.contains('btn-taputa')) {
-        RisoShapes.decorateBtn(btn, 'lozenge-wide');
-        return;
-      }
-      if (btn.matches('.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary')) {
-        RisoShapes.decorateBtn(btn, 'lozenge-wide');
+      if (btn.matches('.sym-btn, .btn-taputa, .btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary')) {
+        RisoShapes.decorateBtn(btn);
       }
     });
   }
@@ -712,6 +597,12 @@ window.EskariUI = (() => {
     const fromOpacity = Number.isFinite(parsedOpacity) ? parsedOpacity : 1;
     if (fromOpacity <= 0.01) return null;
 
+    const host = node.offsetParent;
+    if (!host) return null;
+
+    const nodeRect = node.getBoundingClientRect();
+    const hostRect = host.getBoundingClientRect();
+
     const ghost = node.cloneNode(true);
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach((n) => {
@@ -722,24 +613,21 @@ window.EskariUI = (() => {
     ghost.inert = true;
     Object.assign(ghost.style, {
       position: 'absolute',
-      left: '0px',
-      top: '0px',
+      left: `${nodeRect.left - hostRect.left - (parseFloat(getComputedStyle(host).borderLeftWidth) || 0)}px`,
+      top: `${nodeRect.top - hostRect.top - (parseFloat(getComputedStyle(host).borderTopWidth) || 0)}px`,
       right: 'auto',
       bottom: 'auto',
-      width: `${node.offsetWidth}px`,
-      height: `${node.offsetHeight}px`,
+      width: `${nodeRect.width}px`,
+      height: `${nodeRect.height}px`,
       margin: '0',
       pointerEvents: 'none',
       transform: 'none',
       translate: 'none',
-      filter: cs.filter
+      zIndex: '2',
+      willChange: 'transform, opacity'
     });
     ghost.dataset.fromOpacity = String(fromOpacity);
-    node.after(ghost);
-    const nodeRect = node.getBoundingClientRect();
-    const ghostRect = ghost.getBoundingClientRect();
-    ghost.style.left = `${nodeRect.left - ghostRect.left}px`;
-    ghost.style.top = `${nodeRect.top - ghostRect.top}px`;
+    host.appendChild(ghost);
     return ghost;
   }
 
@@ -747,6 +635,7 @@ window.EskariUI = (() => {
     const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
     const started = performance.now();
     const t = motionTokens();
+    const outDur = Math.min(140, t.fast);
     const entries = nodes.map((node) => {
       clearSwapNode(node);
       if (!animate || t.motion === 0) return { node, state: null };
@@ -757,10 +646,10 @@ window.EskariUI = (() => {
       const ghostAnim = typeof ghost.animate === 'function'
         ? ghost.animate(
             [
-              { opacity: fromOpacity, translate: '0 0' },
-              { opacity: 0, translate: `0 -${Math.round(t.riseMd * 0.4)}px` }
+              { opacity: fromOpacity, transform: 'translate3d(0, 0, 0)' },
+              { opacity: 0, transform: `translate3d(0, -${Math.round(t.riseMd * 0.35)}px, 0)` }
             ],
-            { duration: t.fast, easing: t.easeIn, fill: 'forwards' }
+            { duration: outDur, easing: t.easeIn, fill: 'forwards' }
           )
         : null;
       node.style.opacity = '0';
@@ -784,19 +673,19 @@ window.EskariUI = (() => {
         if (committed) return;
         committed = true;
         const tk = motionTokens();
+        const inDur = Math.min(220, tk.quick);
         for (const { node, state } of entries) {
           if (!state || swapStates.get(node) !== state) continue;
-          // Gentle overlap (~55% through outgoing fade) eliminates blank flash
-          const overlapDelay = Math.max(0, Math.round(tk.fast * 0.55) - (performance.now() - started));
+          const overlapDelay = Math.max(0, Math.round(outDur * 0.32) - (performance.now() - started));
           const isHiddenNow = node.classList.contains('hidden') || node.getClientRects().length === 0;
           node.style.removeProperty('opacity');
           if (!isHiddenNow && typeof node.animate === 'function') {
             state.reveal = node.animate(
               [
-                { opacity: 0, translate: `0 ${tk.riseMd}px` },
-                { opacity: 1, translate: '0 0' }
+                { opacity: 0, transform: `translate3d(0, ${Math.round(tk.riseMd * 0.7)}px, 0)` },
+                { opacity: 1, transform: 'translate3d(0, 0, 0)' }
               ],
-              { duration: tk.quick, delay: overlapDelay, easing: tk.easeOut, fill: 'backwards' }
+              { duration: inDur, delay: overlapDelay, easing: tk.easeOut, fill: 'backwards' }
             );
             state.reveal.finished.then(() => {
               if (swapStates.get(node) === state) swapStates.delete(node);
@@ -808,7 +697,7 @@ window.EskariUI = (() => {
             if (!state.reveal && swapStates.get(node) === state) {
               swapStates.delete(node);
             }
-          }, overlapDelay + 40);
+          }, overlapDelay + 16);
         }
       },
       cancel() {
@@ -1187,21 +1076,12 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     PERSISTENT ZERO-POPUP ESKARIPELIT HUB (IN-PLACE BLOB MORPH)
+     PERSISTENT ZERO-POPUP ESKARIPELIT HUB (CENTERED HERO + COLLAPSIBLE MODE)
      ======================================================================== */
-  function renderWordmarkLandscapeSvg() {
-    return `<svg class="hub-wordmark-svg hub-wordmark-land" viewBox="0 0 566 82" role="img" aria-label="ESKARIPELIT">
-      <text x="4" y="69" textLength="552" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARIPELIT</text>
-      <text x="4" y="69" textLength="552" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARIPELIT</text>
-    </svg>`;
-  }
-
-  function renderWordmarkPortraitSvg() {
-    return `<svg class="hub-wordmark-svg hub-wordmark-port" viewBox="0 0 366 164" role="img" aria-label="ESKARIPELIT">
-      <text class="wm-line-1" x="6" y="64" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">ESKARI-</text>
-      <text class="wm-line-1" x="6" y="64" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARI-</text>
-      <text class="wm-line-2" x="6" y="150" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="var(--wordmark-shadow)" transform="translate(4.5 5)">PELIT</text>
-      <text class="wm-line-2" x="6" y="150" textLength="348" lengthAdjust="spacing" text-anchor="start" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">PELIT</text>
+  function renderWordmarkSvg() {
+    return `<svg class="hub-wordmark-svg" viewBox="0 0 510 86" role="img" aria-label="ESKARIPELIT">
+      <text x="255" y="66" text-anchor="middle" fill="var(--wordmark-shadow)" transform="translate(4 4.5)">ESKARIPELIT</text>
+      <text x="255" y="66" text-anchor="middle" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARIPELIT</text>
     </svg>`;
   }
 
@@ -1212,13 +1092,19 @@ window.EskariUI = (() => {
     if (overlayRoot) overlayRoot.innerHTML = '';
 
     let hubMode = loadConfig().playMode === 'teacher' ? 'taulu' : 'teacher';
+    let modeDrawerOpen = false;
     let openSetupGameId = null;
     let heightAnim = null;
     let initialEntranceDone = false;
 
     const HOLD_DURATION_MS = 480;
     const catalog = getCatalog();
-    const blobPath = RisoShapes.PATHS['blob-tray'];
+
+    const MODE_META = {
+      teacher: { icon: ICON_TEACHER, label: 'Opettaja', cls: 'is-active-teacher' },
+      taulu: { icon: ICON_TAULU, label: 'Taulu', cls: 'is-active-taulu' },
+      'kid-prep': { icon: ICON_KID, label: 'Lapsitila', cls: 'is-active-kid' }
+    };
 
     function goToGame(gameId) {
       setLastGameId(gameId);
@@ -1229,7 +1115,6 @@ window.EskariUI = (() => {
     const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
-      shape: `pebble-${idx % 5}`,
       cls: `hub-stamp tint-${g.tint}`,
       attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
       inner: `
@@ -1242,27 +1127,30 @@ window.EskariUI = (() => {
       <main id="hub-screen" class="screen hub-screen">
         <div class="hub-top-corner">
           <div id="hub-mode-bar" class="hub-mode-bar" role="group" aria-label="Tila">
+            <div id="hub-mode-drawer" class="hub-mode-drawer" aria-hidden="true">
+              ${RisoShapes.btn({
+                cls: 'hub-mode-ico',
+                attrs: 'data-mode-btn="teacher" aria-label="Opettaja" title="Opettaja"',
+                inner: ICON_TEACHER
+              })}
+              ${RisoShapes.btn({
+                cls: 'hub-mode-ico',
+                attrs: 'data-mode-btn="taulu" aria-label="Taulu" title="Taulu"',
+                inner: ICON_TAULU
+              })}
+              ${RisoShapes.btn({
+                cls: 'hub-mode-ico',
+                attrs: 'data-mode-btn="kid-prep" aria-label="Lapsitila" title="Lapsitila"',
+                inner: ICON_KID
+              })}
+            </div>
             ${RisoShapes.btn({
-              shape: 'pebble-0',
-              cls: 'hub-mode-ico',
-              attrs: 'data-mode-btn="teacher" aria-pressed="true" aria-label="Opettaja" title="Opettaja"',
+              cls: 'hub-mode-ico hub-mode-trigger',
+              attrs: 'id="btn-hub-mode-toggle" aria-expanded="false" aria-label="Vaihda tilaa" title="Vaihda tilaa"',
               inner: ICON_TEACHER
-            })}
-            ${RisoShapes.btn({
-              shape: 'pebble-1',
-              cls: 'hub-mode-ico',
-              attrs: 'data-mode-btn="taulu" aria-pressed="false" aria-label="Taulu" title="Taulu"',
-              inner: ICON_TAULU
-            })}
-            ${RisoShapes.btn({
-              shape: 'pebble-3',
-              cls: 'hub-mode-ico',
-              attrs: 'data-mode-btn="kid-prep" aria-pressed="false" aria-label="Lapsitila" title="Lapsitila"',
-              inner: ICON_KID
             })}
           </div>
           ${RisoShapes.btn({
-            shape: 'pebble-2',
             cls: 'hub-lock-btn',
             attrs: 'id="btn-hub-lock" aria-label="Avaa opettajatila (pidä pohjassa)" title="Pidä pohjassa avataksesi"',
             inner: `${ICON_LOCK}${holdRingHtml}`
@@ -1280,34 +1168,22 @@ window.EskariUI = (() => {
               <img class="masthead-mascot-img" src="${MASCOT_TREX_URL}" alt="Eskaripelit" decoding="async" draggable="false" />
             </div>
             <div class="hub-wordmark-wrap">
-              ${renderWordmarkLandscapeSvg()}
-              ${renderWordmarkPortraitSvg()}
+              ${renderWordmarkSvg()}
             </div>
           </header>
 
           <section id="hub-tray" class="hub-tray" aria-label="Pelivalikko">
-            <svg class="hub-blob-svg hub-blob-svg--under" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
-              <path d="${blobPath.d}" />
-            </svg>
-            <svg class="hub-blob-svg hub-blob-svg--top" viewBox="${blobPath.vb}" preserveAspectRatio="none" aria-hidden="true">
-              <path class="hub-blob-fill" d="${blobPath.d}" />
-              <path class="hub-blob-grain" d="${blobPath.d}" />
-              <path class="hub-blob-stroke" d="${blobPath.d}" />
-            </svg>
-
             <div id="hub-tray-pebbles" class="hub-tray-pebbles">
               <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
                 ${pebblesHtml}
               </nav>
               <div id="hub-tray-footer" class="hub-tray-footer" aria-hidden="true">
                 ${RisoShapes.btn({
-                  shape: 'lozenge-pill-0',
                   cls: 'hub-nollaa-btn hidden',
                   attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
                   inner: 'Nollaa ✓'
                 })}
                 ${RisoShapes.btn({
-                  shape: 'lozenge-wide',
                   cls: 'hub-valmis-btn',
                   attrs: 'id="btn-hub-valmis"',
                   inner: `${ICON_CHECK}<span>Valmis</span>`
@@ -1323,7 +1199,6 @@ window.EskariUI = (() => {
                   <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
                 </div>
                 ${RisoShapes.btn({
-                  shape: 'pebble-3',
                   cls: 'setup-close-btn',
                   attrs: 'id="btn-setup-close" aria-label="Sulje"',
                   inner: ICON_CLOSE
@@ -1332,7 +1207,6 @@ window.EskariUI = (() => {
               <div id="setup-groups" class="setup-groups"></div>
               <div class="setup-footer">
                 ${RisoShapes.btn({
-                  shape: 'lozenge-full',
                   cls: 'setup-launch-btn',
                   attrs: 'id="btn-setup-primary"',
                   inner: `${ICON_PLAY}<span>Aloita</span>`
@@ -1344,6 +1218,9 @@ window.EskariUI = (() => {
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
+    const hubModeBar = document.getElementById('hub-mode-bar');
+    const hubModeDrawer = document.getElementById('hub-mode-drawer');
+    const btnModeToggle = document.getElementById('btn-hub-mode-toggle');
     const hubMascotStage = document.getElementById('hub-mascot-stage');
     const hubTray = document.getElementById('hub-tray');
     const hubGrid = document.getElementById('hub-grid');
@@ -1359,7 +1236,14 @@ window.EskariUI = (() => {
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
-    /* Smoothly animate .hub-tray height whenever content changes (in-place blob morph!) */
+    function setModeDrawerOpen(open) {
+      modeDrawerOpen = Boolean(open);
+      hubModeBar.classList.toggle('is-expanded', modeDrawerOpen);
+      hubModeDrawer.setAttribute('aria-hidden', String(!modeDrawerOpen));
+      btnModeToggle.setAttribute('aria-expanded', String(modeDrawerOpen));
+    }
+
+    /* Smoothly animate .hub-tray height only when switching between pebbles <-> constant-height setup */
     function animateTrayHeight(mutate) {
       const tk = motionTokens();
       if (heightAnim) {
@@ -1395,12 +1279,11 @@ window.EskariUI = (() => {
           const forced = typeof grp.forcedWhen === 'function' ? grp.forcedWhen(selCfg) : null;
           const activeSet = new Set(forced || selCfg[grp.key] || []);
           const colsCls = grp.cols === 4 ? 'kuvat-grid kuvat-grid--4' : 'kuvat-grid kuvat-grid--5';
-          const tiles = grp.opts.map((opt, idx) => {
+          const tiles = grp.opts.map((opt) => {
             const lockedOut = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.id);
             const on = activeSet.has(opt.id);
             const disabledAttr = lockedOut ? 'disabled' : '';
             return RisoShapes.btn({
-              shape: `tile-wide-${idx % 5}`,
               cls: `kuva-tile ${on ? 'is-active' : ''} ${lockedOut ? 'is-locked' : ''}`,
               attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" ${disabledAttr} aria-pressed="${on}"`,
               inner: `${on ? '<span class="kuva-check" aria-hidden="true">✓</span>' : ''}${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
@@ -1409,12 +1292,11 @@ window.EskariUI = (() => {
           return `<div class="setup-group"><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
         }
 
-        const pills = grp.opts.map((opt, idx) => {
+        const pills = grp.opts.map((opt) => {
           const isDisabled = typeof grp.disabledWhen === 'function' && grp.disabledWhen(selCfg, opt.v);
           const isActive = !isDisabled && selCfg[grp.key] === opt.v;
           const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
           return RisoShapes.btn({
-            shape: `lozenge-pill-${idx % 3}`,
             cls: `seg-pill ${isActive ? 'is-active' : ''}`,
             attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" ${isDisabled ? 'disabled' : ''} aria-pressed="${isActive}" ${ariaLbl}`,
             inner: opt.l
@@ -1438,7 +1320,7 @@ window.EskariUI = (() => {
           if (!cfg.games[gid]) cfg.games[gid] = {};
           cfg.games[gid][key] = val;
           saveConfig(cfg);
-          animateTrayHeight(() => renderSetupGroups(gid));
+          renderSetupGroups(gid);
         });
       });
 
@@ -1466,6 +1348,7 @@ window.EskariUI = (() => {
     function openBlobSetup(gameId) {
       const game = catalog.find(g => g.id === gameId);
       if (!game) return;
+      setModeDrawerOpen(false);
       openSetupGameId = gameId;
       setLastGameId(gameId);
 
@@ -1530,14 +1413,21 @@ window.EskariUI = (() => {
         hubTrayFooter.setAttribute('aria-hidden', String(!isKidPrep));
         btnNollaa.classList.toggle('hidden', played.playedIds.length === 0);
 
-        // Mode bar active icons
-        screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+        if (isLocked) setModeDrawerOpen(false);
+
+        // Collapsible mode selector: active button shows current mode, drawer holds the other two
+        const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
+        RisoShapes.setBtnContent(btnModeToggle, activeMeta.icon);
+        btnModeToggle.classList.remove('is-active-teacher', 'is-active-taulu', 'is-active-kid');
+        btnModeToggle.classList.add(activeMeta.cls);
+        btnModeToggle.setAttribute('aria-label', `${activeMeta.label} (vaihda tilaa)`);
+        btnModeToggle.setAttribute('title', `${activeMeta.label} – vaihda tilaa`);
+
+        hubModeDrawer.querySelectorAll('[data-mode-btn]').forEach((btn) => {
           const m = btn.dataset.modeBtn;
-          const active = !isLocked && hubMode === m;
-          btn.setAttribute('aria-pressed', String(active));
-          btn.classList.toggle('is-active-teacher', active && m === 'teacher');
-          btn.classList.toggle('is-active-taulu', active && m === 'taulu');
-          btn.classList.toggle('is-active-kid', active && m === 'kid-prep');
+          const isCurrent = m === hubMode;
+          btn.classList.toggle('is-drawer-hidden', isCurrent);
+          btn.setAttribute('aria-pressed', 'false');
         });
 
         // Mascot celebration hop
@@ -1598,20 +1488,33 @@ window.EskariUI = (() => {
       else goToGame(openSetupGameId);
     });
 
-    // Clicking outside the blob smoothly folds open setup card back into faint blob
+    // Clicking outside collapses mode drawer and/or folds open setup card
     const hubTopCorner = screenRoot.querySelector('.hub-top-corner');
     hubScreen.addEventListener('pointerdown', (e) => {
-      if (!openSetupGameId || !e.isPrimary || e.button > 0) return;
+      if (!e.isPrimary || e.button > 0) return;
       const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-      if (path.includes(hubTray) || (hubTopCorner && path.includes(hubTopCorner))) return;
-      if (e.target && e.target.closest && (e.target.closest('#hub-tray') || e.target.closest('.hub-top-corner'))) return;
-      closeBlobSetup();
+      const inCorner = (hubTopCorner && path.includes(hubTopCorner)) || Boolean(e.target && e.target.closest && e.target.closest('.hub-top-corner'));
+      const inTray = path.includes(hubTray) || Boolean(e.target && e.target.closest && e.target.closest('#hub-tray'));
+
+      if (modeDrawerOpen && !inCorner) {
+        setModeDrawerOpen(false);
+      }
+      if (openSetupGameId && !inTray && !inCorner) {
+        closeBlobSetup();
+      }
     });
 
-    // Mode bar icons (Opettaja | Taulu | Lapsitila)
-    screenRoot.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+    // Active mode button toggles collapsible drawer
+    bindFastTap(btnModeToggle, () => {
+      if (loadConfig().kidLocked) return;
+      setModeDrawerOpen(!modeDrawerOpen);
+    });
+
+    // Drawer mode buttons switch mode & immediately collapse drawer
+    hubModeDrawer.querySelectorAll('[data-mode-btn]').forEach((btn) => {
       bindFastTap(btn, () => {
         const next = btn.dataset.modeBtn;
+        setModeDrawerOpen(false);
         if (next === hubMode) return;
         hubMode = next;
         const cfg = loadConfig();
@@ -1627,8 +1530,9 @@ window.EskariUI = (() => {
       });
     });
 
-    // Compact bottom-right Valmis & Nollaa ✓ inside blob
+    // Compact bottom-right Valmis & Nollaa ✓ inside tray
     bindFastTap(btnValmis, () => {
+      setModeDrawerOpen(false);
       closeBlobSetup({ immediate: true });
       const cfg = loadConfig();
       cfg.kidLocked = true;

@@ -234,12 +234,13 @@
 .btn-taputa {
   flex: 1 1 0;
   min-height: clamp(96px, 13.5vh, 126px);
+  --radius-riso: var(--radius-tile);
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
-  --riso-dx: 4px;
-  --riso-dy: 5px;
-  --riso-sw: 1.65px;
-  --grain-op: 0.82;
+  --riso-dx: var(--offset-lg-x);
+  --riso-dy: var(--offset-lg-y);
+  --riso-sw: var(--stroke-w);
+  --grain-op: 0.3;
   color: #FFFFFF;
 }
 

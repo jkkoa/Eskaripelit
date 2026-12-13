@@ -533,10 +533,8 @@
     const isAsc = currentTurn.dir === 1;
     const leftVal = isAsc ? range.min : range.max;
     const rightVal = isAsc ? range.max : range.min;
-    // §6 fix: clear bookend contrast + quiet directional cue (‹ for ascending 0 ‹ ... ‹ 10, › for descending 10 › ... › 0)
-    const cue = isAsc ? '‹' : '›';
-    el.sortBookendLeft.innerHTML = `<span class="bookend-val">${leftVal}</span><span class="bookend-cue" aria-hidden="true">${cue}</span>`;
-    el.sortBookendRight.innerHTML = `<span class="bookend-cue" aria-hidden="true">${cue}</span><span class="bookend-val">${rightVal}</span>`;
+    el.sortBookendLeft.textContent = String(leftVal);
+    el.sortBookendRight.textContent = String(rightVal);
     el.sortSlotsRow.setAttribute('aria-label', `Lukujono ${leftVal}–${rightVal}`);
 
     slotBtns = [];

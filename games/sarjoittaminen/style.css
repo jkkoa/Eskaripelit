@@ -261,13 +261,13 @@
   height: clamp(76px, 11.4vh, 98px);
   padding: clamp(6px, 1vh, 10px);
   border-radius: var(--radius-tile);
-  border: 2px solid var(--ink-line);
+  border: var(--stroke-w) solid var(--ink-line);
   background: var(--surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 3.5px 4.5px 0 0 var(--surface-riso);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -286,7 +286,7 @@
 .choice-btn.pressed:not(:disabled) {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(3.5px, 4.5px, 0);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 var(--brand-riso);
   background: var(--brand-soft);
   border-color: var(--brand);
@@ -302,7 +302,7 @@
   background: var(--muted-fill);
   border-color: var(--muted-ink);
   opacity: 0.36;
-  transform: translate3d(3.5px, 4.5px, 0);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
 }
 

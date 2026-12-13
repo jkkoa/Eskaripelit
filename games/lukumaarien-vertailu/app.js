@@ -82,21 +82,27 @@
     onReplay: startRound
   });
 
-  /* §6 Visual magnitude icons for non-readers inside #task-pill */
+  /* Clear visual magnitude icons for non-readers inside #task-pill (1-dot vs 4-dot mini-cards) */
   const MAG_ICON_MORE = `
-    <svg class="mag-icon" viewBox="0 0 34 28" aria-hidden="true">
-      <rect x="3" y="16" width="10" height="10" rx="3" fill="var(--surface)" stroke="var(--muted-ink)" stroke-width="1.8" />
-      <rect x="17" y="2" width="14" height="24" rx="4" fill="var(--brand)" stroke="var(--ink-line)" stroke-width="1.8" />
-      <circle cx="24" cy="8" r="2.2" fill="#FFFFFF" />
-      <circle cx="24" cy="14" r="2.2" fill="#FFFFFF" />
-      <circle cx="24" cy="20" r="2.2" fill="#FFFFFF" />
+    <svg class="mag-icon" viewBox="0 0 46 26" aria-hidden="true">
+      <rect x="1.5" y="3" width="18" height="20" rx="5" fill="var(--surface)" stroke="var(--muted-ink)" stroke-width="1.8" />
+      <circle cx="10.5" cy="13" r="2.4" fill="var(--muted-ink)" />
+      <rect x="24.5" y="1.5" width="20" height="23" rx="5.5" fill="var(--brand)" stroke="var(--ink-line)" stroke-width="1.8" />
+      <circle cx="30.5" cy="9" r="2.3" fill="#FFFFFF" />
+      <circle cx="38.5" cy="9" r="2.3" fill="#FFFFFF" />
+      <circle cx="30.5" cy="17" r="2.3" fill="#FFFFFF" />
+      <circle cx="38.5" cy="17" r="2.3" fill="#FFFFFF" />
     </svg>`;
 
   const MAG_ICON_LESS = `
-    <svg class="mag-icon" viewBox="0 0 34 28" aria-hidden="true">
-      <rect x="3" y="15" width="13" height="11" rx="3.5" fill="var(--brand)" stroke="var(--ink-line)" stroke-width="1.8" />
-      <circle cx="9.5" cy="20.5" r="2.2" fill="#FFFFFF" />
-      <rect x="20" y="2" width="11" height="24" rx="3.5" fill="var(--surface)" stroke="var(--muted-ink)" stroke-width="1.8" />
+    <svg class="mag-icon" viewBox="0 0 46 26" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="20" height="23" rx="5.5" fill="var(--brand)" stroke="var(--ink-line)" stroke-width="1.8" />
+      <circle cx="11.5" cy="13" r="2.8" fill="#FFFFFF" />
+      <rect x="26.5" y="3" width="18" height="20" rx="5" fill="var(--surface)" stroke="var(--muted-ink)" stroke-width="1.8" />
+      <circle cx="32.2" cy="9.5" r="2" fill="var(--muted-ink)" />
+      <circle cx="38.8" cy="9.5" r="2" fill="var(--muted-ink)" />
+      <circle cx="32.2" cy="16.5" r="2" fill="var(--muted-ink)" />
+      <circle cx="38.8" cy="16.5" r="2" fill="var(--muted-ink)" />
     </svg>`;
 
   const STICK_SVG = {
