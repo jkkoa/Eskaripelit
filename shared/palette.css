@@ -90,13 +90,6 @@
   --art-ochre: #E3A746;
   --art-fjord: #3B7E84;
 
-  /* Progress-Trail Dino Egg & Hub Mascot Blink Overlay */
-  --egg-shell: #F9F2DC;
-  --egg-under: #CFD8C6;
-  --egg-spot: #8DA87D;
-  --mascot-skin: #A1B383;
-  --mascot-ink: #352E28;
-
   /* Layer 1 Static Atmosphere — Borderless Fjord Mist & Wordmark Offset */
   --mist-slip-back: #D8EAE8;
   --mist-slip-front: #E6ECE9;
@@ -180,9 +173,6 @@
   --dur-wiggle: 560ms;
   --dur-hold: 2000ms;
   --dur-hop: 780ms;
-  --dur-stomp: 740ms;
-  --dur-egg-rock: 460ms;
-  --dur-blink: 150ms;
   --dur-cross-delay: 210ms;
   --stagger-step: 60ms;
 

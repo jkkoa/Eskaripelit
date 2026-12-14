@@ -71,7 +71,7 @@
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`) and `Lukusuora` (`buildArvioiChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats.
 - **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), and `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` sessions stay light on school iPad RAM.
-- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads lead to a hand-drawn SVG **Dino Egg** that cracks on the final two turns and hatches on completion. In-card Exit (`▶` / `⌂`) and End (`trex-celebrate-stomp.webp` 4-frame flipbook + `↻` / `⌂`) overlays are 100% text-free.
+- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly. In-card Exit (`▶` / `⌂`) and End (`trex-celebrate.webp` static star-holding T-Rex + `↻` / `⌂`) overlays are 100% text-free.
 
 ## Directory Layout
 
@@ -81,5 +81,5 @@
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `tavutus`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
-- `img/` — `mascot/trex-hero.webp`, `mascot/trex-celebrate-stomp.webp`, `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `mascot/trex-hero.webp`, `mascot/trex-celebrate.webp`, `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`
