@@ -1,8 +1,10 @@
 /* Eskaripelit — Pre-Decoded Word Illustration Loader (Zero Image Pop-In)
  * Decodes .webp bitmaps in memory ahead of card transitions so cards appear
- * crisply with zero decode flicker on iPad and 65" Clevertouch.
+ * crisply with zero decode flicker on iPad and 65" Clevertouch, with a bounded
+ * LRU cap so long ∞ sessions never hold all 60 decoded bitmaps in RAM.
  */
 window.EskariArt = (() => {
+  const MAX_DECODED_ENTRIES = 16;
   const decodedCache = new Map();
   const decodedUrls = new Set();
   const scheduleIdle = window.requestIdleCallback
@@ -23,10 +25,22 @@ window.EskariArt = (() => {
     return decodedUrls.has(wordUrl(wordId, basePath));
   }
 
+  function touchCacheEntry(url, promise) {
+    decodedCache.delete(url);
+    decodedCache.set(url, promise);
+    while (decodedCache.size > MAX_DECODED_ENTRIES) {
+      const oldestUrl = decodedCache.keys().next().value;
+      decodedCache.delete(oldestUrl);
+      decodedUrls.delete(oldestUrl);
+    }
+  }
+
   function preloadOne(wordId, basePath = WORDS_BASE) {
     const url = wordUrl(wordId, basePath);
     if (decodedCache.has(url)) {
-      return decodedCache.get(url);
+      const existing = decodedCache.get(url);
+      touchCacheEntry(url, existing);
+      return existing;
     }
 
     const promise = new Promise((resolve) => {
@@ -35,7 +49,9 @@ window.EskariArt = (() => {
       img.src = url;
 
       const done = () => {
-        decodedUrls.add(url);
+        if (decodedCache.get(url) === promise) {
+          decodedUrls.add(url);
+        }
         resolve({ url, img });
       };
       if (typeof img.decode === 'function') {
@@ -46,17 +62,25 @@ window.EskariArt = (() => {
       }
     });
 
-    decodedCache.set(url, promise);
+    touchCacheEntry(url, promise);
     return promise;
   }
 
   function preloadWords(words, basePath = WORDS_BASE) {
-    return Promise.all(words.map(w => preloadOne(typeof w === 'string' ? w : w.id, basePath)));
+    const slice = words.slice(0, MAX_DECODED_ENTRIES);
+    return Promise.all(slice.map(w => preloadOne(typeof w === 'string' ? w : w.id, basePath)));
   }
 
   function preloadIdle(words, basePath = WORDS_BASE) {
     if (idleInFlight) return;
-    const ids = words.map(w => (typeof w === 'string' ? w : w.id));
+    const budget = Math.max(0, MAX_DECODED_ENTRIES - decodedCache.size);
+    if (budget <= 0) return;
+    const ids = words
+      .map(w => (typeof w === 'string' ? w : w.id))
+      .filter(id => !isDecoded(id, basePath))
+      .slice(0, budget);
+    if (ids.length === 0) return;
+
     let i = 0;
     idleInFlight = true;
     function step(deadline) {
@@ -65,13 +89,13 @@ window.EskariArt = (() => {
         return;
       }
       while (i < ids.length && isDecoded(ids[i], basePath)) i += 1;
-      if (i >= ids.length) {
+      if (i >= ids.length || decodedCache.size >= MAX_DECODED_ENTRIES) {
         idleInFlight = false;
         return;
       }
       const id = ids[i++];
       preloadOne(id, basePath).then(() => {
-        if (i < ids.length) scheduleIdle(step);
+        if (i < ids.length && decodedCache.size < MAX_DECODED_ENTRIES) scheduleIdle(step);
         else idleInFlight = false;
       });
     }
@@ -79,6 +103,7 @@ window.EskariArt = (() => {
   }
 
   return {
+    MAX_DECODED_ENTRIES,
     wordUrl,
     isDecoded,
     preloadOne,

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { computeSwCacheHash } from './sw-hash.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,17 +101,17 @@ for (const id of gameIds) {
   if (/id=["']setup-screen["']/.test(html) || /#setup-screen\b/.test(html)) {
     fail(`${htmlRel} must not contain #setup-screen (configuration lives in Hub Asetukset)`);
   }
-  if (/"prerender"\s*:/.test(html)) {
-    fail(`${htmlRel} must use prefetch (never prerender) in speculationrules`);
+  if (/type=["']speculationrules["']/i.test(html)) {
+    fail(`${htmlRel} must not contain dead <script type="speculationrules"> blocks`);
   }
 }
 
-/* Also verify index.html uses prefetch (never prerender) */
+/* Also verify index.html has no dead speculationrules block */
 const rootHtmlPath = path.join(ROOT, 'index.html');
 if (fs.existsSync(rootHtmlPath)) {
   const rootHtml = fs.readFileSync(rootHtmlPath, 'utf8');
-  if (/"prerender"\s*:/.test(rootHtml)) {
-    fail('index.html must use prefetch (never prerender) in speculationrules');
+  if (/type=["']speculationrules["']/i.test(rootHtml)) {
+    fail('index.html must not contain dead <script type="speculationrules"> blocks');
   }
 }
 
@@ -179,7 +180,7 @@ for (const id of gameIds) {
   }
 }
 
-/* 5. Assert sw.js precaches all shared/*, games/*, fonts/*, img/mascot/*, img/textures/*, img/hands/*, img/words/* */
+/* 5. Assert sw.js precaches all shared/*, icons/*, games/*, fonts/*, img/* and CACHE_NAME matches content hash */
 const swPath = path.join(ROOT, 'sw.js');
 if (!fs.existsSync(swPath)) {
   fail('Missing sw.js');
@@ -211,6 +212,7 @@ if (!fs.existsSync(swPath)) {
       }
     };
 
+    checkDirPrecached('icons', listedCore, 'CORE_ASSETS');
     checkDirPrecached('shared', listedCore, 'CORE_ASSETS');
     checkDirPrecached('fonts', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/mascot', listedAll, 'MEDIA_ASSETS');
@@ -227,6 +229,17 @@ if (!fs.existsSync(swPath)) {
           fail(`sw.js CORE_ASSETS missing ${expected}`);
         }
       }
+    }
+
+    const { cacheName: expectedCacheName, missing } = computeSwCacheHash(ROOT, swText);
+    for (const m of missing) {
+      fail(`sw.js lists non-existent asset ${m.url} (${m.rel})`);
+    }
+    const cacheNameMatch = swText.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"];/);
+    if (!cacheNameMatch) {
+      fail('sw.js missing CACHE_NAME declaration');
+    } else if (cacheNameMatch[1] !== expectedCacheName) {
+      fail(`sw.js CACHE_NAME "${cacheNameMatch[1]}" is stale (expected "${expectedCacheName}"); run "node scripts/sync-sw-cache.mjs"`);
     }
   }
 }

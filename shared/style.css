@@ -4,7 +4,7 @@
  */
 
 /* ==========================================================================
-   1. LOCAL SELF-HOSTED FONTS (SIL Andika + OFL Fredoka Variable)
+   1. LOCAL SELF-HOSTED FONTS (SIL Andika)
    ========================================================================== */
 @font-face {
   font-family: 'EskariReader';
@@ -20,15 +20,6 @@
   font-weight: 700 800;
   font-style: normal;
   font-display: swap;
-}
-
-@font-face {
-  font-family: 'FredokaDisplay';
-  src: url('../fonts/fredoka-var.ttf') format('truetype');
-  font-weight: 400 700;
-  font-stretch: 75% 125%;
-  font-style: normal;
-  font-display: block;
 }
 
 /* ==========================================================================
@@ -112,7 +103,6 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   opacity: 0;
   transform: translate3d(0, var(--rise-md), 0) scale(var(--zoom-xs));
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity var(--dur-stage-out) var(--ease-stage-out),
               transform var(--dur-stage-out) var(--ease-stage-out);
 }
@@ -269,7 +259,6 @@ button {
   background: var(--riso-fill);
   border: var(--riso-sw) solid var(--riso-stroke);
   transform: translate3d(0, 0, 0);
-  will-change: transform;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
               border-color var(--dur-quick) ease,
@@ -303,6 +292,7 @@ button {
 .riso-btn.pressed:not(:disabled) > .riso-face {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
+  will-change: transform;
   transform: translate3d(var(--riso-dx), var(--riso-dy), 0);
 }
 
@@ -422,19 +412,56 @@ button {
 }
 
 .hub-inner,
-.hub-top-corner {
-  will-change: opacity, transform;
+.hub-top-corner,
+.hub-offline-chip {
   transition: opacity var(--dur-stage-in) var(--ease-out),
               transform var(--dur-stage-in) var(--ease-out);
 }
 
 .hub-screen.is-game-active .hub-inner,
-.hub-screen.is-game-active .hub-top-corner {
+.hub-screen.is-game-active .hub-top-corner,
+.hub-screen.is-game-active .hub-offline-chip {
   opacity: 0;
   transform: scale(var(--zoom-xs));
   pointer-events: none;
   transition: opacity var(--dur-stage-out) var(--ease-stage-out),
               transform var(--dur-stage-out) var(--ease-stage-out);
+}
+
+/* Quiet teacher-only "Offline valmis ✓" chip (top-left, hidden in Kid Lock & while playing) */
+.hub-offline-chip {
+  position: absolute;
+  top: max(clamp(16px, 2.4vh, 28px), env(safe-area-inset-top));
+  left: max(clamp(16px, 2.4vw, 34px), env(safe-area-inset-left));
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: var(--stroke-w-soft) solid var(--border);
+  color: var(--ink-soft);
+  font-size: clamp(0.72rem, 0.92vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translate3d(0, calc(-1 * var(--rise-sm)), 0);
+  pointer-events: none;
+}
+
+.hub-offline-chip > .ui-ico {
+  width: 14px;
+  height: 14px;
+  color: var(--sage);
+  stroke-width: 2.8;
+  flex-shrink: 0;
+}
+
+.hub-screen.is-offline-ready:not(.is-kid-locked):not(.is-game-active) .hub-offline-chip {
+  opacity: 0.88;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Top-Right Corner: Subdued Mode Selector & Locked 🔒 (identical quiet weight) */
@@ -452,7 +479,6 @@ button {
 .hub-mode-bar,
 .hub-lock-btn {
   grid-area: corner;
-  will-change: opacity, transform;
 }
 
 .hub-mode-bar {
@@ -483,7 +509,6 @@ button {
   transform: translate3d(14px, 0, 0) scale(0.92);
   transform-origin: right center;
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
@@ -746,14 +771,6 @@ button {
   overflow: visible;
 }
 
-.hub-wordmark-svg text {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 76px;
-  letter-spacing: 0.015em;
-  font-variation-settings: 'wght' 700, 'wdth' 100;
-}
-
 /* ==========================================================================
    7. CONSTANT-HEIGHT GPU-COMPOSITED TRAY & IN-PLACE SETUP CARD (ZERO REFLOW)
    ========================================================================== */
@@ -818,7 +835,6 @@ button {
   opacity: 0;
   transform: scale(var(--zoom-xs));
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity var(--dur-fast) var(--ease-stage-out),
               transform var(--dur-fast) var(--ease-stage-out);
 }
@@ -854,7 +870,6 @@ button {
   justify-content: center;
   opacity: 1;
   transform: scale(1);
-  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
               transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
@@ -882,7 +897,6 @@ button {
   align-content: center;
   gap: var(--hub-gap);
   transform: translate3d(0, 0, 0);
-  will-change: transform;
   transition: transform var(--dur-settle) var(--ease-out);
 }
 
@@ -930,7 +944,6 @@ button {
   --riso-dy: var(--offset-md-y);
   --riso-sw: var(--stroke-w);
   flex: 0 0 auto;
-  will-change: transform, opacity;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
 }
@@ -1046,7 +1059,6 @@ button {
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-spring),
               background-color var(--dur-fast) ease,
@@ -1107,7 +1119,6 @@ button {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, var(--rise-md), 0);
-  will-change: opacity, transform;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-settle) var(--ease-out);
 }
@@ -1160,8 +1171,15 @@ button {
 }
 
 .hub-nollaa-btn > .riso-face > .riso-content {
+  gap: 5px;
   padding: 0 14px;
   white-space: nowrap;
+}
+
+.hub-nollaa-btn > .riso-face > .riso-content > .ui-ico {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.8;
 }
 
 /* Layer B: Permanently Grid-Stacked In-Place Single-Game Setup (ZERO layout thrash) */
@@ -1179,7 +1197,6 @@ button {
   opacity: 0;
   transform: translate3d(0, var(--rise-sm), 0) scale(var(--zoom-xs));
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity var(--dur-fast) var(--ease-stage-out),
               transform var(--dur-fast) var(--ease-stage-out);
 }
@@ -1307,6 +1324,12 @@ button {
   white-space: nowrap;
 }
 
+.seg-pill > .riso-face > .riso-content > .ui-ico {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.3;
+}
+
 .seg-pill.is-active {
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
@@ -1387,13 +1410,17 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
-  font-weight: 700;
   opacity: 0;
   transform: scale(0.5);
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out),
               transform var(--dur-fast) var(--ease-spring);
+}
+
+.kuva-check > .ui-ico {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3.4;
 }
 
 .kuva-tile.is-active .kuva-check {
@@ -2356,10 +2383,10 @@ button {
   max-width: none;
   display: block;
   pointer-events: none;
-  will-change: transform;
 }
 
 .stage-card.is-end-open .end-mascot--flipbook .end-mascot-strip {
+  will-change: transform;
   animation: trexStompFlip var(--dur-stomp) steps(4, end) infinite;
 }
 

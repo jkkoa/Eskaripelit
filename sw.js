@@ -1,14 +1,18 @@
-/* Eskaripelit — Offline PWA Service Worker (eskaripelit-cache-v11)
- * Versioned Cache-First for precached static assets (zero per-navigation network storms)
- * Instant cached HTML + non-blocking background revalidation on document navigations
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-35cda35adf)
+ * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
+ * Precaches with { cache: 'reload' } to bypass HTTP caches; activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-v11';
+const CACHE_NAME = 'eskaripelit-cache-35cda35adf';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
   './icons/icon-192.svg',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
   './icons/icon-512.svg',
   './shared/palette.css',
   './shared/style.css',
@@ -50,7 +54,6 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
-  './fonts/fredoka-var.ttf',
   './img/mascot/trex-hero.webp',
   './img/mascot/trex-celebrate-stomp.webp',
   './img/textures/cotton-paper-2x.webp',
@@ -131,19 +134,33 @@ function getCache() {
 }
 
 self.addEventListener('install', event => {
+  const urls = [...CORE_ASSETS, ...MEDIA_ASSETS];
   event.waitUntil(
-    getCache().then(cache => cache.addAll([...CORE_ASSETS, ...MEDIA_ASSETS]))
+    getCache().then(cache =>
+      Promise.all(urls.map(async (url) => {
+        const req = new Request(url, { cache: 'reload' });
+        const res = await fetch(req);
+        if (!res.ok) {
+          throw new Error(`Precache failed for ${url}: HTTP ${res.status}`);
+        }
+        await cache.put(url, res);
+      }))
+    )
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
@@ -153,22 +170,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isDocument = req.mode === 'navigate'
-    || req.destination === 'document'
-    || url.pathname.endsWith('/')
-    || url.pathname.endsWith('.html');
-
   event.respondWith(
     getCache().then(async cache => {
       const cached = await cache.match(req, { ignoreSearch: true });
       if (cached) {
-        if (isDocument) {
-          event.waitUntil(
-            fetch(req).then(res => {
-              if (res && res.ok) return cache.put(req, res.clone());
-            }).catch(() => {})
-          );
-        }
         return cached;
       }
 

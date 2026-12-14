@@ -6,8 +6,6 @@
 (() => {
   const { EskariUI, EskariScheduler } = window;
   const GAME_ID = 'lukujonot';
-
-  EskariUI.registerSW('../../sw.js');
   EskariUI.setLastGameId(GAME_ID);
 
   const ROUND_LENGTH = 8;

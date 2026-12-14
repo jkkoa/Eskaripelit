@@ -255,6 +255,11 @@ window.EskariUI = (() => {
       <polyline points="20 6 9 17 4 12"></polyline>
     </svg>`;
 
+  const ICON_INFINITY = `
+    <svg class="ui-ico ui-ico--infinity" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path>
+    </svg>`;
+
   const ICON_PLAY = `
     <svg class="ui-ico ui-ico--fill" viewBox="0 0 24 24" aria-hidden="true">
       <polygon points="7,4.5 20,12 7,19.5"></polygon>
@@ -750,14 +755,99 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     PWA SERVICE WORKER REGISTRATION & MOTION TOKENS
+     PWA SERVICE WORKER REGISTRATION (HUB-ONLY, QUIET-MOMENT ACTIVATION)
      ======================================================================== */
-  function registerSW(swPath = './sw.js') {
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register(swPath).catch(() => {});
-      });
+  let hubStageActive = false;
+  let waitingSW = null;
+  let pendingReloadOnHubReturn = false;
+  let reloadingForSWUpdate = false;
+  const swReadyListeners = new Set();
+
+  function isOfflineControlled() {
+    return Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
+  }
+
+  function notifySwReadyListeners() {
+    const controlled = isOfflineControlled();
+    for (const fn of swReadyListeners) {
+      try { fn(controlled); } catch (_) {}
     }
+  }
+
+  function maybeActivateWaitingSW() {
+    if (hubStageActive) return;
+    if (pendingReloadOnHubReturn && !reloadingForSWUpdate) {
+      reloadingForSWUpdate = true;
+      window.location.reload();
+      return;
+    }
+    if (waitingSW) {
+      const worker = waitingSW;
+      waitingSW = null;
+      try {
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      } catch (_) {}
+    }
+  }
+
+  function setHubStageActive(active) {
+    hubStageActive = Boolean(active);
+    if (!hubStageActive) {
+      maybeActivateWaitingSW();
+    }
+  }
+
+  function registerSW(swPath = './sw.js') {
+    if (IS_EMBEDDED_GAME) return;
+    if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+
+    let hadController = Boolean(navigator.serviceWorker.controller);
+
+    const watchRegistration = (reg) => {
+      if (!reg) return;
+      const trackWaiting = (worker) => {
+        if (!worker) return;
+        waitingSW = worker;
+        maybeActivateWaitingSW();
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        trackWaiting(reg.waiting);
+      }
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            trackWaiting(installing);
+          }
+        });
+      });
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      notifySwReadyListeners();
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      if (reloadingForSWUpdate) return;
+      if (hubStageActive) {
+        pendingReloadOnHubReturn = true;
+      } else {
+        reloadingForSWUpdate = true;
+        window.location.reload();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(swPath).then((reg) => {
+        watchRegistration(reg);
+        notifySwReadyListeners();
+      }).catch(() => {});
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+      }
+    });
   }
 
   const reducedMotionQuery = window.matchMedia
@@ -1502,10 +1592,12 @@ window.EskariUI = (() => {
   /* ========================================================================
      PERSISTENT ZERO-POPUP ESKARIPELIT HUB (GPU-ONLY TRANSITIONS + STAGE HOST)
      ======================================================================== */
+  const WORDMARK_PATH = 'M33.3 66.7Q29.9 66.7 28.4 65.7Q27 64.6 26.7 63Q26.4 61.4 26.4 59.7L26.4 20.4Q26.4 16.4 27.9 15Q29.5 13.5 33.5 13.5L61.4 13.5Q63.1 13.5 64.6 13.8Q66.2 14.1 67.2 15.5Q68.3 17 68.3 20.5Q68.3 23.9 67.2 25.3Q66.2 26.8 64.6 27.1Q63 27.4 61.3 27.4L40.3 27.4L40.3 34.2L54.4 34.2Q56.1 34.2 57.5 34.5Q58.8 34.7 59.7 35.9Q60.5 37.1 60.5 40.2Q60.5 43 59.7 44.3Q58.8 45.6 57.4 45.8Q56 46 54.2 46L40.3 46L40.3 52.8L61.4 52.8Q63.1 52.8 64.6 53.1Q66.2 53.4 67.2 54.8Q68.3 56.3 68.3 59.8Q68.3 63.2 67.2 64.6Q66.2 66.1 64.6 66.4Q63 66.7 61.3 66.7L33.3 66.7ZM91.1 67.4Q86.4 67.4 83.2 66.3Q80 65.2 77.9 63.6Q75.9 62 74.8 60.8Q73.7 59.5 73.5 59.2Q72 57.3 71.6 55.7Q71.3 54.2 72.1 52.7Q72.9 51.2 74.8 49.4Q76.6 47.7 78.2 47.5Q79.9 47.3 81.5 48.2Q83.2 49.1 84.7 50.9Q86.5 52.9 87.8 53.7Q89.1 54.4 90.8 54.4Q92.8 54.4 94.1 53.9Q95.4 53.4 96 52.4Q96.6 51.3 96.6 49.7Q96.6 48.4 95.3 47.8Q94 47 91.9 46.5Q89.9 45.9 87.3 45.3Q84.7 44.6 82.2 43.6Q80.7 43 79.2 42.1Q77.8 41.1 76.5 40Q75.3 38.8 74.3 37.2Q73.4 35.5 72.9 33.5Q72.4 31.4 72.4 28.8Q72.4 24.2 74.7 20.6Q77.1 16.9 81.1 14.8Q85.2 12.6 90.4 12.6Q94.1 12.6 96.8 13.3Q99.4 13.9 101.1 14.7Q102.8 15.5 103.8 16.3Q104.7 17 104.9 17.2Q107.4 19.5 107.6 21.2Q107.9 22.8 105.8 25.8Q103.5 29.1 101.3 29.5Q99.1 29.9 96.2 28.1Q95.6 27.6 95 27.1Q94.4 26.5 93.3 26.1Q92.4 25.6 90.3 25.6Q89.5 25.6 88.8 25.9Q88 26.2 87.5 26.6Q87 27 86.6 27.6Q86.3 28.2 86.3 28.9Q86.3 30.5 87.5 31.4Q88.7 32.3 90.7 32.7Q92.7 33.2 95.2 33.6Q97.6 34.1 100.1 34.8Q102.2 35.5 104.1 36.6Q106 37.7 107.4 39.3Q108.9 41 109.7 43.5Q110.6 45.9 110.6 49.5Q110.6 54.4 108.7 57.9Q106.8 61.4 103.8 63.5Q100.8 65.5 97.4 66.5Q94 67.4 91.1 67.4ZM122.8 66.7Q119.3 66.7 117.9 65.7Q116.5 64.6 116.1 63Q115.8 61.4 115.8 59.7L115.8 20.4Q115.8 18.7 116.1 17.1Q116.5 15.5 117.9 14.5Q119.3 13.5 122.8 13.5Q126.3 13.5 127.7 14.5Q129.1 15.5 129.4 17.1Q129.8 18.7 129.8 20.5L129.8 31L143 15.8Q144.7 13.9 146.2 13.2Q147.8 12.4 149.4 12.9Q151 13.3 152.9 15.2Q156 18 156 20.1Q156.1 22.2 153.5 25L138.6 40.2L153.6 55.1Q156.4 57.9 156.2 60.2Q156 62.4 152.9 65Q150.7 66.8 149.1 67.3Q147.5 67.7 146.1 66.9Q144.7 66.2 143.1 64.2L129.8 49.1L129.8 59.8Q129.8 61.4 129.4 63Q129.1 64.6 127.7 65.7Q126.3 66.7 122.8 66.7ZM211.8 57Q212.9 59.3 213 60.9Q213 62.5 212 63.7Q210.9 64.9 208.6 66.2Q204.9 67.9 202.9 67.2Q201 66.6 199.2 62.9L186.3 36.4L173.5 63Q171.7 66.5 169.7 67.1Q167.8 67.8 164.2 66.1Q161.8 64.9 160.7 63.7Q159.6 62.5 159.7 60.9Q159.8 59.3 160.9 57L180 17.5Q180.9 15.7 182.6 14.6Q184.5 13.5 186.4 13.5Q187.7 13.5 188.9 14Q190.1 14.5 191.1 15.4Q192.1 16.3 192.7 17.6L211.8 57ZM174.3 55.7L180.1 43.8L192.6 43.8L198.4 55.7L174.3 55.7ZM224.1 66.6Q220.6 66.6 219.2 65.6Q217.8 64.6 217.5 63Q217.2 61.3 217.2 59.6L217.2 20.4Q217.2 18.7 217.5 17.1Q217.8 15.5 219.2 14.5Q220.6 13.5 224.1 13.5L239.4 13.5Q242.3 13.5 245.7 14.7Q249 15.8 252 18.3Q254.9 20.7 256.8 24.4Q258.7 28 258.7 33Q258.7 36.5 257.7 39.6Q256.7 42.6 254.6 45.1Q252.6 47.5 249.8 49.4Q246.9 51.3 243.3 52.3L231.1 52.3L231.1 59.7Q231.1 61.4 230.8 63Q230.5 64.6 229 65.6Q227.6 66.6 224.1 66.6ZM255.9 64.8Q252.5 67.4 250.5 66.8Q248.5 66.4 246.3 63.3L232.3 44.3L248.1 42.4L257.5 55.1Q259 57.3 259.4 58.8Q259.9 60.3 259 61.7Q258.2 63 255.9 64.8ZM231.1 38.5L239.4 38.5Q240.1 38.5 241 38.3Q242 38 242.8 37.3Q243.7 36.7 244.2 35.6Q244.8 34.5 244.8 32.9Q244.8 31.3 244.1 30.1Q243.3 28.8 242 28.2Q240.8 27.4 239.3 27.4L231.1 27.4L231.1 38.5ZM270.6 66.7Q267.2 66.7 265.7 65.7Q264.3 64.6 264 63Q263.7 61.4 263.7 59.7L263.7 20.4Q263.7 18.7 264 17.1Q264.3 15.5 265.7 14.5Q267.2 13.5 270.7 13.5Q274.2 13.5 275.5 14.5Q277 15.5 277.3 17.1Q277.6 18.7 277.6 20.5L277.6 59.8Q277.6 61.4 277.3 63Q277 64.6 275.5 65.7Q274.1 66.7 270.6 66.7ZM290.4 66.6Q287 66.6 285.6 65.6Q284.1 64.6 283.8 63Q283.5 61.3 283.5 59.6L283.5 20.4Q283.5 18.7 283.8 17.1Q284.1 15.5 285.6 14.5Q287 13.5 290.5 13.5L305.6 13.5Q308.5 13.5 311.8 14.7Q315.2 15.8 318.2 18.3Q321.2 20.7 323.1 24.4Q325 28 325 33Q325 38 323.1 41.6Q321.2 45.3 318.2 47.7Q315.2 50 311.8 51.3Q308.5 52.4 305.5 52.4L297.4 52.4L297.4 59.7Q297.4 61.4 297.1 63Q296.8 64.6 295.4 65.6Q293.9 66.6 290.4 66.6ZM297.4 38.5L305.6 38.5Q306.6 38.5 307.9 38Q309.2 37.5 310.2 36.3Q311.2 35.1 311.2 32.9Q311.2 31.3 310.4 30.1Q309.6 28.8 308.4 28.2Q307.1 27.4 305.5 27.4L297.4 27.4L297.4 38.5ZM337 66.7Q333.6 66.7 332.1 65.7Q330.7 64.6 330.4 63Q330.1 61.4 330.1 59.7L330.1 20.4Q330.1 16.4 331.6 15Q333.2 13.5 337.2 13.5L365 13.5Q366.8 13.5 368.3 13.8Q369.9 14.1 370.9 15.5Q372 17 372 20.5Q372 23.9 370.9 25.3Q369.9 26.8 368.3 27.1Q366.7 27.4 365 27.4L344 27.4L344 34.2L358.1 34.2Q359.8 34.2 361.2 34.5Q362.5 34.7 363.4 35.9Q364.2 37.1 364.2 40.2Q364.2 43 363.4 44.3Q362.5 45.6 361.1 45.8Q359.7 46 357.9 46L344 46L344 52.8L365 52.8Q366.8 52.8 368.3 53.1Q369.9 53.4 370.9 54.8Q372 56.3 372 59.8Q372 63.2 370.9 64.6Q369.9 66.1 368.3 66.4Q366.7 66.7 365 66.7L337 66.7ZM384.9 66.7Q381.5 66.7 380 65.7Q378.6 64.6 378.3 63Q378 61.4 378 59.7L378 20.4Q378 18.7 378.3 17.1Q378.6 15.5 380 14.5Q381.5 13.5 385 13.5Q388.5 13.5 389.8 14.5Q391.3 15.5 391.6 17.1Q391.9 18.7 391.9 20.5L391.9 54.8L410.4 54.8Q411.9 54.8 413.2 55.1Q414.5 55.3 415.4 56.6Q416.3 57.8 416.3 60.8Q416.3 63.6 415.4 64.9Q414.4 66.2 413.1 66.4Q411.8 66.7 410.3 66.7L384.9 66.7ZM427.6 66.7Q424.2 66.7 422.7 65.7Q421.3 64.6 421 63Q420.7 61.4 420.7 59.7L420.7 20.4Q420.7 18.7 421 17.1Q421.3 15.5 422.7 14.5Q424.2 13.5 427.7 13.5Q431.2 13.5 432.5 14.5Q434 15.5 434.3 17.1Q434.6 18.7 434.6 20.5L434.6 59.8Q434.6 61.4 434.3 63Q434 64.6 432.5 65.7Q431.1 66.7 427.6 66.7ZM479.6 13.4Q481 13.4 482.3 13.6Q483.6 13.9 484.4 15.1Q485.4 16.3 485.4 19.3Q485.4 22.1 484.4 23.4Q483.6 24.7 482.2 24.9Q480.9 25.1 479.5 25.1L469 25.1L469 59.9Q469 61.6 468.7 63.2Q468.4 64.7 467 65.7Q465.6 66.7 462.1 66.7Q458.8 66.7 457.3 65.7Q455.9 64.6 455.6 63.1Q455.3 61.5 455.3 59.8L455.3 25.1L444.8 25.1Q443.4 25.1 442 24.9Q440.7 24.6 439.8 23.4Q439 22.1 439 19.2Q439 16.3 439.8 15.1Q440.7 13.9 442.1 13.6Q443.5 13.4 444.8 13.4L479.6 13.4Z';
+
   function renderWordmarkSvg() {
     return `<svg class="hub-wordmark-svg" viewBox="14 8 486 64" role="img" aria-label="ESKARIPELIT">
-      <text x="255" y="66" text-anchor="middle" fill="var(--wordmark-shadow)" transform="translate(4 4.5)">ESKARIPELIT</text>
-      <text x="255" y="66" text-anchor="middle" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill">ESKARIPELIT</text>
+      <path d="${WORDMARK_PATH}" fill="var(--wordmark-shadow)" transform="translate(4 4.5)" />
+      <path d="${WORDMARK_PATH}" fill="url(#petrol-grain-pat)" stroke="var(--wordmark-stroke)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke fill" />
     </svg>`;
   }
 
@@ -1568,6 +1660,9 @@ window.EskariUI = (() => {
 
     screenRoot.innerHTML = `
       <main id="hub-screen" class="screen hub-screen">
+        <div id="hub-offline-chip" class="hub-offline-chip" role="status" aria-hidden="true">
+          <span>Offline valmis</span>${ICON_CHECK}
+        </div>
         <div class="hub-top-corner">
           <div id="hub-mode-bar" class="hub-mode-bar" role="group" aria-label="Tila">
             <div id="hub-mode-drawer" class="hub-mode-drawer" aria-hidden="true">
@@ -1635,7 +1730,7 @@ window.EskariUI = (() => {
                 ${RisoShapes.btn({
                   cls: 'hub-nollaa-btn hidden',
                   attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
-                  inner: 'Nollaa ✓'
+                  inner: `<span>Nollaa</span>${ICON_CHECK}`
                 })}
                 ${RisoShapes.btn({
                   cls: 'hub-valmis-btn',
@@ -1672,6 +1767,7 @@ window.EskariUI = (() => {
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
+    const hubOfflineChip = document.getElementById('hub-offline-chip');
     const hubInner = document.getElementById('hub-inner');
     const hubModeBar = document.getElementById('hub-mode-bar');
     const hubModeDrawer = document.getElementById('hub-mode-drawer');
@@ -1691,6 +1787,17 @@ window.EskariUI = (() => {
     const setupGroups = document.getElementById('setup-groups');
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
+
+    function syncOfflineChip() {
+      const ready = isOfflineControlled();
+      const visible = ready && !loadConfig().kidLocked && !activeStage;
+      hubScreen.classList.toggle('is-offline-ready', ready);
+      if (hubOfflineChip) {
+        hubOfflineChip.setAttribute('aria-hidden', String(!visible));
+      }
+    }
+    swReadyListeners.add(syncOfflineChip);
+    syncOfflineChip();
 
     hubModeDrawer.inert = true;
     hubTrayFooter.inert = true;
@@ -1837,17 +1944,18 @@ window.EskariUI = (() => {
           const tiles = grp.opts.map((opt) => RisoShapes.btn({
             cls: 'kuva-tile',
             attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" aria-pressed="false"`,
-            inner: `<span class="kuva-check" aria-hidden="true">✓</span>${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
+            inner: `<span class="kuva-check" aria-hidden="true">${ICON_CHECK}</span>${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
           })).join('');
           return `<div class="setup-group" data-group-key="${grp.key}"><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
         }
 
         const pills = grp.opts.map((opt) => {
           const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
+          const inner = opt.icon === 'infinity' ? ICON_INFINITY : opt.l;
           return RisoShapes.btn({
             cls: 'seg-pill',
             attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" aria-pressed="false" ${ariaLbl}`,
-            inner: opt.l
+            inner
           });
         }).join('');
         return `<div class="setup-group" data-group-key="${grp.key}"><div class="setup-group-label">${grp.label}</div><div class="seg-row">${pills}</div></div>`;
@@ -2047,6 +2155,8 @@ window.EskariUI = (() => {
         activeStage = null;
         hubPebbleUnlockAt = performance.now() + HUB_PEBBLE_COOLDOWN_MS;
         syncKidPrepIdleTimer();
+        syncOfflineChip();
+        setHubStageActive(false);
       }
     }
 
@@ -2188,6 +2298,8 @@ window.EskariUI = (() => {
         cleanupTimer: 0
       };
       activeStage = stage;
+      setHubStageActive(true);
+      syncOfflineChip();
 
       if (!fromPopstate) {
         try {
@@ -2379,6 +2491,7 @@ window.EskariUI = (() => {
 
         if (isLocked) setModeDrawerOpen(false);
         syncKidPrepIdleTimer();
+        syncOfflineChip();
 
         // Subdued lock-weight mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
         const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
@@ -2769,6 +2882,7 @@ window.EskariUI = (() => {
     ICON_EYE,
     ICON_ARROW_RIGHT,
     ICON_CHECK,
+    ICON_INFINITY,
     ICON_PLAY,
     ICON_REPLAY,
     ICON_DRUM,

@@ -198,7 +198,6 @@
 
   /* Typography */
   --font-main: 'EskariReader', 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'FredokaDisplay', 'EskariReader', system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

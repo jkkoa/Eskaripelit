@@ -269,7 +269,7 @@
           type: 'seg',
           opts: [
             { v: '8',     l: '8' },
-            { v: 'vapaa', l: '∞', ariaLabel: 'Vapaa' }
+            { v: 'vapaa', l: '', icon: 'infinity', ariaLabel: 'Vapaa' }
           ]
         }
       ]

@@ -9,8 +9,6 @@
   const GAME_ID = 'tavutus';
   const ALL_WORDS = window.ESKARI_WORDS || [];
   const WORD_BY_ID = new Map(ALL_WORDS.map(w => [w.id, w]));
-
-  EskariUI.registerSW('../../sw.js');
   EskariUI.setLastGameId(GAME_ID);
 
   const MAX_BEATS = 5;

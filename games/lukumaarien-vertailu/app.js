@@ -6,8 +6,6 @@
 (() => {
   const { EskariUI, EskariScheduler, EskariQuantities } = window;
   const GAME_ID = 'lukumaarien-vertailu';
-
-  EskariUI.registerSW('../../sw.js');
   EskariUI.setLastGameId(GAME_ID);
 
   const ROUND_LENGTH = 8;
