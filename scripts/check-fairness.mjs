@@ -1,0 +1,526 @@
+/* Eskaripelit — Automated 1,000-Round Fairness, Logic & CVD Verification Suite
+ * Loaded and executed by scripts/check-ui.mjs (zero external dependencies).
+ * Exercises the real production modules (scheduler, Lukujonot, Lukusuora, Sarjoittaminen)
+ * inside a minimal mock-DOM Node vm sandbox so tests never drift from production code.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+function createMockElement(tag = 'div') {
+  const classSet = new Set();
+  const children = [];
+  const el = {
+    tagName: tag.toUpperCase(),
+    id: '',
+    className: '',
+    textContent: '',
+    innerHTML: '',
+    disabled: false,
+    dataset: {},
+    children,
+    style: {
+      setProperty() {},
+      removeProperty() {}
+    },
+    classList: {
+      add(...cls) { cls.forEach(c => classSet.add(c)); },
+      remove(...cls) { cls.forEach(c => classSet.delete(c)); },
+      toggle(c, force) {
+        if (force === undefined) {
+          if (classSet.has(c)) classSet.delete(c); else classSet.add(c);
+        } else if (force) classSet.add(c);
+        else classSet.delete(c);
+      },
+      contains(c) { return classSet.has(c); }
+    },
+    setAttribute() {},
+    getAttribute() { return ''; },
+    addEventListener() {},
+    removeEventListener() {},
+    appendChild(child) { children.push(child); return child; },
+    replaceChildren(...nodes) { children.length = 0; children.push(...nodes); },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }; },
+    createSVGPoint() { return { x: 0, y: 0, matrixTransform() { return { x: 0, y: 0 }; } }; }
+  };
+  return el;
+}
+
+function loadGameHooks(rootDir, gameRelPath) {
+  const elements = new Map();
+  const getEl = (id) => {
+    if (!elements.has(id)) {
+      const el = createMockElement();
+      el.id = id;
+      elements.set(id, el);
+    }
+    return elements.get(id);
+  };
+
+  const sandbox = {
+    Math,
+    Date,
+    Set,
+    Map,
+    Array,
+    Object,
+    Number,
+    String,
+    Boolean,
+    RegExp,
+    Error,
+    JSON,
+    console,
+    performance: { now: () => 1000 },
+    setTimeout: () => 1,
+    clearTimeout() {},
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    document: {
+      getElementById: getEl,
+      querySelector: () => createMockElement(),
+      querySelectorAll: () => [],
+      createElement: (tag) => createMockElement(tag),
+      createElementNS: (_ns, tag) => createMockElement(tag),
+      createDocumentFragment: () => createMockElement('fragment'),
+      addEventListener() {}
+    },
+    window: null
+  };
+
+  sandbox.window = {
+    __ESKARI_HOOKS: {},
+    addEventListener() {},
+    EskariUI: {
+      ICON_CHECK: '<svg/>',
+      ICON_ARROW_RIGHT: '<svg/>',
+      setLastGameId() {},
+      getGameConfig: () => ({ playMode: 'player' }),
+      wireExitModal: () => ({ open() {}, close() {} }),
+      createEndScreen: () => ({ show() {}, hide() {}, canReplay: () => true, isReady: () => true }),
+      createAdvanceGate: () => ({ arm() {}, reset() {}, ready: () => true }),
+      renderProgressDots() {},
+      bindFastTap() {},
+      beginSwap: () => ({ commit() {} }),
+      swapContent: (_target, fn) => { if (typeof fn === 'function') fn(); },
+      clearSwap() {},
+      isSwapping: () => false,
+      markChosen() {},
+      prefersReducedMotion: () => true,
+      motionMs: () => 0,
+      isStageLive: () => true,
+      isValidPointerDown: () => true,
+      isGhostClick: () => false,
+      goHome() {}
+    }
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.document = sandbox.document;
+  sandbox.window.performance = sandbox.performance;
+
+  const schedulerCode = fs.readFileSync(path.join(rootDir, 'shared/scheduler.js'), 'utf8');
+  vm.runInNewContext(schedulerCode, sandbox, { filename: 'shared/scheduler.js' });
+
+  const gameCode = fs.readFileSync(path.join(rootDir, gameRelPath), 'utf8');
+  vm.runInNewContext(gameCode, sandbox, { filename: gameRelPath });
+
+  return {
+    EskariScheduler: sandbox.window.EskariScheduler,
+    hooks: sandbox.window.__ESKARI_HOOKS
+  };
+}
+
+/* ==========================================================================
+   CIELAB ΔE2000 & ΔE76 + Machado 2009 CVD Simulation
+   ========================================================================== */
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function srgbToLin(c) {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+function linRgbToLab([r, g, b]) {
+  const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+  const y = (0.2126729 * r + 0.7151522 * g + 0.0721750 * b) / 1.00000;
+  const z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883;
+  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x);
+  const fy = f(y);
+  const fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function deltaE76(l1, l2) {
+  return Math.hypot(l1[0] - l2[0], l1[1] - l2[1], l1[2] - l2[2]);
+}
+
+function deltaE2000(lab1, lab2) {
+  const [L1, a1, b1] = lab1;
+  const [L2, a2, b2] = lab2;
+  const avgLp = (L1 + L2) / 2;
+  const C1 = Math.hypot(a1, b1);
+  const C2 = Math.hypot(a2, b2);
+  const avgC = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Math.pow(avgC, 7) / (Math.pow(avgC, 7) + Math.pow(25, 7))));
+  const a1p = (1 + G) * a1;
+  const a2p = (1 + G) * a2;
+  const C1p = Math.hypot(a1p, b1);
+  const C2p = Math.hypot(a2p, b2);
+  const avgCp = (C1p + C2p) / 2;
+  const h1p = (Math.atan2(b1, a1p) * 180 / Math.PI + 360) % 360;
+  const h2p = (Math.atan2(b2, a2p) * 180 / Math.PI + 360) % 360;
+  let dhp = h2p - h1p;
+  if (C1p * C2p === 0) dhp = 0;
+  else if (dhp > 180) dhp -= 360;
+  else if (dhp < -180) dhp += 360;
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * Math.PI / 180);
+  const dLp = L2 - L1;
+  const dCp = C2p - C1p;
+  let avgHp = (h1p + h2p) / 2;
+  if (C1p * C2p === 0) avgHp = h1p + h2p;
+  else if (Math.abs(h1p - h2p) > 180) avgHp += (h1p + h2p < 360 ? 180 : -180);
+  const T = 1
+    - 0.17 * Math.cos((avgHp - 30) * Math.PI / 180)
+    + 0.24 * Math.cos((2 * avgHp) * Math.PI / 180)
+    + 0.32 * Math.cos((3 * avgHp + 6) * Math.PI / 180)
+    - 0.20 * Math.cos((4 * avgHp - 63) * Math.PI / 180);
+  const SL = 1 + (0.015 * Math.pow(avgLp - 50, 2)) / Math.sqrt(20 + Math.pow(avgLp - 50, 2));
+  const SC = 1 + 0.045 * avgCp;
+  const SH = 1 + 0.015 * avgCp * T;
+  const RT = -2 * Math.sqrt(Math.pow(avgCp, 7) / (Math.pow(avgCp, 7) + Math.pow(25, 7)))
+    * Math.sin((60 * Math.exp(-Math.pow((avgHp - 275) / 25, 2))) * Math.PI / 180);
+  return Math.sqrt(
+    Math.pow(dLp / SL, 2)
+    + Math.pow(dCp / SC, 2)
+    + Math.pow(dHp / SH, 2)
+    + RT * (dCp / SC) * (dHp / SH)
+  );
+}
+
+const CVD_MATRICES = {
+  normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998]
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.011820, 0.042940, 0.968881]
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.303900]
+  ]
+};
+
+function simLab(hex, mode) {
+  const lin = hexToRgb(hex).map(srgbToLin);
+  const M = CVD_MATRICES[mode];
+  const out = M.map(row => Math.max(0, Math.min(1, row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2])));
+  return linRgbToLab(out);
+}
+
+function assertUniformRanks(rankCounts, label, fail) {
+  const total = rankCounts.reduce((a, b) => a + b, 0);
+  const k = rankCounts.length;
+  const expected = 1 / k;
+  const freqs = rankCounts.map(c => c / total);
+  const maxFreq = Math.max(...freqs);
+  const minFreq = Math.min(...freqs);
+  // Generous enough for random Monte Carlo variance over 1,000+ rounds, strict enough to catch median bias
+  if (maxFreq > expected + 0.09 || minFreq < expected - 0.09) {
+    const pct = freqs.map((f, i) => `r${i}=${(f * 100).toFixed(1)}%`).join(', ');
+    fail(`${label}: biased answer-rank distribution [${pct}] (expected ~${(expected * 100).toFixed(1)}% each)`);
+  }
+}
+
+export function runFairnessAndCvdChecks(rootDir, fail) {
+  const SIM_ROUNDS = 1000;
+
+  /* 1. Scheduler back-to-back invariant across 1,000 simulated rounds with misses */
+  {
+    const { EskariScheduler } = loadGameHooks(rootDir, 'games/lukujonot/app.js');
+    for (const poolSize of [3, 5, 8]) {
+      const pool = Array.from({ length: poolSize }, (_, i) => `item-${i}`);
+      for (let r = 0; r < SIM_ROUNDS; r++) {
+        const s = EskariScheduler.createSession({ pool, roundLength: 8, maxExtraTurns: 3, maxRequeuesPerKey: 2 });
+        let prevKey = null;
+        let guard = 0;
+        while (!s.isDone() && guard++ < 30) {
+          const cur = s.current();
+          if (prevKey !== null && cur.key === prevKey) {
+            fail(`Scheduler back-to-back duplicate "${cur.key}" (poolSize=${poolSize})`);
+            return;
+          }
+          prevKey = cur.key;
+          const roll = Math.random();
+          s.record({ correct: roll > 0.35, assisted: roll <= 0.15 });
+        }
+      }
+    }
+  }
+
+  /* 2. Lukujonot 1,000-round fairness, base-sequence uniqueness, step-5 disable, and distractors */
+  {
+    const { EskariScheduler, hooks } = loadGameHooks(rootDir, 'games/lukujonot/app.js');
+    const L = hooks.lukujonot;
+    if (!L) {
+      fail('Failed to load Lukujonot test hooks');
+    } else {
+      if (L.buildAskeleetCandidates(L.RANGES['0-20'], 5, 1).length !== 0) {
+        fail('Lukujonot 0-20 step 5 must return no candidates');
+      }
+
+      const configs = [
+        { task: 'puuttuva', rangeId: '0-10',  dir: 'eteen',  expectUniqueBases: false },
+        { task: 'puuttuva', rangeId: '0-20',  dir: 'eteen',  expectUniqueBases: true },
+        { task: 'puuttuva', rangeId: '0-100', dir: 'taakse', expectUniqueBases: true },
+        { task: 'askeleet', rangeId: '0-10',  step: '2',  dir: 'eteen',  expectUniqueBases: false },
+        { task: 'askeleet', rangeId: '0-20',  step: '2',  dir: 'eteen',  expectUniqueBases: true },
+        { task: 'askeleet', rangeId: '0-100', step: '2',  dir: 'eteen',  expectUniqueBases: true },
+        { task: 'askeleet', rangeId: '0-100', step: '5',  dir: 'taakse', expectUniqueBases: true },
+        { task: 'askeleet', rangeId: '0-100', step: '10', dir: 'eteen',  expectUniqueBases: false }
+      ];
+
+      for (const cfg of configs) {
+        const range = L.RANGES[cfg.rangeId];
+        const rankCounts = Array(range.choiceCount).fill(0);
+        let backToBackBaseViolations = 0;
+        let uniqueBaseViolations = 0;
+        let invalidChoiceViolations = 0;
+        let lowCompatViolations = 0;
+
+        for (let r = 0; r < SIM_ROUNDS; r++) {
+          const pool = cfg.task === 'puuttuva'
+            ? L.buildPuuttuvaPool(range, cfg.dir)
+            : L.buildAskeleetPool(range, cfg.step, cfg.dir);
+
+          if (cfg.expectUniqueBases) {
+            const baseSet = new Set(pool.map(L.getBaseSequenceKey));
+            if (baseSet.size < pool.length) uniqueBaseViolations += 1;
+          }
+
+          const sess = EskariScheduler.createSession({
+            pool,
+            roundLength: 8,
+            maxExtraTurns: 3,
+            maxRequeuesPerKey: 2,
+            sameGroup: (a, b) => L.getBaseSequenceKey(a) === L.getBaseSequenceKey(b)
+          });
+
+          let prevBase = null;
+          let guard = 0;
+          while (!sess.isDone() && guard++ < 20) {
+            const key = sess.current().key;
+            const base = L.getBaseSequenceKey(key);
+            if (prevBase !== null && base === prevBase) backToBackBaseViolations += 1;
+            prevBase = base;
+
+            const turn = L.parseTurnKey(key);
+            const choices = L.buildSequenceChoices(turn.nums, turn.missingIdx, turn.step, range);
+            const visible = new Set(turn.nums.filter((_, i) => i !== turn.missingIdx));
+
+            const uniqueChoices = new Set(choices);
+            const valid = choices.length === range.choiceCount
+              && uniqueChoices.size === range.choiceCount
+              && uniqueChoices.has(turn.target)
+              && choices.every(v => Number.isInteger(v) && v >= range.min && v <= range.max && !visible.has(v));
+            if (!valid) invalidChoiceViolations += 1;
+
+            const sorted = choices.slice().sort((a, b) => a - b);
+            const rank = sorted.indexOf(turn.target);
+            if (rank >= 0 && rank < rankCounts.length) rankCounts[rank] += 1;
+
+            const absStep = Math.abs(turn.step);
+            if (absStep > 1) {
+              let availCompat = 0;
+              for (let v = range.min; v <= range.max; v++) {
+                if (v !== turn.target && !visible.has(v) && ((v - turn.target) % absStep + absStep) % absStep === 0) {
+                  availCompat += 1;
+                }
+              }
+              const gotCompat = choices.filter(v => v !== turn.target && ((v - turn.target) % absStep + absStep) % absStep === 0).length;
+              if (gotCompat < Math.min(2, availCompat)) lowCompatViolations += 1;
+            }
+
+            sess.record({ correct: Math.random() > 0.2 });
+          }
+        }
+
+        const label = `Lukujonot ${cfg.task} ${cfg.rangeId}${cfg.step ? ` step=${cfg.step}` : ''}`;
+        if (backToBackBaseViolations > 0) fail(`${label}: ${backToBackBaseViolations} back-to-back base-sequence collision(s)`);
+        if (uniqueBaseViolations > 0) fail(`${label}: ${uniqueBaseViolations} round(s) repeated base sequence when pool >= 8`);
+        if (invalidChoiceViolations > 0) fail(`${label}: ${invalidChoiceViolations} invalid choice set(s)`);
+        if (lowCompatViolations > 0) fail(`${label}: ${lowCompatViolations} turn(s) had < 2 step-compatible distractors`);
+        // Rank uniformity check on wide ranges (skip 0-10 step 2 where 0 & 10 edge targets heavily clamp feasible ranks)
+        if (!(cfg.task === 'askeleet' && cfg.rangeId === '0-10')) {
+          assertUniformRanks(rankCounts, label, fail);
+        }
+      }
+    }
+  }
+
+  /* 3. Lukusuora 1,000-round midpoint exclusion, tolerances, and Arvioi rank uniformity */
+  {
+    const { hooks } = loadGameHooks(rootDir, 'games/lukusuora/app.js');
+    const S = hooks.lukusuora;
+    if (!S) {
+      fail('Failed to load Lukusuora test hooks');
+    } else {
+      // Check tolerances
+      if (!S.isWithinTolerance(55, 50, S.RANGES['0-100'], 'sijoita', 'viivat')
+        || S.isWithinTolerance(56, 50, S.RANGES['0-100'], 'sijoita', 'viivat')) {
+        fail('Lukusuora 0-100 viivat sijoita tolerance must be 5');
+      }
+      if (!S.isWithinTolerance(10.8, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')
+        || S.isWithinTolerance(11.1, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')) {
+        fail('Lukusuora 0-20 unmarked hypyt tolerance must be ~0.85');
+      }
+
+      for (const rangeId of ['0-10', '0-20', '0-100']) {
+        const range = S.RANGES[rangeId];
+        let midViolations = 0;
+        for (let r = 0; r < SIM_ROUNDS; r++) {
+          for (const taskId of ['sijoita', 'arvioi']) {
+            const pool = S.buildNumberPool(range, taskId, 'puolivali');
+            if (pool.includes(range.mid)) midViolations += 1;
+          }
+        }
+        if (midViolations > 0) {
+          fail(`Lukusuora ${rangeId} puolivali included midpoint ${range.mid} in ${midViolations} pool(s)`);
+        }
+
+        for (const scaleId of ['viivat', 'puolivali', 'tyhja']) {
+          const isMarked = scaleId === 'viivat';
+          const count = rangeId === '0-10' ? 4 : (rangeId === '0-20' ? 5 : (isMarked ? 5 : 4));
+          const rankCounts = Array(count).fill(0);
+          let invalidChoiceViolations = 0;
+
+          for (let r = 0; r < SIM_ROUNDS; r++) {
+            const pool = S.buildNumberPool(range, 'arvioi', scaleId);
+            for (const target of pool) {
+              const choices = S.buildArvioiChoices(target, range, scaleId);
+              const uniq = new Set(choices);
+              if (choices.length !== count || uniq.size !== count || !uniq.has(target)) {
+                invalidChoiceViolations += 1;
+              }
+              const sorted = choices.slice().sort((a, b) => a - b);
+              const rank = sorted.indexOf(target);
+              if (rank >= 0 && rank < count) rankCounts[rank] += 1;
+            }
+          }
+
+          const label = `Lukusuora arvioi ${rangeId} ${scaleId}`;
+          if (invalidChoiceViolations > 0) fail(`${label}: ${invalidChoiceViolations} invalid choice set(s)`);
+          assertUniformRanks(rankCounts, label, fail);
+        }
+      }
+    }
+  }
+
+  /* 4. Sarjoittaminen 1,000-round strip/matrix checks + CIELAB ΔE CVD verification */
+  {
+    const { hooks } = loadGameHooks(rootDir, 'games/sarjoittaminen/app.js');
+    const P = hooks.sarjoittaminen;
+    if (!P) {
+      fail('Failed to load Sarjoittaminen test hooks');
+    } else {
+      // 4a. CVD CIELAB ΔE verification across normal, protanopia, deuteranopia, tritanopia
+      const pal = P.PALETTE_COLORS;
+      if (!Array.isArray(pal) || pal.length !== 6) {
+        fail(`Sarjoittaminen PALETTE_COLORS must have 6 colors (got ${pal ? pal.length : 0})`);
+      } else {
+        for (const mode of Object.keys(CVD_MATRICES)) {
+          let min2000 = Infinity;
+          let min76 = Infinity;
+          let worstPair = '';
+          for (let i = 0; i < pal.length; i++) {
+            for (let j = i + 1; j < pal.length; j++) {
+              const l1 = simLab(pal[i].hex, mode);
+              const l2 = simLab(pal[j].hex, mode);
+              const d2 = deltaE2000(l1, l2);
+              const d7 = deltaE76(l1, l2);
+              if (d2 < min2000) {
+                min2000 = d2;
+                worstPair = `${pal[i].id}/${pal[j].id}`;
+              }
+              if (d7 < min76) min76 = d7;
+            }
+          }
+          if (min2000 < 12.0 || min76 < 18.0) {
+            fail(`Sarjoittaminen palette failed ${mode} CVD threshold: min ΔE2000=${min2000.toFixed(1)}, min ΔE76=${min76.toFixed(1)} (${worstPair})`);
+          }
+        }
+      }
+
+      // 4b. Strip rules: 2 full repeats in Jatka, no color-only pairs in dual strips
+      let repeatViolations = 0;
+      let colorOnlyDualViolations = 0;
+      let invalidStripChoices = 0;
+      for (const tierId of ['tri', 'quad']) {
+        for (const taskId of ['jatka', 'puuttuva']) {
+          const pool = P.getPoolForConfig(taskId, tierId, '2x2');
+          for (let r = 0; r < Math.ceil(SIM_ROUNDS / pool.length); r++) {
+            for (const key of pool) {
+              const item = P.generateItem(key, taskId, tierId);
+              if (taskId === 'jatka') {
+                const shown = item.blankIndices[0];
+                if (shown < 2 * item.unitLen) repeatViolations += 1;
+                if (item.unitLen === 4 && (shown !== 8 || item.blankIndices.length !== 1 || item.tiles.length !== 9)) {
+                  repeatViolations += 1;
+                }
+              }
+              const choiceIds = new Set(item.choices.map(c => c.id));
+              if (choiceIds.size !== item.choices.length || !item.answers.every(a => choiceIds.has(a))) {
+                invalidStripChoices += 1;
+              }
+              if (key.endsWith(':dual')) {
+                const shapeIds = new Set(item.choices.map(c => c.shape && c.shape.id));
+                if (shapeIds.size !== item.choices.length) {
+                  colorOnlyDualViolations += 1;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (repeatViolations > 0) fail(`Sarjoittaminen Jatka repeat check failed ${repeatViolations} time(s)`);
+      if (colorOnlyDualViolations > 0) fail(`Sarjoittaminen dual strip generated color-only choice pair ${colorOnlyDualViolations} time(s)`);
+      if (invalidStripChoices > 0) fail(`Sarjoittaminen strip generated invalid choices ${invalidStripChoices} time(s)`);
+
+      // 4c. Matrix rules: >= 2 choices not already present on visible board across ALL 9 matrix types
+      let novelViolations = 0;
+      let invalidMatrixViolations = 0;
+      const matrixRules = [
+        ...P.getPoolForConfig('matriisi', 'tri', '2x2'),
+        ...P.getPoolForConfig('matriisi', 'tri', '3x3')
+      ];
+      for (const ruleKey of matrixRules) {
+        for (let i = 0; i < SIM_ROUNDS; i++) {
+          const item = P.generateMatrixItem(ruleKey);
+          const visibleIds = new Set(item.cells.filter((_, idx) => idx !== item.targetIdx).map(c => c.id));
+          const choiceIds = new Set(item.choices.map(c => c.id));
+          if (item.choices.length !== 4 || choiceIds.size !== 4 || !choiceIds.has(item.answer.id)) {
+            invalidMatrixViolations += 1;
+          }
+          const novelCount = item.choices.filter(c => !visibleIds.has(c.id)).length;
+          if (novelCount < 2) {
+            novelViolations += 1;
+          }
+        }
+      }
+      if (invalidMatrixViolations > 0) fail(`Sarjoittaminen matrix generated invalid choices ${invalidMatrixViolations} time(s)`);
+      if (novelViolations > 0) fail(`Sarjoittaminen matrix had < 2 novel off-board choices ${novelViolations} time(s)`);
+    }
+  }
+}

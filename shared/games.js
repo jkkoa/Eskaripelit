@@ -187,8 +187,7 @@
           type: 'seg',
           visibleWhen: (cfg) => cfg.task === 'askeleet',
           disabledWhen: (cfg, optVal) => {
-            if (cfg.range === '0-10') return optVal !== '2';
-            if (cfg.range === '0-20') return optVal === '10';
+            if (cfg.range === '0-10' || cfg.range === '0-20') return optVal !== '2';
             return false;
           },
           fallbackValue: '2',

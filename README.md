@@ -1,28 +1,36 @@
 # Eskaripelit
 
-Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille ja 65" Clevertouch-taululle. Täysin offline-toimiva PWA ilman seuranta- tai henkilötietoja (zero PII).
+Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) ja 65" Clevertouch-taululle. Täysin offline-toimiva PWA ilman seuranta- tai henkilötietoja (zero PII).
 
 ## Pelit
 
 ### Matikka
-- **Subitisaatio** — Hahmota lukumäärä yhdellä silmäyksellä (1–5 / 1–10 / 5–10; pisteet, lautaset, kymppiruudukko, sormet, nopat).
-- **Vertailu** — Kumpi on enemmän, vähemmän tai `> = <` (1–5 / 1–10 / 5–10 / 1–20).
-- **Lukusuora** — Sijoita, arvioi ja tee hyppyjä lukusuoralla (0–10 / 0–20 / 10–20 / 0–100).
-- **Lukujonot** — Järjestä luvut, etsi puuttuva luku tai laske askelin (0–10 / 0–20 / 10–20 / 0–100).
-- **Sarjoittaminen** — Jatka säännönmukaista sarjaa, täydennä puuttuva tai ratkaise kuvamatriisi.
+- **Subitisaatio** — Hahmota lukumäärä yhdellä silmäyksellä (`1–5` / `1–10`; pisteet, kymppiruudukko, sormet, nopat; esitysaika `2 s` / `1 s` / `0,7 s`).
+- **Vertailu** — Kumpi on enemmän, vähemmän tai `> = <` (`1–5` / `1–10` / `1–20`; pisteet, kymppiruudukko, sormet, nopat, numerot).
+- **Lukusuora** — Sijoita, arvioi ja tee hyppyjä lukusuoralla (`0–10` / `0–20` / `0–100`; asteikko `Viivat` / `Puoliväli` / `Tyhjä`).
+- **Lukujonot** — Järjestä luvut, etsi puuttuva luku tai laske askelin (`0–10` / `0–20` / `0–100`; askel `2`, sekä `5` ja `10` välillä `0–100`; suunta `Eteen` / `Taakse`).
+- **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).
 
 ### Kirjaimet
-- **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (8 sanan kierros tai `∞` yhteistuokioon).
+- **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`8` sanan kierros tai vapaa yhteistuokio).
 
 ## Käyttö luokassa
 
-1. **1-painalluksen käynnistys:** Lapsi napauttaa pelin kuvaketta aloitusnäkymästä suoraan peliin (8 tehtävän kierros).
-2. **Opettajan asetukset (`⚙`):** Pidä oikean yläkulman `⚙`-kuvaketta pohjassa (~0,45 s) valitaksesi pysäkin pelit, vaihtelutilan (`Vapaa` | `Kaikki kerran`), `Pelaaja` / `Taulu` -tilan sekä pelikohtaiset vaikeustasot.
-3. **Pysäkkiseuranta (`✓`):** Valmiiksi pelatut pelit saavat istuntokohtaisen vihreän `✓`-leiman, joka nollautuu joko opettajan `Nollaa ✓` -painikkeella, kaikkien näkyvien pelien valmistuttua tai 20 minuutin tauon jälkeen.
+1. **Opettajan tilavalitsin (oikea yläkulma):** Valitse tila avattavasta kuvakevalikosta:
+   - **Opettaja:** Napauta pelikuvaketta avataksesi pelin asetukset ja käynnistä peli `Pelaaja`-tilassa.
+   - **Taulu:** Napauta pelikuvaketta avataksesi asetukset yhteistaulun `Taulu`-tilaan (opettajajohtoinen näyttö ja eteneminen, isot tekstit ja vastausmerkit takariviin asti).
+   - **Lapsitila:** Valitse pysäkille mukaan otettavat pelit kulman merkistä, säädä tarvittaessa pelikohtaiset asetukset (`OK`) ja lukitse näkymä **`Valmis`**-painikkeella.
+2. **Lukittu lapsitila (`🔒`):** Oikeassa yläkulmassa näkyy vain hillitty `🔒`-kuvake (avaa takaisin Lapsitila-valmisteluun pitämällä pohjassa ~2 s; valmisteleva Lapsitila lukittuu myös automaattisesti 60 s toimettomuuden jälkeen). Lapsi käynnistää pelin yhdellä napautuksella aina `Pelaaja`-tilassa.
+3. **Pysäkkiseuranta (`✓`):** Valmiiksi pelatut pelit saavat istuntokohtaisen vihreän `✓`-leiman. Kun näkyvissä on vähintään kaksi peliä, jokainen peli pelataan kerran ennen vapaata uudelleenpeluuta. Leimat nollautuvat opettajan **`Nollaa`**-painikkeella tai 20 minuutin tauon jälkeen.
+4. **Offline-käyttö:** Kun palvelutyöntekijä on ladannut kaikki tiedostot välimuistiin, opettajan näkymän vasempaan yläkulmaan ilmestyy hiljainen *Offline valmis*-merkki. Päivitykset otetaan käyttöön vasta päävalikkoon palatessa, ei koskaan kesken pelin.
 
 ## Kehitys ja tarkistukset
 
 ```bash
+# Päivitä sw.js-välimuistin SHA-256-tarkistussumma muutosten jälkeen
+node scripts/sync-sw-cache.mjs
+
+# Aja kaikki UI-, token-, SW-hash-, CVD- ja 1 000 kierroksen reiluustestit
 node scripts/check-ui.mjs
 ```
 

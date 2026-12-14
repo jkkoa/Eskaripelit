@@ -335,6 +335,55 @@
   max-height: 224px;
 }
 
+.compare-screen.mode-teacher .compare-card .reveal-badge {
+  min-width: clamp(74px, 6.4vw, 102px);
+  height: clamp(74px, 6.4vw, 102px);
+  font-size: clamp(2.35rem, 3.8vw, 3.4rem);
+  border-radius: var(--radius-tile);
+}
+
+@media (min-width: 1400px) {
+  .compare-screen:not(.mode-teacher) .compare-stage {
+    width: min(92vw, 1320px);
+    grid-template-columns: minmax(0, 1fr) clamp(150px, 14vw, 204px) minmax(0, 1fr);
+  }
+  .compare-screen:not(.mode-teacher) .compare-card .qty-svg {
+    max-width: 480px;
+    max-height: 390px;
+  }
+  .compare-screen:not(.mode-teacher) .compare-card .qty-hand {
+    max-height: 310px;
+  }
+  .compare-screen:not(.mode-teacher) .compare-card .qty-hands.single .qty-hand {
+    max-height: 350px;
+  }
+  .compare-screen:not(.mode-teacher) .compare-slot {
+    max-height: 204px;
+  }
+  .compare-screen:not(.mode-teacher) .sym-btn {
+    width: clamp(104px, 11vh, 128px);
+    height: clamp(104px, 11vh, 128px);
+  }
+}
+
+/* Portrait iPad & narrow tablets: tighten center column/gap so dice & dots stay large */
+@media (max-width: 860px) {
+  .compare-stage {
+    grid-template-columns: minmax(0, 1fr) clamp(92px, 12.5vw, 116px) minmax(0, 1fr);
+    gap: clamp(8px, 1.4vw, 14px);
+  }
+  .compare-card {
+    padding: clamp(10px, 1.5vw, 16px);
+  }
+  .compare-card .qty-svg {
+    max-width: 100%;
+    max-height: 310px;
+  }
+  .compare-card .qty-svg--dice {
+    transform: scale(1.06);
+  }
+}
+
 @media (max-width: 680px) {
   .compare-stage {
     grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);

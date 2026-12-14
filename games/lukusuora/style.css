@@ -157,13 +157,62 @@
   to   { opacity: 1; }
 }
 
-.line-screen.mode-teacher .line-svg {
-  max-height: 400px;
+.line-screen.mode-teacher .stage-card {
+  justify-content: center;
+  gap: clamp(20px, 3.6vh, 44px);
+  padding: clamp(22px, 3.4vh, 40px) clamp(22px, 3vw, 44px);
+}
+
+.line-screen.mode-teacher .prompt-row {
+  min-height: clamp(92px, 13vh, 132px);
 }
 
 .line-screen.mode-teacher .target-chip {
-  height: clamp(76px, 10.5vh, 100px);
-  font-size: clamp(2.55rem, 4.6vw, 3.6rem);
+  min-width: clamp(120px, 13vw, 178px);
+  height: clamp(90px, 12.6vh, 128px);
+  padding: 0 clamp(26px, 3vw, 40px);
+  font-size: clamp(3rem, 5.2vw, 4.35rem);
+}
+
+.line-screen.mode-teacher .line-wrap {
+  flex: 1 1 auto;
+  max-height: 70%;
+}
+
+.line-screen.mode-teacher .line-svg {
+  max-height: min(56vh, 500px);
+}
+
+.line-screen.mode-teacher .svg-endpoint-label {
+  font-size: 38px;
+}
+
+.line-screen.mode-teacher .svg-mid-label {
+  font-size: 28px;
+}
+
+.line-screen.mode-teacher .svg-sub-label {
+  font-size: 22px;
+}
+
+.line-screen.mode-teacher .svg-pin-label {
+  font-size: 26px;
+}
+
+.line-screen.mode-teacher .svg-anchor-label,
+.line-screen.mode-teacher .svg-arc-label {
+  font-size: 24px;
+}
+
+@media (min-width: 1400px) {
+  .line-screen:not(.mode-teacher) .target-chip {
+    min-width: clamp(108px, 11vw, 152px);
+    height: clamp(80px, 11vh, 110px);
+    font-size: clamp(2.6rem, 4.4vw, 3.7rem);
+  }
+  .line-screen:not(.mode-teacher) .line-svg {
+    max-height: min(46vh, 420px);
+  }
 }
 
 @media (max-height: 660px) {

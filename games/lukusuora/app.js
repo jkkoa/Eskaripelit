@@ -11,9 +11,9 @@
 
   const RANGES = {
     '0-10':  { id: '0-10',  min: 0,  max: 10,  mid: 5,  majorStep: 5,  unitStep: 1,  tolerance: 0.72, viivatTol: 0 },
-    '0-20':  { id: '0-20',  min: 0,  max: 20,  mid: 10, majorStep: 5,  unitStep: 1,  tolerance: 1.35, viivatTol: 0 },
+    '0-20':  { id: '0-20',  min: 0,  max: 20,  mid: 10, majorStep: 5,  unitStep: 1,  tolerance: 1.35, hypytTolerance: 0.85, viivatTol: 0 },
     '10-20': { id: '10-20', min: 10, max: 20,  mid: 15, majorStep: 5,  unitStep: 1,  tolerance: 0.72, viivatTol: 0 },
-    '0-100': { id: '0-100', min: 0,  max: 100, mid: 50, majorStep: 10, unitStep: 10, tolerance: 6.0,  viivatTol: 3 }
+    '0-100': { id: '0-100', min: 0,  max: 100, mid: 50, majorStep: 10, unitStep: 10, tolerance: 6.0,  viivatTol: 5 }
   };
 
   const saved = EskariUI.getGameConfig(GAME_ID);
@@ -43,6 +43,7 @@
     sage: 'var(--sage)',
     sageDeep: 'var(--sage-deep)',
     sageSoft: 'var(--sage-soft)',
+    ochre: 'var(--ochre)',
     ochreSoft: 'var(--ochre-soft)',
     ochreDeep: 'var(--ochre-deep)',
     ochreInk: 'var(--ochre-ink)',
@@ -135,21 +136,37 @@
     return Math.round(raw * 20) / 20;
   }
 
-  function buildNumberPool(range, taskId) {
-    if (range.id === '0-10') return shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    if (range.id === '10-20') return shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19]);
+  function buildNumberPool(range, taskId, scaleId = config.scaleId) {
+    const excludeMid = scaleId === 'puolivali';
+    const filterMid = arr => (excludeMid ? arr.filter(v => v !== range.mid) : arr);
+
+    if (range.id === '0-10') return shuffle(filterMid([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+    if (range.id === '10-20') return shuffle(filterMid([11, 12, 13, 14, 15, 16, 17, 18, 19]));
     if (range.id === '0-20') {
+      if (excludeMid) {
+        const lower = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+        const upper = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19]).slice(0, 4);
+        return shuffle([...lower, ...upper]);
+      }
       const lower = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
       const upper = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19]).slice(0, 4);
       return shuffle([...lower, 10, ...upper]);
     }
-    if (taskId === 'arvioi') return shuffle([10, 20, 30, 40, 50, 60, 70, 80, 90]);
+    if (taskId === 'arvioi') {
+      return shuffle(filterMid([10, 20, 30, 40, 50, 60, 70, 80, 90]));
+    }
 
-    const roundDecades = new Set(shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 2));
+    const decadeChoices = excludeMid ? [1, 2, 3, 4, 6, 7, 8] : [1, 2, 3, 4, 5, 6, 7, 8];
+    const roundDecades = new Set(shuffle(decadeChoices).slice(0, 2));
     const pool = [];
     for (let d = 0; d < 10; d++) {
-      if (roundDecades.has(d)) pool.push(d * 10);
-      else pool.push(randInt(d === 0 ? 3 : d * 10 + 1, d === 9 ? 97 : d * 10 + 9));
+      if (roundDecades.has(d)) {
+        pool.push(d * 10);
+      } else {
+        let v = randInt(d === 0 ? 3 : d * 10 + 1, d === 9 ? 97 : d * 10 + 9);
+        if (excludeMid && v === range.mid) v = range.mid + 1;
+        pool.push(v);
+      }
     }
     return shuffle(pool);
   }
@@ -230,8 +247,12 @@
     return { start, delta: sign * mag, target: start + sign * mag };
   }
 
-  function buildArvioiChoices(target, range) {
-    const isMarked = config.scaleId === 'viivat';
+  /**
+   * Build Arvioi choices with uniform random sorted rank (eliminates middle-answer bias)
+   * while preserving minimum spacing between distractors.
+   */
+  function buildArvioiChoices(target, range, scaleId = config.scaleId) {
+    const isMarked = scaleId === 'viivat';
     let domain = [];
     let count = 4;
     let minGap = 1;
@@ -259,25 +280,54 @@
       nearDist = isMarked ? 20 : 40;
     }
 
-    const nearby = domain.filter(v => v !== target && Math.abs(v - target) <= nearDist);
-    const far = domain.filter(v => v !== target && Math.abs(v - target) > nearDist);
+    const needed = count - 1;
+    const belowAll = domain.filter(v => v <= target - minGap).sort((a, b) => b - a);
+    const aboveAll = domain.filter(v => v >= target + minGap).sort((a, b) => a - b);
 
-    for (let attempt = 0; attempt < 80; attempt++) {
-      const picked = [target];
-      const candidates = [...shuffle(nearby), ...shuffle(far)];
-      for (const c of candidates) {
-        if (picked.length >= count) break;
-        if (picked.every(v => Math.abs(v - c) >= minGap)) picked.push(c);
+    const greedyPack = (sortedClosestFirst, gap) => {
+      const out = [];
+      for (const v of sortedClosestFirst) {
+        if (out.every(p => Math.abs(p - v) >= gap)) out.push(v);
       }
-      if (picked.length === count) return shuffle(picked);
-    }
+      return out;
+    };
 
-    const fallback = [target];
-    for (const v of domain) {
-      if (fallback.length >= count) break;
-      if (fallback.every(p => Math.abs(p - v) >= minGap)) fallback.push(v);
+    const maxBelow = greedyPack(belowAll, minGap).length;
+    const maxAbove = greedyPack(aboveAll, minGap).length;
+
+    const minRank = Math.max(0, needed - maxAbove);
+    const maxRank = Math.min(needed, maxBelow);
+    const rank = minRank <= maxRank ? randInt(minRank, maxRank) : Math.min(needed, maxBelow);
+    const needBelow = rank;
+    const needAbove = needed - rank;
+
+    const pickSide = (sortedClosestFirst, need) => {
+      if (need <= 0) return [];
+      const near = sortedClosestFirst.filter(v => Math.abs(v - target) <= nearDist);
+      const far = sortedClosestFirst.filter(v => Math.abs(v - target) > nearDist);
+
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const picked = [];
+        const order = [...shuffle(near), ...shuffle(far)];
+        for (const v of order) {
+          if (picked.length >= need) break;
+          if (picked.every(p => Math.abs(p - v) >= minGap)) picked.push(v);
+        }
+        if (picked.length === need) return picked;
+      }
+
+      // Deterministic max-packing fallback guaranteed to fit <= maxSide items
+      return greedyPack(sortedClosestFirst, minGap).slice(0, need);
+    };
+
+    const picked = [target, ...pickSide(belowAll, needBelow), ...pickSide(aboveAll, needAbove)];
+    if (picked.length < count) {
+      for (const v of shuffle(domain)) {
+        if (picked.length >= count) break;
+        if (!picked.includes(v)) picked.push(v);
+      }
     }
-    return shuffle(fallback);
+    return shuffle(picked);
   }
 
   const advanceGate = EskariUI.createAdvanceGate(450);
@@ -312,14 +362,17 @@
     return isPlacementTask();
   }
 
-  function isWithinTolerance(placed, target, range) {
-    if (config.scaleId === 'viivat') {
-      if (range.id === '0-100' && config.taskId === 'sijoita') {
+  function isWithinTolerance(placed, target, range, taskId = config.taskId, scaleId = config.scaleId) {
+    if (scaleId === 'viivat') {
+      if (range.id === '0-100' && taskId === 'sijoita') {
         return Math.abs(placed - target) <= range.viivatTol;
       }
       return Math.round(placed) === target;
     }
-    return Math.abs(placed - target) <= range.tolerance;
+    const tol = (taskId === 'hypyt' && typeof range.hypytTolerance === 'number')
+      ? range.hypytTolerance
+      : range.tolerance;
+    return Math.abs(placed - target) <= tol;
   }
 
   function renderProgress() {
@@ -357,19 +410,18 @@
 
   function renderRulerLayer(range, mode) {
     const isFull = mode === 'full';
-    const showAllTicks = isFull || config.scaleId === 'viivat';
+    const showAllTicks = isFull || config.scaleId === 'viivat' || mode === 'retry2';
     const showMajorTicks = showAllTicks
-      || (mode === 'retry2')
-      || (mode === 'retry1' && config.scaleId === 'puolivali');
-    const showMid = showAllTicks
-      || showMajorTicks
-      || config.scaleId === 'puolivali'
       || mode === 'retry1';
+    const showMid = showMajorTicks
+      || config.scaleId === 'puolivali';
 
     const parts = [];
 
     if (showAllTicks) {
-      for (let v = range.min + range.unitStep; v < range.max; v += range.unitStep) {
+      // On 0-100 where unitStep === majorStep (10), draw 5-step minor ticks on retry2/full for visible progression
+      const minorStep = (range.id === '0-100' && (mode === 'retry2' || isFull)) ? 5 : range.unitStep;
+      for (let v = range.min + minorStep; v < range.max; v += minorStep) {
         if ((v - range.min) % range.majorStep === 0) continue;
         const x = valToX(v, range);
         parts.push(
@@ -390,7 +442,8 @@
                  stroke="${COLORS.inkSoft}" stroke-width="${sw}" stroke-linecap="round" />`
         );
         const showLabel = isFull
-          || (isMid && (config.scaleId === 'puolivali' || mode === 'retry1' || mode === 'retry2'));
+          || (mode === 'retry2')
+          || (isMid && (config.scaleId === 'puolivali' || mode === 'retry1'));
         if (showLabel) {
           const cls = isMid ? 'svg-mid-label' : 'svg-sub-label';
           const yOff = isMid ? 56 : 54;
@@ -487,9 +540,13 @@
     draftArcPath = null;
     draftArcHead = null;
 
-    const color = style === 'correct' ? COLORS.sage : COLORS.accent;
+    const color = style === 'correct'
+      ? COLORS.sage
+      : (style === 'assisted' ? COLORS.ochreDeep : COLORS.accent);
     const signStr = jumpDelta > 0 ? `+${jumpDelta}` : `−${Math.abs(jumpDelta)}`;
-    const pillBg = style === 'teacher' ? COLORS.accentSoft : COLORS.sageSoft;
+    const pillBg = style === 'teacher'
+      ? COLORS.accentSoft
+      : (style === 'assisted' ? COLORS.ochreSoft : COLORS.sageSoft);
     const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
     const ly = Math.max(86, apexY - 2);
     const labelMarkup = `
@@ -595,10 +652,15 @@
     }
   }
 
-  function renderVerifiedTarget(range, isTeacher) {
+  function renderVerifiedTarget(range, style = 'correct') {
+    const mode = style === true ? 'teacher' : (style === false ? 'correct' : style);
     const tx = valToX(targetVal, range);
-    const fill = isTeacher ? COLORS.accent : COLORS.sage;
-    const stroke = isTeacher ? COLORS.accentDeep : COLORS.sageDeep;
+    const fill = mode === 'teacher'
+      ? COLORS.accent
+      : (mode === 'assisted' ? COLORS.ochre : COLORS.sage);
+    const stroke = mode === 'teacher'
+      ? COLORS.accentDeep
+      : (mode === 'assisted' ? COLORS.ochreDeep : COLORS.sageDeep);
 
     let calibrationMarkup = '';
     if (isPlacementTask() && placedVal !== null) {
@@ -621,7 +683,7 @@
       </g>`;
 
     if (config.taskId === 'hypyt') {
-      renderJumpArc(range, targetVal, isTeacher ? 'teacher' : 'correct');
+      renderJumpArc(range, targetVal, mode);
     }
   }
 
@@ -784,12 +846,35 @@
 
     renderPrompt(true);
     renderRulerLayer(range, 'full');
-    renderVerifiedTarget(range, false);
+    renderVerifiedTarget(range, 'correct');
 
     setKeypadDisabled(true);
     EskariUI.markChosen(chosenBtn || el.btnCheck);
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
+    el.nextBar.classList.remove('hidden');
+    advanceGate.arm();
+  }
+
+  function completeAssistedPlacementTurn() {
+    const range = getRange();
+    phase = 'verified';
+    isDragging = false;
+    activePointerId = null;
+    cancelPendingDragFrame();
+
+    session.record({ correct: false, assisted: true });
+    renderProgress();
+
+    el.lineSvg.classList.remove('interactive', 'dragging');
+    el.stageCard.classList.remove('state-correct');
+    el.stageCard.classList.add('state-retry');
+
+    renderPrompt(true);
+    renderRulerLayer(range, 'full');
+    renderVerifiedTarget(range, 'assisted');
+
+    el.confirmBar.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
     advanceGate.arm();
   }
@@ -807,6 +892,13 @@
 
     hadMissThisTurn = true;
     missCountThisTurn += 1;
+
+    // Miss 3 assisted reveal so kids never loop indefinitely; scheduler re-queues at expanding lag
+    if (missCountThisTurn >= 3) {
+      completeAssistedPlacementTurn();
+      return;
+    }
+
     phase = 'retry';
     lastMissVal = placedVal;
     placedVal = null;
@@ -1065,6 +1157,17 @@
       }
     }
   });
+
+  if (window.__ESKARI_HOOKS) {
+    window.__ESKARI_HOOKS.lukusuora = {
+      RANGES,
+      buildNumberPool,
+      buildJumpPool,
+      parseJumpKey,
+      buildArvioiChoices,
+      isWithinTolerance
+    };
+  }
 
   startRound();
 })();

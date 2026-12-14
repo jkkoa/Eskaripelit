@@ -1,7 +1,7 @@
 /* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine (v8 Final)
- * Direct launch from Hub config, unified Finite 8 rounds in BOTH Pelaaja & Taulu (§6),
- * ~160ms inter-slot tap guard in Jatka (§6), CVD-verified PALETTE_COLORS,
- * muted ⌂ exit modal, T-Rex End screen.
+ * Direct launch from Hub config, unified Finite 8 rounds in BOTH Pelaaja & Taulu,
+ * ~160ms inter-slot tap guard in Jatka, CVD-verified 6-color PALETTE_COLORS,
+ * 2 full repeats in Jatka, >= 2 novel matrix choices, muted ⌂ exit modal, T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler } = window;
@@ -9,7 +9,7 @@
   EskariUI.setLastGameId(GAME_ID);
 
   const ROUND_LENGTH = 8;
-  const INTER_SLOT_GUARD_MS = 160; // §6 fix: prevent accidental double-tap miss on slot 2
+  const INTER_SLOT_GUARD_MS = 160; // prevent accidental double-tap miss on slot 2
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
@@ -19,15 +19,18 @@
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
 
-  /* DUAL-CODED GEOMETRIC SHAPES & CVD-VERIFIED PALETTE (Non-State Colors) */
+  /* DUAL-CODED GEOMETRIC SHAPES & CVD-VERIFIED 6-COLOR PALETTE (Non-State Colors)
+   * Verified in scripts/check-ui.mjs for CIELAB ΔE separation under normal vision,
+   * protanopia, deuteranopia, and tritanopia.
+   */
   /* PALETTE_COLORS_START */
   const PALETTE_COLORS = [
-    { id: 'navy',  hex: '#1F3A68', label: 'Tummansininen' },
-    { id: 'sky',   hex: '#3F9BB8', label: 'Taivaansininen' },
-    { id: 'coral', hex: '#CC5F33', label: 'Koralli' },
-    { id: 'gold',  hex: '#D9B426', stroke: '#A68612', label: 'Keltainen' },
-    { id: 'berry', hex: '#9E3A7A', label: 'Marja' },
-    { id: 'stone', hex: '#5A6577', label: 'Harmaa' }
+    { id: 'navy',  hex: '#1A407A', label: 'Tummansininen' },
+    { id: 'sky',   hex: '#56B4E9', label: 'Taivaansininen' },
+    { id: 'coral', hex: '#D55E00', label: 'Koralli' },
+    { id: 'gold',  hex: '#E6C229', stroke: '#A68612', label: 'Keltainen' },
+    { id: 'rose',  hex: '#CC79A7', label: 'Vaaleanpunainen' },
+    { id: 'cocoa', hex: '#2E2320', label: 'Tummanruskea' }
   ];
   /* PALETTE_COLORS_END */
 
@@ -128,27 +131,11 @@
     const strokeAttr = colorObj.stroke ? ` stroke="${colorObj.stroke}" stroke-width="2.5" stroke-linejoin="round"` : '';
     const inner = shape.render(colorObj.hex, strokeAttr);
     const wells = [0, 1, 2].map(i => {
-      const x = 4 + i * 25;
-      return `<rect x="${x}" y="27" width="22" height="26" rx="7" fill="var(--bg-game)" stroke="var(--border-strong)" stroke-width="1.6" />`;
+      const x = 1.5 + i * 26;
+      return `<rect x="${x}" y="10" width="25" height="60" rx="8" fill="var(--bg-game)" stroke="var(--border-strong)" stroke-width="1.6" />`;
     }).join('');
-    const cx = 15 + pos * 25;
-    return `<svg viewBox="0 0 80 80" aria-hidden="true">${wells}<g transform="translate(${cx} 40) scale(0.27) translate(-40 -40)">${inner}</g></svg>`;
-  }
-
-  function renderCorner4Svg(shape, colorObj, corner) {
-    const strokeAttr = colorObj.stroke ? ` stroke="${colorObj.stroke}" stroke-width="2.4" stroke-linejoin="round"` : '';
-    const inner = shape.render(colorObj.hex, strokeAttr);
-    const coords = [
-      { wx: 8,  wy: 8,  cx: 22, cy: 22 },
-      { wx: 44, wy: 8,  cx: 58, cy: 22 },
-      { wx: 44, wy: 44, cx: 58, cy: 58 },
-      { wx: 8,  wy: 44, cx: 22, cy: 58 }
-    ];
-    const wells = coords.map(pt =>
-      `<rect x="${pt.wx}" y="${pt.wy}" width="28" height="28" rx="8" fill="var(--bg-game)" stroke="var(--border-strong)" stroke-width="1.6" />`
-    ).join('');
-    const act = coords[corner % 4];
-    return `<svg viewBox="0 0 80 80" aria-hidden="true">${wells}<g transform="translate(${act.cx} ${act.cy}) scale(0.32) translate(-40 -40)">${inner}</g></svg>`;
+    const cx = 14 + pos * 26;
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">${wells}<g transform="translate(${cx} 40) scale(0.36) translate(-40 -40)">${inner}</g></svg>`;
   }
 
   const SYMBOLS = SHAPES.map(shape => ({
@@ -178,18 +165,19 @@
     };
   }
 
+  /* Every repeating rule shows 2 full repeats in Jatka:
+   * - 3-element cores: 6 shown + 2 blanks = 8 tiles
+   * - 4-element cores: 8 shown + 1 blank  = 9 tiles (keeps tiles large on portrait iPad)
+   */
   const REPEATING_RULES = {
-    AAB:   { id: 'AAB',   core: [0, 0, 1],       symCount: 2, extendShown: [6, 5], missingLen: 6 },
-    ABB:   { id: 'ABB',   core: [0, 1, 1],       symCount: 2, extendShown: [6, 5], missingLen: 6 },
-    ABC:   { id: 'ABC',   core: [0, 1, 2],       symCount: 3, extendShown: [6, 5], missingLen: 6 },
-    AABB:  { id: 'AABB',  core: [0, 0, 1, 1],    symCount: 2, extendShown: [6],    missingLen: 8 },
-    ABBC:  { id: 'ABBC',  core: [0, 1, 1, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
-    ABAC:  { id: 'ABAC',  core: [0, 1, 0, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
-    AABC:  { id: 'AABC',  core: [0, 0, 1, 2],    symCount: 3, extendShown: [6],    missingLen: 8 },
-    ABCD:  { id: 'ABCD',  core: [0, 1, 2, 3],    symCount: 4, extendShown: [6],    missingLen: 8 },
-    AABBC: { id: 'AABBC', core: [0, 0, 1, 1, 2], symCount: 3, extendShown: [7],    missingLen: 10 },
-    ABCCB: { id: 'ABCCB', core: [0, 1, 2, 2, 1], symCount: 3, extendShown: [7],    missingLen: 10 },
-    ABABC: { id: 'ABABC', core: [0, 1, 0, 1, 2], symCount: 3, extendShown: [7],    missingLen: 10 }
+    AAB:  { id: 'AAB',  core: [0, 0, 1],    symCount: 2, extendShown: [6], extendBlanks: 2, missingLen: 6 },
+    ABB:  { id: 'ABB',  core: [0, 1, 1],    symCount: 2, extendShown: [6], extendBlanks: 2, missingLen: 6 },
+    ABC:  { id: 'ABC',  core: [0, 1, 2],    symCount: 3, extendShown: [6], extendBlanks: 2, missingLen: 6 },
+    AABB: { id: 'AABB', core: [0, 0, 1, 1], symCount: 2, extendShown: [8], extendBlanks: 1, missingLen: 8 },
+    ABBC: { id: 'ABBC', core: [0, 1, 1, 2], symCount: 3, extendShown: [8], extendBlanks: 1, missingLen: 8 },
+    ABAC: { id: 'ABAC', core: [0, 1, 0, 2], symCount: 3, extendShown: [8], extendBlanks: 1, missingLen: 8 },
+    AABC: { id: 'AABC', core: [0, 0, 1, 2], symCount: 3, extendShown: [8], extendBlanks: 1, missingLen: 8 },
+    ABCD: { id: 'ABCD', core: [0, 1, 2, 3], symCount: 4, extendShown: [8], extendBlanks: 1, missingLen: 8 }
   };
 
   const el = {
@@ -271,10 +259,10 @@
     const exclude = new Set(excludeBaseIds);
     const pool = SYMBOLS.filter(s => !exclude.has(s.baseId));
     let picked = shuffle(pool).slice(0, count);
-    if (excludeBaseIds.length === 0 && picked[0].baseId === lastFirstSymId && pool.length > count) {
+    if (excludeBaseIds.length === 0 && picked.length > 0 && picked[0].baseId === lastFirstSymId && pool.length > count) {
       picked = shuffle(pool).slice(0, count);
     }
-    if (excludeBaseIds.length === 0) lastFirstSymId = picked[0].baseId;
+    if (excludeBaseIds.length === 0 && picked.length > 0) lastFirstSymId = picked[0].baseId;
     return picked;
   }
 
@@ -314,15 +302,13 @@
 
     if (choices.length < desired) {
       if (attrMode === 'dual') {
-        const cross = [];
-        for (let i = 0; i < palette.length; i++) {
-          for (let j = 0; j < palette.length; j++) {
-            if (i !== j) cross.push(makeTileToken(palette[i].shape, palette[j].colorObj));
-          }
-        }
-        for (const c of shuffle(cross)) {
+        // Never generate dual strip choices that differ only by color:
+        // draw unused dual-coded symbols (distinct shape + distinct color).
+        const usedShapeIds = palette.map(p => p.shape.id);
+        const extras = pickSymbolSet(desired - choices.length, usedShapeIds);
+        for (const sym of extras) {
           if (choices.length >= desired) break;
-          if (!choices.some(x => x.id === c.id)) choices.push(c);
+          choices.push(makeTileToken(sym.shape, sym.colorObj));
         }
       } else if (attrMode === 'shape') {
         const col = palette[0].colorObj;
@@ -350,27 +336,18 @@
     return shuffle(uniqueById(choices).slice(0, desired));
   }
 
-  function getPoolForConfig() {
-    if (config.taskId === 'matriisi') {
-      if (config.matrixTierId === '2x2') return ['m2-color', 'm2-size', 'm2-count', 'm2-rotate'];
-      if (config.matrixTierId === '3x3') return ['m3-color', 'm3-latin', 'm3-count', 'm3-rotate', 'm3-pos'];
-      return ['mh-dual-latin', 'mh-rot-latin', 'mh-count-latin', 'mh-corner', 'mh-pos-latin'];
+  function getPoolForConfig(taskId = config.taskId, tierId = config.tierId, matrixTierId = config.matrixTierId) {
+    if (taskId === 'matriisi') {
+      if (matrixTierId === '3x3') return ['m3-color', 'm3-latin', 'm3-count', 'm3-rotate', 'm3-pos'];
+      return ['m2-color', 'm2-size', 'm2-count', 'm2-rotate'];
     }
-    if (config.tierId === 'tri') return ['AAB:dual', 'ABB:dual', 'ABC:dual'];
-    if (config.tierId === 'quad') {
+    if (tierId === 'quad') {
       return ['AABB:dual', 'ABBC:dual', 'ABAC:shape', 'AABC:dual', 'ABCD:dual', 'ABCD:shape', 'AABB:size', 'ABCD:rot'];
     }
-    if (config.taskId === 'jatka') {
-      return ['DUAL:sh2-co3', 'DUAL:sh3-co2', 'DUAL:sh3-sz2', 'DUAL:rot4-co2', 'FIVE:AABBC', 'FIVE:ABCCB', 'FIVE:ABABC'];
-    }
-    return [
-      'GAP2:AABB:dual', 'GAP2:ABBC:dual', 'GAP2:ABAC:shape', 'GAP2:AABC:dual',
-      'GAP2:ABCD:dual', 'GAP2:ABCD:rot', 'DUAL:sh2-co3', 'DUAL:sh3-co2',
-      'DUAL:sh3-sz2', 'DUAL:rot4-co2'
-    ];
+    return ['AAB:dual', 'ABB:dual', 'ABC:dual'];
   }
 
-  function generateStandardStrip(ruleId, attrMode, isExtend, twoGaps = false) {
+  function generateStandardStrip(ruleId, attrMode, isExtend, tierId = config.tierId) {
     const rule = REPEATING_RULES[ruleId] || REPEATING_RULES.AAB;
     const palette = buildAttributePalette(attrMode, rule.symCount);
     let totalLen;
@@ -378,17 +355,10 @@
 
     if (isExtend) {
       const shown = pick(rule.extendShown);
-      totalLen = shown + 2;
-      blankIndices = [shown, shown + 1];
-    } else if (twoGaps && rule.missingLen === 8 && rule.core.length === 4) {
-      totalLen = 8;
-      const pairs = [];
-      for (let i = 1; i <= 3; i++) {
-        for (let j = 4; j <= 6; j++) {
-          if (j - i >= 2 && (i % 4) !== (j % 4)) pairs.push([i, j]);
-        }
-      }
-      blankIndices = pick(pairs);
+      const blankCount = rule.extendBlanks || 2;
+      totalLen = shown + blankCount;
+      blankIndices = [];
+      for (let b = 0; b < blankCount; b++) blankIndices.push(shown + b);
     } else {
       totalLen = rule.missingLen;
       const candidates = [];
@@ -398,90 +368,13 @@
 
     const patternIdx = expandCore(rule.core, totalLen);
     const tiles = patternIdx.map(symIdx => palette[symIdx]);
-    const minChoices = config.tierId === 'tri' ? 3 : (attrMode === 'size' ? 3 : 4);
+    const minChoices = tierId === 'tri' ? 3 : (attrMode === 'size' ? 3 : 4);
     const choices = buildStripChoices(palette, attrMode, minChoices);
 
     return {
       kind: 'strip',
       ruleId: `${rule.id}:${attrMode}`,
       unitLen: rule.core.length,
-      tiles,
-      blankIndices,
-      answers: blankIndices.map(idx => tiles[idx].id),
-      choices
-    };
-  }
-
-  function generateDualRuleStrip(variant, isExtend) {
-    const totalLen = 8;
-    const tiles = [];
-    let unitLen = 6;
-    let distractorBuilder;
-
-    if (variant === 'sh2-co3') {
-      const shapes = shuffle(SHAPES).slice(0, 2);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
-      for (let i = 0; i < totalLen; i++) tiles.push(makeTileToken(shapes[i % 2], colors[i % 3]));
-      unitLen = 6;
-      distractorBuilder = (t1, t2) => {
-        const altC = colors.find(c => c.id !== t1.colorObj.id && c.id !== (t2 ? t2.colorObj.id : '')) || colors[2];
-        const altS = shapes.find(s => s.id !== t1.shape.id) || shapes[1];
-        return t2
-          ? [t1, t2, makeTileToken(t1.shape, t2.colorObj), makeTileToken(t2.shape, t1.colorObj)]
-          : [t1, makeTileToken(t1.shape, altC), makeTileToken(altS, t1.colorObj), makeTileToken(altS, altC)];
-      };
-    } else if (variant === 'sh3-co2') {
-      const shapes = shuffle(SHAPES).slice(0, 3);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 2);
-      for (let i = 0; i < totalLen; i++) tiles.push(makeTileToken(shapes[i % 3], colors[i % 2]));
-      unitLen = 6;
-      distractorBuilder = (t1, t2) => {
-        const altC = colors.find(c => c.id !== t1.colorObj.id) || colors[1];
-        const altS = shapes.find(s => s.id !== t1.shape.id && s.id !== (t2 ? t2.shape.id : '')) || shapes[2];
-        return t2
-          ? [t1, t2, makeTileToken(t1.shape, t2.colorObj), makeTileToken(t2.shape, t1.colorObj)]
-          : [t1, makeTileToken(t1.shape, altC), makeTileToken(altS, t1.colorObj), makeTileToken(altS, altC)];
-      };
-    } else if (variant === 'sh3-sz2') {
-      const shapes = shuffle(SHAPES).slice(0, 3);
-      const col = pick(MATRIX_COLORS);
-      const scales = Math.random() < 0.5 ? [1, 0.46] : [0.46, 1];
-      for (let i = 0; i < totalLen; i++) tiles.push(makeTileToken(shapes[i % 3], col, { scale: scales[i % 2] }));
-      unitLen = 6;
-      distractorBuilder = (t1, t2) => {
-        const altSc = t1.scale === 1 ? 0.46 : 1;
-        const altS = shapes.find(s => s.id !== t1.shape.id && s.id !== (t2 ? t2.shape.id : '')) || shapes[2];
-        return t2
-          ? [t1, t2, makeTileToken(t1.shape, col, { scale: t2.scale }), makeTileToken(t2.shape, col, { scale: t1.scale })]
-          : [t1, makeTileToken(t1.shape, col, { scale: altSc }), makeTileToken(altS, col, { scale: t1.scale }), makeTileToken(altS, col, { scale: altSc })];
-      };
-    } else {
-      const dirShape = pick(DIR_SHAPES);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 2);
-      const startDeg = pick([0, 90, 180, 270]);
-      const step = Math.random() < 0.75 ? 90 : 270;
-      for (let i = 0; i < totalLen; i++) {
-        tiles.push(makeTileToken(dirShape, colors[i % 2], { rotate: (startDeg + i * step) % 360 }));
-      }
-      unitLen = 4;
-      distractorBuilder = (t1, t2) => {
-        const altC = colors.find(c => c.id !== t1.colorObj.id) || colors[1];
-        const altDeg = (t1.rotate + 90) % 360;
-        return t2
-          ? [t1, t2, makeTileToken(dirShape, t2.colorObj, { rotate: t1.rotate }), makeTileToken(dirShape, t1.colorObj, { rotate: t2.rotate })]
-          : [t1, makeTileToken(dirShape, altC, { rotate: t1.rotate }), makeTileToken(dirShape, t1.colorObj, { rotate: altDeg }), makeTileToken(dirShape, altC, { rotate: altDeg })];
-      };
-    }
-
-    const blankIndices = isExtend ? [6, 7] : [pick([2, 3, 4, 5, 6])];
-    const t1 = tiles[blankIndices[0]];
-    const t2 = blankIndices.length > 1 ? tiles[blankIndices[1]] : null;
-    const choices = shuffle(uniqueById(distractorBuilder(t1, t2)));
-
-    return {
-      kind: 'strip',
-      ruleId: `DUAL:${variant}`,
-      unitLen,
       tiles,
       blankIndices,
       answers: blankIndices.map(idx => tiles[idx].id),
@@ -502,38 +395,33 @@
     };
   }
 
-  function makeCorner4Cell(shape, colorObj, corner) {
-    const cornerLabels = ['ylävasen', 'yläoikea', 'alaoikea', 'alavasen'];
-    return {
-      id: `corner4:${shape.id}:${colorObj.id}:${corner}`,
-      label: `${colorObj.label} ${shape.label} ${cornerLabels[corner % 4]}`,
-      svg: renderCorner4Svg(shape, colorObj, corner)
-    };
-  }
-
-  function pickHaasteTargetPos() {
-    return pick([[2, 2], [2, 2], [2, 2], [1, 1], [2, 1], [1, 2]]);
-  }
-
+  /* Every matrix type (m2-* and m3-*) includes >= 2 choices NOT already present on the visible board,
+   * eliminating the "pick the novel tile" shortcut while keeping plausible axis-related distractors.
+   */
   function generateMatrixItem(ruleKey) {
     const transpose = Math.random() < 0.5;
 
     if (ruleKey === 'm2-color') {
-      const shapes = shuffle(SHAPES).slice(0, 2);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 2);
+      const shapes = shuffle(SHAPES).slice(0, 3);
+      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
       const cells = [];
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 2; c++) cells.push(makeMatrixCell(transpose ? shapes[c] : shapes[r], transpose ? colors[r] : colors[c]));
       }
+      const novelDistractor = Math.random() < 0.5
+        ? makeMatrixCell(shapes[1], colors[2])
+        : makeMatrixCell(shapes[2], colors[1]);
       const choices = shuffle([
-        makeMatrixCell(shapes[1], colors[1]), makeMatrixCell(shapes[1], colors[0]),
-        makeMatrixCell(shapes[0], colors[1]), makeMatrixCell(shapes[0], colors[0])
+        makeMatrixCell(shapes[1], colors[1]),
+        makeMatrixCell(shapes[1], colors[0]),
+        makeMatrixCell(shapes[0], colors[1]),
+        novelDistractor
       ]);
       return { kind: 'matrix', dim: 2, targetIdx: 3, ruleId: ruleKey, cells, answer: cells[3], choices };
     }
 
     if (ruleKey === 'm2-size') {
-      const syms = pickSymbolSet(2);
+      const syms = pickSymbolSet(3);
       const scales = Math.random() < 0.5 ? [0.48, 1] : [1, 0.48];
       const cells = [];
       for (let r = 0; r < 2; r++) {
@@ -546,13 +434,13 @@
         makeMatrixCell(syms[1].shape, syms[1].colorObj, { scale: scales[1] }),
         makeMatrixCell(syms[1].shape, syms[1].colorObj, { scale: scales[0] }),
         makeMatrixCell(syms[0].shape, syms[0].colorObj, { scale: scales[1] }),
-        makeMatrixCell(syms[0].shape, syms[0].colorObj, { scale: scales[0] })
+        makeMatrixCell(syms[2].shape, syms[2].colorObj, { scale: scales[1] })
       ]);
       return { kind: 'matrix', dim: 2, targetIdx: 3, ruleId: ruleKey, cells, answer: cells[3], choices };
     }
 
     if (ruleKey === 'm2-count') {
-      const syms = pickSymbolSet(2);
+      const syms = pickSymbolSet(3);
       const counts = Math.random() < 0.7 ? [1, 2] : [2, 1];
       const cells = [];
       for (let r = 0; r < 2; r++) {
@@ -565,7 +453,7 @@
         makeMatrixCell(syms[1].shape, syms[1].colorObj, { count: counts[1] }),
         makeMatrixCell(syms[1].shape, syms[1].colorObj, { count: counts[0] }),
         makeMatrixCell(syms[0].shape, syms[0].colorObj, { count: counts[1] }),
-        makeMatrixCell(syms[0].shape, syms[0].colorObj, { count: counts[0] })
+        makeMatrixCell(syms[1].shape, syms[1].colorObj, { count: 3 })
       ]);
       return { kind: 'matrix', dim: 2, targetIdx: 3, ruleId: ruleKey, cells, answer: cells[3], choices };
     }
@@ -583,29 +471,33 @@
           cells.push(makeMatrixCell(dShapes[idx], colors[idx], { rotate: transpose ? angles[r] : angles[c] }));
         }
       }
+      const novelDeg = (angles[1] + 90) % 360 === angles[0] ? (angles[1] + 180) % 360 : (angles[1] + 90) % 360;
       const choices = shuffle([
         makeMatrixCell(dShapes[1], colors[1], { rotate: angles[1] }),
         makeMatrixCell(dShapes[1], colors[1], { rotate: angles[0] }),
         makeMatrixCell(dShapes[0], colors[0], { rotate: angles[1] }),
-        makeMatrixCell(dShapes[1], colors[1], { rotate: (angles[1] + 90) % 360 === angles[0] ? (angles[1] + 180) % 360 : (angles[1] + 90) % 360 })
+        makeMatrixCell(dShapes[1], colors[1], { rotate: novelDeg })
       ]);
       return { kind: 'matrix', dim: 2, targetIdx: 3, ruleId: ruleKey, cells, answer: cells[3], choices };
     }
 
     if (ruleKey === 'm3-color') {
-      const shapes = shuffle(SHAPES).slice(0, 3);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
+      const shapes = shuffle(SHAPES).slice(0, 4);
+      const colors = shuffle(MATRIX_COLORS).slice(0, 4);
       const cells = [];
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) cells.push(makeMatrixCell(transpose ? shapes[c] : shapes[r], transpose ? colors[r] : colors[c]));
       }
       const dCol = Math.random() < 0.5 ? colors[0] : colors[1];
       const dShape = Math.random() < 0.5 ? shapes[0] : shapes[1];
-      const otherCol = dCol === colors[0] ? colors[1] : colors[0];
-      const otherShape = dShape === shapes[0] ? shapes[1] : shapes[0];
+      const novelDistractor = Math.random() < 0.5
+        ? makeMatrixCell(shapes[2], colors[3])
+        : makeMatrixCell(shapes[3], colors[2]);
       const choices = shuffle([
-        makeMatrixCell(shapes[2], colors[2]), makeMatrixCell(shapes[2], dCol),
-        makeMatrixCell(dShape, colors[2]), makeMatrixCell(otherShape, otherCol)
+        makeMatrixCell(shapes[2], colors[2]),
+        makeMatrixCell(shapes[2], dCol),
+        makeMatrixCell(dShape, colors[2]),
+        novelDistractor
       ]);
       return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: ruleKey, cells, answer: cells[8], choices };
     }
@@ -621,16 +513,21 @@
         }
       }
       const ansIdx = (2 * shift + 2) % 3;
-      const otherIdx = (ansIdx + 1) % 3;
+      const otherIdx1 = (ansIdx + 1) % 3;
+      const otherIdx2 = (ansIdx + 2) % 3;
+      const seenDistractor = Math.random() < 0.5 ? syms[otherIdx1] : syms[otherIdx2];
+      // 2 on-board choices (answer + another board symbol) + 2 novel off-board hybrid choices
       const choices = shuffle([
-        makeMatrixCell(syms[0].shape, syms[0].colorObj), makeMatrixCell(syms[1].shape, syms[1].colorObj),
-        makeMatrixCell(syms[2].shape, syms[2].colorObj), makeMatrixCell(syms[ansIdx].shape, syms[otherIdx].colorObj)
+        makeMatrixCell(syms[ansIdx].shape, syms[ansIdx].colorObj),
+        makeMatrixCell(seenDistractor.shape, seenDistractor.colorObj),
+        makeMatrixCell(syms[ansIdx].shape, syms[otherIdx1].colorObj),
+        makeMatrixCell(syms[otherIdx2].shape, syms[ansIdx].colorObj)
       ]);
       return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: ruleKey, cells, answer: cells[8], choices };
     }
 
     if (ruleKey === 'm3-count') {
-      const syms = pickSymbolSet(3);
+      const syms = pickSymbolSet(4);
       const counts = [1, 2, 3];
       const cells = [];
       for (let r = 0; r < 3; r++) {
@@ -643,7 +540,7 @@
         makeMatrixCell(syms[2].shape, syms[2].colorObj, { count: 3 }),
         makeMatrixCell(syms[2].shape, syms[2].colorObj, { count: 2 }),
         makeMatrixCell(syms[1].shape, syms[1].colorObj, { count: 3 }),
-        makeMatrixCell(syms[0].shape, syms[0].colorObj, { count: 2 })
+        makeMatrixCell(syms[3].shape, syms[3].colorObj, { count: 3 })
       ]);
       return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: ruleKey, cells, answer: cells[8], choices };
     }
@@ -667,146 +564,33 @@
       return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: ruleKey, cells, answer: cells[8], choices };
     }
 
-    if (ruleKey === 'm3-pos') {
-      const syms = pickSymbolSet(3);
-      const order = Math.random() < 0.75 ? [0, 1, 2] : [2, 1, 0];
-      const cells = [];
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          const idx = transpose ? c : r;
-          cells.push(makePos3Cell(syms[idx].shape, syms[idx].colorObj, order[transpose ? r : c]));
-        }
-      }
-      const choices = shuffle([
-        makePos3Cell(syms[2].shape, syms[2].colorObj, order[2]),
-        makePos3Cell(syms[2].shape, syms[2].colorObj, order[1]),
-        makePos3Cell(syms[2].shape, syms[2].colorObj, order[0]),
-        makePos3Cell(syms[1].shape, syms[1].colorObj, order[2])
-      ]);
-      return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: ruleKey, cells, answer: cells[8], choices };
-    }
-
-    const [tr, tc] = pickHaasteTargetPos();
-    const targetIdx = tr * 3 + tc;
-
-    if (ruleKey === 'mh-dual-latin') {
-      const shapes = shuffle(SHAPES).slice(0, 3);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
-      const cells = [];
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) cells.push(makeMatrixCell(shapes[(r + c) % 3], colors[(2 * r + c) % 3]));
-      }
-      const ansS = shapes[(tr + tc) % 3];
-      const ansC = colors[(2 * tr + tc) % 3];
-      const choices = shuffle([
-        makeMatrixCell(ansS, ansC),
-        makeMatrixCell(ansS, colors[(2 * tr + tc + 1) % 3]),
-        makeMatrixCell(shapes[(tr + tc + 1) % 3], ansC),
-        makeMatrixCell(shapes[(tr + tc + 2) % 3], colors[(2 * tr + tc + 1) % 3])
-      ]);
-      return { kind: 'matrix', dim: 3, targetIdx, ruleId: ruleKey, cells, answer: cells[targetIdx], choices };
-    }
-
-    if (ruleKey === 'mh-rot-latin') {
-      const dShape = pick(DIR_SHAPES);
-      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
-      const startDeg = pick([0, 90, 180, 270]);
-      const step = Math.random() < 0.75 ? 90 : 270;
-      const cells = [];
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          cells.push(makeMatrixCell(dShape, transpose ? colors[c] : colors[r], { rotate: (startDeg + (r + c) * step) % 360 }));
-        }
-      }
-      const ansDeg = (startDeg + (tr + tc) * step) % 360;
-      const ansCol = transpose ? colors[tc] : colors[tr];
-      const wrongCol = colors.find(c => c.id !== ansCol.id) || colors[0];
-      const choices = shuffle([
-        makeMatrixCell(dShape, ansCol, { rotate: ansDeg }),
-        makeMatrixCell(dShape, ansCol, { rotate: (ansDeg + 90) % 360 }),
-        makeMatrixCell(dShape, ansCol, { rotate: (ansDeg + 180) % 360 }),
-        makeMatrixCell(dShape, wrongCol, { rotate: ansDeg })
-      ]);
-      return { kind: 'matrix', dim: 3, targetIdx, ruleId: ruleKey, cells, answer: cells[targetIdx], choices };
-    }
-
-    if (ruleKey === 'mh-count-latin') {
-      const syms = pickSymbolSet(3);
-      const cells = [];
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          const sym = syms[(r + c) % 3];
-          cells.push(makeMatrixCell(sym.shape, sym.colorObj, { count: ((2 * r + c) % 3) + 1 }));
-        }
-      }
-      const ansSym = syms[(tr + tc) % 3];
-      const ansCnt = ((2 * tr + tc) % 3) + 1;
-      const altSym = syms[(tr + tc + 1) % 3];
-      const choices = shuffle([
-        makeMatrixCell(ansSym.shape, ansSym.colorObj, { count: ansCnt }),
-        makeMatrixCell(ansSym.shape, ansSym.colorObj, { count: (ansCnt % 3) + 1 }),
-        makeMatrixCell(altSym.shape, altSym.colorObj, { count: ansCnt }),
-        makeMatrixCell(altSym.shape, altSym.colorObj, { count: ((ansCnt + 1) % 3) + 1 })
-      ]);
-      return { kind: 'matrix', dim: 3, targetIdx, ruleId: ruleKey, cells, answer: cells[targetIdx], choices };
-    }
-
-    if (ruleKey === 'mh-corner') {
-      const shape = pick(SHAPES.slice(0, 4));
-      const colors = shuffle(MATRIX_COLORS).slice(0, 3);
-      const startCorner = Math.floor(Math.random() * 4);
-      const cells = [];
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          cells.push(makeCorner4Cell(shape, transpose ? colors[c] : colors[r], (startCorner + r + c) % 4));
-        }
-      }
-      const ansCorner = (startCorner + tr + tc) % 4;
-      const ansCol = transpose ? colors[tc] : colors[tr];
-      const wrongCol = colors.find(c => c.id !== ansCol.id) || colors[0];
-      const choices = shuffle([
-        makeCorner4Cell(shape, ansCol, ansCorner),
-        makeCorner4Cell(shape, ansCol, (ansCorner + 1) % 4),
-        makeCorner4Cell(shape, ansCol, (ansCorner + 2) % 4),
-        makeCorner4Cell(shape, wrongCol, ansCorner)
-      ]);
-      return { kind: 'matrix', dim: 3, targetIdx, ruleId: ruleKey, cells, answer: cells[targetIdx], choices };
-    }
-
-    const syms = pickSymbolSet(3);
+    // m3-pos
+    const syms = pickSymbolSet(4);
+    const order = Math.random() < 0.75 ? [0, 1, 2] : [2, 1, 0];
     const cells = [];
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
-        const sym = syms[(2 * r + c) % 3];
-        cells.push(makePos3Cell(sym.shape, sym.colorObj, (r + c) % 3));
+        const idx = transpose ? c : r;
+        cells.push(makePos3Cell(syms[idx].shape, syms[idx].colorObj, order[transpose ? r : c]));
       }
     }
-    const ansPos = (tr + tc) % 3;
-    const ansSym = syms[(2 * tr + tc) % 3];
-    const altSym = syms[(2 * tr + tc + 1) % 3];
     const choices = shuffle([
-      makePos3Cell(ansSym.shape, ansSym.colorObj, ansPos),
-      makePos3Cell(ansSym.shape, ansSym.colorObj, (ansPos + 1) % 3),
-      makePos3Cell(altSym.shape, altSym.colorObj, ansPos),
-      makePos3Cell(altSym.shape, altSym.colorObj, (ansPos + 2) % 3)
+      makePos3Cell(syms[2].shape, syms[2].colorObj, order[2]),
+      makePos3Cell(syms[2].shape, syms[2].colorObj, order[1]),
+      makePos3Cell(syms[1].shape, syms[1].colorObj, order[2]),
+      makePos3Cell(syms[3].shape, syms[3].colorObj, order[2])
     ]);
-    return { kind: 'matrix', dim: 3, targetIdx, ruleId: ruleKey, cells, answer: cells[targetIdx], choices };
+    return { kind: 'matrix', dim: 3, targetIdx: 8, ruleId: 'm3-pos', cells, answer: cells[8], choices };
   }
 
-  function generateItem(key) {
-    if (config.taskId === 'matriisi') return generateMatrixItem(key);
-    const isExtend = config.taskId === 'jatka';
-    if (key.startsWith('DUAL:')) return generateDualRuleStrip(key.slice(5), isExtend);
-    if (key.startsWith('FIVE:')) return generateStandardStrip(key.slice(5), 'dual', isExtend, false);
-    if (key.startsWith('GAP2:')) {
-      const [, ruleId, attrMode] = key.split(':');
-      return generateStandardStrip(ruleId, attrMode, false, true);
-    }
+  function generateItem(key, taskId = config.taskId, tierId = config.tierId) {
+    if (taskId === 'matriisi') return generateMatrixItem(key);
+    const isExtend = taskId === 'jatka';
     const [ruleId, attrMode = 'dual'] = key.split(':');
-    return generateStandardStrip(ruleId, attrMode, isExtend, false);
+    return generateStandardStrip(ruleId, attrMode, isExtend, tierId);
   }
 
-  /* Unified Finite 8 Session State (Pelaaja AND Taulu!) */
+  /* Unified Finite 8 Session State (Pelaaja AND Taulu) */
   const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let currentItem = null;
@@ -878,9 +662,9 @@
 
     const isTeacher = isTeacherMode();
     const rowMax = isTeacher
-      ? (total <= 6 ? '1060px' : (total >= 9 ? '1300px' : '1240px'))
-      : (total <= 6 ? '740px' : (total >= 9 ? '890px' : '850px'));
-    const tileGap = total >= 9 ? 'clamp(6px, 0.95vw, 10px)' : 'clamp(8px, 1.3vw, 14px)';
+      ? (total <= 6 ? '1060px' : (total >= 9 ? '1320px' : '1240px'))
+      : (total <= 6 ? '740px' : (total >= 9 ? '910px' : '850px'));
+    const tileGap = total >= 9 ? 'clamp(5px, 0.9vw, 10px)' : 'clamp(8px, 1.3vw, 14px)';
 
     el.patternRow.style.setProperty('--row-max', rowMax);
     el.patternRow.style.setProperty('--tile-gap', tileGap);
@@ -931,7 +715,7 @@
   function handleStripChoice(btn, choiceId) {
     if (!currentItem || currentItem.kind !== 'strip' || turnState.solved || isTeacherMode()) return;
     if (EskariUI.isSwapping(el.stripWorkspace)) return;
-    if (performance.now() < slotLockUntil) return; // §6 inter-slot tap guard
+    if (performance.now() < slotLockUntil) return;
     if (btn.disabled) return;
 
     const slotPos = turnState.activeSlotPos;
@@ -1147,7 +931,6 @@
 
     lastFirstSymId = null;
 
-    // §6 fix: unified Finite 8 rounds for BOTH Pelaaja and Taulu
     session = EskariScheduler.createSession({
       pool: getPoolForConfig(),
       roundLength: ROUND_LENGTH,
@@ -1207,6 +990,17 @@
       }
     }
   });
+
+  if (window.__ESKARI_HOOKS) {
+    window.__ESKARI_HOOKS.sarjoittaminen = {
+      PALETTE_COLORS,
+      REPEATING_RULES,
+      getPoolForConfig,
+      generateStandardStrip,
+      generateMatrixItem,
+      generateItem
+    };
+  }
 
   startSession();
 })();

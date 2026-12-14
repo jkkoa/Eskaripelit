@@ -1926,6 +1926,13 @@ button {
   color: var(--ink);
 }
 
+.reveal-badge.assisted {
+  background: var(--ochre);
+  border-color: var(--ink-line);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--ochre-deep);
+  color: #FFFFFF;
+}
+
 /* ==========================================================================
    9. CONSTANT-HEIGHT ANSWER DOCK & UNIFIED RISOGRAPH ACTION BUTTONS
    Zero awkward pauses: crisp, immediate GPU-composited dock transitions.
@@ -2193,6 +2200,16 @@ button {
   width: min(92vw, var(--stage-taulu-max, var(--stage-taulu-lg)));
 }
 
+.game-screen.mode-teacher .reveal-badge {
+  top: clamp(18px, 2.4vh, 28px);
+  right: clamp(20px, 2.4vw, 32px);
+  min-width: clamp(88px, 8.2vw, 128px);
+  height: clamp(88px, 8.2vw, 128px);
+  padding: 0 18px;
+  border-radius: var(--radius-art);
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+}
+
 .game-screen.mode-teacher .dock-action-bar .btn-primary,
 .game-screen.mode-teacher .dock-action-bar .btn-brand,
 .game-screen.mode-teacher .dock-action-bar .btn-next,
@@ -2202,6 +2219,47 @@ button {
   height: clamp(78px, 10vh, 96px);
   max-width: 340px;
   font-size: clamp(1.38rem, 2.2vw, 1.82rem);
+}
+
+/* 65" Classroom Board Scaling for Pelaaja Mode (kids playing directly on the big screen) */
+@media (min-width: 1400px) {
+  .game-screen:not(.mode-teacher) .stage-sm { --stage-max: 900px; }
+  .game-screen:not(.mode-teacher) .stage-md { --stage-max: 1120px; }
+  .game-screen:not(.mode-teacher) .stage-lg { --stage-max: 1360px; }
+
+  .game-screen:not(.mode-teacher) .prog-bead {
+    width: clamp(20px, 1.6vw, 28px);
+    height: clamp(20px, 1.6vw, 28px);
+  }
+  .game-screen:not(.mode-teacher) .prog-egg {
+    width: clamp(24px, 1.9vw, 34px);
+    height: clamp(30px, 2.3vw, 42px);
+  }
+  .game-screen:not(.mode-teacher) .icon-pebble {
+    width: clamp(50px, 4vw, 60px);
+    height: clamp(50px, 4vw, 60px);
+  }
+  .game-screen:not(.mode-teacher) .stage-zone {
+    max-height: clamp(420px, 60vh, 620px);
+  }
+  .game-screen:not(.mode-teacher) .answer-dock {
+    --dock-h: clamp(112px, 15vh, 148px);
+  }
+  .game-screen:not(.mode-teacher) .keypad.keypad-choices-4 {
+    max-width: 720px;
+  }
+  .game-screen:not(.mode-teacher) .keypad.keypad-choices-5 {
+    max-width: 880px;
+  }
+  .game-screen:not(.mode-teacher) .num-btn {
+    min-height: clamp(74px, 9.8vh, 96px);
+    font-size: clamp(2rem, 2.7vw, 2.7rem);
+  }
+  .game-screen:not(.mode-teacher) .reveal-badge {
+    min-width: clamp(72px, 6.8vw, 102px);
+    height: clamp(72px, 6.8vw, 102px);
+    font-size: clamp(2.3rem, 4.1vw, 3.4rem);
+  }
 }
 
 /* ==========================================================================

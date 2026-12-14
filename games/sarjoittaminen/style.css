@@ -330,6 +330,31 @@
   --cell-size: clamp(110px, 18vh, 166px);
 }
 
+@media (min-width: 1400px) {
+  .pattern-screen:not(.mode-teacher) .pat-tile {
+    max-height: clamp(92px, 17.5vh, 158px);
+  }
+  .pattern-screen:not(.mode-teacher) .pattern-row,
+  .pattern-screen:not(.mode-teacher) .unit-bar {
+    width: min(100%, 1180px);
+  }
+  .pattern-screen:not(.mode-teacher) .matrix-grid {
+    --cell-size: clamp(144px, 24vh, 212px);
+  }
+  .pattern-screen:not(.mode-teacher) .matrix-grid.dim-3 {
+    --cell-size: clamp(104px, 17vh, 152px);
+  }
+  .pattern-screen:not(.mode-teacher) .choice-pad.choices-3 {
+    max-width: 580px;
+  }
+  .pattern-screen:not(.mode-teacher) .choice-pad.choices-4 {
+    max-width: 740px;
+  }
+  .pattern-screen:not(.mode-teacher) .choice-btn {
+    height: clamp(92px, 12.5vh, 118px);
+  }
+}
+
 @media (max-width: 720px) {
   .pat-tile {
     border-radius: var(--radius-control);

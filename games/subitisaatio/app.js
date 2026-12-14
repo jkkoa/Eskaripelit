@@ -90,6 +90,7 @@
   let currentValue = 1;
   let currentFormat = 'subgroups';
   let hadMissThisTurn = false;
+  let missCountThisTurn = 0;
   let usedPeekThisTurn = false;
   let flashTimer = null;
   let flashRaf1 = null;
@@ -228,15 +229,17 @@
     currentValue = item.key;
     currentFormat = chooseFormatForTurn();
     hadMissThisTurn = false;
+    missCountThisTurn = 0;
     usedPeekThisTurn = false;
     stimulusMounted = false;
 
     renderProgress();
 
     el.stimulusLayer.classList.add('is-swapping');
+    el.stimulusLayer.classList.remove('is-five-cue');
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
     el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher');
+    el.revealBadge.classList.remove('teacher', 'assisted');
 
     el.curtain.classList.remove('open');
     el.btnCurtainLook.classList.remove('hidden');
@@ -328,14 +331,14 @@
       el.stageCard.classList.add('state-correct');
 
       el.revealBadge.textContent = String(currentValue);
-      el.revealBadge.classList.remove('hidden');
+      el.revealBadge.classList.remove('hidden', 'assisted');
 
       el.keypad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
       advanceGate.arm();
     } else {
       hadMissThisTurn = true;
-      phase = 'retry';
+      missCountThisTurn += 1;
 
       btn.classList.add('wrong');
       btn.disabled = true;
@@ -343,6 +346,32 @@
 
       el.curtain.classList.add('open');
       el.stageCard.classList.add('state-retry');
+
+      const isLargeRange = getRange().max > 5;
+      if (isLargeRange && missCountThisTurn >= 3) {
+        // Miss 3 calm assisted reveal so kids never stall on 1-10; scheduler re-queues at expanding lag
+        phase = 'verified';
+        session.record({ correct: false, assisted: true });
+        renderProgress();
+        setKeypadEnabled(false);
+
+        if (currentValue > 5) {
+          el.stimulusLayer.classList.add('is-five-cue');
+        }
+        el.revealBadge.textContent = String(currentValue);
+        el.revealBadge.classList.add('assisted');
+        el.revealBadge.classList.remove('hidden');
+
+        el.keypad.classList.add('hidden');
+        el.nextBar.classList.remove('hidden');
+        advanceGate.arm();
+        return;
+      }
+
+      phase = 'retry';
+      if (isLargeRange && missCountThisTurn === 2 && currentValue > 5) {
+        el.stimulusLayer.classList.add('is-five-cue');
+      }
     }
   }
 

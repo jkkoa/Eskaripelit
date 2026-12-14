@@ -1,7 +1,8 @@
 /* Eskaripelit — Reusable Quantity Renderer
  * Shared by Subitisaatio and Vertailu.
  * Clean ThinkMath-style solid charcoal dots/ten-frames, dice, numerals (SIL Andika),
- * and closed-wrist WebP hands.
+ * and closed-wrist WebP hands. Includes optional subtle 5-group visual cue elements
+ * activated via .is-five-cue on Subitisaatio 1–10 miss 2.
  */
 window.EskariQuantities = (() => {
   const INK = 'var(--ink)';
@@ -91,6 +92,10 @@ window.EskariQuantities = (() => {
     const ox = (W - gridW) / 2;
     const oy = (H - gridH) / 2;
 
+    const fiveCue = n >= 5
+      ? `<rect class="five-cue-halo" x="${ox + 2}" y="${oy + 2}" width="${gridW - 4}" height="${cell - 4}" rx="8" />`
+      : '';
+
     let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="${INK}" stroke-width="2.6" />`;
     for (let c = 1; c < cols; c++) {
       const x = ox + c * cell;
@@ -107,12 +112,12 @@ window.EskariQuantities = (() => {
       dots += svgDot(cx, cy, dotR);
     }
 
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5" />${lines}${dots}</svg>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5" />${fiveCue}${lines}${dots}</svg>`;
     TENFRAME_CACHE.set(n, svg);
     return svg;
   }
 
-  /* 2. GROUPED DOTS (Pisteet) */
+  /* 2. GROUPED DOTS (Pisteet) — always separated cleanly horizontally */
   const SUBGROUP_SPLITS = {
     1: [[1]],
     2: [[2]],
@@ -137,26 +142,35 @@ window.EskariQuantities = (() => {
     if (ordered.length === 1) {
       inner = placeCluster(ordered[0], W / 2, H / 2, 80, rand(-18, 18), dotR);
     } else if (ordered.length === 2) {
-      const vertical = Math.random() < 0.22 && n <= 7;
-      if (vertical) {
-        inner += placeCluster(ordered[0], W / 2 + rand(-10, 10), 86, 48, rand(-12, 12), dotR);
-        inner += placeCluster(ordered[1], W / 2 + rand(-10, 10), 234, 48, rand(-12, 12), dotR);
-      } else {
-        const s0 = ordered[0] >= 5 ? 64 : (ordered[0] >= 4 ? 58 : 52);
-        const s1 = ordered[1] >= 5 ? 64 : (ordered[1] >= 4 ? 58 : 52);
-        inner += placeCluster(ordered[0], 144 + rand(-6, 6), H / 2 + rand(-10, 10), s0, rand(-12, 12), dotR);
-        inner += placeCluster(ordered[1], 396 + rand(-6, 6), H / 2 + rand(-10, 10), s1, rand(-12, 12), dotR);
+      const s0 = ordered[0] >= 5 ? 64 : (ordered[0] >= 4 ? 58 : 52);
+      const s1 = ordered[1] >= 5 ? 64 : (ordered[1] >= 4 ? 58 : 52);
+      const x0 = 144 + rand(-6, 6);
+      const y0 = H / 2 + rand(-10, 10);
+      const x1 = 396 + rand(-6, 6);
+      const y1 = H / 2 + rand(-10, 10);
+      if (n > 5) {
+        const cueIdx = ordered[0] === 5 ? 0 : (ordered[1] === 5 ? 1 : 0);
+        const cx = cueIdx === 0 ? x0 : x1;
+        const cy = cueIdx === 0 ? y0 : y1;
+        const r = (cueIdx === 0 ? s0 : s1) * 1.38;
+        inner += `<circle class="five-cue-halo" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" />`;
       }
+      inner += placeCluster(ordered[0], x0, y0, s0, rand(-12, 12), dotR);
+      inner += placeCluster(ordered[1], x1, y1, s1, rand(-12, 12), dotR);
     } else {
-      inner += placeCluster(ordered[0], 118, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
-      inner += placeCluster(ordered[1], 270, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
-      inner += placeCluster(ordered[2], 422, 160 + rand(-10, 10), 46, rand(-10, 10), dotR);
+      const y0 = 160 + rand(-10, 10);
+      const y1 = 160 + rand(-10, 10);
+      const y2 = 160 + rand(-10, 10);
+      inner += `<circle class="five-cue-halo" cx="118" cy="${y0.toFixed(1)}" r="66" />`;
+      inner += placeCluster(ordered[0], 118, y0, 46, rand(-10, 10), dotR);
+      inner += placeCluster(ordered[1], 270, y1, 46, rand(-10, 10), dotR);
+      inner += placeCluster(ordered[2], 422, y2, 46, rand(-10, 10), dotR);
     }
 
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä"><rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />${inner}</svg>`;
   }
 
-  /* 3. ROUND DOT PLATE (Lautaset) */
+  /* 3. ROUND DOT PLATE (Irregular Dots) */
   function samplePlatePoints(n, cx, cy, usableR, minDist) {
     const minDistSq = minDist * minDist;
     const ptsX = new Float64Array(n);
@@ -216,7 +230,7 @@ window.EskariQuantities = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella"><circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${PLATE_BG}" stroke="${INK}" stroke-width="4.5" /><circle cx="${cx}" cy="${cy}" r="${plateR - 10}" fill="none" stroke="${PLATE_RIM}" stroke-width="2" />${dots}</svg>`;
   }
 
-  /* 4. DICE (Nopat) */
+  /* 4. DICE (Nopat) — tight framing so dice remain large on portrait iPad */
   const DIE_PIPS = {
     1: [[0, 0]],
     2: [[-1, -1], [1, 1]],
@@ -233,32 +247,38 @@ window.EskariQuantities = (() => {
     10: [[5, 5], [6, 4]]
   };
 
-  function svgDie(val, cx, cy, size, tiltDeg) {
+  function svgDie(val, cx, cy, size, tiltDeg, highlight = false) {
     const half = size / 2;
     const step = size * 0.27;
-    const pipR = size * 0.095;
+    const pipR = size * 0.098;
     const list = DIE_PIPS[val] || [];
     let pips = '';
     for (let i = 0; i < list.length; i++) {
       pips += `<circle cx="${(list[i][0] * step).toFixed(1)}" cy="${(list[i][1] * step).toFixed(1)}" r="${pipR.toFixed(1)}" fill="${INK}" />`;
     }
+    const halo = highlight
+      ? `<rect class="five-cue-halo" x="${-half - 10}" y="${-half - 10}" width="${size + 20}" height="${size + 20}" rx="34" />`
+      : '';
 
-    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})"><rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="26" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="26" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" /><rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="19" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />${pips}</g>`;
+    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">${halo}<rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="28" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="28" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" /><rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="21" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />${pips}</g>`;
   }
 
   function renderDice(n) {
-    const W = 520;
-    const H = 300;
-    let inner = '';
     if (n <= 6) {
-      inner = svgDie(n, W / 2, H / 2, 186, rand(-6, 6));
-    } else {
-      const pair = pick(TWO_DICE_PAIRS[n] || [[5, n - 5]]);
-      const [a, b] = Math.random() < 0.5 ? pair : [pair[1], pair[0]];
-      inner += svgDie(a, 162, H / 2 + rand(-6, 6), 164, rand(-7, -1));
-      inner += svgDie(b, 358, H / 2 + rand(-6, 6), 164, rand(1, 7));
+      const W = 360;
+      const H = 290;
+      const inner = svgDie(n, W / 2, H / 2, 214, rand(-5.5, 5.5), n === 6);
+      return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg qty-svg--dice" role="img" aria-label="${n} nopassa">${inner}</svg>`;
     }
-    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} nopissa">${inner}</svg>`;
+    const W = 440;
+    const H = 280;
+    const pair = pick(TWO_DICE_PAIRS[n] || [[5, n - 5]]);
+    const [a, b] = Math.random() < 0.5 ? pair : [pair[1], pair[0]];
+    const cueA = a === 5 || (b !== 5);
+    const cueB = !cueA;
+    const inner = svgDie(a, 115, H / 2 + rand(-5, 5), 182, rand(-6, -1), cueA)
+      + svgDie(b, 325, H / 2 + rand(-5, 5), 182, rand(1, 6), cueB);
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg qty-svg--dice" role="img" aria-label="${n} nopissa">${inner}</svg>`;
   }
 
   /* 5. HANDS (Sormet) */
@@ -272,13 +292,13 @@ window.EskariQuantities = (() => {
       html = `<div class="qty-hands single" role="img" aria-label="${clamped} sormea"><img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="async" draggable="false" /></div>`;
     } else {
       const rightCount = clamped - 5;
-      html = `<div class="qty-hands pair" role="img" aria-label="${clamped} sormea"><img class="qty-hand" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" /><img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" /></div>`;
+      html = `<div class="qty-hands pair" role="img" aria-label="${clamped} sormea"><img class="qty-hand qty-hand--five" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" /><img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" /></div>`;
     }
     FINGERS_CACHE.set(clamped, html);
     return html;
   }
 
-  /* 6. NUMERAL (§6 fix: EskariReader so numerals render cleanly in SIL Andika) */
+  /* 6. NUMERAL (EskariReader so numerals render cleanly in SIL Andika) */
   function renderNumeral(n) {
     const cached = NUMERAL_CACHE.get(n);
     if (cached) return cached;

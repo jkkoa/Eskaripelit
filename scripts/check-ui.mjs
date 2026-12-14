@@ -8,6 +8,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { computeSwCacheHash } from './sw-hash.mjs';
+import { runFairnessAndCvdChecks } from './check-fairness.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -297,6 +298,9 @@ for (const { abs, rel } of allFiles) {
   if (depth > 0) fail(`Unclosed "{" in ${rel} (${depth} missing "}")`);
 }
 
+/* 9. 1,000-round fairness, scheduler, matrix novelty & CIELAB ΔE CVD simulation suite */
+runFairnessAndCvdChecks(ROOT, fail);
+
 if (errors.length > 0) {
   console.error(`\n[check-ui] ${REPO_NAME}: ${errors.length} violation(s) found:\n`);
   for (const err of errors) {
@@ -305,5 +309,5 @@ if (errors.length > 0) {
   console.error('');
   process.exit(1);
 } else {
-  console.log(`[check-ui] ${REPO_NAME}: all checks passed (${gameIds.length} games verified).`);
+  console.log(`[check-ui] ${REPO_NAME}: all checks passed (${gameIds.length} games + 1,000-round fairness & CVD verified).`);
 }

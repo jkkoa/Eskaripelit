@@ -225,11 +225,22 @@
     return keys;
   }
 
-  function buildPuuttuvaPool(range) {
-    const dirs = getDirectionPlan(ROUND_LENGTH);
+  function getBaseSequenceKey(key) {
+    const parts = String(key).split('|');
+    if (parts[0] === 'sort') return `${parts[0]}|${parts[2]}`;
+    return `${parts[0]}|${parts[1]}|${parts[2]}`;
+  }
+
+  function buildPuuttuvaPool(range, dirId = config.dirId) {
+    const dirs = dirId === 'eteen'
+      ? Array(ROUND_LENGTH).fill(1)
+      : (dirId === 'taakse'
+        ? Array(ROUND_LENGTH).fill(-1)
+        : shuffle([...Array(Math.floor(ROUND_LENGTH / 2)).fill(1), ...Array(Math.ceil(ROUND_LENGTH / 2)).fill(-1)]));
     const missingPlan = shuffle([0, 1, 2, 3, 4, 1, 2, 3]);
     const keys = [];
-    const used = new Set();
+    const usedKeys = new Set();
+    const usedBases = new Set();
 
     const makeSeq = (start, dir) => {
       const out = [];
@@ -252,7 +263,8 @@
       let missIdx = missingPlan[i];
       let chosenKey = null;
 
-      for (let attempt = 0; attempt < 80; attempt++) {
+      // Pass 1: strictly require unique underlying base sequences
+      for (let attempt = 0; attempt < 90; attempt++) {
         let start;
         if (range.id === '0-20' && i < 5 && attempt < 40) {
           start = dir === 1 ? randInt(6, 10) : randInt(10, 14);
@@ -275,18 +287,34 @@
 
         const seq = makeSeq(start, dir);
         const key = `miss|${dir}|${seq.join(',')}|${missIdx}`;
-        if (!used.has(key)) {
+        const base = getBaseSequenceKey(key);
+        if (!usedKeys.has(key) && !usedBases.has(base)) {
           chosenKey = key;
           break;
         }
       }
 
+      // Pass 2: deterministically try any remaining unused base sequence
+      if (!chosenKey) {
+        const starts = shuffle(allValidStarts(dir));
+        for (const s of starts) {
+          const seq = makeSeq(s, dir);
+          const key = `miss|${dir}|${seq.join(',')}|${missIdx}`;
+          const base = getBaseSequenceKey(key);
+          if (!usedKeys.has(key) && !usedBases.has(base)) {
+            chosenKey = key;
+            break;
+          }
+        }
+      }
+
+      // Pass 3: only when candidate pool has < ROUND_LENGTH unique base sequences (e.g. 0-10 has 7)
       if (!chosenKey) {
         const starts = shuffle(allValidStarts(dir));
         for (const s of starts) {
           for (const m of shuffle([0, 1, 2, 3, 4])) {
             const key = `miss|${dir}|${makeSeq(s, dir).join(',')}|${m}`;
-            if (!used.has(key)) {
+            if (!usedKeys.has(key)) {
               chosenKey = key;
               break;
             }
@@ -296,12 +324,13 @@
       }
 
       if (chosenKey) {
-        used.add(chosenKey);
+        usedKeys.add(chosenKey);
+        usedBases.add(getBaseSequenceKey(chosenKey));
         keys.push(chosenKey);
       }
     }
 
-    return shuffle(keys);
+    return keys;
   }
 
   function buildAskeleetCandidates(range, stepMag, dir) {
@@ -323,16 +352,12 @@
     }
 
     if (range.id === '0-20') {
-      if (stepMag === 5) {
-        seqs.push(buildFrom(dir === 1 ? 0 : 20));
-        return seqs;
-      }
-      if (stepMag === 2) {
-        const minStart = dir === 1 ? 0 : 8;
-        const maxStart = dir === 1 ? 12 : 20;
-        for (let s = minStart; s <= maxStart; s += 2) seqs.push(buildFrom(s));
-        for (const odd of (dir === 1 ? [1, 5, 9] : [9, 13, 17])) seqs.push(buildFrom(odd));
-      }
+      // Step 5 is disabled on 0-20 (only 1 sequence [0,5,10,15,20] exists for 5 tiles)
+      if (stepMag !== 2) return [];
+      const minStart = dir === 1 ? 0 : 8;
+      const maxStart = dir === 1 ? 12 : 20;
+      for (let s = minStart; s <= maxStart; s += 2) seqs.push(buildFrom(s));
+      for (const odd of (dir === 1 ? [1, 3, 5, 7, 9, 11] : [9, 11, 13, 15, 17, 19])) seqs.push(buildFrom(odd));
       return seqs;
     }
 
@@ -357,51 +382,70 @@
     return seqs;
   }
 
-  function buildAskeleetPool(range) {
-    const dirs = getDirectionPlan(ROUND_LENGTH);
+  function buildAskeleetPool(range, stepId = config.stepId, dirId = config.dirId) {
+    const dirs = dirId === 'eteen'
+      ? Array(ROUND_LENGTH).fill(1)
+      : (dirId === 'taakse'
+        ? Array(ROUND_LENGTH).fill(-1)
+        : shuffle([...Array(Math.floor(ROUND_LENGTH / 2)).fill(1), ...Array(Math.ceil(ROUND_LENGTH / 2)).fill(-1)]));
     const missingPlan = shuffle([0, 1, 2, 3, 4, 1, 2, 3]);
 
-    let stepPlan;
-    if (config.stepId === '2' || config.stepId === '5' || config.stepId === '10') {
-      stepPlan = Array(ROUND_LENGTH).fill(Number(config.stepId));
-    } else if (range.id === '0-20') {
-      stepPlan = shuffle([5, 5, 5, 2, 2, 2, 2, 2]);
-    } else if (range.id === '0-100') {
-      stepPlan = shuffle([10, 10, 10, 5, 5, 5, 2, 2]);
-    } else {
-      stepPlan = Array(ROUND_LENGTH).fill(2);
+    let effectiveStep = Number(stepId) || 2;
+    if ((range.id === '0-10' || range.id === '0-20' || range.id === '10-20') && effectiveStep !== 2) {
+      effectiveStep = 2;
     }
+    const stepPlan = Array(ROUND_LENGTH).fill(effectiveStep);
 
     const keys = [];
-    const used = new Set();
+    const usedKeys = new Set();
+    const baseCounts = new Map();
 
     for (let i = 0; i < ROUND_LENGTH; i++) {
       const dir = dirs[i];
       const stepMag = stepPlan[i];
       const signedStep = stepMag * dir;
-      const candidates = shuffle(buildAskeleetCandidates(range, stepMag, dir));
+      const candidates = shuffle(buildAskeleetCandidates(range, stepMag, dir))
+        .sort((a, b) => {
+          const ka = `step|${signedStep}|${a.join(',')}`;
+          const kb = `step|${signedStep}|${b.join(',')}`;
+          return (baseCounts.get(ka) || 0) - (baseCounts.get(kb) || 0);
+        });
       const preferredMiss = missingPlan[i];
       const missOrder = [preferredMiss, ...shuffle([0, 1, 2, 3, 4].filter(m => m !== preferredMiss))];
 
       let chosenKey = null;
+      // Pass 1: strictly require unique base sequences whenever available
       for (const seq of candidates) {
-        for (const m of missOrder) {
-          const key = `step|${signedStep}|${seq.join(',')}|${m}`;
-          if (!used.has(key)) {
-            chosenKey = key;
-            break;
-          }
+        const key = `step|${signedStep}|${seq.join(',')}|${preferredMiss}`;
+        const base = getBaseSequenceKey(key);
+        if (!usedKeys.has(key) && (baseCounts.get(base) || 0) === 0) {
+          chosenKey = key;
+          break;
         }
-        if (chosenKey) break;
+      }
+      // Pass 2: when total candidate base sequences < ROUND_LENGTH, reuse least-used base sequences first
+      if (!chosenKey) {
+        for (const seq of candidates) {
+          for (const m of missOrder) {
+            const key = `step|${signedStep}|${seq.join(',')}|${m}`;
+            if (!usedKeys.has(key)) {
+              chosenKey = key;
+              break;
+            }
+          }
+          if (chosenKey) break;
+        }
       }
 
       if (chosenKey) {
-        used.add(chosenKey);
+        usedKeys.add(chosenKey);
+        const base = getBaseSequenceKey(chosenKey);
+        baseCounts.set(base, (baseCounts.get(base) || 0) + 1);
         keys.push(chosenKey);
       }
     }
 
-    return shuffle(keys);
+    return keys;
   }
 
   function parseTurnKey(key) {
@@ -416,63 +460,156 @@
     return { kind, step, nums, missingIdx, target: nums[missingIdx] };
   }
 
+  /**
+   * Build choices with uniform random sorted rank (zero middle-answer bias).
+   * For step > 1 (Askeleet), guarantees >= 2 step-compatible distractors (when available
+   * in the range outside visible tiles) alongside 1-2 off-by-1 distractors.
+   */
   function buildSequenceChoices(nums, missingIdx, step, range) {
     const target = nums[missingIdx];
     const count = range.choiceCount;
+    const needed = count - 1;
     const visible = new Set();
     for (let i = 0; i < nums.length; i++) if (i !== missingIdx) visible.add(nums[i]);
 
     const isValid = v => Number.isInteger(v) && v >= range.min && v <= range.max && v !== target && !visible.has(v);
-
-    const primary = [];
-    const secondary = [];
     const absStep = Math.abs(step);
-    const sign = step > 0 ? 1 : -1;
+
+    const allBelow = [];
+    const allAbove = [];
+    for (let v = range.min; v <= range.max; v++) {
+      if (!isValid(v)) continue;
+      if (v < target) allBelow.push(v);
+      else allAbove.push(v);
+    }
+
+    const minRank = Math.max(0, needed - allAbove.length);
+    const maxRank = Math.min(needed, allBelow.length);
 
     if (absStep === 1) {
-      primary.push(nums[0] - step, nums[nums.length - 1] + step, target - 1, target + 1, target - 2, target + 2);
-      if (range.max >= 20) {
-        primary.push(target - 10, target + 10);
+      const rank = randInt(minRank, maxRank);
+      const needBelow = rank;
+      const needAbove = needed - rank;
+
+      const pickSide = (pool, need) => {
+        if (need <= 0) return [];
+        const preferred = [];
         const rev = reverseTwoDigit(target);
-        if (rev !== null) primary.push(rev);
-      }
-      secondary.push(target - 3, target + 3, target - 4, target + 4, target - 5, target + 5);
-    } else {
-      const prev = missingIdx > 0 ? nums[missingIdx - 1] : null;
-      const next = missingIdx < nums.length - 1 ? nums[missingIdx + 1] : null;
-      if (prev !== null) primary.push(prev + sign, prev + sign * (absStep - 1), prev + sign * (absStep + 1));
-      if (next !== null) primary.push(next - sign, next - sign * (absStep - 1));
-      if (absStep === 10) {
-        primary.push(target - 5, target + 5, target - 1, target + 1, target - 10, target + 10, target + 20, target - 20);
-      } else if (absStep === 5) {
-        primary.push(target - 1, target + 1, target - 2, target + 2, target - 5, target + 5, target - 10, target + 10);
-      } else {
-        primary.push(target - 1, target + 1, target - 2, target + 2, target - 3, target + 3, target - 4, target + 4);
-      }
-      primary.push(nums[0] - step, nums[nums.length - 1] + step);
-      secondary.push(target - 6, target + 6, target - 8, target + 8, target - 15, target + 15);
+        const candidates = [
+          nums[0] - step, nums[nums.length - 1] + step,
+          target - 1, target + 1, target - 2, target + 2,
+          target - 3, target + 3, target - 4, target + 4,
+          target - 5, target + 5
+        ];
+        if (range.max >= 20) {
+          candidates.push(target - 10, target + 10);
+          if (rev !== null) candidates.push(rev);
+        }
+        const poolSet = new Set(pool);
+        for (const c of shuffle(Array.from(new Set(candidates)))) {
+          if (poolSet.has(c)) preferred.push(c);
+        }
+        const chosen = [];
+        for (const v of preferred) {
+          if (chosen.length >= need) break;
+          if (!chosen.includes(v)) chosen.push(v);
+        }
+        if (chosen.length < need) {
+          const rest = pool.filter(v => !chosen.includes(v))
+            .sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+          const nearWindow = shuffle(rest.slice(0, Math.min(rest.length, Math.max(need * 2, 6))));
+          for (const v of [...nearWindow, ...rest]) {
+            if (chosen.length >= need) break;
+            if (!chosen.includes(v)) chosen.push(v);
+          }
+        }
+        return chosen;
+      };
+
+      const picked = [target, ...pickSide(allBelow, needBelow), ...pickSide(allAbove, needAbove)];
+      return shuffle(picked);
     }
 
-    const picked = [target];
-    const tryAddFrom = list => {
-      for (const v of shuffle(Array.from(new Set(list)))) {
-        if (picked.length >= count) break;
-        if (isValid(v) && !picked.includes(v)) picked.push(v);
+    // Askeleet (absStep > 1): partition below & above into step-compatible, off-by-1, and other
+    const isCompat = v => ((v - target) % absStep + absStep) % absStep === 0;
+    const isOff1 = v => Math.abs(v - target) === 1
+      || (missingIdx > 0 && Math.abs(v - (nums[missingIdx - 1] + Math.sign(step))) === 0)
+      || (missingIdx < nums.length - 1 && Math.abs(v - (nums[missingIdx + 1] - Math.sign(step))) === 0);
+
+    const compatBelow = allBelow.filter(isCompat);
+    const compatAbove = allAbove.filter(isCompat);
+    const totalCompat = compatBelow.length + compatAbove.length;
+    const minCompatGoal = Math.min(2, totalCompat);
+
+    // Choose rank uniformly from feasible ranks; keep compat quota satisfied whenever possible
+    const feasibleRanks = [];
+    for (let r = minRank; r <= maxRank; r++) {
+      const nb = r;
+      const na = needed - r;
+      const maxAchievableCompat = Math.min(nb, compatBelow.length) + Math.min(na, compatAbove.length);
+      if (maxAchievableCompat >= minCompatGoal) {
+        feasibleRanks.push(r);
       }
+    }
+    const rankPool = feasibleRanks.length > 0
+      ? feasibleRanks
+      : Array.from({ length: maxRank - minRank + 1 }, (_, i) => minRank + i);
+    const rank = rankPool[randInt(0, rankPool.length - 1)];
+    const needBelow = rank;
+    const needAbove = needed - rank;
+
+    // Sort a candidate bucket by closeness to target with small tie-jitter
+    const orderNear = (arr) => arr
+      .map(v => ({ v, score: Math.abs(v - target) + Math.random() * (absStep * 0.75) }))
+      .sort((a, b) => a.score - b.score)
+      .map(o => o.v);
+
+    // Allocate step-compatible counts across below and above (goal: 2..min(3, needed-1))
+    const maxCB = Math.min(needBelow, compatBelow.length);
+    const maxCA = Math.min(needAbove, compatAbove.length);
+    const maxTotalC = maxCB + maxCA;
+    // Leave room for at least 1 off-by-1 distractor when non-compat values exist
+    const nonCompatBelow = allBelow.filter(v => !isCompat(v));
+    const nonCompatAbove = allAbove.filter(v => !isCompat(v));
+    const off1Below = nonCompatBelow.filter(isOff1);
+    const off1Above = nonCompatAbove.filter(isOff1);
+    const hasOff1 = (needBelow > 0 && off1Below.length > 0) || (needAbove > 0 && off1Above.length > 0);
+    const targetCompat = Math.min(
+      maxTotalC,
+      Math.max(minCompatGoal, hasOff1 ? Math.min(needed - 1, 2 + (Math.random() < 0.35 ? 1 : 0)) : maxTotalC)
+    );
+
+    const minCB = Math.max(0, targetCompat - maxCA);
+    const hiCB = Math.min(maxCB, targetCompat);
+    const cBelow = minCB <= hiCB ? randInt(minCB, hiCB) : maxCB;
+    const cAbove = Math.min(maxCA, targetCompat - cBelow);
+
+    const fillSide = (need, compatList, off1List, nonCompatList, cTake) => {
+      if (need <= 0) return [];
+      const chosen = [];
+      for (const v of orderNear(compatList)) {
+        if (chosen.length >= cTake) break;
+        chosen.push(v);
+      }
+      // Prefer 1-2 off-by-1 distractors next
+      const off1Cap = Math.min(need - chosen.length, Math.min(2, off1List.length));
+      for (const v of orderNear(off1List)) {
+        if (chosen.length >= cTake + off1Cap) break;
+        if (!chosen.includes(v)) chosen.push(v);
+      }
+      // Fill any remaining slots on this side from remaining non-compat, then compat
+      for (const v of [...orderNear(nonCompatList), ...orderNear(compatList)]) {
+        if (chosen.length >= need) break;
+        if (!chosen.includes(v)) chosen.push(v);
+      }
+      return chosen;
     };
 
-    tryAddFrom(primary);
-    tryAddFrom(secondary);
-
-    if (picked.length < count) {
-      const rest = [];
-      for (let v = range.min; v <= range.max; v++) if (isValid(v) && !picked.includes(v)) rest.push(v);
-      rest.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
-      for (const v of rest) {
-        if (picked.length >= count) break;
-        picked.push(v);
-      }
-    }
+    const picked = [
+      target,
+      ...fillSide(needBelow, compatBelow, off1Below, nonCompatBelow, cBelow),
+      ...fillSide(needAbove, compatAbove, off1Above, nonCompatAbove, cAbove)
+    ];
 
     return shuffle(picked);
   }
@@ -918,7 +1055,8 @@
       pool,
       roundLength: ROUND_LENGTH,
       maxExtraTurns: config.modeId === 'teacher' ? 0 : 3,
-      maxRequeuesPerKey: 2
+      maxRequeuesPerKey: 2,
+      sameGroup: (a, b) => getBaseSequenceKey(a) === getBaseSequenceKey(b)
     });
 
     el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
@@ -1192,6 +1330,19 @@
       }
     }
   });
+
+  if (window.__ESKARI_HOOKS) {
+    window.__ESKARI_HOOKS.lukujonot = {
+      RANGES,
+      getBaseSequenceKey,
+      buildJarjestaPool,
+      buildPuuttuvaPool,
+      buildAskeleetCandidates,
+      buildAskeleetPool,
+      parseTurnKey,
+      buildSequenceChoices
+    };
+  }
 
   startRound();
 })();
