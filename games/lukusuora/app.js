@@ -282,6 +282,7 @@
     return shuffle(fallback);
   }
 
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let phase = 'idle';
   let targetVal = 5;
@@ -291,7 +292,6 @@
   let lastMissVal = null;
   let missCountThisTurn = 0;
   let hadMissThisTurn = false;
-  let canAdvance = false;
   let isDragging = false;
   let activePointerId = null;
   let activeKeypadChoices = [];
@@ -707,7 +707,7 @@
 
     const range = getRange();
     phase = 'answering';
-    canAdvance = false;
+    advanceGate.reset();
     swapReadyAt = animate ? performance.now() + EskariUI.motionMs('--dur-fast') : 0;
     isDragging = false;
     activePointerId = null;
@@ -770,13 +770,6 @@
     }
   }
 
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (phase === 'verified') canAdvance = true;
-    });
-  }
-
   function completeCorrectPlayerTurn(chosenBtn = null) {
     const range = getRange();
     phase = 'verified';
@@ -800,7 +793,7 @@
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function handlePlacementConfirm() {
@@ -871,19 +864,19 @@
 
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function nextTurn() {
-    if (phase !== 'verified' || !canAdvance) return;
-    canAdvance = false;
+    if (phase !== 'verified' || !advanceGate.ready()) return;
+    advanceGate.reset();
     if (session.isDone()) finishRound();
     else prepareTurn(true);
   }
 
   function finishRound() {
     phase = 'idle';
-    canAdvance = false;
+    advanceGate.reset();
     isDragging = false;
     activePointerId = null;
     cancelPendingDragFrame();
@@ -953,7 +946,9 @@
   }
 
   el.lineSvg.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button > 0) return;
+    if (!EskariUI.isStageLive()) return;
+    if (!EskariUI.isValidPointerDown(e)) return;
+    if (isDragging) return;
     if (!isLineInteractive()) return;
     // §6 fix: prevent accidental pin drops while turn fade-in is still settling
     if (performance.now() < swapReadyAt) return;
@@ -1006,11 +1001,12 @@
   });
 
   EskariUI.bindFastTap(el.btnCheck, handlePlacementConfirm);
-  EskariUI.bindFastTap(el.btnNext, nextTurn);
+  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
   EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn);
+  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (!el.endScreen.classList.contains('hidden')) return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -1020,6 +1016,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (!el.endScreen.classList.contains('hidden')) {
       if (e.code === 'Space' || e.key === 'Enter') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startRound();
         else EskariUI.goHome();

@@ -19,15 +19,15 @@
 
   const SPEEDS = {
     slow:   2000,
-    normal: 1500,
-    fast:   1000
+    normal: 1000,
+    fast:   700
   };
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     rangeId: saved.range || '1-5',
     formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'dots', 'tenframe', 'fingers', 'dice']),
-    speedId: saved.speed || 'normal',
+    speedId: saved.speed || 'slow',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
 
@@ -86,6 +86,7 @@
   });
 
   /* Game state */
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let phase = 'idle'; // 'ready' | 'flashing' | 'answering' | 'retry' | 'verified'
   let currentValue = 1;
@@ -95,7 +96,6 @@
   let flashTimer = null;
   let flashRaf1 = null;
   let flashRaf2 = null;
-  let canAdvance = false;
   let keypadBtns = [];
   let stimulusMounted = false;
 
@@ -104,7 +104,7 @@
   }
 
   function getFlashMs() {
-    return SPEEDS[config.speedId] || SPEEDS.normal;
+    return SPEEDS[config.speedId] || SPEEDS.slow;
   }
 
   function clearFlashTimers() {
@@ -226,7 +226,7 @@
     }
 
     phase = 'ready';
-    canAdvance = false;
+    advanceGate.reset();
     currentValue = item.key;
     currentFormat = chooseFormatForTurn();
     hadMissThisTurn = false;
@@ -266,7 +266,6 @@
 
     phase = 'flashing';
     const duration = getFlashMs();
-    const openMs = EskariUI.motionMs('--curtain-open', el.gameScreen);
 
     ensureStimulusMounted();
 
@@ -291,7 +290,7 @@
         flashRaf2 = requestAnimationFrame(() => {
           flashRaf2 = null;
           if (phase !== 'flashing') return;
-          el.flashBarFill.style.transition = `transform ${duration + openMs}ms linear`;
+          el.flashBarFill.style.transition = `transform ${duration}ms linear`;
           el.flashBarFill.style.transform = 'scaleX(0)';
         });
       });
@@ -311,14 +310,7 @@
         el.btnGmPeek.disabled = false;
         el.btnGmReveal.disabled = false;
       }
-    }, duration + openMs);
-  }
-
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (phase === 'verified') canAdvance = true;
-    });
+    }, duration);
   }
 
   function handleAnswerTap(val, btn) {
@@ -342,7 +334,7 @@
 
       el.keypad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
-      enableAdvanceNextFrame();
+      advanceGate.arm();
     } else {
       hadMissThisTurn = true;
       phase = 'retry';
@@ -373,12 +365,12 @@
     el.btnGmPeek.classList.add('hidden');
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function nextTurn() {
-    if (phase !== 'verified' || !canAdvance) return;
-    canAdvance = false;
+    if (phase !== 'verified' || !advanceGate.ready()) return;
+    advanceGate.reset();
     if (session.isDone()) {
       finishRound();
     } else {
@@ -389,7 +381,7 @@
   function finishRound() {
     clearFlashTimers();
     phase = 'idle';
-    canAdvance = false;
+    advanceGate.reset();
     endScreenCtrl.show();
   }
 
@@ -412,12 +404,13 @@
     if (phase === 'answering') runFlash(true);
   });
 
-  EskariUI.bindFastTap(el.btnNext, nextTurn);
+  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
   EskariUI.bindFastTap(el.btnGmPeek, () => runFlash(true));
   EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn);
+  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (!el.endScreen.classList.contains('hidden')) return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -427,6 +420,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (!el.endScreen.classList.contains('hidden')) {
       if (e.code === 'Space' || e.key === 'Enter') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startRound();
         else EskariUI.goHome();

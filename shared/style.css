@@ -52,7 +52,7 @@ html, body {
   font-family: var(--font-main);
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -80,6 +80,10 @@ html.is-embedded body {
 
 html.is-embedded body::before {
   display: none;
+}
+
+html.is-embedded:not(.is-stage-live) .game-screen {
+  pointer-events: none;
 }
 
 /* Never replay initial entrance animations when embedded stage or View Transition settles */
@@ -131,6 +135,38 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   height: 100%;
   border: 0;
   background: transparent;
+}
+
+/* Hub-owned friendly T-Rex recovery overlay when an embedded game fails or times out */
+.stage-fallback-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top))
+           max(18px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(18px, env(safe-area-inset-left));
+  background: var(--bg-page);
+}
+
+.stage-fallback-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 4vh, 40px) clamp(24px, 4vw, 38px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 28px);
+}
+
+.stage-fallback-mascot {
+  height: clamp(136px, 22vh, 200px);
+  width: auto;
+  display: block;
+  pointer-events: none;
 }
 
 button {
@@ -524,7 +560,7 @@ button {
   display: none;
 }
 
-/* Locked Kid Mode: Single quiet muted 🔒 pebble (hold ~480ms to unlock) */
+/* Locked Kid Mode: Single quiet muted 🔒 pebble (hold ~2000ms to unlock) */
 .hub-lock-btn {
   width: clamp(44px, min(4.4vw, 5.6vh), 56px);
   height: clamp(44px, min(4.4vw, 5.6vh), 56px);
@@ -1885,11 +1921,16 @@ button {
 }
 
 .answer-dock > :not(.hidden):not(.is-dock-settled) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
+  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dock-enter-delay, var(--dur-zero)) backwards;
 }
 
 #teacher-bar > :not(.hidden):not(.is-dock-settled) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) backwards;
+  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dock-enter-delay, var(--dur-zero)) backwards;
+}
+
+.answer-dock > #next-bar:not(.hidden):not(.is-dock-settled),
+#teacher-bar > #btn-gm-next:not(.hidden):not(.is-dock-settled) {
+  animation-delay: var(--dur-zero);
 }
 
 .dock-action-bar {
@@ -2144,7 +2185,7 @@ button {
   display: none !important;
 }
 
-.stage-card > :not(.in-card-overlay) {
+.stage-card.is-overlay-closing > :not(.in-card-overlay) {
   transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
               transform var(--dur-quick) var(--ease-out) var(--dur-cross-delay);
 }

@@ -78,12 +78,13 @@
   opacity: 1;
   transform: translate3d(0, 0, 0);
   will-change: transform, opacity;
-  transition: transform var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
+  transition: transform var(--dur-curtain) var(--ease-out) var(--dur-zero),
+              opacity var(--dur-curtain) var(--ease-out) var(--dur-zero);
+  transition-delay: var(--dur-zero);
   z-index: 10;
 }
 
 .curtain.open {
-  transition-duration: var(--curtain-open);
   transform: translate3d(0, -10%, 0) scale(0.985);
   opacity: 0;
   pointer-events: none;
@@ -144,7 +145,7 @@
 }
 
 .subit-screen {
-  --curtain-open: var(--dur-fast);
+  --curtain-open: var(--dur-curtain);
 }
 
 .subit-screen .answer-dock {

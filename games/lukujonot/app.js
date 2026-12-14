@@ -479,12 +479,12 @@
     return shuffle(picked);
   }
 
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let phase = 'idle';
   let currentTurn = null;
   let hadMissThisTurn = false;
   let missCountThisTurn = 0;
-  let canAdvance = false;
   let retryClearTimer = 0;
 
   let sortBank = [];
@@ -704,7 +704,9 @@
     let lastPointerAction = 0;
 
     node.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || e.button > 0) return;
+      if (!EskariUI.isStageLive()) return;
+      if (!EskariUI.isValidPointerDown(e)) return;
+      if (dragState) return;
       if (!isSortInteractive()) return;
 
       let bankId;
@@ -822,8 +824,9 @@
     node.addEventListener('pointercancel', (e) => finishPointer(e, true));
     node.addEventListener('lostpointercapture', (e) => finishPointer(e, true));
 
-    node.addEventListener('click', () => {
-      if (performance.now() - lastPointerAction < 450) return;
+    node.addEventListener('click', (e) => {
+      if (!EskariUI.isStageLive()) return;
+      if (e.detail !== 0 && (EskariUI.isGhostClick(e) || performance.now() - lastPointerAction < 550)) return;
       if (!isSortInteractive()) return;
       if (sourceType === 'bank') placeBankTileInFirstEmpty(idOrIdx);
       else returnSlotToBank(idOrIdx);
@@ -936,7 +939,7 @@
 
     const range = getRange();
     phase = 'answering';
-    canAdvance = false;
+    advanceGate.reset();
     hadMissThisTurn = false;
     missCountThisTurn = 0;
     currentTurn = parseTurnKey(item.key);
@@ -985,13 +988,6 @@
     }
   }
 
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (phase === 'verified') canAdvance = true;
-    });
-  }
-
   function completeCorrectPlayerTurn(chosenBtn = null) {
     clearRetryTimer();
     cancelDrag(false);
@@ -1015,7 +1011,7 @@
     el.confirmBar.classList.add('hidden');
     el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function handleSortConfirm() {
@@ -1110,12 +1106,12 @@
 
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function nextTurn() {
-    if (phase !== 'verified' || !canAdvance) return;
-    canAdvance = false;
+    if (phase !== 'verified' || !advanceGate.ready()) return;
+    advanceGate.reset();
     if (session.isDone()) finishRound();
     else prepareTurn(true);
   }
@@ -1124,16 +1120,17 @@
     clearRetryTimer();
     cancelDrag(false);
     phase = 'idle';
-    canAdvance = false;
+    advanceGate.reset();
     endScreenCtrl.show();
   }
 
   EskariUI.bindFastTap(el.btnCheck, handleSortConfirm);
-  EskariUI.bindFastTap(el.btnNext, nextTurn);
+  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
   EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn);
+  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (!el.endScreen.classList.contains('hidden')) return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -1143,6 +1140,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (!el.endScreen.classList.contains('hidden')) {
       if (e.code === 'Space' || e.key === 'Enter') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startRound();
         else EskariUI.goHome();

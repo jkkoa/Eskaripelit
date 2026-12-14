@@ -142,6 +142,7 @@
   }
 
   /* Game state */
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let currentWord = null;
   let beats = 0;
@@ -152,18 +153,10 @@
   let solvedWords = [];
   let cardRenderToken = 0;
   let currentSyllableChips = [];
-  let canAdvance = false;
 
   function clearPlaybackTimers() {
     playbackTimers.forEach(t => clearTimeout(t));
     playbackTimers = [];
-  }
-
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (phase === 'solved' || phase === 'teacher-revealed') canAdvance = true;
-    });
   }
 
   let cachedEaseOut = '';
@@ -242,8 +235,8 @@
   }
 
   function loadCurrentCard(animate = false) {
-    if (animate && (!canAdvance || EskariUI.isSwapping(el.wordImg))) return;
-    canAdvance = false;
+    if (animate && (!advanceGate.ready() || EskariUI.isSwapping(el.wordImg))) return;
+    advanceGate.reset();
     clearPlaybackTimers();
     if (!session || session.isDone()) {
       showEndGallery();
@@ -545,7 +538,7 @@
     EskariUI.markChosen(el.btnValmis);
     el.tapDock.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function handleTeacherReveal() {
@@ -567,12 +560,13 @@
     el.btnGmReveal.classList.add('hidden');
     el.btnGmReplay.classList.remove('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function showEndGallery() {
     clearPlaybackTimers();
     phase = 'end';
+    advanceGate.reset();
 
     const grid = endScreenCtrl.galleryGrid;
     if (grid) {
@@ -633,13 +627,14 @@
   EskariUI.bindFastTap(el.btnValmis, handleValmis);
   EskariUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
   const goToNextCard = () => loadCurrentCard(true);
-  EskariUI.bindFastTap(el.btnNext, goToNextCard);
+  EskariUI.bindFastTap(el.btnNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
   EskariUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, true));
-  EskariUI.bindFastTap(el.btnGmNext, goToNextCard);
+  EskariUI.bindFastTap(el.btnGmNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (phase === 'end') return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -649,6 +644,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (phase === 'end') {
       if (e.key === 'Enter' || e.code === 'Space') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startGame();
         else EskariUI.goHome();

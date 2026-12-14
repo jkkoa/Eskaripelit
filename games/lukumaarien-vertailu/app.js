@@ -212,6 +212,7 @@
     return [left, left];
   }
 
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let phase = 'idle';
   let leftVal = 1;
@@ -220,7 +221,6 @@
   let rightFmt = 'numeral';
   let correctRel = 'gt';
   let hadMissThisTurn = false;
-  let canAdvance = false;
   let lastSideBias = null;
   let sameSideStreak = 0;
 
@@ -336,7 +336,7 @@
     }
 
     phase = 'answering';
-    canAdvance = false;
+    advanceGate.reset();
     hadMissThisTurn = false;
 
     const [aStr, bStr] = String(item.key).split('-');
@@ -372,13 +372,6 @@
     el.stimLeft.innerHTML = EskariQuantities.render(leftVal, leftFmt);
     el.stimRight.innerHTML = EskariQuantities.render(rightVal, rightFmt);
     swap.commit();
-  }
-
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (phase === 'verified') canAdvance = true;
-    });
   }
 
   function showAlignScaffold() {
@@ -436,7 +429,7 @@
 
     el.symbolBar.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function handleMiss(wrongTargetEl) {
@@ -494,19 +487,19 @@
 
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function nextTurn() {
-    if (phase !== 'verified' || !canAdvance) return;
-    canAdvance = false;
+    if (phase !== 'verified' || !advanceGate.ready()) return;
+    advanceGate.reset();
     if (session.isDone()) finishRound();
     else prepareTurn(true);
   }
 
   function finishRound() {
     phase = 'idle';
-    canAdvance = false;
+    advanceGate.reset();
     endScreenCtrl.show();
   }
 
@@ -524,11 +517,12 @@
     guard: () => el.cardRight.classList.contains('tappable') && !EskariUI.isSwapping(el.stimRight)
   });
 
-  EskariUI.bindFastTap(el.btnNext, nextTurn);
+  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
   EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn);
+  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (!el.endScreen.classList.contains('hidden')) return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -538,6 +532,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (!el.endScreen.classList.contains('hidden')) {
       if (e.code === 'Space' || e.key === 'Enter') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startRound();
         else EskariUI.goHome();

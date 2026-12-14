@@ -809,9 +809,9 @@
   }
 
   /* Unified Finite 8 Session State (Pelaaja AND Taulu!) */
+  const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let currentItem = null;
-  let canAdvance = false;
   let slotLockUntil = 0;
   let turnState = { activeSlotPos: 0, hadMistake: false, solved: false };
 
@@ -930,13 +930,6 @@
     el.choicePad.querySelectorAll('.choice-btn').forEach(b => { b.disabled = true; });
   }
 
-  function enableAdvanceNextFrame() {
-    canAdvance = false;
-    requestAnimationFrame(() => {
-      if (turnState.solved) canAdvance = true;
-    });
-  }
-
   function handleStripChoice(btn, choiceId) {
     if (!currentItem || currentItem.kind !== 'strip' || turnState.solved || isTeacherMode()) return;
     if (EskariUI.isSwapping(el.stripWorkspace)) return;
@@ -989,7 +982,7 @@
         EskariUI.markChosen(btn);
         el.choicePad.classList.add('hidden');
         el.nextBar.classList.remove('hidden');
-        enableAdvanceNextFrame();
+        advanceGate.arm();
       }
     } else {
       turnState.hadMistake = true;
@@ -1072,7 +1065,7 @@
       EskariUI.markChosen(btn);
       el.choicePad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
-      enableAdvanceNextFrame();
+      advanceGate.arm();
     } else {
       turnState.hadMistake = true;
       btn.disabled = true;
@@ -1116,7 +1109,7 @@
 
     el.btnGmReveal.classList.add('hidden');
     el.btnGmNext.classList.remove('hidden');
-    enableAdvanceNextFrame();
+    advanceGate.arm();
   }
 
   function getActiveWorkspace() {
@@ -1125,8 +1118,8 @@
 
   function loadNextTurn(animate = false) {
     const activeWorkspace = getActiveWorkspace();
-    if (animate && (!canAdvance || EskariUI.isSwapping(activeWorkspace))) return;
-    canAdvance = false;
+    if (animate && (!advanceGate.ready() || EskariUI.isSwapping(activeWorkspace))) return;
+    advanceGate.reset();
 
     if (session.isDone()) {
       endScreenCtrl.show();
@@ -1148,7 +1141,7 @@
   }
 
   function startSession() {
-    canAdvance = false;
+    advanceGate.reset();
     slotLockUntil = 0;
     endScreenCtrl.hide();
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
@@ -1167,11 +1160,12 @@
     loadNextTurn(false);
   }
 
-  EskariUI.bindFastTap(el.btnNext, () => loadNextTurn(true));
+  EskariUI.bindFastTap(el.btnNext, () => loadNextTurn(true), { on: 'up', guard: () => advanceGate.ready() });
   EskariUI.bindFastTap(el.btnGmReveal, revealTeacherAnswer);
-  EskariUI.bindFastTap(el.btnGmNext, () => loadNextTurn(true));
+  EskariUI.bindFastTap(el.btnGmNext, () => loadNextTurn(true), { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
+    if (!EskariUI.isStageLive()) return;
     if (e.key === 'Escape') {
       if (!el.endScreen.classList.contains('hidden')) return;
       if (el.exitModal.classList.contains('hidden')) exitModalCtrl.open();
@@ -1181,6 +1175,7 @@
     if (!el.exitModal.classList.contains('hidden')) return;
     if (!el.endScreen.classList.contains('hidden')) {
       if (e.key === 'Enter' || e.code === 'Space') {
+        if (!endScreenCtrl.isReady()) return;
         e.preventDefault();
         if (endScreenCtrl.canReplay()) startSession();
         else EskariUI.goHome();

@@ -54,8 +54,9 @@
           label: 'Aika',
           type: 'seg',
           opts: [
-            { v: 'slow', l: '2 s' },
-            { v: 'fast', l: '1 s' }
+            { v: 'slow',   l: '2 s' },
+            { v: 'normal', l: '1 s' },
+            { v: 'fast',   l: '0,7 s' }
           ]
         }
       ]
