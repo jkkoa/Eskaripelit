@@ -259,9 +259,20 @@
       tint: 'butter',
       bgVar: 'var(--crayon-butter)',
       defaults: {
+        syllables: '1-5',
         round: '8'
       },
       groups: [
+        {
+          key: 'syllables',
+          label: 'Tavut',
+          type: 'seg',
+          opts: [
+            { v: '1-3', l: '1–3' },
+            { v: '1-4', l: '1–4' },
+            { v: '1-5', l: '1–5' }
+          ]
+        },
         {
           key: 'round',
           label: 'Kierros',

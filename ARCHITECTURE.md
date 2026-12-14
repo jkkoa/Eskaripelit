@@ -14,7 +14,7 @@
 - **Single versioned cache:** `sw.js` serves HTML, JS, CSS, icons, fonts, and media from one immutable `CACHE_NAME` derived from a 10-character SHA-256 content hash over all `CORE_ASSETS` + `MEDIA_ASSETS` (no background HTML revalidation, eliminating version skew between HTML and JS).
 - **HTTP cache bypass on install:** Precaching fetches every asset with `new Request(url, { cache: 'reload' })` so CDN/GitHub Pages HTTP caching cannot poison a new install.
 - **Quiet-moment activation:** Only the Hub registers `sw.js` (embedded game iframes skip registration). New service workers wait until the Hub has no active game stage, then receive `{ type: 'SKIP_WAITING' }` and reload cleanly on `controllerchange`—never interrupting a child mid-game.
-- **Persistence & status:** The Hub requests `navigator.storage.persist()` best-effort and shows a quiet teacher-only **Offline valmis** chip in the top-left corner once the SW controls the page (hidden in Kid Lock and while playing).
+- **Storage persistence:** The Hub requests `navigator.storage.persist()` best-effort so cached assets survive classroom iPad storage pressure.
 
 ## Visual System: Unified Nordic Risograph
 
@@ -56,7 +56,7 @@
 | **Lukusuora** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Asteikko`: Viivat / Puoliväli / Tyhjä; `Tapa`: Sijoita / Arvioi / Hypyt |
 | **Lukujonot** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Tapa`: Järjestä / Puuttuva / Askeleet; `Askel`: `2` (plus `5` & `10` on `0–100`); `Suunta`: Eteen / Taakse |
 | **Sarjoittaminen** | Matikka | `Tapa`: Jatka / Puuttuva / Matriisi; `Sarja`: `AAB · ABC` / `AABB · ABCD`; `Taso` (Matriisi): `2×2` / `3×3` |
-| **Tavutus** | Kirjaimet | `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
+| **Tavutus** | Kirjaimet | `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 
 ## Zero-PII Storage Boundaries
 
@@ -69,7 +69,7 @@
 
 - **Finite 8 Rounds & Expanding Retrieval (`shared/scheduler.js`):** All games run 8-turn rounds (+ up to 3 expanding-retrieval review turns in `Pelaaja` mode, `maxExtraTurns: 0` in `Taulu`). Missed or assisted items re-enter at expanding lag (2 turns, then 4–5 turns) using nearest non-adjacent slot search so duplicate items (and `Lukujonot` base sequences) never appear back-to-back.
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`) and `Lukusuora` (`buildArvioiChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats.
-- **Calm Assisted Scaffolding:** Placement tasks in `Lukusuora` (`sijoita`/`hypyt`) and `Subitisaatio` (`1–10`) progress through calm visual cues (ruler ticks / 5-group halo) and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
+- **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), and `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` sessions stay light on school iPad RAM.
 - **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads lead to a hand-drawn SVG **Dino Egg** that cracks on the final two turns and hatches on completion. In-card Exit (`▶` / `⌂`) and End (`trex-celebrate-stomp.webp` 4-frame flipbook + `↻` / `⌂`) overlays are 100% text-free.
 

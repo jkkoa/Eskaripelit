@@ -12,7 +12,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).
 
 ### Kirjaimet
-- **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`8` sanan kierros tai vapaa yhteistuokio).
+- **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` tai vapaa yhteistuokio).
 
 ## Käyttö luokassa
 
@@ -22,7 +22,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
    - **Lapsitila:** Valitse pysäkille mukaan otettavat pelit kulman merkistä, säädä tarvittaessa pelikohtaiset asetukset (`OK`) ja lukitse näkymä **`Valmis`**-painikkeella.
 2. **Lukittu lapsitila (`🔒`):** Oikeassa yläkulmassa näkyy vain hillitty `🔒`-kuvake (avaa takaisin Lapsitila-valmisteluun pitämällä pohjassa ~2 s; valmisteleva Lapsitila lukittuu myös automaattisesti 60 s toimettomuuden jälkeen). Lapsi käynnistää pelin yhdellä napautuksella aina `Pelaaja`-tilassa.
 3. **Pysäkkiseuranta (`✓`):** Valmiiksi pelatut pelit saavat istuntokohtaisen vihreän `✓`-leiman. Kun näkyvissä on vähintään kaksi peliä, jokainen peli pelataan kerran ennen vapaata uudelleenpeluuta. Leimat nollautuvat opettajan **`Nollaa`**-painikkeella tai 20 minuutin tauon jälkeen.
-4. **Offline-käyttö:** Kun palvelutyöntekijä on ladannut kaikki tiedostot välimuistiin, opettajan näkymän vasempaan yläkulmaan ilmestyy hiljainen *Offline valmis*-merkki. Päivitykset otetaan käyttöön vasta päävalikkoon palatessa, ei koskaan kesken pelin.
+4. **Offline-käyttö:** Palvelutyöntekijä lataa kaikki tiedostot yhteen versioituun välimuistiin. Päivitykset otetaan käyttöön vasta päävalikkoon palatessa, ei koskaan kesken pelin.
 
 ## Kehitys ja tarkistukset
 

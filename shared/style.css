@@ -412,56 +412,18 @@ button {
 }
 
 .hub-inner,
-.hub-top-corner,
-.hub-offline-chip {
+.hub-top-corner {
   transition: opacity var(--dur-stage-in) var(--ease-out),
               transform var(--dur-stage-in) var(--ease-out);
 }
 
 .hub-screen.is-game-active .hub-inner,
-.hub-screen.is-game-active .hub-top-corner,
-.hub-screen.is-game-active .hub-offline-chip {
+.hub-screen.is-game-active .hub-top-corner {
   opacity: 0;
   transform: scale(var(--zoom-xs));
   pointer-events: none;
   transition: opacity var(--dur-stage-out) var(--ease-stage-out),
               transform var(--dur-stage-out) var(--ease-stage-out);
-}
-
-/* Quiet teacher-only "Offline valmis ✓" chip (top-left, hidden in Kid Lock & while playing) */
-.hub-offline-chip {
-  position: absolute;
-  top: max(clamp(16px, 2.4vh, 28px), env(safe-area-inset-top));
-  left: max(clamp(16px, 2.4vw, 34px), env(safe-area-inset-left));
-  z-index: 12;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-soft);
-  border: var(--stroke-w-soft) solid var(--border);
-  color: var(--ink-soft);
-  font-size: clamp(0.72rem, 0.92vw, 0.82rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  opacity: 0;
-  transform: translate3d(0, calc(-1 * var(--rise-sm)), 0);
-  pointer-events: none;
-}
-
-.hub-offline-chip > .ui-ico {
-  width: 14px;
-  height: 14px;
-  color: var(--sage);
-  stroke-width: 2.8;
-  flex-shrink: 0;
-}
-
-.hub-screen.is-offline-ready:not(.is-kid-locked):not(.is-game-active) .hub-offline-chip {
-  opacity: 0.88;
-  transform: translate3d(0, 0, 0);
 }
 
 /* Top-Right Corner: Subdued Mode Selector & Locked 🔒 (identical quiet weight) */

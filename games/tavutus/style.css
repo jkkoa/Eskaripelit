@@ -38,9 +38,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: nowrap;
   gap: clamp(14px, 2.2vw, 24px);
   min-height: clamp(44px, 5.8vh, 56px);
   padding: 6px 8px;
+}
+
+.beat-row.is-many {
+  gap: clamp(8px, 1.3vw, 15px);
 }
 
 @keyframes beatPop {
@@ -56,6 +61,7 @@
 
 .beat-dot {
   position: relative;
+  flex-shrink: 0;
   width: clamp(36px, 5vh, 48px);
   height: clamp(36px, 5vh, 48px);
   border-radius: 50%;
@@ -67,6 +73,11 @@
   animation: beatPop var(--dur-settle) var(--ease-out) backwards;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
+}
+
+.beat-row.is-many .beat-dot {
+  width: clamp(28px, 4.2vh, 40px);
+  height: clamp(28px, 4.2vh, 40px);
 }
 
 .beat-dot:active,
@@ -85,6 +96,30 @@
   border: 2.5px solid var(--brand);
   animation: beatRipple var(--dur-emphasis) var(--ease-out) forwards;
   pointer-events: none;
+}
+
+.extra-beat-dot {
+  flex-shrink: 0;
+  width: clamp(26px, 3.6vh, 34px);
+  height: clamp(26px, 3.6vh, 34px);
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 2px 2.5px 0 0 var(--brand-riso);
+  cursor: pointer;
+  padding: 0;
+  animation: beatPop var(--dur-settle) var(--ease-out) backwards;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
+}
+
+.extra-beat-dot:active,
+.extra-beat-dot.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(1.5px, 2px, 0) scale(0.92);
+  box-shadow: 0 0 0 0 var(--brand-riso);
 }
 
 @keyframes beatRipple {

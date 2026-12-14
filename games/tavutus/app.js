@@ -1,7 +1,8 @@
-/* Tavutus — Rhythmic Syllable Counting Game Engine (v8 Final)
- * Direct launch from Hub config, Finite 8 or ∞ circle time, session-only topbar mute (§5),
- * §6 retry cap + lit-chip touch undo + zero false-green celebration (gentle ochre count-up model),
- * §6 stratified round builder (friendly 2–3 syllable warm-up + balanced lengths),
+/* Tavutus — Rhythmic Syllable Counting Game Engine (v9)
+ * Direct launch from Hub config, Tavut (1–3 / 1–4 / 1–5) filter, Finite 8 or ∞ circle time,
+ * session-only topbar mute (§5), uncapped 8-beat drum input with lit-chip & overflow undo,
+ * 3-step retry scaffolding (miss 1 hyphenated syllables, miss 2 calm ochre count-up model,
+ * miss 3 assisted ochre reveal with zero false-green celebration), stratified round builder,
  * muted ⌂ exit modal, T-Rex + 8-word tappable gallery End screen.
  */
 (() => {
@@ -11,9 +12,10 @@
   const WORD_BY_ID = new Map(ALL_WORDS.map(w => [w.id, w]));
   EskariUI.setLastGameId(GAME_ID);
 
-  const MAX_BEATS = 5;
+  const MAX_BEATS = 8;
   const TAP_DEBOUNCE_MS = 85;
   const ROUND_LENGTH = 8;
+  const SYLLABLES_MAX = { '1-3': 3, '1-4': 4, '1-5': 5 };
 
   const REVEAL_START_DELAY_MS = 240;
   const SYLLABLE_BEAT_MS = 620;
@@ -22,6 +24,7 @@
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
+    syllablesId: Object.prototype.hasOwnProperty.call(SYLLABLES_MAX, saved.syllables) ? saved.syllables : '1-5',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
@@ -100,7 +103,7 @@
 
   /* §6 Stratified Round Builder:
    * Starts each 8-word round with a friendly 2–3 syllable warm-up and balances
-   * syllable lengths (1..5) across the round.
+   * syllable lengths (1..maxLen) across the round according to the Tavut setting.
    */
   function shuffle(arr) {
     const out = arr.slice();
@@ -111,31 +114,47 @@
     return out;
   }
 
-  function buildStratifiedWordPool(openEnded) {
+  function buildStratifiedWordPool(openEnded, syllablesOpt = config.syllablesId) {
+    const maxLen = SYLLABLES_MAX[syllablesOpt] || 5;
     const byLen = { 1: [], 2: [], 3: [], 4: [], 5: [] };
     for (const w of ALL_WORDS) {
-      const len = Math.max(1, Math.min(5, w.syllables.length));
-      byLen[len].push(w.id);
+      const len = w.syllables.length;
+      if (len >= 1 && len <= maxLen) {
+        byLen[len].push(w.id);
+      }
     }
-    for (const k of [1, 2, 3, 4, 5]) byLen[k] = shuffle(byLen[k]);
+    for (let k = 1; k <= maxLen; k++) byLen[k] = shuffle(byLen[k]);
 
     const take = (len, n) => byLen[len].splice(0, n);
     // Warm-up: 2-syllable then 3-syllable friendly opening
     const warmup = [...take(2, 1), ...take(3, 1)];
-    // Balanced core: 1×1-syl, 2×2-syl, 1×3-syl, 1×4-syl, 1×5-syl = 6 more (total 8)
-    const rest8 = shuffle([
-      ...take(1, 1),
-      ...take(2, 2),
-      ...take(3, 1),
-      ...take(4, 1),
-      ...take(5, 1)
+    // Balanced core of 6 words matching the selected Tavut syllable ceiling
+    const coreCounts = maxLen === 3
+      ? [[1, 1], [2, 3], [3, 2]]
+      : maxLen === 4
+        ? [[1, 1], [2, 2], [3, 1], [4, 2]]
+        : [[1, 1], [2, 2], [3, 1], [4, 1], [5, 1]];
+    const restPool = [];
+    for (const [len, count] of coreCounts) {
+      restPool.push(...take(len, count));
+    }
+    const rest8 = shuffle(restPool);
+
+    const remaining = shuffle([
+      ...byLen[1],
+      ...byLen[2],
+      ...byLen[3],
+      ...byLen[4],
+      ...byLen[5]
     ]);
 
     const firstEight = [...warmup, ...rest8];
-    if (!openEnded) return firstEight;
+    while (firstEight.length < ROUND_LENGTH && remaining.length > 0) {
+      firstEight.push(remaining.shift());
+    }
+    if (!openEnded) return firstEight.slice(0, ROUND_LENGTH);
 
-    // For ∞ circle time, append all remaining words shuffled after the warm-up block
-    const remaining = shuffle([...byLen[1], ...byLen[2], ...byLen[3], ...byLen[4], ...byLen[5]]);
+    // For ∞ circle time, append all remaining eligible words shuffled after the warm-up block
     return [...firstEight, ...remaining];
   }
 
@@ -145,12 +164,13 @@
   let currentWord = null;
   let beats = 0;
   let attempts = 0;
-  let phase = 'idle'; // 'solving' | 'retry' | 'retry-model' | 'solved' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let phase = 'idle'; // 'solving' | 'retry' | 'retry-model' | 'solved' | 'assisted' | 'teacher-wait' | 'teacher-revealed' | 'end'
   let lastTapAt = 0;
   let playbackTimers = [];
   let solvedWords = [];
   let cardRenderToken = 0;
   let currentSyllableChips = [];
+  let extraBeatDots = [];
 
   function clearPlaybackTimers() {
     playbackTimers.forEach(t => clearTimeout(t));
@@ -174,7 +194,7 @@
 
     const openEnded = config.roundId === 'vapaa';
     const isTeacher = config.modeId === 'teacher';
-    const pool = buildStratifiedWordPool(openEnded);
+    const pool = buildStratifiedWordPool(openEnded, config.syllablesId);
 
     session = EskariScheduler.createSession({
       pool,
@@ -202,6 +222,7 @@
   function renderEmergingBeats() {
     const showBeats = phase === 'solving';
     el.beatRow.classList.toggle('hidden', !showBeats);
+    el.beatRow.classList.toggle('is-many', beats >= 6);
 
     if (showBeats) {
       while (el.beatRow.children.length < beats) {
@@ -257,12 +278,14 @@
 
     el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
     el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher');
+    el.revealBadge.classList.remove('teacher', 'assisted');
     el.revealBadge.textContent = '';
+    el.beatRow.classList.remove('is-many');
     el.beatRow.textContent = '';
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.textContent = '';
     currentSyllableChips = [];
+    extraBeatDots = [];
     el.btnValmis.classList.remove('is-chosen', 'pressed');
     el.btnTaputa.disabled = false;
     stageSwap.commit();
@@ -314,10 +337,19 @@
     }
   }
 
+  function clearExtraBeatDots() {
+    while (extraBeatDots.length > 0) {
+      const dot = extraBeatDots.pop();
+      if (dot.parentNode) dot.parentNode.removeChild(dot);
+    }
+  }
+
   function buildSyllableStrip(mode) {
     el.beatRow.classList.add('hidden');
+    extraBeatDots = [];
     const frag = document.createDocumentFragment();
     const chips = [];
+    const startPending = mode === 'solved' || mode === 'teacher' || mode === 'assisted';
 
     currentWord.syllables.forEach((syl, idx) => {
       if (idx > 0) {
@@ -330,12 +362,12 @@
 
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = mode === 'solved' || mode === 'teacher' ? 'syl-chip pending' : 'syl-chip';
+      chip.className = startPending ? 'syl-chip pending' : 'syl-chip';
       chip.textContent = syl;
       chip.dataset.idx = String(idx);
 
       EskariUI.bindFastTap(chip, () => {
-        // §6 fix: during retry, tapping any lit syllable chip cleanly trims/undoes beats
+        // During retry, tapping any lit syllable chip cleanly trims/undoes beats
         if (phase === 'retry' && idx < beats) {
           const now = performance.now();
           if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
@@ -360,14 +392,40 @@
   }
 
   function syncRetrySyllables() {
-    for (let idx = 0; idx < currentSyllableChips.length; idx++) {
+    const targetLen = currentSyllableChips.length;
+    for (let idx = 0; idx < targetLen; idx++) {
       const chip = currentSyllableChips[idx];
       chip.classList.remove('model-lit');
       chip.classList.toggle('lit', idx < beats);
       if (idx === beats - 1) pulseChip(chip);
     }
+
+    const extraCount = Math.max(0, beats - targetLen);
+    while (extraBeatDots.length < extraCount) {
+      const beatNum = targetLen + extraBeatDots.length + 1;
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'extra-beat-dot';
+      dot.setAttribute('aria-label', `${beatNum}`);
+      EskariUI.bindFastTap(dot, () => {
+        if (phase !== 'retry') return;
+        const now = performance.now();
+        if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
+        lastTapAt = now;
+        beats = (beatNum === beats) ? beats - 1 : beatNum;
+        EskariAudio.playSoftTap();
+        syncRetrySyllables();
+      });
+      el.syllableStrip.appendChild(dot);
+      extraBeatDots.push(dot);
+    }
+    while (extraBeatDots.length > extraCount) {
+      const dot = extraBeatDots.pop();
+      if (dot.parentNode) dot.parentNode.removeChild(dot);
+    }
+
     el.btnValmis.disabled = beats === 0;
-    el.btnTaputa.disabled = beats >= currentWord.syllables.length;
+    el.btnTaputa.disabled = false;
   }
 
   function pulseChip(chip) {
@@ -388,10 +446,11 @@
     playbackTimers.push(t);
   }
 
-  function tickBadge(num, isTeacher) {
+  function tickBadge(num, mode) {
     el.revealBadge.textContent = String(num);
     el.revealBadge.classList.remove('hidden');
-    el.revealBadge.classList.toggle('teacher', isTeacher);
+    el.revealBadge.classList.toggle('teacher', mode === 'teacher');
+    el.revealBadge.classList.toggle('assisted', mode === 'assisted');
     if (EskariUI.prefersReducedMotion()) return;
     if (typeof el.revealBadge.animate === 'function') {
       el.revealBadge.animate(
@@ -405,10 +464,10 @@
     }
   }
 
-  function playCountUpReveal(word = currentWord, isTeacher = false) {
+  function playCountUpReveal(word = currentWord, mode = 'solved') {
     clearPlaybackTimers();
     const chips = currentSyllableChips;
-    const activeCls = isTeacher ? 'teacher-lit' : 'solved';
+    const activeCls = mode === 'teacher' ? 'teacher-lit' : (mode === 'assisted' ? 'model-lit' : 'solved');
 
     for (let i = 0; i < chips.length; i++) {
       chips[i].classList.remove('solved', 'teacher-lit', 'lit', 'model-lit', 'pulse');
@@ -423,17 +482,18 @@
           chip.classList.add(activeCls);
           pulseChip(chip);
         }
-        tickBadge(idx + 1, isTeacher);
+        tickBadge(idx + 1, mode);
         EskariAudio.playSyllable(idx);
       }, REVEAL_START_DELAY_MS + idx * SYLLABLE_BEAT_MS);
       playbackTimers.push(t);
     });
   }
 
-  /* §6 fix: Calm ochre slow count-up model if Attempt 2+ is still incorrect
-   * (zero false-green celebration — child then taps through cleanly to earn green) */
+  /* Calm ochre slow count-up model after Miss 2
+   * (zero false-green celebration — child gets one more guided try before assisted reveal) */
   function playCalmOchreModel() {
     clearPlaybackTimers();
+    clearExtraBeatDots();
     phase = 'retry-model';
     beats = 0;
     el.btnTaputa.disabled = true;
@@ -476,9 +536,7 @@
     if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
     lastTapAt = now;
 
-    // §6 fix: cap drum taps at currentWord.syllables.length during retry
-    const cap = phase === 'retry' ? currentWord.syllables.length : MAX_BEATS;
-    if (beats >= cap) return;
+    if (beats >= MAX_BEATS) return;
 
     beats += 1;
     EskariAudio.playSyllable(beats - 1);
@@ -502,16 +560,19 @@
       const wasFirstTryCorrect = attempts === 1;
       completePlayerCard(wasFirstTryCorrect);
     } else if (phase === 'solving') {
-      // Attempt 1 miss: enter calm ochre guided retry with hyphenated syllables
+      // Miss 1: enter calm ochre guided retry with hyphenated syllables
       phase = 'retry';
       beats = 0;
       el.stageCard.classList.add('state-retry');
       EskariAudio.playSoftTap();
       buildSyllableStrip('retry');
       syncRetrySyllables();
-    } else {
-      // §6 fix: Attempt 2+ miss: replay slow count-up model in calm ochre, let child tap cleanly
+    } else if (attempts === 2) {
+      // Miss 2: replay calm ochre count-up model, then give one guided retry
       playCalmOchreModel();
+    } else {
+      // Miss 3+: calm ochre assisted reveal so the child moves on and retries the word later
+      completeAssistedCard();
     }
   }
 
@@ -523,7 +584,7 @@
     el.stageCard.classList.add('state-correct');
 
     buildSyllableStrip('solved');
-    playCountUpReveal(currentWord, false);
+    playCountUpReveal(currentWord, 'solved');
 
     if (!solvedWords.some(w => w.id === currentWord.id)) {
       solvedWords.push(currentWord);
@@ -539,6 +600,29 @@
     advanceGate.arm();
   }
 
+  function completeAssistedCard() {
+    phase = 'assisted';
+    beats = currentWord.syllables.length;
+
+    el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
+    el.stageCard.classList.add('state-retry');
+
+    buildSyllableStrip('assisted');
+    playCountUpReveal(currentWord, 'assisted');
+
+    if (!solvedWords.some(w => w.id === currentWord.id)) {
+      solvedWords.push(currentWord);
+    }
+
+    session.record({ correct: false, assisted: true });
+    renderProgressDots();
+
+    el.btnTaputa.disabled = true;
+    el.tapDock.classList.add('hidden');
+    el.nextBar.classList.remove('hidden');
+    advanceGate.arm();
+  }
+
   function handleTeacherReveal() {
     if (phase !== 'teacher-wait') return;
     if (EskariUI.isSwapping(el.wordImg)) return;
@@ -546,7 +630,7 @@
 
     el.stageCard.classList.add('state-teacher-focus');
     buildSyllableStrip('teacher');
-    playCountUpReveal(currentWord, true);
+    playCountUpReveal(currentWord, 'teacher');
 
     if (!solvedWords.some(w => w.id === currentWord.id)) {
       solvedWords.push(currentWord);
@@ -623,12 +707,14 @@
 
   EskariUI.bindFastTap(el.btnTaputa, handleTaputa);
   EskariUI.bindFastTap(el.btnValmis, handleValmis);
-  EskariUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
+  EskariUI.bindFastTap(el.btnReplay, () => {
+    playCountUpReveal(currentWord, phase === 'assisted' ? 'assisted' : 'solved');
+  });
   const goToNextCard = () => loadCurrentCard(true);
   EskariUI.bindFastTap(el.btnNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
-  EskariUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, true));
+  EskariUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, 'teacher'));
   EskariUI.bindFastTap(el.btnGmNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
@@ -663,7 +749,7 @@
         if (phase === 'solving') renderEmergingBeats();
         else syncRetrySyllables();
       }
-    } else if (phase === 'solved') {
+    } else if (phase === 'solved' || phase === 'assisted') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         goToNextCard();
@@ -680,6 +766,14 @@
       }
     }
   });
+
+  if (window.__ESKARI_HOOKS) {
+    window.__ESKARI_HOOKS.tavutus = {
+      MAX_BEATS,
+      SYLLABLES_MAX,
+      buildStratifiedWordPool
+    };
+  }
 
   startGame();
 })();

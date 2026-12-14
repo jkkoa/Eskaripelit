@@ -39,8 +39,14 @@ function createMockElement(tag = 'div') {
     getAttribute() { return ''; },
     addEventListener() {},
     removeEventListener() {},
-    appendChild(child) { children.push(child); return child; },
-    replaceChildren(...nodes) { children.length = 0; children.push(...nodes); },
+    appendChild(child) { child.parentNode = el; children.push(child); return child; },
+    removeChild(child) {
+      const idx = children.indexOf(child);
+      if (idx >= 0) children.splice(idx, 1);
+      if (child) child.parentNode = null;
+      return child;
+    },
+    replaceChildren(...nodes) { children.length = 0; nodes.forEach(n => { n.parentNode = el; children.push(n); }); },
     querySelector() { return null; },
     querySelectorAll() { return []; },
     getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }; },
@@ -49,7 +55,7 @@ function createMockElement(tag = 'div') {
   return el;
 }
 
-function loadGameHooks(rootDir, gameRelPath) {
+function loadGameHooks(rootDir, gameRelPath, extraScripts = []) {
   const elements = new Map();
   const getEl = (id) => {
     if (!elements.has(id)) {
@@ -94,9 +100,29 @@ function loadGameHooks(rootDir, gameRelPath) {
   sandbox.window = {
     __ESKARI_HOOKS: {},
     addEventListener() {},
+    EskariAudio: {
+      isMuted: () => false,
+      setMuted() {},
+      unlock() {},
+      playSoftTap() {},
+      playSyllable() {},
+      playRoundComplete() {}
+    },
+    EskariArt: {
+      preloadIdle() {},
+      preloadOne: () => Promise.resolve({ url: '' }),
+      isDecoded: () => true,
+      wordUrl: (id) => `${id}.webp`
+    },
     EskariUI: {
       ICON_CHECK: '<svg/>',
       ICON_ARROW_RIGHT: '<svg/>',
+      ICON_SOUND_ON: '<svg/>',
+      ICON_SOUND_OFF: '<svg/>',
+      ICON_DRUM: '<svg/>',
+      ICON_REPLAY: '<svg/>',
+      RisoShapes: { setBtnContent() {} },
+      decorateTopbarTool() {},
       setLastGameId() {},
       getGameConfig: () => ({ playMode: 'player' }),
       wireExitModal: () => ({ open() {}, close() {} }),
@@ -104,7 +130,7 @@ function loadGameHooks(rootDir, gameRelPath) {
       createAdvanceGate: () => ({ arm() {}, reset() {}, ready: () => true }),
       renderProgressDots() {},
       bindFastTap() {},
-      beginSwap: () => ({ commit() {} }),
+      beginSwap: () => ({ commit() {}, cancel() {} }),
       swapContent: (_target, fn) => { if (typeof fn === 'function') fn(); },
       clearSwap() {},
       isSwapping: () => false,
@@ -124,11 +150,17 @@ function loadGameHooks(rootDir, gameRelPath) {
   const schedulerCode = fs.readFileSync(path.join(rootDir, 'shared/scheduler.js'), 'utf8');
   vm.runInNewContext(schedulerCode, sandbox, { filename: 'shared/scheduler.js' });
 
+  for (const rel of extraScripts) {
+    const code = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    vm.runInNewContext(code, sandbox, { filename: rel });
+  }
+
   const gameCode = fs.readFileSync(path.join(rootDir, gameRelPath), 'utf8');
   vm.runInNewContext(gameCode, sandbox, { filename: gameRelPath });
 
   return {
     EskariScheduler: sandbox.window.EskariScheduler,
+    ESKARI_WORDS: sandbox.window.ESKARI_WORDS,
     hooks: sandbox.window.__ESKARI_HOOKS
   };
 }
@@ -521,6 +553,57 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       }
       if (invalidMatrixViolations > 0) fail(`Sarjoittaminen matrix generated invalid choices ${invalidMatrixViolations} time(s)`);
       if (novelViolations > 0) fail(`Sarjoittaminen matrix had < 2 novel off-board choices ${novelViolations} time(s)`);
+    }
+  }
+
+  /* 5. Tavutus MAX_BEATS=8 & 1,000-round Tavut (1-3 / 1-4 / 1-5) pool invariants */
+  {
+    const { ESKARI_WORDS, hooks } = loadGameHooks(rootDir, 'games/tavutus/app.js', ['shared/words.js']);
+    const T = hooks.tavutus;
+    if (!T) {
+      fail('Failed to load Tavutus test hooks');
+    } else {
+      if (T.MAX_BEATS !== 8) {
+        fail(`Tavutus MAX_BEATS expected 8, got ${T.MAX_BEATS}`);
+      }
+      const wordById = new Map((ESKARI_WORDS || []).map(w => [w.id, w]));
+      const cases = [
+        { id: '1-3', maxLen: 3 },
+        { id: '1-4', maxLen: 4 },
+        { id: '1-5', maxLen: 5 }
+      ];
+      for (const c of cases) {
+        const expectedOpenCount = (ESKARI_WORDS || []).filter(w => w.syllables.length >= 1 && w.syllables.length <= c.maxLen).length;
+        let finiteViolations = 0;
+        let openViolations = 0;
+        for (let r = 0; r < SIM_ROUNDS; r++) {
+          const finite = T.buildStratifiedWordPool(false, c.id);
+          const uniqueFinite = new Set(finite);
+          const finiteValid = finite.length === 8
+            && uniqueFinite.size === 8
+            && wordById.get(finite[0])?.syllables.length === 2
+            && wordById.get(finite[1])?.syllables.length === 3
+            && finite.every(id => {
+              const w = wordById.get(id);
+              return w && w.syllables.length >= 1 && w.syllables.length <= c.maxLen;
+            });
+          if (!finiteValid) finiteViolations += 1;
+
+          if (r < 200) {
+            const open = T.buildStratifiedWordPool(true, c.id);
+            const uniqueOpen = new Set(open);
+            const openValid = open.length === expectedOpenCount
+              && uniqueOpen.size === expectedOpenCount
+              && open.every(id => {
+                const w = wordById.get(id);
+                return w && w.syllables.length >= 1 && w.syllables.length <= c.maxLen;
+              });
+            if (!openValid) openViolations += 1;
+          }
+        }
+        if (finiteViolations > 0) fail(`Tavutus finite pool (${c.id}) failed ${finiteViolations} time(s)`);
+        if (openViolations > 0) fail(`Tavutus open-ended pool (${c.id}) failed ${openViolations} time(s)`);
+      }
     }
   }
 }

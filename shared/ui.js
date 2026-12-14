@@ -761,18 +761,6 @@ window.EskariUI = (() => {
   let waitingSW = null;
   let pendingReloadOnHubReturn = false;
   let reloadingForSWUpdate = false;
-  const swReadyListeners = new Set();
-
-  function isOfflineControlled() {
-    return Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
-  }
-
-  function notifySwReadyListeners() {
-    const controlled = isOfflineControlled();
-    for (const fn of swReadyListeners) {
-      try { fn(controlled); } catch (_) {}
-    }
-  }
 
   function maybeActivateWaitingSW() {
     if (hubStageActive) return;
@@ -825,7 +813,6 @@ window.EskariUI = (() => {
     };
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      notifySwReadyListeners();
       if (!hadController) {
         hadController = true;
         return;
@@ -842,7 +829,6 @@ window.EskariUI = (() => {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register(swPath).then((reg) => {
         watchRegistration(reg);
-        notifySwReadyListeners();
       }).catch(() => {});
       if (navigator.storage && typeof navigator.storage.persist === 'function') {
         navigator.storage.persist().catch(() => {});
@@ -1660,9 +1646,6 @@ window.EskariUI = (() => {
 
     screenRoot.innerHTML = `
       <main id="hub-screen" class="screen hub-screen">
-        <div id="hub-offline-chip" class="hub-offline-chip" role="status" aria-hidden="true">
-          <span>Offline valmis</span>${ICON_CHECK}
-        </div>
         <div class="hub-top-corner">
           <div id="hub-mode-bar" class="hub-mode-bar" role="group" aria-label="Tila">
             <div id="hub-mode-drawer" class="hub-mode-drawer" aria-hidden="true">
@@ -1767,7 +1750,6 @@ window.EskariUI = (() => {
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
-    const hubOfflineChip = document.getElementById('hub-offline-chip');
     const hubInner = document.getElementById('hub-inner');
     const hubModeBar = document.getElementById('hub-mode-bar');
     const hubModeDrawer = document.getElementById('hub-mode-drawer');
@@ -1787,17 +1769,6 @@ window.EskariUI = (() => {
     const setupGroups = document.getElementById('setup-groups');
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
-
-    function syncOfflineChip() {
-      const ready = isOfflineControlled();
-      const visible = ready && !loadConfig().kidLocked && !activeStage;
-      hubScreen.classList.toggle('is-offline-ready', ready);
-      if (hubOfflineChip) {
-        hubOfflineChip.setAttribute('aria-hidden', String(!visible));
-      }
-    }
-    swReadyListeners.add(syncOfflineChip);
-    syncOfflineChip();
 
     hubModeDrawer.inert = true;
     hubTrayFooter.inert = true;
@@ -2155,7 +2126,6 @@ window.EskariUI = (() => {
         activeStage = null;
         hubPebbleUnlockAt = performance.now() + HUB_PEBBLE_COOLDOWN_MS;
         syncKidPrepIdleTimer();
-        syncOfflineChip();
         setHubStageActive(false);
       }
     }
@@ -2299,7 +2269,6 @@ window.EskariUI = (() => {
       };
       activeStage = stage;
       setHubStageActive(true);
-      syncOfflineChip();
 
       if (!fromPopstate) {
         try {
@@ -2491,7 +2460,6 @@ window.EskariUI = (() => {
 
         if (isLocked) setModeDrawerOpen(false);
         syncKidPrepIdleTimer();
-        syncOfflineChip();
 
         // Subdued lock-weight mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
         const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
