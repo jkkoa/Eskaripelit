@@ -1370,7 +1370,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     ZERO-POPUP IN-CARD T-REX END SCREEN (Auto Kaikki Kerran -> Free Play)
+     ZERO-POPUP IN-CARD T-REX END SCREEN (Auto Each-Once -> Free Play)
      ======================================================================== */
   function createEndScreen({ container, gameId, onReplay, compactMascot = false, hasGallery = false }) {
     if (container) container.classList.add('hidden');
@@ -1506,10 +1506,8 @@ window.EskariUI = (() => {
 
   function initHub() {
     const screenRoot = document.getElementById('hub-root');
-    const overlayRoot = document.getElementById('asetukset-root');
     const stageHost = document.getElementById('game-stage-host');
     if (!screenRoot) return;
-    if (overlayRoot) overlayRoot.innerHTML = '';
 
     if (window.location.hash && window.location.hash.startsWith('#peli=')) {
       try {

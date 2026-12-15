@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Eskaripelit — Zero-Dependency Single-Repo UI & Asset Guardrail Script (v8 Final)
+/* Eskaripelit — Zero-Dependency Single-Repo UI & Asset Guardrail Script
  * Usage: node scripts/check-ui.mjs
  */
 
@@ -100,7 +100,7 @@ for (const id of gameIds) {
   }
   const html = fs.readFileSync(htmlPath, 'utf8');
   if (/id=["']setup-screen["']/.test(html) || /#setup-screen\b/.test(html)) {
-    fail(`${htmlRel} must not contain #setup-screen (configuration lives in Hub Asetukset)`);
+    fail(`${htmlRel} must not contain #setup-screen (configuration lives in the Hub setup tray)`);
   }
   if (/type=["']speculationrules["']/i.test(html)) {
     fail(`${htmlRel} must not contain dead <script type="speculationrules"> blocks`);

@@ -1,5 +1,5 @@
-/* Eskaripelit — Unified Hand-Drawn Risograph Hub Icons (v8 Final)
- * Merges all 6 upgraded thinner-line hand-drawn SVGs (including fixed closing U path in Tavutus).
+/* Eskaripelit — Unified Hand-Drawn Risograph Hub Icons
+ * Hand-drawn SVGs using shared/palette.css tokens and soy-ink grain pattern.
  * Resolves img/hands/hand-3.webp dynamically relative to shared/hub-icons.js.
  */
 window.EskariHubIcons = (() => {

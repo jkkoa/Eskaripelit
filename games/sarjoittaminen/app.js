@@ -1,7 +1,7 @@
-/* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine (v8 Final)
+/* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine
  * Direct launch from Hub config, unified Finite 8 rounds in BOTH Pelaaja & Taulu,
  * ~160ms inter-slot tap guard in Jatka, CVD-verified 6-color PALETTE_COLORS,
- * 2 full repeats in Jatka, >= 2 novel matrix choices, muted ⌂ exit modal, T-Rex End screen.
+ * 2 full repeats in Jatka, >= 2 novel matrix choices, muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler } = window;

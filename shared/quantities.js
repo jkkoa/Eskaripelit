@@ -170,67 +170,7 @@ window.EskariQuantities = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä"><rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />${inner}</svg>`;
   }
 
-  /* 3. ROUND DOT PLATE (Irregular Dots) */
-  function samplePlatePoints(n, cx, cy, usableR, minDist) {
-    const minDistSq = minDist * minDist;
-    const ptsX = new Float64Array(n);
-    const ptsY = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let placed = false;
-      for (let attempt = 0; attempt < 220; attempt++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.sqrt(Math.random()) * usableR;
-        const x = cx + Math.cos(angle) * dist;
-        const y = cy + Math.sin(angle) * dist;
-        let ok = true;
-        for (let k = 0; k < i; k++) {
-          const dx = ptsX[k] - x;
-          const dy = ptsY[k] - y;
-          if (dx * dx + dy * dy < minDistSq) {
-            ok = false;
-            break;
-          }
-        }
-        if (ok) {
-          ptsX[i] = x;
-          ptsY[i] = y;
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) return null;
-    }
-    return { ptsX, ptsY };
-  }
-
-  function renderIrregularDots(n) {
-    const W = 520;
-    const H = 320;
-    const cx = W / 2;
-    const cy = H / 2;
-    const plateR = 146;
-    const dotR = n <= 5 ? 16.5 : 14.5;
-    const usableR = plateR - dotR - 20;
-
-    let pts = samplePlatePoints(n, cx, cy, usableR, dotR * 3.6);
-    if (!pts) pts = samplePlatePoints(n, cx, cy, usableR, dotR * 3.1);
-
-    let dots = '';
-    if (pts) {
-      for (let i = 0; i < n; i++) {
-        dots += svgDot(pts.ptsX[i], pts.ptsY[i], dotR);
-      }
-    } else {
-      const leftN = Math.ceil(n / 2);
-      const rightN = n - leftN;
-      dots = placeCluster(leftN, cx - 54, cy, 42, rand(-15, 15), dotR)
-           + placeCluster(rightN, cx + 54, cy, 42, rand(-15, 15), dotR);
-    }
-
-    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä lautasella"><circle cx="${cx}" cy="${cy}" r="${plateR}" fill="${PLATE_BG}" stroke="${INK}" stroke-width="4.5" /><circle cx="${cx}" cy="${cy}" r="${plateR - 10}" fill="none" stroke="${PLATE_RIM}" stroke-width="2" />${dots}</svg>`;
-  }
-
-  /* 4. DICE (Nopat) — tight framing so dice remain large on portrait iPad */
+  /* 3. DICE (Nopat) — tight framing so dice remain large on portrait iPad */
   const DIE_PIPS = {
     1: [[0, 0]],
     2: [[-1, -1], [1, 1]],
@@ -311,7 +251,6 @@ window.EskariQuantities = (() => {
     switch (format) {
       case 'tenframe': return renderTenFrame(n);
       case 'subgroups': return renderSubgroups(n);
-      case 'dots': return renderIrregularDots(n);
       case 'dice': return renderDice(n);
       case 'fingers': return renderFingers(n);
       case 'numeral': return renderNumeral(n);

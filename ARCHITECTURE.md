@@ -76,10 +76,11 @@
 ## Directory Layout
 
 - `index.html` — Consolidated `ESKARIPELIT` Hub, in-place setup tray, and `#game-stage-host` iframe shell
+- `ROADMAP.md` — Prioritized upcoming games, audio pack plan, and canonical UI/mascot guardrails
 - `sw.js` & `manifest.json` — Atomic content-hashed offline Service Worker and PWA manifest
-- `icons/` — Raster PNG (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and SVG icons
+- `icons/` — Raster PNG (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and SVG favicon (`icon-192.svg`)
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `tavutus`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
-- `img/` — `mascot/trex-hero.webp`, `mascot/trex-celebrate.webp`, `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `mascot/trex-hero.webp` (static glassless Hub T-Rex), `mascot/trex-celebrate.webp` (static star-holding End T-Rex), `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`

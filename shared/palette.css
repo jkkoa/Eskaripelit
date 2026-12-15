@@ -1,8 +1,8 @@
-/* Eskaripelit — Locked Unified Nordic Risograph Palette (v8 Final)
+/* Eskaripelit — Unified Nordic Risograph Palette
  * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
  *
  * Semantic rules:
- * - Neutral Cotton Ground (#F4F5F3) across Hub, Asetukset, Gameplay, Modals, End screen, and PWA.
+ * - Neutral Cotton Ground (#F4F5F3) across Hub, Setup, Gameplay, Modals, End screen, and PWA.
  * - Lead highlight: Fjord Petrol (--brand).
  * - Teacher Taulu controls & reveals: Chalkboard Slate (--accent).
  * - Correct / Next / Completed ✓: Sage (--sage).

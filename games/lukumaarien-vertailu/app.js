@@ -1,7 +1,7 @@
-/* Vertailu — Game Engine (v8 Final)
- * Direct launch from Hub config, Finite 8 rounds, §6 visual magnitude icon in #task-pill,
- * §6 1-to-1 ThinkMath align-strip scaffold on miss in Enemmän/Vähemmän AND > = <,
- * muted ⌂ exit modal, T-Rex End screen.
+/* Vertailu — Game Engine
+ * Direct launch from Hub config, Finite 8 rounds, visual magnitude icon in #task-pill,
+ * 1-to-1 ThinkMath align-strip scaffold on miss in Enemmän/Vähemmän AND > = <,
+ * muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler, EskariQuantities } = window;
@@ -13,14 +13,13 @@
   const RANGES = {
     '1-5':  { id: '1-5',  min: 1, max: 5,  numbersOnly: false },
     '1-10': { id: '1-10', min: 1, max: 10, numbersOnly: false },
-    '5-10': { id: '5-10', min: 5, max: 10, numbersOnly: false },
     '1-20': { id: '1-20', min: 1, max: 20, numbersOnly: true }
   };
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     rangeId: saved.range || '1-5',
-    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'dots', 'tenframe', 'fingers', 'dice']),
+    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'fingers', 'dice']),
     taskId: saved.task || 'more',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };

@@ -1,6 +1,6 @@
-/* Lukusuora — Evidence-Based Mental Number Line Engine (v8 Final)
- * Direct launch from Hub config, Finite 8 rounds, §6 swapReadyAt guard on lineSvg pointerdown,
- * interactive pin drag active in Taulu mode before Näytä, muted ⌂ exit modal, T-Rex End screen.
+/* Lukusuora — Evidence-Based Mental Number Line Engine
+ * Direct launch from Hub config, Finite 8 rounds, swapReadyAt guard on lineSvg pointerdown,
+ * interactive pin drag active in Taulu mode before Näytä, muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler } = window;
@@ -12,7 +12,6 @@
   const RANGES = {
     '0-10':  { id: '0-10',  min: 0,  max: 10,  mid: 5,  majorStep: 5,  unitStep: 1,  tolerance: 0.72, viivatTol: 0 },
     '0-20':  { id: '0-20',  min: 0,  max: 20,  mid: 10, majorStep: 5,  unitStep: 1,  tolerance: 1.35, hypytTolerance: 0.85, viivatTol: 0 },
-    '10-20': { id: '10-20', min: 10, max: 20,  mid: 15, majorStep: 5,  unitStep: 1,  tolerance: 0.72, viivatTol: 0 },
     '0-100': { id: '0-100', min: 0,  max: 100, mid: 50, majorStep: 10, unitStep: 10, tolerance: 6.0,  viivatTol: 5 }
   };
 
@@ -141,7 +140,6 @@
     const filterMid = arr => (excludeMid ? arr.filter(v => v !== range.mid) : arr);
 
     if (range.id === '0-10') return shuffle(filterMid([1, 2, 3, 4, 5, 6, 7, 8, 9]));
-    if (range.id === '10-20') return shuffle(filterMid([11, 12, 13, 14, 15, 16, 17, 18, 19]));
     if (range.id === '0-20') {
       if (excludeMid) {
         const lower = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
@@ -260,11 +258,6 @@
 
     if (range.id === '0-10') {
       domain = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      count = 4;
-      minGap = isMarked ? 1 : 2;
-      nearDist = isMarked ? 2 : 5;
-    } else if (range.id === '10-20') {
-      domain = [11, 12, 13, 14, 15, 16, 17, 18, 19];
       count = 4;
       minGap = isMarked ? 1 : 2;
       nearDist = isMarked ? 2 : 5;

@@ -1,6 +1,6 @@
-/* Subitisaatio — Game Engine (v8 Final)
- * Direct launch from Hub config, Finite 8 rounds, real flash curtain + manual → Next,
- * tappable ? curtain peek (§6), muted ⌂ exit modal, T-Rex End screen.
+/* Subitisaatio — Game Engine
+ * Direct launch from Hub config, Finite 8 rounds, flash curtain + manual → Next,
+ * tappable ? curtain peek, muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler, EskariQuantities } = window;
@@ -11,8 +11,7 @@
 
   const RANGES = {
     '1-5':  { id: '1-5',  min: 1, max: 5 },
-    '1-10': { id: '1-10', min: 1, max: 10 },
-    '5-10': { id: '5-10', min: 5, max: 10 }
+    '1-10': { id: '1-10', min: 1, max: 10 }
   };
 
   const SPEEDS = {
@@ -24,7 +23,7 @@
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     rangeId: saved.range || '1-5',
-    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'dots', 'tenframe', 'fingers', 'dice']),
+    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'fingers', 'dice']),
     speedId: saved.speed || 'slow',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };

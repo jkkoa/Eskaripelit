@@ -1,7 +1,7 @@
-/* Lukujonot — Evidence-Based Number Sequence Engine (v8 Final)
- * Direct launch from Hub config, Finite 8 rounds, §6 700ms misplaced-tile ochre flash,
- * §6 stronger bookend contrast with directional cue (‹ / ›), interactive drag in Taulu mode,
- * muted ⌂ exit modal, T-Rex End screen.
+/* Lukujonot — Evidence-Based Number Sequence Engine
+ * Direct launch from Hub config, Finite 8 rounds, 700ms misplaced-tile ochre flash,
+ * clear bookend contrast with directional cue (‹ / ›), interactive drag in Taulu mode,
+ * muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler } = window;
@@ -11,12 +11,11 @@
   const ROUND_LENGTH = 8;
   const SORT_COUNT = 4;
   const SEQ_COUNT = 5;
-  const MISPLACED_FLASH_MS = 700; // §6 fix: extended from 340ms -> 700ms
+  const MISPLACED_FLASH_MS = 700;
 
   const RANGES = {
     '0-10':  { id: '0-10',  min: 0,  max: 10,  choiceCount: 4 },
     '0-20':  { id: '0-20',  min: 0,  max: 20,  choiceCount: 5 },
-    '10-20': { id: '10-20', min: 10, max: 20,  choiceCount: 4 },
     '0-100': { id: '0-100', min: 0,  max: 100, choiceCount: 5 }
   };
 
@@ -125,7 +124,7 @@
     const innerMin = range.min + 1;
     const innerMax = range.max - 1;
     const maxStart = innerMax - (SORT_COUNT - 1);
-    if (range.id === '0-10' || range.id === '10-20') {
+    if (range.id === '0-10') {
       const s = randInt(innerMin, maxStart);
       return [s, s + 1, s + 2, s + 3];
     }
@@ -147,7 +146,7 @@
     const innerMax = range.max - 1;
     const isConsecutive = arr => arr[3] - arr[0] === 3;
 
-    if (range.id === '0-10' || range.id === '10-20') {
+    if (range.id === '0-10') {
       const domain = [];
       for (let v = innerMin; v <= innerMax; v++) domain.push(v);
       for (let attempt = 0; attempt < 40; attempt++) {
@@ -343,7 +342,7 @@
       return nums;
     };
 
-    if (range.id === '0-10' || range.id === '10-20') {
+    if (range.id === '0-10') {
       if (stepMag !== 2) return [];
       const minStart = dir === 1 ? range.min : range.min + span;
       const maxStart = dir === 1 ? range.max - span : range.max;
@@ -391,7 +390,7 @@
     const missingPlan = shuffle([0, 1, 2, 3, 4, 1, 2, 3]);
 
     let effectiveStep = Number(stepId) || 2;
-    if ((range.id === '0-10' || range.id === '0-20' || range.id === '10-20') && effectiveStep !== 2) {
+    if ((range.id === '0-10' || range.id === '0-20') && effectiveStep !== 2) {
       effectiveStep = 2;
     }
     const stepPlan = Array(ROUND_LENGTH).fill(effectiveStep);

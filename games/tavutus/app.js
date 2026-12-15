@@ -1,9 +1,9 @@
-/* Tavutus — Rhythmic Syllable Counting Game Engine (v9)
+/* Tavutus — Rhythmic Syllable Counting Game Engine
  * Direct launch from Hub config, Tavut (1–3 / 1–4 / 1–5) filter, Finite 8 or ∞ circle time,
- * session-only topbar mute (§5), uncapped 8-beat drum input with lit-chip & overflow undo,
+ * session-only topbar mute, uncapped 8-beat drum input with lit-chip & overflow undo,
  * 3-step retry scaffolding (miss 1 hyphenated syllables, miss 2 calm ochre count-up model,
  * miss 3 assisted ochre reveal with zero false-green celebration), stratified round builder,
- * muted ⌂ exit modal, T-Rex + 8-word tappable gallery End screen.
+ * muted ⌂ exit modal, static T-Rex + 8-word tappable gallery End screen.
  */
 (() => {
   const { EskariUI, EskariAudio, EskariArt, EskariScheduler } = window;
@@ -77,7 +77,7 @@
     el.btnSound.setAttribute('aria-pressed', String(!muted));
   }
 
-  // §5: Session-only mute toggle — does NOT overwrite saved Asetukset audio preference
+  // Session-only mute toggle — does not overwrite saved config
   EskariUI.bindFastTap(el.btnSound, () => {
     EskariAudio.setMuted(!EskariAudio.isMuted());
     syncSoundButton();
