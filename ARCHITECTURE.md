@@ -76,7 +76,7 @@
 ## Directory Layout
 
 - `index.html` — Consolidated `ESKARIPELIT` Hub, in-place setup tray, and `#game-stage-host` iframe shell
-- `ROADMAP.md` — Prioritized upcoming games, audio pack plan, and canonical UI/mascot guardrails
+- `ROADMAP.md` — Prioritized upcoming games and canonical UI/mascot guardrails
 - `sw.js` & `manifest.json` — Atomic content-hashed offline Service Worker and PWA manifest
 - `icons/` — Raster PNG (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and SVG favicon (`icon-192.svg`)
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`

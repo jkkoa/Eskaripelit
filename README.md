@@ -16,7 +16,6 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 
 ### Suunnitellut lisäykset
 - **Puuttuva kirjain** (*Kirjaimet*, seuraavana) — Yhdistetty äänne- ja kirjainpeli (`Alku` / `Loppu` / `Sekoitus`; `Lyhyet` / `Kaikki`) 60 sanan pakalla.
-- **Puhutut suomenkieliset sanaäänet** — 60 sanan äänipaketti `Tavutus`-, `Puuttuva kirjain`- ja `Tavupalapeli`-peleille.
 - **Tavupalapeli** (*Kirjaimet*) — Sanan rakentaminen tavuista.
 - **Laskut** (*Matikka*) — Yhteen- ja vähennyslaskut.
 - **Laskumato** (*Matikka*) — Kosketusvedolla koottavat tavoitesummat.
