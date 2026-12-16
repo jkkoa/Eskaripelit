@@ -434,7 +434,7 @@
   function buildWordSlots(turn) {
     const { word, text, blankIndex } = turn;
     const len = text.length;
-    el.wordSlots.classList.remove('len-short', 'len-med', 'len-long', 'show-syllables', 'focus-blank');
+    el.wordSlots.classList.remove('len-short', 'len-med', 'len-long', 'show-target-syl', 'focus-blank');
     if (len <= 6) el.wordSlots.classList.add('len-short');
     else if (len <= 9) el.wordSlots.classList.add('len-med');
     else el.wordSlots.classList.add('len-long');
@@ -443,15 +443,7 @@
     blankTileEl = null;
     let charOffset = 0;
 
-    word.syllables.forEach((syl, sylIdx) => {
-      if (sylIdx > 0) {
-        const sep = document.createElement('span');
-        sep.className = 'slot-syl-sep';
-        sep.textContent = '–';
-        sep.setAttribute('aria-hidden', 'true');
-        frag.appendChild(sep);
-      }
-
+    word.syllables.forEach((syl) => {
       const sylStart = charOffset;
       const sylEnd = charOffset + syl.length - 1;
       const containsBlank = blankIndex >= sylStart && blankIndex <= sylEnd;
@@ -461,15 +453,15 @@
 
       for (let k = 0; k < syl.length; k++) {
         const globalIdx = charOffset + k;
-        const tile = document.createElement('span');
+        const chEl = document.createElement('span');
         const isBlank = globalIdx === blankIndex;
-        tile.className = isBlank ? 'letter-tile is-blank' : 'letter-tile';
-        tile.textContent = isBlank ? '?' : syl[k];
+        chEl.className = isBlank ? 'letter-ch is-blank' : 'letter-ch';
+        chEl.textContent = isBlank ? '' : syl[k];
         if (isBlank) {
-          tile.setAttribute('aria-label', 'Puuttuva kirjain');
-          blankTileEl = tile;
+          chEl.setAttribute('aria-label', 'Puuttuva kirjain');
+          blankTileEl = chEl;
         }
-        sylWrap.appendChild(tile);
+        sylWrap.appendChild(chEl);
       }
 
       charOffset += syl.length;
@@ -595,13 +587,13 @@
     EskariAudio.playSoftTap();
 
     if (attempts === 1) {
-      // Miss 1: reveal syllable grouping + ochre target syllable
+      // Miss 1: calmly highlight only the target syllable in ochre (no hyphens, zero layout shift)
       el.stageCard.classList.add('state-retry');
-      el.wordSlots.classList.add('show-syllables');
+      el.wordSlots.classList.add('show-target-syl');
     } else if (attempts === 2) {
-      // Miss 2: 2 choices remain + subtle ochre focus ring on the ? tile
+      // Miss 2: 2 choices remain + calm ochre focus ring on the empty slot
       el.stageCard.classList.add('state-retry');
-      el.wordSlots.classList.add('show-syllables', 'focus-blank');
+      el.wordSlots.classList.add('show-target-syl', 'focus-blank');
     } else {
       // Miss 3: calm ochre assisted reveal + scheduler expanding-lag return
       completeAssistedCard();
@@ -613,8 +605,7 @@
 
     el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
     el.stageCard.classList.add('state-correct');
-    el.wordSlots.classList.remove('focus-blank');
-    el.wordSlots.classList.add('show-syllables');
+    el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
 
     if (blankTileEl) {
       blankTileEl.textContent = currentTurn.targetLetter;
@@ -649,8 +640,7 @@
 
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
     el.stageCard.classList.add('state-retry');
-    el.wordSlots.classList.remove('focus-blank');
-    el.wordSlots.classList.add('show-syllables');
+    el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
 
     if (blankTileEl) {
       blankTileEl.textContent = currentTurn.targetLetter;
@@ -676,7 +666,7 @@
     phase = 'teacher-revealed';
 
     el.stageCard.classList.add('state-teacher-focus');
-    el.wordSlots.classList.add('show-syllables');
+    el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
 
     if (blankTileEl) {
       blankTileEl.textContent = currentTurn.targetLetter;

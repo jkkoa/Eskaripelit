@@ -26,7 +26,7 @@
 
 .word-slots-wrap {
   width: 100%;
-  min-height: clamp(66px, 9.2vh, 88px);
+  min-height: clamp(66px, 9.2vh, 92px);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -35,148 +35,143 @@
 }
 
 .word-slots {
-  --tile-w: clamp(50px, 6.8vw, 68px);
-  --tile-h: clamp(56px, 7.8vh, 76px);
-  --tile-fs: clamp(1.65rem, 3vw, 2.3rem);
-  --tile-gap: clamp(6px, 0.9vw, 10px);
-  --syl-gap: clamp(6px, 0.9vw, 10px);
+  --word-fs: clamp(2.55rem, 4.8vw, 3.35rem);
+  --ch-gap: clamp(5px, 0.7vw, 9px);
+  --syl-pad-x: clamp(4px, 0.55vw, 7px);
+  --syl-pad-y: clamp(3px, 0.45vh, 5px);
   width: 100%;
   max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: var(--syl-gap);
-  padding: 4px 2px;
+  gap: var(--ch-gap);
+  padding: 6px 4px;
+  font-size: var(--word-fs);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .word-slots.len-med {
-  --tile-w: clamp(40px, 5.4vw, 58px);
-  --tile-h: clamp(50px, 7vh, 68px);
-  --tile-fs: clamp(1.38rem, 2.4vw, 1.95rem);
-  --tile-gap: clamp(4px, 0.65vw, 8px);
-  --syl-gap: clamp(4px, 0.65vw, 8px);
+  --word-fs: clamp(2.1rem, 3.8vw, 2.85rem);
+  --ch-gap: clamp(4px, 0.55vw, 7px);
+  --syl-pad-x: clamp(3px, 0.42vw, 6px);
 }
 
 .word-slots.len-long {
-  --tile-w: clamp(30px, 4.1vw, 48px);
-  --tile-h: clamp(44px, 6.2vh, 60px);
-  --tile-fs: clamp(1.12rem, 1.9vw, 1.62rem);
-  --tile-gap: clamp(3px, 0.45vw, 6px);
-  --syl-gap: clamp(3px, 0.45vw, 6px);
-}
-
-.word-slots.show-syllables {
-  --syl-gap: clamp(6px, 0.9vw, 12px);
-}
-
-.word-slots.len-long.show-syllables {
-  --syl-gap: clamp(3px, 0.45vw, 7px);
+  --word-fs: clamp(1.75rem, 3.2vw, 2.4rem);
+  --ch-gap: clamp(2px, 0.32vw, 5px);
+  --syl-pad-x: 3px;
+  --syl-pad-y: 2px;
 }
 
 .slot-syl {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--tile-gap);
+  gap: var(--ch-gap);
   min-width: 0;
-  padding: 0;
-  border-radius: var(--radius-tile);
-  border: 2px solid transparent;
-  background: transparent;
-  transition: padding var(--dur-quick) var(--ease-out),
-              background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease;
 }
 
-.word-slots.show-syllables .slot-syl.is-target-syl {
-  padding: clamp(4px, 0.6vh, 6px) clamp(5px, 0.7vw, 8px);
-  background: var(--ochre-soft);
-  border-color: var(--ochre-deep);
-}
-
-.word-slots.len-long.show-syllables .slot-syl.is-target-syl {
-  padding: 3px 4px;
-}
-
-.slot-syl-sep {
-  display: none;
-  flex-shrink: 0;
-  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
-  font-weight: 700;
-  color: var(--muted-ink);
-  line-height: 1;
-  user-select: none;
-  pointer-events: none;
-}
-
-.word-slots.show-syllables .slot-syl-sep {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.word-slots.len-long.show-syllables .slot-syl-sep {
-  font-size: clamp(0.85rem, 1.3vw, 1.15rem);
-}
-
-.letter-tile {
-  width: var(--tile-w);
-  height: var(--tile-h);
-  flex: 0 1 var(--tile-w);
-  min-width: 0;
-  border-radius: var(--radius-btn);
-  border: var(--stroke-w) solid var(--ink-line);
+/* Miss 1+ calm paper pill + ochre underline behind the target syllable only (zero layout shift, high contrast on ochre retry card) */
+.slot-syl.is-target-syl::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--syl-pad-y) * -1) calc(var(--syl-pad-x) * -1);
+  border-radius: var(--radius-control);
   background: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--tile-fs);
-  font-weight: 700;
-  line-height: 1;
+  border-bottom: 3px solid var(--ochre-deep);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.word-slots.show-target-syl .slot-syl.is-target-syl::before {
+  opacity: 1;
+}
+
+.letter-ch {
+  position: relative;
+  height: 1.24em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
   user-select: none;
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
-  transition: transform var(--dur-quick) var(--ease-out),
-              background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
+  transition: background-color var(--dur-quick) ease,
               color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease;
 }
 
-.word-slots.len-long .letter-tile {
+/* Single flat recessed empty slot — clearly non-tappable vs. raised 3D choice pebbles */
+.letter-ch.is-blank {
+  width: 0.96em;
   border-radius: var(--radius-control);
-}
-
-.letter-tile.is-blank {
   background: var(--brand-soft);
-  border-color: var(--brand);
-  color: var(--brand-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+  box-shadow: inset 0 2px 0 0 var(--brand-dot);
 }
 
-.word-slots.focus-blank .letter-tile.is-blank {
-  background: var(--surface);
-  border-color: var(--ochre-deep);
-  color: var(--ochre-ink);
-  box-shadow: 0 0 0 3px var(--ochre), var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+.letter-ch.is-blank::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0.08em;
+  height: max(3.5px, 0.085em);
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  transition: background-color var(--dur-quick) ease;
 }
 
-.letter-tile.is-solved {
+/* Miss 2: calm ochre focus ring directly around the empty slot */
+.word-slots.focus-blank .letter-ch.is-blank {
+  background: var(--ochre-soft);
+  box-shadow: 0 0 0 2.5px var(--ochre);
+}
+
+.word-slots.focus-blank .letter-ch.is-blank::after {
+  background: var(--ochre-deep);
+}
+
+/* Solved & Assisted: pure unbroken word with uniform letter spacing and a quiet baseline accent on the filled letter */
+.letter-ch.is-solved {
+  color: var(--sage);
+  animation: tileFillPop var(--dur-settle) var(--ease-spring) backwards;
+}
+
+.letter-ch.is-solved::after {
+  content: '';
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.08em;
+  height: max(3px, 0.075em);
+  border-radius: var(--radius-pill);
   background: var(--sage);
-  border-color: var(--ink-line);
-  color: #FFFFFF;
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-deep);
+}
+
+.letter-ch.is-assisted {
+  color: var(--ochre-ink);
   animation: tileFillPop var(--dur-settle) var(--ease-spring) backwards;
 }
 
-.letter-tile.is-assisted {
-  background: var(--ochre);
-  border-color: var(--ink-line);
-  color: #FFFFFF;
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-deep);
-  animation: tileFillPop var(--dur-settle) var(--ease-spring) backwards;
+.letter-ch.is-assisted::after {
+  content: '';
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.08em;
+  height: max(3px, 0.075em);
+  border-radius: var(--radius-pill);
+  background: var(--ochre-deep);
 }
 
 @keyframes tileFillPop {
@@ -217,27 +212,19 @@
 }
 
 .letter-screen.mode-teacher .word-slots {
-  --tile-w: clamp(68px, 6.2vw, 92px);
-  --tile-h: clamp(74px, 8.8vh, 102px);
-  --tile-fs: clamp(2.2rem, 3.4vw, 3.2rem);
-  --tile-gap: clamp(8px, 0.9vw, 14px);
-  --syl-gap: clamp(8px, 0.9vw, 14px);
+  --word-fs: clamp(3.4rem, 4.4vw, 4.6rem);
+  --ch-gap: clamp(7px, 0.8vw, 13px);
+  --syl-pad-x: clamp(5px, 0.6vw, 9px);
 }
 
 .letter-screen.mode-teacher .word-slots.len-med {
-  --tile-w: clamp(56px, 5vw, 76px);
-  --tile-h: clamp(66px, 7.8vh, 88px);
-  --tile-fs: clamp(1.85rem, 2.8vw, 2.6rem);
-  --tile-gap: clamp(6px, 0.7vw, 10px);
-  --syl-gap: clamp(6px, 0.7vw, 10px);
+  --word-fs: clamp(2.8rem, 3.6vw, 3.85rem);
+  --ch-gap: clamp(5px, 0.6vw, 10px);
 }
 
 .letter-screen.mode-teacher .word-slots.len-long {
-  --tile-w: clamp(42px, 3.9vw, 60px);
-  --tile-h: clamp(56px, 6.8vh, 76px);
-  --tile-fs: clamp(1.45rem, 2.2vw, 2.05rem);
-  --tile-gap: clamp(4px, 0.45vw, 7px);
-  --syl-gap: clamp(4px, 0.45vw, 7px);
+  --word-fs: clamp(2.25rem, 2.9vw, 3.1rem);
+  --ch-gap: clamp(3px, 0.4vw, 6px);
 }
 
 /* 65" Board Pelaaja scaling */
@@ -247,19 +234,16 @@
     max-height: clamp(220px, 32vh, 320px);
   }
   .letter-screen:not(.mode-teacher) .word-slots {
-    --tile-w: clamp(64px, 5vw, 84px);
-    --tile-h: clamp(70px, 8.2vh, 92px);
-    --tile-fs: clamp(2rem, 2.8vw, 2.8rem);
+    --word-fs: clamp(3.1rem, 3.6vw, 4rem);
+    --ch-gap: clamp(6px, 0.65vw, 11px);
   }
   .letter-screen:not(.mode-teacher) .word-slots.len-med {
-    --tile-w: clamp(52px, 4.2vw, 70px);
-    --tile-h: clamp(62px, 7.4vh, 82px);
-    --tile-fs: clamp(1.7rem, 2.4vw, 2.3rem);
+    --word-fs: clamp(2.6rem, 3vw, 3.35rem);
+    --ch-gap: clamp(5px, 0.5vw, 8px);
   }
   .letter-screen:not(.mode-teacher) .word-slots.len-long {
-    --tile-w: clamp(40px, 3.4vw, 56px);
-    --tile-h: clamp(52px, 6.4vh, 70px);
-    --tile-fs: clamp(1.35rem, 1.9vw, 1.85rem);
+    --word-fs: clamp(2.1rem, 2.5vw, 2.75rem);
+    --ch-gap: clamp(3px, 0.35vw, 6px);
   }
   .letter-screen:not(.mode-teacher) .letter-choices.keypad-choices-4 {
     max-width: 760px;
@@ -273,14 +257,9 @@
 /* Portrait iPad adjustments (768x1024): ensure 13-letter words fit cleanly without clipping */
 @media (orientation: portrait) {
   .word-slots.len-long {
-    --tile-w: clamp(28px, 5.1vw, 42px);
-    --tile-h: clamp(42px, 5.4vh, 56px);
-    --tile-fs: clamp(1.05rem, 2.4vw, 1.45rem);
-    --tile-gap: 3px;
-    --syl-gap: 3px;
-  }
-  .word-slots.len-long.show-syllables {
-    --syl-gap: 2px;
+    --word-fs: clamp(1.7rem, 4.2vw, 2.25rem);
+    --ch-gap: 2px;
+    --syl-pad-x: 2px;
   }
   .letter-btn {
     min-height: clamp(88px, 10.2vh, 104px);
