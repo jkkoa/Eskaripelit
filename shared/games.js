@@ -283,6 +283,48 @@
           ]
         }
       ]
+    },
+    {
+      id: 'puuttuva-kirjain',
+      domain: 'literacy',
+      title: 'Puuttuva kirjain',
+      tint: 'sky',
+      bgVar: 'var(--crayon-sky)',
+      defaults: {
+        mode: 'alku',
+        words: 'lyhyet',
+        round: '8'
+      },
+      groups: [
+        {
+          key: 'mode',
+          label: 'Tapa',
+          type: 'seg',
+          opts: [
+            { v: 'alku',     l: 'Alku' },
+            { v: 'loppu',    l: 'Loppu' },
+            { v: 'sekoitus', l: 'Sekoitus' }
+          ]
+        },
+        {
+          key: 'words',
+          label: 'Sanat',
+          type: 'seg',
+          opts: [
+            { v: 'lyhyet', l: 'Lyhyet' },
+            { v: 'kaikki', l: 'Kaikki' }
+          ]
+        },
+        {
+          key: 'round',
+          label: 'Kierros',
+          type: 'seg',
+          opts: [
+            { v: '8',     l: '8' },
+            { v: 'vapaa', l: '', icon: 'infinity', ariaLabel: 'Vapaa' }
+          ]
+        }
+      ]
     }
   ];
 

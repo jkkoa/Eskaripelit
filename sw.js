@@ -1,8 +1,8 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-62b7ce3a63)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-a327a0b4bf)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Precaches with { cache: 'reload' } to bypass HTTP caches; activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-62b7ce3a63';
+const CACHE_NAME = 'eskaripelit-cache-a327a0b4bf';
 
 const CORE_ASSETS = [
   './',
@@ -47,7 +47,11 @@ const CORE_ASSETS = [
   './games/tavutus/',
   './games/tavutus/index.html',
   './games/tavutus/style.css',
-  './games/tavutus/app.js'
+  './games/tavutus/app.js',
+  './games/puuttuva-kirjain/',
+  './games/puuttuva-kirjain/index.html',
+  './games/puuttuva-kirjain/style.css',
+  './games/puuttuva-kirjain/app.js'
 ];
 
 const MEDIA_ASSETS = [

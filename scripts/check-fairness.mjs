@@ -606,4 +606,136 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       }
     }
   }
+
+  /* 6. Puuttuva kirjain 1,000-round Finnish phonetic guardrails & fairness suite */
+  {
+    const { hooks } = loadGameHooks(rootDir, 'games/puuttuva-kirjain/app.js', ['shared/words.js']);
+    const PK = hooks['puuttuva-kirjain'];
+    if (!PK) {
+      fail('Failed to load Puuttuva kirjain test hooks');
+    } else {
+      const vowelSet = new Set(PK.CORE_VOWELS);
+      const foreignSet = new Set(['C', 'F', 'G', 'Q', 'W', 'X', 'Z', 'Å']);
+      const loanSet = new Set(['B', 'D']);
+      const uuMonosyllables = new Set(['KUU', 'LUU', 'PUU', 'SUU']);
+
+      for (const mode of ['alku', 'loppu', 'sekoitus']) {
+        for (const wordsFilter of ['lyhyet', 'kaikki']) {
+          const label = `Puuttuva kirjain ${mode} ${wordsFilter}`;
+          const posCounts = [0, 0, 0, 0];
+          let doubleSplitViolations = 0;
+          let uuFinalViolations = 0;
+          let nkViolations = 0;
+          let sekoitusMixViolations = 0;
+          let lyhyetLoanViolations = 0;
+          let distinctViolations = 0;
+          let backToBackViolations = 0;
+          let invalidChoiceViolations = 0;
+          let classMismatchViolations = 0;
+          let foreignChoiceViolations = 0;
+
+          for (let r = 0; r < SIM_ROUNDS; r++) {
+            const round = PK.buildStratifiedRound(mode, wordsFilter, false);
+            if (!Array.isArray(round) || round.length !== 8) {
+              distinctViolations += 1;
+              continue;
+            }
+
+            const wordIds = new Set(round.map(t => t.wordId));
+            const targetLetters = new Set(round.map(t => t.targetLetter));
+            if (wordIds.size !== 8 || targetLetters.size !== 8) {
+              distinctViolations += 1;
+            }
+
+            let initialCount = 0;
+            let finalCount = 0;
+            let medialCount = 0;
+
+            for (let i = 0; i < round.length; i++) {
+              const t = round[i];
+              const text = t.text;
+              const idx = t.blankIndex;
+
+              if (i > 0 && (round[i - 1].wordId === t.wordId || round[i - 1].targetLetter === t.targetLetter)) {
+                backToBackViolations += 1;
+              }
+
+              if (wordsFilter === 'lyhyet') {
+                if (text.length < 3 || text.length > 6 || text.startsWith('TR') || text.startsWith('KR') || Array.from(text).some(ch => loanSet.has(ch))) {
+                  lyhyetLoanViolations += 1;
+                }
+              }
+
+              if (idx === 0) {
+                initialCount += 1;
+              } else if (idx === text.length - 1) {
+                finalCount += 1;
+                if (uuMonosyllables.has(text) || text[idx] === text[idx - 1]) {
+                  uuFinalViolations += 1;
+                }
+              } else {
+                medialCount += 1;
+                if (text[idx] === text[idx - 1] || text[idx] === text[idx + 1]) {
+                  doubleSplitViolations += 1;
+                }
+                if (text[idx] === 'N' && text[idx + 1] === 'K') {
+                  nkViolations += 1;
+                }
+              }
+
+              const choices = PK.buildLetterChoices(t.word, idx, wordsFilter);
+              const uniq = new Set(choices);
+              if (choices.length !== 4 || uniq.size !== 4 || !uniq.has(t.targetLetter)) {
+                invalidChoiceViolations += 1;
+              }
+              const targetIsVowel = vowelSet.has(t.targetLetter);
+              if (!choices.every(ch => vowelSet.has(ch) === targetIsVowel)) {
+                classMismatchViolations += 1;
+              }
+              if (choices.some(ch => foreignSet.has(ch))) {
+                foreignChoiceViolations += 1;
+              }
+              const pos = choices.indexOf(t.targetLetter);
+              if (pos >= 0 && pos < 4) posCounts[pos] += 1;
+            }
+
+            if (mode === 'sekoitus' && (medialCount !== 4 || initialCount !== 2 || finalCount !== 2)) {
+              sekoitusMixViolations += 1;
+            }
+          }
+
+          if (doubleSplitViolations > 0) fail(`${label}: ${doubleSplitViolations} medial double-letter split(s)`);
+          if (uuFinalViolations > 0) fail(`${label}: ${uuFinalViolations} -UU / double-letter final slot violation(s)`);
+          if (nkViolations > 0) fail(`${label}: ${nkViolations} blanked N-in-NK (äng-äänne) violation(s)`);
+          if (sekoitusMixViolations > 0) fail(`${label}: ${sekoitusMixViolations} round(s) missed 4 medial + 2 initial + 2 final mix`);
+          if (lyhyetLoanViolations > 0) fail(`${label}: ${lyhyetLoanViolations} loan letter or onset cluster in Lyhyet`);
+          if (distinctViolations > 0) fail(`${label}: ${distinctViolations} round(s) failed 8 distinct words & target letters`);
+          if (backToBackViolations > 0) fail(`${label}: ${backToBackViolations} back-to-back duplicate word/letter violation(s)`);
+          if (invalidChoiceViolations > 0) fail(`${label}: ${invalidChoiceViolations} invalid choice set(s)`);
+          if (classMismatchViolations > 0) fail(`${label}: ${classMismatchViolations} vowel/consonant class mismatch(es)`);
+          if (foreignChoiceViolations > 0) fail(`${label}: ${foreignChoiceViolations} foreign freebie letter(s) in choices`);
+
+          // Uniform button-position distribution (0..3 each within 20-30%)
+          const totalPos = posCounts.reduce((a, b) => a + b, 0);
+          for (let p = 0; p < 4; p++) {
+            const pct = (posCounts[p] / totalPos) * 100;
+            if (pct < 20 || pct > 30) {
+              fail(`${label}: biased button position p${p}=${pct.toFixed(1)}% (expected 20–30%)`);
+            }
+          }
+        }
+      }
+
+      // Also verify Vapaa (open-ended) Sekoitus maintains exact 50/25/25 balance
+      for (const wordsFilter of ['lyhyet', 'kaikki']) {
+        const stream = PK.buildStratifiedRound('sekoitus', wordsFilter, true);
+        const m = stream.filter(t => t.slotType === 'medial').length;
+        const ini = stream.filter(t => t.slotType === 'initial').length;
+        const fin = stream.filter(t => t.slotType === 'final').length;
+        if (stream.length < 16 || m !== stream.length / 2 || ini !== stream.length / 4 || fin !== stream.length / 4) {
+          fail(`Puuttuva kirjain sekoitus ${wordsFilter} Vapaa failed 50/25/25 balance (m=${m}, i=${ini}, f=${fin}, n=${stream.length})`);
+        }
+      }
+    }
+  }
 }

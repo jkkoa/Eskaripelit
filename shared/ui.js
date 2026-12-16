@@ -637,7 +637,7 @@ window.EskariUI = (() => {
     }
     base.playMode = cfg.kidLocked ? 'player' : cfg.playMode;
     base.kidLocked = cfg.kidLocked;
-    if (gameId === 'tavutus' && cfg.kidLocked) {
+    if (cfg.kidLocked && base.round === 'vapaa') {
       base.round = '8';
     }
     return base;

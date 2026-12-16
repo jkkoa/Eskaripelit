@@ -1,0 +1,437 @@
+/* Puuttuva kirjain — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+.letter-screen .stage-card {
+  isolation: isolate;
+  gap: clamp(12px, 2vh, 22px);
+}
+
+.word-art-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-img {
+  max-width: clamp(176px, 30vh, 270px);
+  max-height: clamp(176px, 30vh, 270px);
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.word-slots-wrap {
+  width: 100%;
+  min-height: clamp(66px, 9.2vh, 88px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout style;
+}
+
+.word-slots {
+  --tile-w: clamp(50px, 6.8vw, 68px);
+  --tile-h: clamp(56px, 7.8vh, 76px);
+  --tile-fs: clamp(1.65rem, 3vw, 2.3rem);
+  --tile-gap: clamp(6px, 0.9vw, 10px);
+  --syl-gap: clamp(6px, 0.9vw, 10px);
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: var(--syl-gap);
+  padding: 4px 2px;
+}
+
+.word-slots.len-med {
+  --tile-w: clamp(40px, 5.4vw, 58px);
+  --tile-h: clamp(50px, 7vh, 68px);
+  --tile-fs: clamp(1.38rem, 2.4vw, 1.95rem);
+  --tile-gap: clamp(4px, 0.65vw, 8px);
+  --syl-gap: clamp(4px, 0.65vw, 8px);
+}
+
+.word-slots.len-long {
+  --tile-w: clamp(30px, 4.1vw, 48px);
+  --tile-h: clamp(44px, 6.2vh, 60px);
+  --tile-fs: clamp(1.12rem, 1.9vw, 1.62rem);
+  --tile-gap: clamp(3px, 0.45vw, 6px);
+  --syl-gap: clamp(3px, 0.45vw, 6px);
+}
+
+.word-slots.show-syllables {
+  --syl-gap: clamp(6px, 0.9vw, 12px);
+}
+
+.word-slots.len-long.show-syllables {
+  --syl-gap: clamp(3px, 0.45vw, 7px);
+}
+
+.slot-syl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tile-gap);
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-tile);
+  border: 2px solid transparent;
+  background: transparent;
+  transition: padding var(--dur-quick) var(--ease-out),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
+}
+
+.word-slots.show-syllables .slot-syl.is-target-syl {
+  padding: clamp(4px, 0.6vh, 6px) clamp(5px, 0.7vw, 8px);
+  background: var(--ochre-soft);
+  border-color: var(--ochre-deep);
+}
+
+.word-slots.len-long.show-syllables .slot-syl.is-target-syl {
+  padding: 3px 4px;
+}
+
+.slot-syl-sep {
+  display: none;
+  flex-shrink: 0;
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  color: var(--muted-ink);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.word-slots.show-syllables .slot-syl-sep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-slots.len-long.show-syllables .slot-syl-sep {
+  font-size: clamp(0.85rem, 1.3vw, 1.15rem);
+}
+
+.letter-tile {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  flex: 0 1 var(--tile-w);
+  min-width: 0;
+  border-radius: var(--radius-btn);
+  border: var(--stroke-w) solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--tile-fs);
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  transition: transform var(--dur-quick) var(--ease-out),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
+              color var(--dur-quick) ease,
+              box-shadow var(--dur-quick) ease;
+}
+
+.word-slots.len-long .letter-tile {
+  border-radius: var(--radius-control);
+}
+
+.letter-tile.is-blank {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+}
+
+.word-slots.focus-blank .letter-tile.is-blank {
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+  color: var(--ochre-ink);
+  box-shadow: 0 0 0 3px var(--ochre), var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+}
+
+.letter-tile.is-solved {
+  background: var(--sage);
+  border-color: var(--ink-line);
+  color: #FFFFFF;
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-deep);
+  animation: tileFillPop var(--dur-settle) var(--ease-spring) backwards;
+}
+
+.letter-tile.is-assisted {
+  background: var(--ochre);
+  border-color: var(--ink-line);
+  color: #FFFFFF;
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-deep);
+  animation: tileFillPop var(--dur-settle) var(--ease-spring) backwards;
+}
+
+@keyframes tileFillPop {
+  from {
+    transform: scale(calc(1 - var(--motion) * 0.14));
+  }
+  55% {
+    transform: scale(calc(1 + var(--motion) * 0.08));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Answer dock & 4 uppercase tactile Risograph letter pebbles */
+.letter-screen .answer-dock {
+  --dock-h: clamp(106px, 14.5vh, 134px);
+}
+
+.letter-screen .answer-dock.compact {
+  --dock-h: clamp(92px, 13vh, 118px);
+}
+
+.letter-choices.keypad-choices-4 {
+  max-width: 600px;
+}
+
+.letter-btn {
+  min-height: clamp(82px, 11.4vh, 98px);
+  font-size: clamp(1.95rem, 3.6vw, 2.65rem);
+  letter-spacing: 0.01em;
+}
+
+/* Taulu (65" Clevertouch 1920x1080) scaling */
+.letter-screen.mode-teacher .word-img {
+  max-width: clamp(250px, 38vh, 390px);
+  max-height: clamp(250px, 38vh, 390px);
+}
+
+.letter-screen.mode-teacher .word-slots {
+  --tile-w: clamp(68px, 6.2vw, 92px);
+  --tile-h: clamp(74px, 8.8vh, 102px);
+  --tile-fs: clamp(2.2rem, 3.4vw, 3.2rem);
+  --tile-gap: clamp(8px, 0.9vw, 14px);
+  --syl-gap: clamp(8px, 0.9vw, 14px);
+}
+
+.letter-screen.mode-teacher .word-slots.len-med {
+  --tile-w: clamp(56px, 5vw, 76px);
+  --tile-h: clamp(66px, 7.8vh, 88px);
+  --tile-fs: clamp(1.85rem, 2.8vw, 2.6rem);
+  --tile-gap: clamp(6px, 0.7vw, 10px);
+  --syl-gap: clamp(6px, 0.7vw, 10px);
+}
+
+.letter-screen.mode-teacher .word-slots.len-long {
+  --tile-w: clamp(42px, 3.9vw, 60px);
+  --tile-h: clamp(56px, 6.8vh, 76px);
+  --tile-fs: clamp(1.45rem, 2.2vw, 2.05rem);
+  --tile-gap: clamp(4px, 0.45vw, 7px);
+  --syl-gap: clamp(4px, 0.45vw, 7px);
+}
+
+/* 65" Board Pelaaja scaling */
+@media (min-width: 1400px) {
+  .letter-screen:not(.mode-teacher) .word-img {
+    max-width: clamp(220px, 32vh, 320px);
+    max-height: clamp(220px, 32vh, 320px);
+  }
+  .letter-screen:not(.mode-teacher) .word-slots {
+    --tile-w: clamp(64px, 5vw, 84px);
+    --tile-h: clamp(70px, 8.2vh, 92px);
+    --tile-fs: clamp(2rem, 2.8vw, 2.8rem);
+  }
+  .letter-screen:not(.mode-teacher) .word-slots.len-med {
+    --tile-w: clamp(52px, 4.2vw, 70px);
+    --tile-h: clamp(62px, 7.4vh, 82px);
+    --tile-fs: clamp(1.7rem, 2.4vw, 2.3rem);
+  }
+  .letter-screen:not(.mode-teacher) .word-slots.len-long {
+    --tile-w: clamp(40px, 3.4vw, 56px);
+    --tile-h: clamp(52px, 6.4vh, 70px);
+    --tile-fs: clamp(1.35rem, 1.9vw, 1.85rem);
+  }
+  .letter-screen:not(.mode-teacher) .letter-choices.keypad-choices-4 {
+    max-width: 760px;
+  }
+  .letter-screen:not(.mode-teacher) .letter-btn {
+    min-height: clamp(88px, 11vh, 108px);
+    font-size: clamp(2.3rem, 3vw, 3rem);
+  }
+}
+
+/* Portrait iPad adjustments (768x1024): ensure 13-letter words fit cleanly without clipping */
+@media (orientation: portrait) {
+  .word-slots.len-long {
+    --tile-w: clamp(28px, 5.1vw, 42px);
+    --tile-h: clamp(42px, 5.4vh, 56px);
+    --tile-fs: clamp(1.05rem, 2.4vw, 1.45rem);
+    --tile-gap: 3px;
+    --syl-gap: 3px;
+  }
+  .word-slots.len-long.show-syllables {
+    --syl-gap: 2px;
+  }
+  .letter-btn {
+    min-height: clamp(88px, 10.2vh, 104px);
+  }
+}
+
+/* Compact End-of-Round 8-Word Gallery (Zero-scroll at 1024x700 & 768x1024) */
+.game-screen.is-end-gallery .stage-zone {
+  max-height: clamp(500px, 84vh, 720px);
+}
+
+.game-screen.is-end-gallery .stage-card {
+  width: min(94vw, 860px);
+}
+
+.in-card-end.has-gallery {
+  padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.6vw, 30px);
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+.gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.gallery-card {
+  position: relative;
+  background: var(--bg-page);
+  border: 1.65px solid var(--ink-line);
+  box-shadow: 2.5px 3.5px 0 0 var(--surface-riso);
+  border-radius: var(--radius-tile);
+  padding: clamp(7px, 1.1vh, 12px) 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  isolation: isolate;
+  contain: layout style;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              border-color var(--dur-quick) ease,
+              background-color var(--dur-quick) ease;
+}
+
+.gallery-card:active,
+.gallery-card.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(2.5px, 3.5px, 0);
+  box-shadow: 0 0 0 0 var(--surface-riso);
+}
+
+@media (hover: hover) {
+  .gallery-card:not(.playing):hover {
+    border-color: var(--brand);
+    background: var(--surface);
+  }
+}
+
+.gallery-card.playing {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 2.5px 3.5px 0 0 var(--brand-riso);
+  transform: scale(calc(1 + var(--motion) * 0.025));
+}
+
+.gallery-img {
+  width: clamp(50px, 8.8vh, 88px);
+  height: clamp(50px, 8.8vh, 88px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.gallery-word {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  font-size: clamp(0.84rem, 1.28vw, 1.04rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gallery-ch {
+  display: inline-block;
+}
+
+.gallery-ch.is-practiced {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: var(--radius-control);
+  padding: 0 3px;
+  margin: 0 1px;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.gallery-card.playing .gallery-ch.is-practiced {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+@media (orientation: portrait) {
+  .game-screen.is-end-gallery .stage-card {
+    width: min(94vw, 680px);
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gallery-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    gap: 10px;
+  }
+  .gallery-img {
+    width: clamp(50px, 6.2vh, 66px);
+    height: clamp(50px, 6.2vh, 66px);
+    flex-shrink: 0;
+  }
+  .gallery-word {
+    justify-content: flex-start;
+    font-size: 0.96rem;
+  }
+}
+
+@media (max-height: 710px) {
+  .letter-screen .answer-dock {
+    --dock-h: clamp(92px, 13.5vh, 112px);
+  }
+  .letter-btn {
+    min-height: clamp(72px, 10.5vh, 86px);
+  }
+  .in-card-end.has-gallery .end-mascot--compact {
+    height: clamp(60px, 9vh, 78px);
+  }
+  .in-card-end.has-gallery .end-icon-btn {
+    width: 66px;
+    height: 66px;
+  }
+  .gallery-img {
+    width: clamp(46px, 8vh, 68px);
+    height: clamp(46px, 8vh, 68px);
+  }
+}
