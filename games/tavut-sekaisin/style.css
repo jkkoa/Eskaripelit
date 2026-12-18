@@ -226,11 +226,16 @@
 
 .reveal-syl {
   display: inline-block;
-  padding: 2px 1px;
+  padding: 2px 3px;
   border-radius: var(--radius-control);
   transition: color var(--dur-fast) ease,
               background-color var(--dur-fast) ease,
-              transform var(--dur-fast) var(--ease-spring);
+              transform var(--dur-fast) var(--ease-spring),
+              padding var(--dur-celebrate) var(--ease-out);
+}
+
+.word-reveal.is-merged .reveal-syl {
+  padding: 2px 0;
 }
 
 .reveal-syl.is-beat {
@@ -257,8 +262,8 @@
   opacity: 0.72;
   color: var(--ink-soft);
   overflow: hidden;
-  transition: width var(--dur-settle) var(--ease-out),
-              opacity var(--dur-quick) var(--ease-out);
+  transition: width var(--dur-celebrate) var(--ease-out),
+              opacity var(--dur-emphasis) var(--ease-out);
 }
 
 .word-reveal.is-merged .reveal-hyphen {

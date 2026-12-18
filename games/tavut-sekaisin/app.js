@@ -15,7 +15,9 @@
 
   const ROUND_LENGTH = 8;
   const MISPLACED_FLASH_MS = 700;
-  const BRIDGE_HOLD_MS = 260;
+  const REVEAL_START_DELAY_MS = 340;
+  const BRIDGE_HOLD_MS = 700;
+  const GALLERY_BEAT_MS = 560;
   const VALID_SYL_MODES = new Set(['2', '3+']);
   const BACK_VOWELS = /[AOU]/;
   const FRONT_VOWELS = /[ÄÖY]/;
@@ -273,10 +275,10 @@
   }
 
   function getBridgeStepMs(sylCount) {
-    if (sylCount <= 2) return 280;
-    if (sylCount === 3) return 240;
-    if (sylCount === 4) return 210;
-    return 190;
+    if (sylCount <= 2) return 620;
+    if (sylCount === 3) return 580;
+    if (sylCount === 4) return 540;
+    return 500;
   }
 
   /* ========================================================================
@@ -803,36 +805,38 @@
     // Crossfade slot row → hyphen bridge
     el.slotRow.classList.add('is-hidden-for-reveal');
     el.bankRow.classList.add('is-faded');
-    requestAnimationFrame(() => {
-      el.wordReveal.classList.add('is-visible');
-    });
+    void el.wordReveal.offsetWidth;
+    el.wordReveal.classList.add('is-visible');
 
     const stepMs = getBridgeStepMs(syls.length);
     const reduced = EskariUI.prefersReducedMotion();
 
     if (reduced) {
       el.wordReveal.classList.add('is-merged');
-      EskariAudio.playSyllable(syls.length, 0);
+      EskariAudio.playSyllable(2, 0);
       if (onDone) onDone();
       return;
     }
 
-    // Step A: pulse each syllable left-to-right with marimba chime
+    // Step A: pulse each syllable left-to-right with rising pentatonic marimba chime
     sylEls.forEach((sp, idx) => {
       scheduleTimer(() => {
         sylEls.forEach(s => s.classList.remove('is-beat'));
         sp.classList.add('is-beat');
-        EskariAudio.playSyllable(syls.length, idx);
-      }, idx * stepMs + 90);
+        EskariAudio.playSyllable(idx);
+      }, REVEAL_START_DELAY_MS + idx * stepMs);
     });
 
-    // Step B: smoothly fade out hyphens so the real whole word emerges (OMENA)
-    const mergeAt = syls.length * stepMs + BRIDGE_HOLD_MS;
+    // Step B: clear last beat so hyphenated word (O-ME-NA) holds calmly, then glide hyphens shut (OMENA)
+    const beatsEnd = REVEAL_START_DELAY_MS + syls.length * stepMs;
     scheduleTimer(() => {
       sylEls.forEach(s => s.classList.remove('is-beat'));
+    }, beatsEnd);
+
+    scheduleTimer(() => {
       el.wordReveal.classList.add('is-merged');
       if (onDone) onDone();
-    }, mergeAt);
+    }, beatsEnd + BRIDGE_HOLD_MS);
   }
 
   function handleCheckAnswer() {
@@ -1009,10 +1013,9 @@
 
     cardEl.classList.add('playing');
     const sylEls = Array.from(cardEl.querySelectorAll('.gal-syl'));
-    const stepMs = 280;
 
     if (EskariUI.prefersReducedMotion()) {
-      EskariAudio.playSyllable(word.syllables.length, 0);
+      EskariAudio.playSyllable(2, 0);
       scheduleTimer(() => cardEl.classList.remove('playing'), 420);
       return;
     }
@@ -1021,14 +1024,14 @@
       scheduleTimer(() => {
         sylEls.forEach(s => s.classList.remove('is-beat'));
         sp.classList.add('is-beat');
-        EskariAudio.playSyllable(word.syllables.length, idx);
-      }, idx * stepMs);
+        EskariAudio.playSyllable(idx);
+      }, idx * GALLERY_BEAT_MS);
     });
 
     scheduleTimer(() => {
       sylEls.forEach(s => s.classList.remove('is-beat'));
       cardEl.classList.remove('playing');
-    }, sylEls.length * stepMs + 220);
+    }, sylEls.length * GALLERY_BEAT_MS + 260);
   }
 
   /* ========================================================================
