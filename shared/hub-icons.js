@@ -110,6 +110,19 @@ window.EskariHubIcons = (() => {
         <g transform="rotate(2.5 60 56)">${risoPath(t2, 'var(--art-ochre)', 2.0, 1.5, 1.8)}${glyph('?', 60, 56.5, 19, 'var(--surface)')}</g>
         <g transform="rotate(3.5 95 62)">${risoPath(t3, 'var(--crayon-butter)', 2.0, 1.5, 1.8)}${glyph('L', 95.5, 62.5, 17.5)}</g>
       </svg>`;
+    },
+
+    'tavut-sekaisin': () => {
+      const leftBlk = 'M10,50 C10.6,43 16,41.8 29,42.2 C41,42.6 47.5,44 48,51.5 C48.5,62 48,74 46.5,79.5 C45,84 38,85 28,84.5 C16,84 10,82.5 9.4,74.5 C8.8,65 9.4,56 10,50 Z';
+      const rightBlk = 'M72,42 C72.6,35 78,33.8 91,34.2 C103,34.6 109.5,36 110,43.5 C110.5,54 110,66 108.5,71.5 C107,76 100,77 90,76.5 C78,76 72,74.5 71.4,66.5 C70.8,57 71.4,48 72,42 Z';
+      return `<svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M44,32 Q60,17 76,28" fill="none" stroke="var(--ink-line)" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M70,21 L76.8,28.5 L67.8,31" fill="none" stroke="var(--ink-line)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M76,88 Q60,102 44,91" fill="none" stroke="var(--ink-line)" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M50,98 L43.2,90.5 L52.2,88" fill="none" stroke="var(--ink-line)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        <g transform="rotate(-6.5 28 63)">${risoPath(leftBlk, 'var(--crayon-butter)', 2.0, 1.6, 1.9)}${glyph('L', 21.2, 63.5, 16.5)}${glyph('A', 35.8, 63.5, 16.5)}</g>
+        <g transform="rotate(6 91 55)">${risoPath(rightBlk, 'var(--art-fjord)', 2.0, 1.6, 1.9)}${glyph('K', 83.2, 55.5, 16.5, 'var(--surface)')}${glyph('A', 98.8, 55.5, 16.5, 'var(--surface)')}</g>
+      </svg>`;
     }
   };
 

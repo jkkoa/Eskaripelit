@@ -13,25 +13,21 @@ Single source of truth for future development in `jkkoa/Eskaripelit` (supersedes
 4. **Lukujonot** (`games/lukujonot/`) — `0–10` / `0–20` / `0–100`; `Järjestä` / `Puuttuva` / `Askeleet` (`2`, plus `5` & `10` on `0–100`); `Eteen` / `Taakse`.
 5. **Sarjoittaminen** (`games/sarjoittaminen/`) — `Jatka` / `Puuttuva` (`AAB · ABC`, `AABB · ABCD`) / `Matriisi` (`2×2`, `3×3`).
 
-### Kirjaimet (2 games)
+### Kirjaimet (3 games)
 1. **Tavutus** (`games/tavutus/`) — 60-word KÄTS deck (`shared/words.js`, `img/words/*.webp`); `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / `Vapaa` (`∞`); 8-beat uncapped drum input, 3-step ochre scaffolding, and compact 8-word tappable End gallery.
 2. **Puuttuva kirjain** (`games/puuttuva-kirjain/`) — 60-word KÄTS deck (`shared/words.js`, `img/words/*.webp`); `Tapa`: `Alku` / `Loppu` / `Sekoitus` (`4` medial + `2` initial + `2` final per 8-turn round); `Sanat`: `Lyhyet` (3–6 letters, default) / `Kaikki`; `Kierros`: `8` / `Vapaa` (`∞`, forced to `8` in locked `Lapsitila`); Finnish phonetic guardrails, 3-step ochre syllable scaffolding, `Taulu` `Näytä` flow, and compact 8-word End gallery.
+3. **Tavut sekaisin** (`games/tavut-sekaisin/`) — 54 multi-syllable words from `shared/words.js` (`img/words/*.webp`); `Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` (`3+` only, vowel-harmony & length-matched non-colliding distractor); `Kierros`: `8` / `Vapaa` (`∞`, forced to `8` in locked `Lapsitila`); dual tap/drag + build-then-check (`✓`), 3-step ochre scaffolding (locked Sage matches, Miss 1 pulse/dim, Miss 2 distractor elimination + ghost onset letter, Miss 3 assisted reveal), brief hyphen-bridge (`O-ME-NA`) → plain word (`OMENA`) reveal, `Taulu` drag & `Näytä`, and compact 8-word tappable End gallery.
 
 ---
 
 ## 2. Prioritized Future Roadmap
 
-### Priority 1 — `Tavupalapeli` (`games/tavupalapeli/`, *Kirjaimet*)
-Syllable synthesis puzzle bridging `Tavutus` (segmentation) to early decoding — reuses the 60-word deck (`shared/words.js`, `img/words/*.webp`):
-- Show picture + scrambled uppercase syllable tiles (`O`, `ME`, `NA`) to tap/drag into order (reusing `Lukujonot` slot/drag ergonomics).
-- Planned progression: `Tavut` (`2` / `2–3` / `2–4`) and optional distractor-syllable tier.
-
-### Priority 2 — `Laskut` (`games/yhteen-ja-vahennyslasku/`, *Matikka*)
+### Priority 1 — `Laskut` (`games/yhteen-ja-vahennyslasku/`, *Matikka*)
 Addition and subtraction rounding out the `Matikka` row to 6 pebbles (full Landscape row width):
 - Concrete visual supports (reusing `shared/quantities.js`) fading to numerals (`1–5`, `1–10`, `1–20`), with `+`, `−`, and mixed modes plus `Taulu` discussion support.
 - Hub icon concept: offset Sage `+` and ochre/coral `−` hand-drawn Risograph woodblocks.
 
-### Priority 3 — `Laskumato` (`games/laskumato/`, *Matikka*)
+### Priority 2 — `Laskumato` (`games/laskumato/`, *Matikka*)
 Touch-drag / swipe chain to compose target sums (*"Kosketusvedolla koottavat tavoitesummat"*).
 
 ---

@@ -738,4 +738,96 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       }
     }
   }
+
+  /* 7. Tavut sekaisin 1,000-round syllable filtering, distractor hygiene & non-trivial scramble checks */
+  {
+    const { hooks } = loadGameHooks(rootDir, 'games/tavut-sekaisin/app.js', ['shared/words.js']);
+    const TS = hooks['tavut-sekaisin'];
+    if (!TS) {
+      fail('Failed to load Tavut sekaisin test hooks');
+    } else {
+      const words2 = TS.getEligibleWords('2');
+      const words3p = TS.getEligibleWords('3+');
+      if (words2.length !== 22) {
+        fail(`Tavut sekaisin 2-syllable pool expected 22 words (got ${words2.length})`);
+      }
+      if (words3p.length !== 32) {
+        fail(`Tavut sekaisin 3+-syllable pool expected 32 words (got ${words3p.length})`);
+      }
+
+      for (const sylMode of ['2', '3+']) {
+        const useDistOptions = sylMode === '3+' ? [false, true] : [false];
+        for (const useDist of useDistOptions) {
+          const label = `Tavut sekaisin ${sylMode} lisatavu=${useDist ? 'on' : 'off'}`;
+          let lengthViolations = 0;
+          let dupWordViolations = 0;
+          let dupTileViolations = 0;
+          let orderViolations = 0;
+          let distractorViolations = 0;
+          let mixViolations = 0;
+          let harmonyViolations = 0;
+
+          for (let r = 0; r < SIM_ROUNDS; r++) {
+            const round = TS.buildStratifiedPool(sylMode, false);
+            if (!Array.isArray(round) || round.length !== 8) {
+              lengthViolations += 1;
+              continue;
+            }
+            if (new Set(round.map(w => w.id)).size !== 8) {
+              dupWordViolations += 1;
+            }
+
+            if (sylMode === '3+') {
+              const c3 = round.filter(w => w.syllables.length === 3).length;
+              const c4 = round.filter(w => w.syllables.length === 4).length;
+              const c5 = round.filter(w => w.syllables.length === 5).length;
+              if (round[0].syllables.length !== 3 || c3 !== 4 || c4 !== 2 || c5 !== 2) {
+                mixViolations += 1;
+              }
+            }
+
+            for (const w of round) {
+              const syls = w.syllables;
+              if (sylMode === '2' && syls.length !== 2) lengthViolations += 1;
+              if (sylMode === '3+' && syls.length < 3) lengthViolations += 1;
+
+              const dist = useDist ? TS.pickDistractor(w) : null;
+              if (useDist) {
+                if (!dist || !TS.isValidDistractor(w, dist)) {
+                  distractorViolations += 1;
+                } else {
+                  const wh = TS.getVowelHarmony(syls.join(''));
+                  const dh = TS.getVowelHarmony(dist);
+                  if ((wh === 'back' || wh === 'front') && dh !== wh && dh !== 'neutral') {
+                    harmonyViolations += 1;
+                  }
+                }
+              }
+
+              const tiles = TS.scrambleTilesNonTrivial(syls, dist);
+              const expectedCount = syls.length + (dist ? 1 : 0);
+              if (tiles.length !== expectedCount || new Set(tiles.map(t => t.text)).size !== expectedCount) {
+                dupTileViolations += 1;
+              }
+
+              const reals = tiles.filter(t => !t.isDistractor).map(t => t.text);
+              const isSame = reals.every((t, i) => t === syls[i]);
+              const isRev = syls.length >= 3 && reals.every((t, i) => t === syls[syls.length - 1 - i]);
+              if (isSame || isRev) {
+                orderViolations += 1;
+              }
+            }
+          }
+
+          if (lengthViolations > 0) fail(`${label}: ${lengthViolations} syllable-count violation(s)`);
+          if (dupWordViolations > 0) fail(`${label}: ${dupWordViolations} round(s) repeated a word`);
+          if (dupTileViolations > 0) fail(`${label}: ${dupTileViolations} tile-uniqueness violation(s)`);
+          if (orderViolations > 0) fail(`${label}: ${orderViolations} trivial (sorted/reversed) scramble(s)`);
+          if (distractorViolations > 0) fail(`${label}: ${distractorViolations} invalid/colliding distractor(s)`);
+          if (mixViolations > 0) fail(`${label}: ${mixViolations} round(s) missed 3+-warm-up 4/2/2 mix`);
+          if (harmonyViolations > 0) fail(`${label}: ${harmonyViolations} distractor vowel-harmony mismatch(es)`);
+        }
+      }
+    }
+  }
 }

@@ -14,10 +14,10 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 ### Kirjaimet
 - **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` tai vapaa yhteistuokio).
 - **Puuttuva kirjain** — Yhdistetty äänne- ja kirjainpeli (`Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio) 60 kuvitetun sanan pakalla.
+- **Tavut sekaisin** — Rakenna sana sekaisin olevista tavuista (`Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` vain `3+`-tilassa; `Kierros`: `8` tai vapaa yhteistuokio) 60 kuvitetun sanan pakalla, lyhyellä tavuviivasillalla ja koko sanan häivytyksellä.
 
 ### Suunnitellut lisäykset
-- **Tavupalapeli** (*Kirjaimet*, seuraavana) — Sanan rakentaminen tavuista.
-- **Laskut** (*Matikka*) — Yhteen- ja vähennyslaskut.
+- **Laskut** (*Matikka*, seuraavana) — Yhteen- ja vähennyslaskut.
 - **Laskumato** (*Matikka*) — Kosketusvedolla koottavat tavoitesummat.
 
 Katso tarkempi tiekartta ja suunnitteluperiaatteet tiedostosta [`ROADMAP.md`](./ROADMAP.md).

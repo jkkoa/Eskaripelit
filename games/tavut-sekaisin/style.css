@@ -1,0 +1,690 @@
+/* Tavut sekaisin — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+.tavu-screen .stage-card {
+  isolation: isolate;
+  gap: clamp(12px, 2vh, 22px);
+  padding: clamp(16px, 2.5vh, 28px) clamp(14px, 2.4vw, 30px);
+}
+
+.word-art-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-img {
+  max-width: clamp(150px, 26vh, 240px);
+  max-height: clamp(150px, 26vh, 240px);
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Constant-height assembly zone housing both interactive slots and hyphen→whole-word reveal */
+.assembly-wrap {
+  position: relative;
+  width: 100%;
+  min-height: clamp(72px, 11vh, 100px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout style;
+}
+
+.slot-row {
+  --tile-h: clamp(66px, 9.8vh, 88px);
+  --tile-fs: clamp(1.55rem, 2.9vw, 2.25rem);
+  --slot-gap: clamp(8px, 1.3vw, 14px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: var(--slot-gap);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.slot-row.len-4 {
+  --tile-fs: clamp(1.32rem, 2.35vw, 1.95rem);
+  --slot-gap: clamp(6px, 1vw, 12px);
+}
+
+.slot-row.len-5 {
+  --tile-fs: clamp(1.12rem, 1.95vw, 1.65rem);
+  --slot-gap: clamp(5px, 0.8vw, 10px);
+}
+
+.slot-row.is-hidden-for-reveal {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tavu-slot {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 164px;
+  min-width: 0;
+  height: var(--tile-h);
+  border-radius: var(--radius-tile);
+  border: var(--stroke-w) dashed var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--tile-fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  cursor: default;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: none;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              color var(--dur-fast) ease,
+              opacity var(--dur-fast) ease;
+}
+
+.tavu-slot.is-next-target {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.tavu-slot.is-hint-pulse {
+  border-style: dashed;
+  border-color: var(--ochre-deep);
+  background: var(--ochre-soft);
+  animation: slotOchrePulse var(--dur-celebrate) ease-in-out infinite alternate;
+}
+
+@keyframes slotOchrePulse {
+  from {
+    box-shadow: 0 0 0 0 var(--ochre-riso);
+  }
+  to {
+    box-shadow: 0 0 0 4px var(--ochre-soft);
+  }
+}
+
+.slot-hint-letter {
+  color: var(--ochre-ink);
+  opacity: 0.56;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.tavu-slot.is-drag-over {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  transform: scale(calc(1 + var(--motion) * 0.05));
+}
+
+.tavu-slot.is-filled {
+  border-style: solid;
+  border-color: var(--ink-line);
+  background: var(--surface);
+  color: var(--brand-ink);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+  cursor: grab;
+}
+
+.tavu-slot.is-filled:active,
+.tavu-slot.is-filled.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 var(--brand-riso);
+}
+
+.tavu-slot.is-locked {
+  border-style: solid;
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-riso);
+  cursor: default;
+}
+
+.tavu-slot.is-misplaced {
+  border-style: solid;
+  border-color: var(--ochre-deep);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+}
+
+.tavu-slot.is-dragging-source {
+  opacity: 0.25;
+}
+
+.tavu-slot.is-land {
+  animation: slotLandPop var(--dur-fast) var(--ease-spring);
+}
+
+@keyframes slotLandPop {
+  from {
+    transform: scale(calc(1 - var(--motion) * 0.08));
+  }
+  55% {
+    transform: scale(calc(1 + var(--motion) * 0.06));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Completed word reveal: Phase A hyphen bridge (O-ME-NA) → Phase B merged plain word (OMENA) */
+.word-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  font-size: clamp(2.15rem, 4.4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sage-deep);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.word-reveal.len-long {
+  font-size: clamp(1.6rem, 3.2vw, 2.45rem);
+}
+
+.word-reveal.len-med {
+  font-size: clamp(1.88rem, 3.8vw, 2.85rem);
+}
+
+.word-reveal.is-visible {
+  opacity: 1;
+}
+
+.word-reveal.is-assisted {
+  color: var(--ochre-ink);
+}
+
+.word-reveal.is-teacher {
+  color: var(--accent-deep);
+}
+
+.reveal-syl {
+  display: inline-block;
+  padding: 2px 1px;
+  border-radius: var(--radius-control);
+  transition: color var(--dur-fast) ease,
+              background-color var(--dur-fast) ease,
+              transform var(--dur-fast) var(--ease-spring);
+}
+
+.reveal-syl.is-beat {
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  transform: scale(calc(1 + var(--motion) * 0.09));
+}
+
+.word-reveal.is-assisted .reveal-syl.is-beat {
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+}
+
+.word-reveal.is-teacher .reveal-syl.is-beat {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.reveal-hyphen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.62em;
+  opacity: 0.72;
+  color: var(--ink-soft);
+  overflow: hidden;
+  transition: width var(--dur-settle) var(--ease-out),
+              opacity var(--dur-quick) var(--ease-out);
+}
+
+.word-reveal.is-merged .reveal-hyphen {
+  width: 0;
+  opacity: 0;
+}
+
+/* Shuffled syllable bank (2–6 tactile Risograph tiles) */
+.bank-row {
+  --bank-h: clamp(64px, 9.6vh, 84px);
+  --bank-fs: clamp(1.5rem, 2.8vw, 2.15rem);
+  --bank-gap: clamp(8px, 1.3vw, 14px);
+  width: 100%;
+  min-height: var(--bank-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--bank-gap);
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.bank-row.count-4 {
+  --bank-fs: clamp(1.34rem, 2.4vw, 1.95rem);
+  --bank-gap: clamp(7px, 1.1vw, 12px);
+}
+
+.bank-row.count-5,
+.bank-row.count-6 {
+  --bank-fs: clamp(1.18rem, 2.05vw, 1.7rem);
+  --bank-gap: clamp(6px, 0.95vw, 11px);
+}
+
+.bank-row.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bank-cell {
+  flex: 1 1 0;
+  max-width: 158px;
+  min-width: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tavu-tile {
+  width: 100%;
+  height: var(--bank-h);
+  border-radius: var(--radius-tile);
+  border: var(--stroke-w) solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  font-family: inherit;
+  font-size: var(--bank-fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  cursor: grab;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: none;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              opacity var(--dur-fast) ease,
+              background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
+              color var(--dur-fast) ease;
+}
+
+.tavu-tile:active:not(:disabled),
+.tavu-tile.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 var(--surface-riso);
+}
+
+.tavu-tile.is-used {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tavu-tile.is-dragging-source {
+  opacity: 0.25;
+}
+
+/* Miss 1: gentle dim on a tried distractor */
+.tavu-tile.is-distractor-dim {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--muted-ink);
+  opacity: 0.52;
+  box-shadow: none;
+}
+
+/* Miss 2: distractor completely faded & disabled */
+.tavu-tile.is-eliminated {
+  opacity: 0.14;
+  border-color: var(--border);
+  background: var(--muted-fill);
+  color: var(--muted-ink);
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Floating drag ghost */
+.tavu-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 900;
+  pointer-events: none;
+  border-radius: var(--radius-tile);
+  border: var(--stroke-w) solid var(--brand);
+  background: var(--surface);
+  color: var(--brand-ink);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-riso), var(--shadow-badge);
+  font-family: inherit;
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Tactile Check Button (calm Fjord Petrol ready state matching shared Next button size) */
+.btn-check {
+  min-width: clamp(118px, 18vw, 152px);
+  height: clamp(64px, 8.8vh, 76px);
+  border-radius: var(--radius-btn);
+  border: var(--stroke-w) solid var(--ink-line);
+  background: var(--brand);
+  color: #FFFFFF;
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-fast) ease,
+              opacity var(--dur-fast) ease;
+}
+
+.btn-check svg {
+  width: 34px;
+  height: 34px;
+}
+
+.btn-check:disabled {
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-ink);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-check:not(:disabled):active,
+.btn-check:not(:disabled).pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
+  box-shadow: 0 0 0 0 var(--brand-deep);
+}
+
+.btn-check.is-ready {
+  background: var(--sage);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-deep);
+  animation: checkReadyPop var(--dur-emphasis) var(--ease-spring) backwards;
+}
+
+@keyframes checkReadyPop {
+  from {
+    transform: scale(calc(1 - var(--motion) * 0.08));
+  }
+  55% {
+    transform: scale(calc(1 + var(--motion) * 0.05));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Taulu (65" Clevertouch 1920x1080) scaling */
+.tavu-screen.mode-teacher .word-img {
+  max-width: clamp(210px, 33vh, 330px);
+  max-height: clamp(210px, 33vh, 330px);
+}
+
+.tavu-screen.mode-teacher .slot-row {
+  --tile-h: clamp(84px, 11.4vh, 112px);
+  --tile-fs: clamp(2.1rem, 2.8vw, 3rem);
+}
+
+.tavu-screen.mode-teacher .slot-row.len-4 {
+  --tile-fs: clamp(1.85rem, 2.4vw, 2.55rem);
+}
+
+.tavu-screen.mode-teacher .slot-row.len-5 {
+  --tile-fs: clamp(1.55rem, 2vw, 2.15rem);
+}
+
+.tavu-screen.mode-teacher .bank-row {
+  --bank-h: clamp(80px, 11vh, 108px);
+  --bank-fs: clamp(2rem, 2.7vw, 2.85rem);
+}
+
+.tavu-screen.mode-teacher .bank-row.count-5,
+.tavu-screen.mode-teacher .bank-row.count-6 {
+  --bank-fs: clamp(1.55rem, 2.1vw, 2.25rem);
+}
+
+.tavu-screen.mode-teacher .bank-cell,
+.tavu-screen.mode-teacher .tavu-slot {
+  max-width: 210px;
+}
+
+.tavu-screen.mode-teacher .word-reveal {
+  font-size: clamp(2.9rem, 4.2vw, 4.25rem);
+}
+
+.tavu-screen.mode-teacher .word-reveal.len-long {
+  font-size: clamp(2.2rem, 3.1vw, 3.15rem);
+}
+
+/* 65" Board Pelaaja scaling */
+@media (min-width: 1400px) {
+  .tavu-screen:not(.mode-teacher) .word-img {
+    max-width: clamp(195px, 28vh, 290px);
+    max-height: clamp(195px, 28vh, 290px);
+  }
+  .tavu-screen:not(.mode-teacher) .slot-row {
+    --tile-h: clamp(78px, 10.6vh, 98px);
+    --tile-fs: clamp(1.9rem, 2.3vw, 2.6rem);
+  }
+  .tavu-screen:not(.mode-teacher) .bank-row {
+    --bank-h: clamp(76px, 10.4vh, 96px);
+    --bank-fs: clamp(1.85rem, 2.2vw, 2.5rem);
+  }
+  .tavu-screen:not(.mode-teacher) .bank-cell,
+  .tavu-screen:not(.mode-teacher) .tavu-slot {
+    max-width: 186px;
+  }
+}
+
+/* Portrait iPad adjustments (768x1024): 5–6 bank tiles wrap cleanly into 2 balanced rows */
+@media (orientation: portrait) {
+  .bank-row.count-5,
+  .bank-row.count-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .bank-row.count-5 .bank-cell,
+  .bank-row.count-6 .bank-cell {
+    width: 100%;
+    max-width: 170px;
+  }
+  .slot-row.len-5 {
+    --tile-fs: clamp(1.06rem, 2.8vw, 1.45rem);
+    --slot-gap: 5px;
+  }
+  .word-reveal.len-long {
+    font-size: clamp(1.6rem, 4.1vw, 2.2rem);
+  }
+}
+
+@media (max-height: 710px) {
+  .word-img {
+    max-width: clamp(132px, 22vh, 196px);
+    max-height: clamp(132px, 22vh, 196px);
+  }
+  .slot-row {
+    --tile-h: clamp(58px, 8.8vh, 72px);
+  }
+  .bank-row {
+    --bank-h: clamp(56px, 8.6vh, 70px);
+  }
+  .btn-check {
+    height: clamp(58px, 8.2vh, 68px);
+  }
+  .in-card-end.has-gallery .end-mascot--compact {
+    height: clamp(60px, 9vh, 78px);
+  }
+  .in-card-end.has-gallery .end-icon-btn {
+    width: 66px;
+    height: 66px;
+  }
+  .gallery-img {
+    width: clamp(46px, 8vh, 68px);
+    height: clamp(46px, 8vh, 68px);
+  }
+}
+
+/* Compact End-of-Round 8-Word Tappable Gallery (plain whole words; tap flashes syllable beats) */
+.game-screen.is-end-gallery .stage-zone {
+  max-height: clamp(500px, 84vh, 720px);
+}
+
+.game-screen.is-end-gallery .stage-card {
+  width: min(94vw, 860px);
+}
+
+.in-card-end.has-gallery {
+  padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.6vw, 30px);
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+.gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.gallery-card {
+  position: relative;
+  background: var(--bg-page);
+  border: 1.65px solid var(--ink-line);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  border-radius: var(--radius-tile);
+  padding: clamp(7px, 1.1vh, 12px) 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  isolation: isolate;
+  contain: layout style;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              border-color var(--dur-quick) ease,
+              background-color var(--dur-quick) ease;
+}
+
+.gallery-card:active,
+.gallery-card.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 var(--surface-riso);
+}
+
+@media (hover: hover) {
+  .gallery-card:not(.playing):hover {
+    border-color: var(--brand);
+    background: var(--surface);
+  }
+}
+
+.gallery-card.playing {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+}
+
+.gallery-img {
+  width: clamp(50px, 8.8vh, 88px);
+  height: clamp(50px, 8.8vh, 88px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.gallery-word {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  font-size: clamp(0.8rem, 1.24vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gal-syl {
+  display: inline-block;
+  border-radius: var(--radius-control);
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.gal-syl.is-beat {
+  color: #FFFFFF;
+  background: var(--brand);
+}
+
+@media (orientation: portrait) {
+  .game-screen.is-end-gallery .stage-card {
+    width: min(94vw, 680px);
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gallery-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    gap: 10px;
+  }
+  .gallery-img {
+    width: clamp(50px, 6.2vh, 66px);
+    height: clamp(50px, 6.2vh, 66px);
+    flex-shrink: 0;
+  }
+  .gallery-word {
+    justify-content: flex-start;
+    font-size: 0.94rem;
+  }
+}

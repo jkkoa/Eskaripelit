@@ -325,6 +325,49 @@
           ]
         }
       ]
+    },
+    {
+      id: 'tavut-sekaisin',
+      domain: 'literacy',
+      title: 'Tavut sekaisin',
+      tint: 'sage',
+      bgVar: 'var(--crayon-sage)',
+      defaults: {
+        syllables: '2',
+        distractor: 'off',
+        round: '8'
+      },
+      groups: [
+        {
+          key: 'syllables',
+          label: 'Tavut',
+          type: 'seg',
+          opts: [
+            { v: '2',  l: '2' },
+            { v: '3+', l: '3+' }
+          ]
+        },
+        {
+          key: 'distractor',
+          label: 'Lisätavu',
+          type: 'seg',
+          disabledWhen: (cfg, optVal) => cfg.syllables !== '3+' && optVal === 'on',
+          fallbackValue: 'off',
+          opts: [
+            { v: 'off', l: 'Ei' },
+            { v: 'on',  l: 'Kyllä' }
+          ]
+        },
+        {
+          key: 'round',
+          label: 'Kierros',
+          type: 'seg',
+          opts: [
+            { v: '8',     l: '8' },
+            { v: 'vapaa', l: '', icon: 'infinity', ariaLabel: 'Vapaa' }
+          ]
+        }
+      ]
     }
   ];
 

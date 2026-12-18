@@ -1,8 +1,8 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-4aafc6a928)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-5002f27137)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Precaches with { cache: 'reload' } to bypass HTTP caches; activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-4aafc6a928';
+const CACHE_NAME = 'eskaripelit-cache-5002f27137';
 
 const CORE_ASSETS = [
   './',
@@ -51,7 +51,11 @@ const CORE_ASSETS = [
   './games/puuttuva-kirjain/',
   './games/puuttuva-kirjain/index.html',
   './games/puuttuva-kirjain/style.css',
-  './games/puuttuva-kirjain/app.js'
+  './games/puuttuva-kirjain/app.js',
+  './games/tavut-sekaisin/',
+  './games/tavut-sekaisin/index.html',
+  './games/tavut-sekaisin/style.css',
+  './games/tavut-sekaisin/app.js'
 ];
 
 const MEDIA_ASSETS = [
