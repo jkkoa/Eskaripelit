@@ -57,9 +57,10 @@
 
 .pat-tile.is-active-slot {
   background: var(--brand-soft);
+  border-style: dashed;
   border-color: var(--brand);
   color: var(--brand-ink);
-  box-shadow: 3px 4px 0 0 var(--brand-riso);
+  box-shadow: none;
 }
 
 .pat-tile.is-queued-slot {
@@ -201,9 +202,10 @@
 
 .mat-tile.is-active-slot {
   background: var(--brand-soft);
+  border-style: dashed;
   border-color: var(--brand);
   color: var(--brand-ink);
-  box-shadow: 3px 4px 0 0 var(--brand-riso);
+  box-shadow: none;
 }
 
 .stage-card.state-retry .mat-tile.is-axis-hint,

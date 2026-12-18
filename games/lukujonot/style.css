@@ -319,9 +319,9 @@
 
 .seq-tile.is-missing {
   background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--brand);
+  border: var(--stroke-w) dashed var(--brand);
   color: var(--brand-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-riso);
+  box-shadow: none;
 }
 
 .seq-tile.is-neighbor-hint {

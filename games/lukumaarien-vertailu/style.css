@@ -195,13 +195,13 @@
   aspect-ratio: 1 / 1;
   max-height: 176px;
   border-radius: var(--radius-card);
-  border: 2.5px dashed var(--brand-border);
+  border: var(--stroke-w) dashed var(--brand);
   background: var(--brand-soft);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px;
-  transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease, opacity var(--dur-quick) ease;
+  transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease, opacity var(--dur-quick) ease;
 }
 
 .compare-slot.quiet {
@@ -216,19 +216,20 @@
   border-color: var(--sage);
   background: var(--sage-soft);
   color: var(--sage);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
 .compare-slot.filled.teacher {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-riso);
 }
 
 .slot-placeholder {
   font-size: clamp(2.6rem, 5.2vw, 3.8rem);
   font-weight: 700;
   color: var(--brand-ink);
-  opacity: 0.45;
   line-height: 1;
 }
 
