@@ -102,15 +102,15 @@
   --art-lavender: #7C6BA8;
   --lavender-ink: #3B2F5E;
 
-  /* Layer 1 Static Atmosphere — Medium-Soft Fjord Petrol Mist Tray & Wordmark Offset */
+  /* Layer 1 Static Atmosphere — Light Fjord Petrol Mist Tray (--brand-soft) & Wordmark Offset */
   --mist-slip-back: #D8EAE8;
   --mist-slip-front: #E6ECE9;
-  --hub-blob-fill: #C2DCDA;
+  --hub-blob-fill: #D8EAE8;
   --hub-blob-border: #9BC4C0;
-  --hub-blob-prep: #B4D4D1;
-  --hub-blob-prep-border: #8AB7B3;
-  --hub-blob-taulu: #CFD9E1;
-  --hub-blob-taulu-border: #ABBBC8;
+  --hub-blob-prep: #CEE4E1;
+  --hub-blob-prep-border: #8FBAB6;
+  --hub-blob-taulu: #E5EBF0;
+  --hub-blob-taulu-border: #B3C0CC;
   --excluded-veil: rgba(244, 245, 243, 0.62);
   --wordmark-shadow: #A8CFCB;
   --wordmark-stroke: #26211D;

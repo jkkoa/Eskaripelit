@@ -723,6 +723,8 @@
   let activeChain = []; // Array<{ idx, r, c, val }>
   let activeVariant = 'brand'; // 'brand' | 'wrong'
   let wrongFeedback = null; // { expr, sum } | null
+  let lastReadout = null; // { text, paletteClass } | null
+  let prevFoundCount = 0;
   let activeHintPath = null;
   let hintStep = 0; // 0 | 1 | 2
   let missCountForCurrent = 0;
@@ -883,32 +885,48 @@
     const frag = document.createDocumentFragment();
     const slotCount = gridComplete ? foundSolutions.length : SOLUTIONS_PER_GRID;
 
-    for (let i = 0; i < slotCount; i++) {
-      const chip = document.createElement('span');
-      chip.className = 'sol-chip';
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'sol-dots';
+    dotsWrap.setAttribute('role', 'group');
+    dotsWrap.setAttribute('aria-label', `Löydetyt laskut: ${foundSolutions.length} / ${slotCount}`);
 
+    for (let i = 0; i < slotCount; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'sol-dot';
       if (i < foundSolutions.length) {
         const sol = foundSolutions[i];
-        chip.classList.add(`is-${sol.paletteClass}`);
-        chip.textContent = sol.expr;
-        chip.setAttribute('aria-label', `${sol.expr} on ${target}`);
-      } else if (i === foundSolutions.length && wrongFeedback) {
-        chip.classList.add('is-wrong');
-        chip.textContent = `${wrongFeedback.expr} = ${wrongFeedback.sum}`;
-        chip.setAttribute('aria-label', `${wrongFeedback.expr} on ${wrongFeedback.sum}`);
-      } else if (i === foundSolutions.length && activeChain.length > 0 && activeVariant === 'brand') {
-        // Locked pedagogy guardrail: NEVER show a live running sum or '=' while dragging!
-        const addends = activeChain.map(cell => cell.val).join(' + ');
-        chip.classList.add('is-dragging');
-        chip.textContent = addends;
-        chip.setAttribute('aria-label', addends);
-      } else {
-        chip.textContent = '?';
-        chip.setAttribute('aria-label', 'Tyhjä');
+        dot.classList.add('is-filled', `is-${sol.paletteClass}`);
+        if (i >= prevFoundCount) {
+          dot.classList.add('is-just-found');
+        }
       }
-
-      frag.appendChild(chip);
+      dotsWrap.appendChild(dot);
     }
+    prevFoundCount = foundSolutions.length;
+    frag.appendChild(dotsWrap);
+
+    const readout = document.createElement('span');
+    readout.className = 'sol-readout';
+    if (wrongFeedback) {
+      readout.classList.add('is-wrong');
+      readout.textContent = `${wrongFeedback.expr} = ${wrongFeedback.sum}`;
+      readout.setAttribute('aria-label', `${wrongFeedback.expr} on ${wrongFeedback.sum}`);
+    } else if (activeChain.length > 0 && activeVariant === 'brand') {
+      // Locked pedagogy guardrail: NEVER show a live running sum or '=' while dragging!
+      const addends = activeChain.map(cell => cell.val).join(' + ');
+      readout.classList.add('is-dragging');
+      readout.textContent = addends;
+      readout.setAttribute('aria-label', addends);
+    } else if (lastReadout) {
+      readout.classList.add(`is-${lastReadout.paletteClass}`);
+      readout.textContent = lastReadout.text;
+      readout.setAttribute('aria-label', `${lastReadout.text.replace(' = ', ' on ')}`);
+    } else {
+      readout.classList.add('is-empty');
+      readout.setAttribute('aria-hidden', 'true');
+      readout.textContent = '';
+    }
+    frag.appendChild(readout);
 
     el.solutionsStrip.replaceChildren(frag);
   }
@@ -1032,7 +1050,10 @@
     targetWrap.setAttribute('aria-label', `Tavoitesumma ${puzzle.target}`);
     const targetBox = document.createElement('div');
     targetBox.className = 'grid-target-box';
-    targetBox.textContent = String(puzzle.target);
+    const targetNum = document.createElement('span');
+    targetNum.className = 'grid-target-num';
+    targetNum.textContent = String(puzzle.target);
+    targetBox.appendChild(targetNum);
     targetWrap.appendChild(targetBox);
     frag.appendChild(targetWrap);
 
@@ -1157,6 +1178,7 @@
     else paletteClass = LOOP_PALETTES[foundSolutions.length % LOOP_PALETTES.length];
 
     foundSolutions.push({ path, indices, values, expr, paletteClass, variant });
+    lastReadout = { text: `${expr} = ${currentPuzzle.target}`, paletteClass };
     for (const idx of indices) lockedCellIndices.add(idx);
   }
 
@@ -1264,6 +1286,7 @@
     // Wrong sum — mathematically honest true sum in calm ochre (NEVER red, NEVER false '=')
     activeChain = chain.slice();
     activeVariant = 'wrong';
+    lastReadout = null;
     wrongFeedback = { expr, sum };
 
     if (config.playMode === 'teacher') {
@@ -1378,6 +1401,7 @@
     }
 
     activeVariant = 'brand';
+    lastReadout = null;
     wrongFeedback = null;
     activeChain = [{ idx: hit.idx, r: hit.r, c: hit.c, val: hit.val }];
     kbFocusIdx = hit.idx;
@@ -1530,6 +1554,8 @@
       activeChain = [];
       activeVariant = 'brand';
       wrongFeedback = null;
+      lastReadout = null;
+      prevFoundCount = 0;
       activeHintPath = null;
       hintStep = 0;
       missCountForCurrent = 0;

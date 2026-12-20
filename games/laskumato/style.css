@@ -10,6 +10,8 @@
 }
 
 .mato-turn {
+  --board-size: min(492px, calc(100vw - 84px), calc(100vh - 228px));
+  --board-size: min(492px, calc(100vw - 84px), calc(100dvh - 228px));
   width: 100%;
   height: 100%;
   display: flex;
@@ -19,31 +21,87 @@
   gap: clamp(10px, 1.8vh, 18px);
 }
 
-/* 4-slot found-equations strip */
+/* Option A: 4 quiet colored progress dots + single dynamic equation readout */
 .solutions-strip {
-  width: 100%;
+  width: var(--board-size);
+  padding: 0 clamp(7px, 1.1vw, 10px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: clamp(7px, 1.1vw, 14px);
+  justify-content: space-between;
+  gap: 12px;
   flex: 0 0 auto;
-  min-height: clamp(46px, 6.2vh, 58px);
+  min-height: clamp(40px, 5.4vh, 48px);
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Canonical flat dashed Fjord Petrol ? slot */
-.sol-chip {
-  min-width: clamp(58px, 8vw, 92px);
-  height: clamp(44px, 5.8vh, 54px);
-  padding: 0 clamp(10px, 1.3vw, 16px);
+.sol-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 12px);
+  flex-shrink: 0;
+}
+
+.sol-dot {
+  width: clamp(18px, 2.3vh, 22px);
+  height: clamp(18px, 2.3vh, 22px);
+  border-radius: 50%;
+  background: var(--surface-soft);
+  border: var(--stroke-w) solid var(--border-strong);
+  transition: background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
+              transform var(--dur-quick) var(--ease-spring);
+}
+
+.sol-dot.is-crayon-sage {
+  background: var(--sage);
+  border-color: var(--sage-deep);
+}
+
+.sol-dot.is-crayon-sky {
+  background: var(--art-sky);
+  border-color: var(--brand);
+}
+
+.sol-dot.is-crayon-lavender {
+  background: var(--art-lavender);
+  border-color: var(--lavender-ink);
+}
+
+.sol-dot.is-crayon-berry {
+  background: var(--art-berry);
+  border-color: var(--ink-line);
+}
+
+.sol-dot.is-assisted {
+  background: var(--ochre);
+  border-color: var(--ochre-deep);
+}
+
+.sol-dot.is-teacher {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+}
+
+.sol-dot.is-just-found {
+  animation: matoDotPop var(--dur-settle) var(--ease-spring);
+}
+
+@keyframes matoDotPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(calc(1 + var(--motion) * 0.36)); }
+  100% { transform: scale(1); }
+}
+
+.sol-readout {
+  height: clamp(38px, 5vh, 46px);
+  padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: var(--radius-control);
   background: var(--brand-soft);
-  border: var(--stroke-w) dashed var(--brand);
+  border: var(--stroke-w) solid var(--brand);
   color: var(--brand-ink);
   box-shadow: none;
-  font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+  font-size: clamp(1.05rem, 1.8vw, 1.38rem);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -55,10 +113,19 @@
               border-color var(--dur-quick) ease,
               color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease,
+              opacity var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-out);
 }
 
-.sol-chip.is-dragging {
+.sol-readout.is-empty {
+  opacity: 0;
+  pointer-events: none;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sol-readout.is-dragging {
   border-style: solid;
   border-color: var(--brand);
   background: var(--brand-soft);
@@ -66,7 +133,7 @@
   box-shadow: none;
 }
 
-.sol-chip.is-wrong {
+.sol-readout.is-wrong {
   border-style: solid;
   border-color: var(--ochre-deep);
   background: var(--ochre-soft);
@@ -75,7 +142,7 @@
   animation: matoChipPop var(--dur-quick) var(--ease-out) backwards;
 }
 
-.sol-chip.is-crayon-sage {
+.sol-readout.is-crayon-sage {
   border-style: solid;
   border-color: var(--sage);
   background: var(--crayon-sage);
@@ -84,7 +151,7 @@
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.sol-chip.is-crayon-sky {
+.sol-readout.is-crayon-sky {
   border-style: solid;
   border-color: var(--art-sky);
   background: var(--crayon-sky);
@@ -93,7 +160,7 @@
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.sol-chip.is-crayon-lavender {
+.sol-readout.is-crayon-lavender {
   border-style: solid;
   border-color: var(--art-lavender);
   background: var(--crayon-lavender);
@@ -102,7 +169,7 @@
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.sol-chip.is-crayon-berry {
+.sol-readout.is-crayon-berry {
   border-style: solid;
   border-color: var(--art-berry);
   background: var(--crayon-berry);
@@ -111,7 +178,7 @@
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.sol-chip.is-assisted {
+.sol-readout.is-assisted {
   border-style: solid;
   border-color: var(--ochre-deep);
   background: var(--ochre-soft);
@@ -120,7 +187,7 @@
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.sol-chip.is-teacher {
+.sol-readout.is-teacher {
   border-style: solid;
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -142,8 +209,6 @@
 
 /* Square 6×6 center-target (2×2) touch-drag board */
 .mato-board {
-  --board-size: min(492px, calc(100vw - 84px), calc(100vh - 228px));
-  --board-size: min(492px, calc(100vw - 84px), calc(100dvh - 228px));
   --grid-gap: clamp(8px, 1.1vw, 11px);
   position: relative;
   width: var(--board-size);
@@ -185,7 +250,7 @@
   z-index: 3;
 }
 
-/* Prominent 2×2 center target-sum square spanning cols 3–4, rows 3–4 */
+/* Prominent 2×2 center target-sum square spanning cols 3–4, rows 3–4 (Solid Fjord Petrol) */
 .grid-target-cell {
   grid-column: 3 / 5;
   grid-row: 3 / 5;
@@ -201,10 +266,12 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-card);
-  background: var(--crayon-apricot);
+  background: var(--brand);
   border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--crayon-apricot-riso);
-  color: var(--ink-deep);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-deep);
+  color: #FFFFFF;
+  overflow: hidden;
+  isolation: isolate;
   font-family: var(--font-main);
   font-size: clamp(2.8rem, 6vw, 4.3rem);
   font-weight: 700;
@@ -213,6 +280,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.grid-target-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  background-image: url('../../img/textures/soy-ink-grain-2x.webp');
+  background-size: 82px 82px;
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-target-num {
+  position: relative;
+  z-index: 1;
 }
 
 /* Tactile number pebbles */
@@ -403,7 +487,7 @@
   max-height: clamp(580px, 78vh, 820px);
 }
 
-.laskumato-screen.mode-teacher .mato-board {
+.laskumato-screen.mode-teacher .mato-turn {
   --board-size: min(620px, calc(100vw - 120px), calc(100vh - 290px));
   --board-size: min(620px, calc(100vw - 120px), calc(100dvh - 290px));
 }
@@ -416,10 +500,14 @@
   font-size: clamp(1.7rem, 2.5vw, 2.35rem);
 }
 
-.laskumato-screen.mode-teacher .sol-chip {
-  min-width: clamp(74px, 8vw, 118px);
-  height: clamp(54px, 6.6vh, 66px);
-  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+.laskumato-screen.mode-teacher .sol-dot {
+  width: clamp(22px, 2.5vh, 28px);
+  height: clamp(22px, 2.5vh, 28px);
+}
+
+.laskumato-screen.mode-teacher .sol-readout {
+  height: clamp(48px, 6vh, 58px);
+  font-size: clamp(1.25rem, 1.8vw, 1.72rem);
 }
 
 .laskumato-screen.mode-teacher .answer-dock.compact {
@@ -434,7 +522,7 @@
   .laskumato-screen:not(.mode-teacher) .stage-zone {
     max-height: clamp(560px, 78vh, 800px);
   }
-  .laskumato-screen:not(.mode-teacher) .mato-board {
+  .laskumato-screen:not(.mode-teacher) .mato-turn {
     --board-size: min(620px, calc(100vw - 120px), calc(100vh - 290px));
     --board-size: min(620px, calc(100vw - 120px), calc(100dvh - 290px));
   }
@@ -444,10 +532,13 @@
   .laskumato-screen:not(.mode-teacher) .grid-cell {
     font-size: clamp(1.65rem, 2.4vw, 2.25rem);
   }
-  .laskumato-screen:not(.mode-teacher) .sol-chip {
-    min-width: clamp(70px, 7.6vw, 112px);
-    height: clamp(52px, 6.2vh, 64px);
-    font-size: clamp(1.2rem, 1.75vw, 1.68rem);
+  .laskumato-screen:not(.mode-teacher) .sol-dot {
+    width: clamp(21px, 2.4vh, 26px);
+    height: clamp(21px, 2.4vh, 26px);
+  }
+  .laskumato-screen:not(.mode-teacher) .sol-readout {
+    height: clamp(46px, 5.8vh, 56px);
+    font-size: clamp(1.2rem, 1.75vw, 1.66rem);
   }
 }
 
@@ -456,7 +547,7 @@
   .laskumato-screen {
     --stage-max-h: clamp(520px, 76vh, 760px);
   }
-  .laskumato-screen .mato-board {
+  .laskumato-screen .mato-turn {
     --board-size: min(550px, calc(100vw - 68px), calc(100vh - 280px));
     --board-size: min(550px, calc(100vw - 68px), calc(100dvh - 280px));
   }
@@ -471,21 +562,24 @@
     padding: 10px 18px;
   }
   .laskumato-screen .mato-turn {
+    --board-size: min(452px, calc(100vw - 84px), calc(100vh - 208px));
+    --board-size: min(452px, calc(100vw - 84px), calc(100dvh - 208px));
     gap: 8px;
   }
   .laskumato-screen .solutions-strip {
-    min-height: 44px;
-    gap: 8px;
+    min-height: 40px;
+    gap: 10px;
   }
-  .laskumato-screen .sol-chip {
-    height: 42px;
-    min-width: 60px;
-    font-size: 1.08rem;
-    padding: 0 11px;
+  .laskumato-screen .sol-dot {
+    width: 18px;
+    height: 18px;
+  }
+  .laskumato-screen .sol-readout {
+    height: 38px;
+    font-size: 1.06rem;
+    padding: 0 12px;
   }
   .laskumato-screen .mato-board {
-    --board-size: min(452px, calc(100vw - 84px), calc(100vh - 208px));
-    --board-size: min(452px, calc(100vw - 84px), calc(100dvh - 208px));
     --grid-gap: 7px;
     padding: 6px;
   }
@@ -501,13 +595,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sol-chip.is-wrong,
-  .sol-chip.is-crayon-sage,
-  .sol-chip.is-crayon-sky,
-  .sol-chip.is-crayon-lavender,
-  .sol-chip.is-crayon-berry,
-  .sol-chip.is-teacher,
-  .sol-chip.is-assisted,
+  .sol-dot.is-just-found,
+  .sol-readout.is-wrong,
+  .sol-readout.is-crayon-sage,
+  .sol-readout.is-crayon-sky,
+  .sol-readout.is-crayon-lavender,
+  .sol-readout.is-crayon-berry,
+  .sol-readout.is-teacher,
+  .sol-readout.is-assisted,
   .grid-cell.is-hint-start,
   .grid-cell.is-drag-cue,
   .loop-hint-arrow,
