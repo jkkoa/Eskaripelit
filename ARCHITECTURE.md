@@ -19,13 +19,13 @@
 ## Visual System: Unified Nordic Risograph
 
 - **Unified Neutral Cotton Ground (`#F4F5F3`)**: Shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, `manifest.json`, and raster PNG Home Screen icons (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Clean Wordmark**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility, including the centered title-case `"Eskaripelit"` Hub masthead with soft risograph offset shadow (character-free).
+- **Self-Hosted Typography & Clean Wordmark**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The centered all-caps `"ESKARIPELIT"` Hub masthead uses the rounded inline SVG wordmark with a very subtle outline and soft risograph offset shadow (character-free).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand: #215D63`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent: #4A5560`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage: #3B7B54`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre: #DF9726`)
-  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `fjord`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside a grounded stone-sage bordered Hub tray (`--hub-blob-fill` / `--hub-blob-border`)
+  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `coral`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside a medium-soft Fjord Petrol mist bordered Hub tray (`--hub-blob-fill` / `--hub-blob-border`)
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -75,7 +75,7 @@
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`), `Lukusuora` (`buildArvioiChoices`), and `Laskut` (`buildChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Laskut` enforces stratified 8-turn rounds (warm-up, exact 4/4 operator mix with max 2 identical ops in a row, max 1 zero-result per round, zero back-to-back duplicate answers or commutative pairs) and ThinkMath always-2×5 ten-frame dot/slash visuals (`renderEquationFrame`). `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
 - **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Laskut` (default `Tuki: Ei` keeps the grid hidden on first-try correct, then uses 2-tier ochre hints — Miss 1 reveals `a` dots only, Miss 2 adds white-outlined dots or diagonal slashes; `Ruudukko` uses ochre cues), `Laskumato` (honest no-live-sum 4-slot equation strip showing addends only during drag, true sum on release in calm ochre on miss, dynamic DFS-backed Miss 1 start halo → Miss 2 directional ochre cue → Miss 3 locks just that single solution in ochre with fresh-grid expanding retrieval), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` and `Puuttuva kirjain` sessions stay light on school iPad RAM.
-- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated Risograph star stamp + settling geometric paper confetti + `↻` / `⌂`) overlays are 100% text-free.
+- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated Risograph star stamp + fading sunburst rays + `↻` / `⌂`) overlays are 100% text-free.
 
 ## Directory Layout
 

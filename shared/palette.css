@@ -81,8 +81,8 @@
   --crayon-apricot-riso: #E2AA74;
   --crayon-berry: #F9D5E4;
   --crayon-berry-riso: #DA97B3;
-  --crayon-fjord: #C4E5E4;
-  --crayon-fjord-riso: #7FB8B6;
+  --crayon-coral: #FAD5CB;
+  --crayon-coral-riso: #DC9886;
   --crayon-lavender: #E7D9F7;
   --crayon-lavender-riso: #B69CD8;
   --crayon-sand: #EDE2D0;
@@ -102,17 +102,17 @@
   --art-lavender: #7C6BA8;
   --lavender-ink: #3B2F5E;
 
-  /* Layer 1 Static Atmosphere — Grounded Stone-Sage Hub Tray & Wordmark Offset */
+  /* Layer 1 Static Atmosphere — Medium-Soft Fjord Petrol Mist Tray & Wordmark Offset */
   --mist-slip-back: #D8EAE8;
   --mist-slip-front: #E6ECE9;
-  --hub-blob-fill: #D5DFDC;
-  --hub-blob-border: #B5C4BF;
-  --hub-blob-prep: #C7DBD5;
-  --hub-blob-prep-border: #9EBAB2;
+  --hub-blob-fill: #C2DCDA;
+  --hub-blob-border: #9BC4C0;
+  --hub-blob-prep: #B4D4D1;
+  --hub-blob-prep-border: #8AB7B3;
   --hub-blob-taulu: #CFD9E1;
   --hub-blob-taulu-border: #ABBBC8;
   --excluded-veil: rgba(244, 245, 243, 0.62);
-  --wordmark-shadow: #B6D3CF;
+  --wordmark-shadow: #A8CFCB;
   --wordmark-stroke: #26211D;
 
   /* Sheet & Rail Structural Dividers */
@@ -185,8 +185,8 @@
   --dur-stage-out: 250ms;
   --dur-stage-in: 360ms;
   --dur-celebrate: 720ms;
-  --dur-confetti: 920ms;
-  --dur-confetti-delay: 70ms;
+  --dur-sunburst: 880ms;
+  --dur-sunburst-delay: 90ms;
   --dur-stamp: 580ms;
   --dur-wiggle: 560ms;
   --dur-hold: 2000ms;

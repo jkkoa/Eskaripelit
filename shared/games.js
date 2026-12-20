@@ -256,8 +256,8 @@
       id: 'yhteen-ja-vahennyslasku',
       domain: 'math',
       title: 'Laskut',
-      tint: 'fjord',
-      bgVar: 'var(--crayon-fjord)',
+      tint: 'sand',
+      bgVar: 'var(--crayon-sand)',
       defaults: {
         mode: 'calc',
         range: '1-5',
@@ -333,8 +333,8 @@
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',
-      tint: 'sand',
-      bgVar: 'var(--crayon-sand)',
+      tint: 'coral',
+      bgVar: 'var(--crayon-coral)',
       defaults: {
         syllables: '1-5',
         round: '8'

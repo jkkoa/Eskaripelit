@@ -152,14 +152,15 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   gap: clamp(18px, 3vh, 28px);
 }
 
-.stage-fallback-title {
-  font-size: clamp(2.1rem, 4.4vw, 3.1rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--brand);
-  text-shadow: 2.5px 3.5px 0 var(--wordmark-shadow);
-  line-height: 1.1;
-  user-select: none;
+.stage-fallback-wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.stage-fallback-wordmark .hub-wordmark-svg {
+  width: clamp(220px, 42vw, 320px);
 }
 
 button {
@@ -315,7 +316,7 @@ button {
 .tint-sage       { --riso-fill: var(--crayon-sage);       --riso-under: var(--crayon-sage-riso);       --grain-op: 0.36; }
 .tint-apricot    { --riso-fill: var(--crayon-apricot);    --riso-under: var(--crayon-apricot-riso);    --grain-op: 0.34; }
 .tint-berry      { --riso-fill: var(--crayon-berry);      --riso-under: var(--crayon-berry-riso);      --grain-op: 0.36; }
-.tint-fjord      { --riso-fill: var(--crayon-fjord);      --riso-under: var(--crayon-fjord-riso);      --grain-op: 0.36; }
+.tint-coral      { --riso-fill: var(--crayon-coral);      --riso-under: var(--crayon-coral-riso);      --grain-op: 0.34; }
 .tint-lavender   { --riso-fill: var(--crayon-lavender);   --riso-under: var(--crayon-lavender-riso);   --grain-op: 0.36; }
 .tint-sand       { --riso-fill: var(--crayon-sand);       --riso-under: var(--crayon-sand-riso);       --grain-op: 0.34; }
 .tint-periwinkle { --riso-fill: var(--crayon-periwinkle); --riso-under: var(--crayon-periwinkle-riso); --grain-op: 0.36; }
@@ -434,22 +435,22 @@ button {
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
-@keyframes confettiBurst {
+@keyframes sunburstFade {
   0% {
     opacity: 0;
-    transform: translate3d(calc(var(--motion) * var(--cx)), calc(var(--motion) * var(--cy)), 0)
-               scale(calc(1 - var(--motion) * 0.72))
-               rotate(calc(var(--motion) * var(--cr)));
+    transform: translate3d(0, 0, 0) scale(calc(1 - var(--motion) * 0.5));
   }
-  52% {
-    opacity: 1;
-    transform: translate3d(calc(var(--motion) * var(--cx) * -0.14), calc(var(--motion) * var(--cy) * -0.14), 0)
-               scale(calc(1 + var(--motion) * 0.12))
-               rotate(calc(var(--motion) * var(--cr) * -0.18));
+  24% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--motion) * var(--rx) * 0.45), calc(var(--motion) * var(--ry) * 0.45), 0) scale(1);
+  }
+  66% {
+    opacity: 0.82;
+    transform: translate3d(calc(var(--motion) * var(--rx) * 0.92), calc(var(--motion) * var(--ry) * 0.92), 0) scale(calc(1 - var(--motion) * 0.08));
   }
   100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 0;
+    transform: translate3d(calc(var(--motion) * var(--rx)), calc(var(--motion) * var(--ry)), 0) scale(calc(1 - var(--motion) * 0.25));
   }
 }
 
@@ -710,7 +711,7 @@ button {
   --hub-width: clamp(720px, min(92vw, calc(var(--hub-cols, 4) * 188px + 68px)), 1140px);
 }
 
-/* Clean Centered Typographic Masthead (No Mascot or Header Illustration) */
+/* Clean Centered Rounded All-Caps SVG Wordmark (No Mascot or Header Illustration) */
 .hub-masthead {
   width: 100%;
   display: flex;
@@ -718,20 +719,22 @@ button {
   justify-content: center;
 }
 
-.hub-wordmark {
-  margin: 0;
-  font-family: var(--font-main);
-  font-size: clamp(2.85rem, min(6.2vw, 8.6vh), 4.75rem);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.015em;
-  color: var(--brand);
-  text-shadow: 3px 4px 0 var(--wordmark-shadow);
-  text-align: center;
-  user-select: none;
+.hub-wordmark-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.hub-wordmark.is-station-celebrate {
+.hub-wordmark-svg {
+  width: clamp(310px, min(48vw, 58vh), 500px);
+  max-width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.hub-wordmark-svg.is-station-celebrate {
   animation: wordmarkCelebrate var(--dur-hop) var(--ease-out);
 }
 
@@ -1472,8 +1475,8 @@ button {
     --hub-width: min(94vw, 680px);
   }
 
-  .hub-wordmark {
-    font-size: clamp(2.8rem, 8.8vw, 4.4rem);
+  .hub-wordmark-svg {
+    width: min(86%, 450px);
   }
 
   .hub-tray-setup {
@@ -2314,9 +2317,13 @@ button {
 
 .end-reward .reward-halo,
 .end-reward .reward-star,
-.end-reward .confetti-piece {
+.end-reward .sunburst-ray {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.end-reward .sunburst-ray {
+  opacity: 0;
 }
 
 .end-reward.is-burst .reward-halo {
@@ -2327,8 +2334,16 @@ button {
   animation: rewardStarStamp var(--dur-celebrate) var(--ease-spring) var(--dur-cross-delay) backwards;
 }
 
-.end-reward.is-burst .confetti-piece {
-  animation: confettiBurst var(--dur-confetti) var(--ease-out) calc(var(--dur-cross-delay) + var(--dur-confetti-delay) + var(--ci, 0) * var(--stagger-step) * 0.35) backwards;
+.end-reward.is-burst .sunburst-ray {
+  animation: sunburstFade var(--dur-sunburst) var(--ease-out) calc(var(--dur-cross-delay) + var(--dur-sunburst-delay) + var(--ri, 0) * var(--stagger-step) * 0.45) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-reward .sunburst-ray,
+  .end-reward.is-burst .sunburst-ray {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .end-actions {
