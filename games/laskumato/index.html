@@ -30,30 +30,12 @@
       <section class="stage-zone">
         <div id="stage-card" class="stage-card">
           <div id="turn-content" class="mato-turn">
-            <div id="target-strip" class="target-strip">
-              <div id="target-badge" class="target-badge" aria-label="Tavoitesumma">
-                <svg class="target-worm-ico" viewBox="0 0 36 32" aria-hidden="true">
-                  <path d="M12,10 C10.5,5 8.2,2.8 5.8,2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-                  <circle cx="5.2" cy="2.8" r="1.9" fill="currentColor" />
-                  <path d="M24,10 C25.5,5 27.8,2.8 30.2,2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-                  <circle cx="30.8" cy="2.8" r="1.9" fill="currentColor" />
-                  <circle cx="18" cy="19" r="11" class="target-worm-head" />
-                  <circle cx="14" cy="17" r="1.9" fill="currentColor" />
-                  <circle cx="22" cy="17" r="1.9" fill="currentColor" />
-                  <path d="M13.5,22.5 Q18,26.2 22.5,22.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
-                </svg>
-                <span id="target-num" class="target-num">5</span>
-              </div>
+            <div id="solutions-strip" class="solutions-strip" aria-live="polite" aria-label="Löydetyt laskut"></div>
 
-              <div id="chain-readout" class="chain-readout" aria-live="polite">
-                <span id="chain-slot" class="chain-slot">?</span>
-              </div>
-            </div>
-
-            <div id="worm-board" class="worm-board">
-              <svg id="worm-svg" class="worm-svg worm-svg--body" aria-hidden="true"></svg>
-              <div id="worm-grid" class="worm-grid" role="grid" aria-label="Laskuruudukko"></div>
-              <svg id="worm-overlay-svg" class="worm-svg worm-svg--overlay" aria-hidden="true"></svg>
+            <div id="mato-board" class="mato-board">
+              <svg id="loop-svg" class="loop-svg loop-svg--body" aria-hidden="true"></svg>
+              <div id="mato-grid" class="mato-grid" role="grid" aria-label="Laskuruudukko"></div>
+              <svg id="hint-svg" class="loop-svg loop-svg--overlay" aria-hidden="true"></svg>
             </div>
           </div>
         </div>

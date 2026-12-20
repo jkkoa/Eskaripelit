@@ -1,9 +1,12 @@
-/* Laskumato — Touch-Drag Target Sum Worm
+/* Laskumato — 5×5 Center-Target Multi-Solution Loop Grid
  * Strictly silent Math game (zero shared/audio.js).
- * Direct launch from Hub config, Finite 8 rounds (+ up to 3 expanding-retrieval review turns
- * regenerating fresh grids for returning targets), 4-way orthogonal drag with cached inner hit
- * radius (0.44 * tileSize), drag-back undo, zero-penalty single-tile forgiveness, honest
- * no-live-sum readout, 3-step calm ochre scaffolding, Taulu live multi-decomposition drag + Näytä,
+ * Direct launch from Hub config, 4 grids per round × 4 disjoint solutions per grid
+ * (+ up to 2 expanding-retrieval review grids regenerating fresh layouts for missed/assisted targets).
+ * Clean worksheet-style colored-pencil rounded loops (zero worm body/eyes/antennae/faces),
+ * 4-way orthogonal drag with cached inner hit radius (0.44 * tileSize), drag-back undo,
+ * zero-penalty single-tile tap forgiveness, honest no-live-sum equation strip,
+ * dynamic remaining-path 3-step calm ochre scaffolding (Miss 3 locks only that single solution),
+ * Taulu live multi-student circling + reveal-one-at-a-time Näytä flow,
  * muted ⌂ exit modal, static star-holding T-Rex End screen.
  */
 (() => {
@@ -11,17 +14,23 @@
   const GAME_ID = 'laskumato';
   EskariUI.setLastGameId(GAME_ID);
 
-  const ROUND_LENGTH = 8;
+  const GRID_N = 5;
+  const CENTER_R = 2;
+  const CENTER_C = 2;
+  const CENTER_IDX = CENTER_R * GRID_N + CENTER_C; // 12
+  const SOLUTIONS_PER_GRID = 4;
+  const ROUND_LENGTH = 4;
   const HIT_RADIUS_FACTOR = 0.44;
   const MAX_PAIR_MATCH_RATIO = 0.60;
   const WRONG_CLEAR_MS = 900;
   const DRAG_CUE_MS = 850;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  const LOOP_PALETTES = ['crayon-sage', 'crayon-sky', 'crayon-butter', 'crayon-berry'];
+
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     range: saved.range === '1-10' || saved.range === '1-20' ? saved.range : '1-5',
-    gridSize: saved.gridSize === '4x4' ? '4x4' : '3x3',
     playMode: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
 
@@ -32,15 +41,12 @@
 
     stageCard: document.getElementById('stage-card'),
     turnContent: document.getElementById('turn-content'),
-    targetBadge: document.getElementById('target-badge'),
-    targetNum: document.getElementById('target-num'),
-    chainReadout: document.getElementById('chain-readout'),
-    chainSlot: document.getElementById('chain-slot'),
+    solutionsStrip: document.getElementById('solutions-strip'),
 
-    wormBoard: document.getElementById('worm-board'),
-    wormSvg: document.getElementById('worm-svg'),
-    wormGrid: document.getElementById('worm-grid'),
-    wormOverlaySvg: document.getElementById('worm-overlay-svg'),
+    matoBoard: document.getElementById('mato-board'),
+    loopSvg: document.getElementById('loop-svg'),
+    matoGrid: document.getElementById('mato-grid'),
+    hintSvg: document.getElementById('hint-svg'),
 
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
@@ -72,7 +78,7 @@
   });
 
   /* ==========================================================================
-     PURE ENGINE, PLANTED-FIRST SOLVER & STRATIFIED 8-TURN ROUND GENERATOR
+     PURE ENGINE, 4-SOLUTION PLANTER, DFS SOLVER & STRATIFIED ROUND GENERATOR
      (Exported on window.__ESKARI_HOOKS['laskumato'])
      ========================================================================== */
   const DIRS = [
@@ -80,6 +86,16 @@
     [1, 0],
     [0, -1],
     [0, 1]
+  ];
+
+  // Exact 24-cell Hamiltonian cycle over all outer tiles of a 5×5 grid (avoiding center (2,2))
+  const OUTER_CYCLE = [
+    [0, 0], [0, 1], [0, 2], [0, 3], [0, 4],
+    [1, 4], [1, 3], [1, 2], [1, 1],
+    [2, 1], [3, 1], [3, 2], [3, 3],
+    [2, 3], [2, 4], [3, 4], [4, 4],
+    [4, 3], [4, 2], [4, 1], [4, 0],
+    [3, 0], [2, 0], [1, 0]
   ];
 
   function randInt(min, max) {
@@ -99,8 +115,12 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  function parseGridDim(gridSize) {
-    return gridSize === '4x4' ? 4 : 3;
+  function isCenter(r, c) {
+    return r === CENTER_R && c === CENTER_C;
+  }
+
+  function cellKey(r, c) {
+    return `${r},${c}`;
   }
 
   function normalizeStep(step) {
@@ -111,7 +131,12 @@
     return { r, c };
   }
 
-  function validatePath(grid, path, target) {
+  function isCellLocked(lockedSet, r, c, n) {
+    if (!lockedSet || lockedSet.size === 0) return false;
+    return lockedSet.has(cellKey(r, c)) || lockedSet.has(r * n + c);
+  }
+
+  function validatePath(grid, path, target, lockedSet = null) {
     if (!Array.isArray(grid) || grid.length === 0 || !Array.isArray(grid[0])) {
       return { valid: false, reason: 'invalid-grid', sum: 0, values: [] };
     }
@@ -119,6 +144,7 @@
     if (!Array.isArray(path) || path.length < 2) {
       return { valid: false, reason: 'too-short', sum: 0, values: [] };
     }
+
     const seen = new Set();
     const values = [];
     let sum = 0;
@@ -132,9 +158,15 @@
       if (step.r < 0 || step.r >= n || step.c < 0 || step.c >= n) {
         return { valid: false, reason: 'out-of-bounds', sum, values };
       }
-      const key = `${step.r},${step.c}`;
+      if (n === GRID_N && isCenter(step.r, step.c)) {
+        return { valid: false, reason: 'center-cell', sum, values };
+      }
+      const key = cellKey(step.r, step.c);
       if (seen.has(key)) {
         return { valid: false, reason: 'self-intersection', sum, values };
+      }
+      if (isCellLocked(lockedSet, step.r, step.c, n)) {
+        return { valid: false, reason: 'locked-cell', sum, values };
       }
       if (prev) {
         const dist = Math.abs(step.r - prev.r) + Math.abs(step.c - prev.c);
@@ -142,11 +174,14 @@
           return { valid: false, reason: 'not-orthogonal', sum, values };
         }
       }
-      seen.add(key);
       const val = grid[step.r][step.c];
+      if (val === null || val === undefined) {
+        return { valid: false, reason: 'center-cell', sum, values };
+      }
       if (!Number.isInteger(val) || val <= 0) {
         return { valid: false, reason: 'invalid-value', sum, values };
       }
+      seen.add(key);
       values.push(val);
       sum += val;
       prev = step;
@@ -164,68 +199,177 @@
     let matches = 0;
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        if (c + 1 < n) {
+        const v = grid[r][c];
+        if (!Number.isInteger(v)) continue;
+        if (c + 1 < n && Number.isInteger(grid[r][c + 1])) {
           total += 1;
-          if (grid[r][c] + grid[r][c + 1] === target) matches += 1;
+          if (v + grid[r][c + 1] === target) matches += 1;
         }
-        if (r + 1 < n) {
+        if (r + 1 < n && Number.isInteger(grid[r + 1][c])) {
           total += 1;
-          if (grid[r][c] + grid[r + 1][c] === target) matches += 1;
+          if (v + grid[r + 1][c] === target) matches += 1;
         }
       }
     }
     return total > 0 ? matches / total : 0;
   }
 
-  function sampleSelfAvoidingPath(n, length) {
-    for (let attempt = 0; attempt < 80; attempt++) {
-      const startR = randInt(0, n - 1);
-      const startC = randInt(0, n - 1);
-      const path = [{ r: startR, c: startC }];
-      const used = new Set([`${startR},${startC}`]);
+  function findValidPath(grid, target, lockedKeys = new Set(), maxLen = 5) {
+    if (!Array.isArray(grid) || grid.length === 0) return null;
+    const n = grid.length;
+    let maxCellVal = 0;
+    const starts = [];
 
-      while (path.length < length) {
-        const curr = path[path.length - 1];
-        const neighbors = [];
-        for (const [dr, dc] of DIRS) {
-          const nr = curr.r + dr;
-          const nc = curr.c + dc;
-          if (nr >= 0 && nr < n && nc >= 0 && nc < n && !used.has(`${nr},${nc}`)) {
-            neighbors.push({ r: nr, c: nc });
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (n === GRID_N && isCenter(r, c)) continue;
+        const val = grid[r][c];
+        if (!Number.isInteger(val) || val <= 0) continue;
+        if (isCellLocked(lockedKeys, r, c, n)) continue;
+        if (val > maxCellVal) maxCellVal = val;
+        if (val < target) starts.push({ r, c, val });
+      }
+    }
+    if (starts.length < 2 || maxCellVal === 0) return null;
+
+    const used = Array.from({ length: n }, () => new Array(n).fill(false));
+    const path = [];
+
+    function dfs(r, c, sum, targetLen) {
+      const depth = path.length;
+      if (depth === targetLen) {
+        return sum === target;
+      }
+      const rem = targetLen - depth;
+      if (sum + rem > target) return false;
+      if (sum + rem * maxCellVal < target) return false;
+
+      for (const [dr, dc] of DIRS) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+        if (used[nr][nc]) continue;
+        if (n === GRID_N && isCenter(nr, nc)) continue;
+        if (isCellLocked(lockedKeys, nr, nc, n)) continue;
+        const nv = grid[nr][nc];
+        if (!Number.isInteger(nv) || nv <= 0) continue;
+        const nextSum = sum + nv;
+        if (nextSum > target) continue;
+        if (depth + 1 < targetLen && nextSum === target) continue;
+
+        used[nr][nc] = true;
+        path.push({ r: nr, c: nc });
+        if (dfs(nr, nc, nextSum, targetLen)) return true;
+        path.pop();
+        used[nr][nc] = false;
+      }
+      return false;
+    }
+
+    const capLen = Math.min(maxLen, starts.length);
+    for (let targetLen = 2; targetLen <= capLen; targetLen++) {
+      if (targetLen * maxCellVal < target) continue;
+      if (targetLen > target) break;
+      for (const s of starts) {
+        used[s.r][s.c] = true;
+        path.push({ r: s.r, c: s.c });
+        if (dfs(s.r, s.c, s.val, targetLen)) {
+          return path.slice();
+        }
+        path.pop();
+        used[s.r][s.c] = false;
+      }
+    }
+    return null;
+  }
+
+  function sampleDisjointPaths(lengths) {
+    // Fast random-walk placement for 4 pairwise-disjoint paths avoiding center (2,2)
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const used = new Set([cellKey(CENTER_R, CENTER_C)]);
+      const paths = [];
+      let allOk = true;
+
+      for (const len of lengths) {
+        const available = [];
+        for (let r = 0; r < GRID_N; r++) {
+          for (let c = 0; c < GRID_N; c++) {
+            if (!used.has(cellKey(r, c))) available.push({ r, c });
           }
         }
-        if (neighbors.length === 0) break;
-        const next = pickOne(neighbors);
-        path.push(next);
-        used.add(`${next.r},${next.c}`);
+        if (available.length < len) {
+          allOk = false;
+          break;
+        }
+
+        let placed = null;
+        for (let walkTry = 0; walkTry < 16; walkTry++) {
+          const start = pickOne(available);
+          const path = [start];
+          const localUsed = new Set([cellKey(start.r, start.c)]);
+
+          while (path.length < len) {
+            const curr = path[path.length - 1];
+            const neighbors = [];
+            for (const [dr, dc] of DIRS) {
+              const nr = curr.r + dr;
+              const nc = curr.c + dc;
+              if (nr < 0 || nr >= GRID_N || nc < 0 || nc >= GRID_N) continue;
+              const k = cellKey(nr, nc);
+              if (!used.has(k) && !localUsed.has(k)) {
+                neighbors.push({ r: nr, c: nc });
+              }
+            }
+            if (neighbors.length === 0) break;
+            const next = pickOne(neighbors);
+            path.push(next);
+            localUsed.add(cellKey(next.r, next.c));
+          }
+
+          if (path.length === len) {
+            placed = path;
+            break;
+          }
+        }
+
+        if (!placed) {
+          allOk = false;
+          break;
+        }
+        paths.push(placed);
+        for (const step of placed) used.add(cellKey(step.r, step.c));
       }
 
-      if (path.length === length) return path;
-    }
-
-    // Deterministic serpentine fallback (always valid for length <= n*n)
-    const fallback = [];
-    for (let r = 0; r < n && fallback.length < length; r++) {
-      if (r % 2 === 0) {
-        for (let c = 0; c < n && fallback.length < length; c++) {
-          fallback.push({ r, c });
-        }
-      } else {
-        for (let c = n - 1; c >= 0 && fallback.length < length; c--) {
-          fallback.push({ r, c });
-        }
+      if (allOk && paths.length === lengths.length) {
+        return paths;
       }
     }
-    return fallback;
+
+    // Deterministic guaranteed fallback using the 24-cell Hamiltonian cycle around (2,2)
+    const offset = randInt(0, OUTER_CYCLE.length - 1);
+    const totalUsed = lengths.reduce((a, b) => a + b, 0);
+    const slack = OUTER_CYCLE.length - totalUsed;
+    const paths = [];
+    let cursor = offset;
+
+    for (let i = 0; i < lengths.length; i++) {
+      const len = lengths[i];
+      const seg = [];
+      for (let j = 0; j < len; j++) {
+        const [r, c] = OUTER_CYCLE[(cursor + j) % OUTER_CYCLE.length];
+        seg.push({ r, c });
+      }
+      paths.push(seg);
+      const gap = i < Math.min(slack, lengths.length) ? 1 : 0;
+      cursor += len + gap;
+    }
+    return paths;
   }
 
   function partitionTarget(target, length, maxTile) {
     const cap = Math.min(9, maxTile, target - 1);
-    const minPossible = length * 1;
-    const maxPossible = length * cap;
-    if (target < minPossible || target > maxPossible) return null;
+    if (target < length || target > length * cap) return null;
 
-    // Special-friendly partitions for common ESKARI sums (doubles, 5-anchors, make-10)
     for (let attempt = 0; attempt < 60; attempt++) {
       const parts = [];
       let rem = target;
@@ -233,7 +377,7 @@
       for (let i = 0; i < length; i++) {
         const left = length - 1 - i;
         const lo = Math.max(1, rem - left * cap);
-        const hi = Math.min(cap, rem - left * 1);
+        const hi = Math.min(cap, rem - left);
         if (lo > hi) {
           ok = false;
           break;
@@ -242,41 +386,54 @@
         parts.push(v);
         rem -= v;
       }
-      if (ok && rem === 0) {
-        return shuffle(parts);
-      }
+      if (ok && rem === 0) return shuffle(parts);
     }
 
-    // Deterministic balanced fallback
     const base = Math.floor(target / length);
     const extra = target % length;
     const out = [];
-    for (let i = 0; i < length; i++) {
-      out.push(base + (i < extra ? 1 : 0));
-    }
+    for (let i = 0; i < length; i++) out.push(base + (i < extra ? 1 : 0));
     if (out.every(v => v >= 1 && v <= cap)) return shuffle(out);
     return null;
   }
 
-  function choosePlantedLength(target, range, n, isWarmup) {
-    if (isWarmup && target <= 18) return 2;
-    if (range === '1-5') {
-      if (target === 3) return Math.random() < 0.72 ? 2 : 3;
-      if (target === 4) return Math.random() < 0.58 ? 2 : 3;
-      return Math.random() < 0.52 ? 2 : 3;
+  function partitionSignature(parts) {
+    return parts.slice().sort((a, b) => a - b).join(',');
+  }
+
+  function sampleDistinctPartitions(target, lengths, maxTile) {
+    const usedSigs = new Set();
+    const result = [];
+    for (const len of lengths) {
+      let chosen = null;
+      for (let t = 0; t < 15; t++) {
+        const cand = partitionTarget(target, len, maxTile);
+        if (!cand) continue;
+        if (!chosen) chosen = cand;
+        const sig = partitionSignature(cand);
+        if (!usedSigs.has(sig)) {
+          chosen = cand;
+          usedSigs.add(sig);
+          break;
+        }
+      }
+      if (!chosen) return null;
+      result.push(chosen);
     }
-    if (range === '1-10') {
-      if (target === 5) return Math.random() < 0.62 ? 2 : 3;
-      return Math.random() < 0.52 ? 2 : 3;
-    }
-    // 1-20: single-digit tiles (1..9), so 19 and 20 strictly require L >= 3
+    return result;
+  }
+
+  function choosePlantedLengths(target, range, isWarmup) {
     if (target >= 19) {
-      if (n === 4 && Math.random() < 0.28) return 4;
-      return 3;
+      return Math.random() < 0.35 ? [3, 3, 3, 4] : [3, 3, 3, 3];
     }
-    const roll = Math.random();
-    if (n === 4 && roll < 0.22 && target >= 14) return 4;
-    return roll < 0.58 ? 2 : 3;
+    if (isWarmup) {
+      return shuffle([2, 2, 2, 3]);
+    }
+    if (range === '1-20' && target >= 15 && Math.random() < 0.25) {
+      return shuffle([2, 3, 3, 4]);
+    }
+    return shuffle(Math.random() < 0.5 ? [2, 2, 3, 3] : [2, 2, 2, 3]);
   }
 
   function buildFillDomain(target, range) {
@@ -288,16 +445,67 @@
     return domain;
   }
 
-  function sampleFillTile(target, range, domain) {
-    if (range === '1-10' && target < 9) {
-      const below = domain.filter(v => v < target);
-      const above = domain.filter(v => v > target);
-      if (above.length > 0 && Math.random() < 0.14) {
-        return pickOne(above);
-      }
-      return pickOne(below);
+  function countNeighborMatches(grid, r, c, val, target) {
+    let matches = 0;
+    for (const [dr, dc] of DIRS) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr < 0 || nr >= GRID_N || nc < 0 || nc >= GRID_N) continue;
+      const nv = grid[nr][nc];
+      if (Number.isInteger(nv) && nv + val === target) matches += 1;
     }
-    return pickOne(domain);
+    return matches;
+  }
+
+  function fillUnplantedCells(grid, plantedSet, target, range, domain, strictMinimize) {
+    const coords = [];
+    for (let r = 0; r < GRID_N; r++) {
+      for (let c = 0; c < GRID_N; c++) {
+        if (isCenter(r, c) || plantedSet.has(cellKey(r, c))) continue;
+        coords.push({ r, c });
+      }
+    }
+    for (const { r, c } of shuffle(coords)) {
+      if (!strictMinimize) {
+        // Mild natural distractor choice while strongly suppressing accidental target pairs
+        let val;
+        if (range === '1-10' && target < 9 && Math.random() < 0.14) {
+          const above = domain.filter(v => v > target);
+          val = above.length > 0 ? pickOne(above) : pickOne(domain);
+        } else {
+          val = pickOne(domain);
+        }
+        if (Math.random() < 0.78 && countNeighborMatches(grid, r, c, val, target) > 0) {
+          const clean = domain.filter(d => countNeighborMatches(grid, r, c, d, target) === 0);
+          if (clean.length > 0) val = pickOne(clean);
+        }
+        grid[r][c] = val;
+      } else {
+        // Deterministic lowest-conflict fill
+        let bestMatches = Infinity;
+        let bestVals = [];
+        for (const d of domain) {
+          const m = countNeighborMatches(grid, r, c, d, target);
+          if (m < bestMatches) {
+            bestMatches = m;
+            bestVals = [d];
+          } else if (m === bestMatches) {
+            bestVals.push(d);
+          }
+        }
+        grid[r][c] = pickOne(bestVals);
+      }
+    }
+  }
+
+  function verifyDisjointSolutionSet(grid, paths, target) {
+    if (!Array.isArray(paths) || paths.length !== SOLUTIONS_PER_GRID) return false;
+    const seen = new Set();
+    for (const path of paths) {
+      if (!validatePath(grid, path, target, seen).valid) return false;
+      for (const step of path) seen.add(cellKey(step.r, step.c));
+    }
+    return true;
   }
 
   let puzzleNonce = 0;
@@ -305,125 +513,119 @@
   function generatePuzzle({
     target,
     range = '1-5',
-    gridSize = '3x3',
     isWarmup = false,
-    plantedLength = null,
     turnIdx = 0
   } = {}) {
     const normRange = range === '1-10' || range === '1-20' ? range : '1-5';
-    const normGrid = gridSize === '4x4' ? '4x4' : '3x3';
-    const n = parseGridDim(normGrid);
     const maxTile = normRange === '1-5' ? 4 : 9;
-    const minLen = target > 18 ? 3 : 2;
-    const reqLen = plantedLength !== null
-      ? Math.max(minLen, plantedLength)
-      : choosePlantedLength(target, normRange, n, isWarmup);
-
+    const reqLengths = choosePlantedLengths(target, normRange, isWarmup);
     const domain = buildFillDomain(target, normRange);
+
     let bestCandidate = null;
     let bestRatio = Infinity;
 
     for (let attempt = 0; attempt < 90; attempt++) {
-      const path = sampleSelfAvoidingPath(n, reqLen);
-      const parts = partitionTarget(target, reqLen, maxTile);
-      if (!parts) continue;
+      const paths = sampleDisjointPaths(reqLengths);
+      const partsList = sampleDistinctPartitions(target, reqLengths, maxTile);
+      if (!paths || !partsList) continue;
 
-      const grid = Array.from({ length: n }, () => new Array(n).fill(0));
-      const pathSet = new Set();
-      for (let i = 0; i < path.length; i++) {
-        const step = path[i];
-        grid[step.r][step.c] = parts[i];
-        pathSet.add(`${step.r},${step.c}`);
-      }
+      const grid = Array.from({ length: GRID_N }, () => new Array(GRID_N).fill(0));
+      grid[CENTER_R][CENTER_C] = null;
+      const plantedSet = new Set();
 
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (pathSet.has(`${r},${c}`)) continue;
-          // Mild bias against creating matching adjacent pairs with already-placed neighbors
-          let val = sampleFillTile(target, normRange, domain);
-          if (Math.random() < 0.45) {
-            const left = c > 0 ? grid[r][c - 1] : 0;
-            const up = r > 0 ? grid[r - 1][c] : 0;
-            if ((left > 0 && left + val === target) || (up > 0 && up + val === target)) {
-              const alt = domain.filter(d =>
-                (left === 0 || left + d !== target) && (up === 0 || up + d !== target)
-              );
-              if (alt.length > 0) val = pickOne(alt);
-            }
-          }
-          grid[r][c] = val;
+      for (let i = 0; i < paths.length; i++) {
+        const path = paths[i];
+        const parts = partsList[i];
+        for (let j = 0; j < path.length; j++) {
+          const step = path[j];
+          grid[step.r][step.c] = parts[j];
+          plantedSet.add(cellKey(step.r, step.c));
         }
       }
 
-      const check = validatePath(grid, path, target);
-      if (!check.valid) continue;
+      fillUnplantedCells(grid, plantedSet, target, normRange, domain, attempt >= 45);
+      if (!verifyDisjointSolutionSet(grid, paths, target)) continue;
 
       const ratio = getAdjacentPairMatchRatio(grid, target);
       if (ratio < bestRatio) {
         bestRatio = ratio;
-        bestCandidate = { grid, solutionPath: path, solutionValues: parts, ratio };
+        bestCandidate = { grid, solutionPaths: paths, solutionValuesList: partsList };
       }
       if (ratio <= MAX_PAIR_MATCH_RATIO) {
         puzzleNonce += 1;
         return {
-          key: `t${turnIdx}-v${target}-${normRange}-${normGrid}-${puzzleNonce}`,
+          key: `t${turnIdx}-v${target}-${normRange}-${puzzleNonce}`,
           target,
           range: normRange,
-          gridSize: normGrid,
-          n,
+          n: GRID_N,
           isWarmup,
-          plannedLength: reqLen,
           grid,
-          solutionPath: path,
-          solutionValues: parts
+          solutionPaths: paths,
+          solutionPath: paths[0],
+          solutionValuesList: partsList,
+          solutionsRequired: SOLUTIONS_PER_GRID
         };
       }
     }
 
-    // Best-effort deterministic fallback if random fill ever exceeded attempts
     if (bestCandidate) {
       puzzleNonce += 1;
       return {
-        key: `t${turnIdx}-v${target}-${normRange}-${normGrid}-${puzzleNonce}`,
+        key: `t${turnIdx}-v${target}-${normRange}-${puzzleNonce}`,
         target,
         range: normRange,
-        gridSize: normGrid,
-        n,
+        n: GRID_N,
         isWarmup,
-        plannedLength: reqLen,
         grid: bestCandidate.grid,
-        solutionPath: bestCandidate.solutionPath,
-        solutionValues: bestCandidate.solutionValues
+        solutionPaths: bestCandidate.solutionPaths,
+        solutionPath: bestCandidate.solutionPaths[0],
+        solutionValuesList: bestCandidate.solutionValuesList,
+        solutionsRequired: SOLUTIONS_PER_GRID
       };
     }
 
-    // Guaranteed valid trivial fallback
-    const safeLen = Math.max(minLen, 2);
-    const path = sampleSelfAvoidingPath(n, safeLen);
-    const parts = partitionTarget(target, safeLen, maxTile) || [Math.floor(target / 2), target - Math.floor(target / 2)];
-    const grid = Array.from({ length: n }, () =>
-      Array.from({ length: n }, () => domain[0] || 1)
-    );
-    path.forEach((step, idx) => { grid[step.r][step.c] = parts[idx]; });
+    // Guaranteed valid fallback using Hamiltonian cycle + lowest-conflict fill
+    const fallbackPaths = [];
+    let cursor = 0;
+    for (let i = 0; i < reqLengths.length; i++) {
+      const seg = [];
+      for (let j = 0; j < reqLengths[i]; j++) {
+        const [r, c] = OUTER_CYCLE[(cursor + j) % OUTER_CYCLE.length];
+        seg.push({ r, c });
+      }
+      fallbackPaths.push(seg);
+      cursor += reqLengths[i] + 1;
+    }
+    const partsList = sampleDistinctPartitions(target, reqLengths, maxTile)
+      || reqLengths.map(l => partitionTarget(target, l, maxTile));
+    const grid = Array.from({ length: GRID_N }, () => new Array(GRID_N).fill(0));
+    grid[CENTER_R][CENTER_C] = null;
+    const plantedSet = new Set();
+    for (let i = 0; i < fallbackPaths.length; i++) {
+      fallbackPaths[i].forEach((step, j) => {
+        grid[step.r][step.c] = partsList[i][j];
+        plantedSet.add(cellKey(step.r, step.c));
+      });
+    }
+    fillUnplantedCells(grid, plantedSet, target, normRange, domain, true);
     puzzleNonce += 1;
     return {
-      key: `t${turnIdx}-v${target}-${normRange}-${normGrid}-${puzzleNonce}`,
+      key: `t${turnIdx}-v${target}-${normRange}-${puzzleNonce}`,
       target,
       range: normRange,
-      gridSize: normGrid,
-      n,
+      n: GRID_N,
       isWarmup,
-      plannedLength: safeLen,
       grid,
-      solutionPath: path,
-      solutionValues: parts
+      solutionPaths: fallbackPaths,
+      solutionPath: fallbackPaths[0],
+      solutionValuesList: partsList,
+      solutionsRequired: SOLUTIONS_PER_GRID
     };
   }
 
-  function arrangeNoAdjacentDuplicates(warmupTargets, coreTargets) {
-    const all = [...warmupTargets, ...coreTargets];
-    for (let attempt = 0; attempt < 150; attempt++) {
-      const cand = [...shuffle(warmupTargets), ...shuffle(coreTargets)];
+  function arrangeNoAdjacentDuplicates(warmupTarget, coreTargets) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const cand = [warmupTarget, ...shuffle(coreTargets)];
       let ok = true;
       for (let i = 1; i < cand.length; i++) {
         if (cand[i] === cand[i - 1]) {
@@ -433,94 +635,68 @@
       }
       if (ok) return cand;
     }
-
-    // Backtracking repair respecting warmup slots 0..1
-    const warmupSet = new Set(warmupTargets);
-    const counts = new Map();
-    for (const v of all) counts.set(v, (counts.get(v) || 0) + 1);
-    const placed = [];
-
-    function bt(idx) {
-      if (idx === all.length) return true;
-      const keys = shuffle(Array.from(counts.keys()).filter(k => counts.get(k) > 0));
-      for (const k of keys) {
-        if (idx < warmupTargets.length && !warmupSet.has(k)) continue;
-        if (idx > 0 && placed[idx - 1] === k) continue;
-        counts.set(k, counts.get(k) - 1);
-        placed.push(k);
-        if (bt(idx + 1)) return true;
-        placed.pop();
-        counts.set(k, counts.get(k) + 1);
-      }
-      return false;
-    }
-
-    if (bt(0)) return placed;
-    return all;
+    return [warmupTarget, ...coreTargets];
   }
 
   function buildTargetSequence(range) {
     if (range === '1-5') {
-      // Exact stratified mix: 2×3, 3×4, 3×5; warm-ups are 3 & 4
-      const warmups = [3, 4];
-      const core = [3, 4, 4, 5, 5, 5];
-      return arrangeNoAdjacentDuplicates(warmups, core);
+      // Covers all of {3, 4, 5} + 1 extra from {4, 5}; warm-up grid 0 is 3 or 4
+      const warmup = pickOne([3, 4]);
+      const extra = pickOne([4, 5]);
+      const core = [3, 4, 5, extra];
+      core.splice(core.indexOf(warmup), 1);
+      return arrangeNoAdjacentDuplicates(warmup, core);
     }
 
     if (range === '1-10') {
-      // All of {5,6,7,8,9} + 2×10 + 1 extra from {5..10} => always 6 distinct targets & >= 2 tens
-      const extra = pickOne([5, 6, 7, 8, 9, 10]);
-      const multiset = [5, 6, 7, 8, 9, 10, 10, extra];
-      const warmupPool = shuffle([5, 6, 7, 10]);
-      const w1 = warmupPool[0];
-      const w2 = warmupPool[1];
-      const core = multiset.slice();
-      core.splice(core.indexOf(w1), 1);
-      core.splice(core.indexOf(w2), 1);
-      return arrangeNoAdjacentDuplicates([w1, w2], core);
+      // 4 distinct targets from {5..10}, warm-up grid 0 from {5, 6, 7}, always includes 10
+      const warmup = pickOne([5, 6, 7]);
+      const restPool = shuffle([5, 6, 7, 8, 9].filter(v => v !== warmup));
+      return arrangeNoAdjacentDuplicates(warmup, [10, restPool[0], restPool[1]]);
     }
 
-    // 1-20: 8 distinct targets from {11..20}, always including 15 and 20, warm-ups in {11..14}
-    const teensWarmup = shuffle([11, 12, 13, 14]);
-    const w1 = teensWarmup[0];
-    const w2 = teensWarmup[1];
-    const remaining = shuffle([teensWarmup[2], teensWarmup[3], 16, 17, 18, 19]);
-    const core = [15, 20, ...remaining.slice(0, 4)];
-    return arrangeNoAdjacentDuplicates([w1, w2], core);
+    // 1-20: 4 distinct targets from {11..20}, warm-up from {11..14}, always includes 15 and 20
+    const warmup = pickOne([11, 12, 13, 14]);
+    const restPool = shuffle([11, 12, 13, 14, 16, 17, 18, 19].filter(v => v !== warmup));
+    return arrangeNoAdjacentDuplicates(warmup, [15, 20, restPool[0]]);
   }
 
   function buildRound(opts = config) {
     const range = opts.range === '1-10' || opts.range === '1-20' ? opts.range : '1-5';
-    const gridSize = opts.gridSize === '4x4' ? '4x4' : '3x3';
     const targets = buildTargetSequence(range);
     return targets.map((target, idx) =>
       generatePuzzle({
         target,
         range,
-        gridSize,
-        isWarmup: idx < 2,
+        isWarmup: idx === 0,
         turnIdx: idx
       })
     );
   }
 
   /* ==========================================================================
-     RUNTIME STATE, SVG WORM RENDERING & CACHED 4-WAY TOUCH DRAG
+     RUNTIME STATE, CLEAN LOOP RENDERING & CACHED 4-WAY TOUCH DRAG
      ========================================================================== */
   const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let turnMap = new Map();
   let phase = 'idle'; // 'idle' | 'answering' | 'retry' | 'verified'
   let currentPuzzle = null;
-  let cellEls = [];
-  let cachedCells = []; // [{ idx, r, c, cx, cy, size }]
+  let cellEls = []; // Length 25 (index 12 is center target box wrapper)
+  let cachedCells = []; // [{ idx, r, c, cx, cy, size, val, isCenter }]
+  let foundSolutions = []; // Array<{ path, indices, values, expr, paletteClass, variant }>
+  let lockedCellIndices = new Set();
   let activeChain = []; // Array<{ idx, r, c, val }>
-  let wormVariant = 'brand'; // 'brand' | 'sage' | 'ochre' | 'teacher'
+  let activeVariant = 'brand'; // 'brand' | 'wrong'
+  let wrongFeedback = null; // { expr, sum } | null
+  let activeHintPath = null;
   let hintStep = 0; // 0 | 1 | 2
-  let hadMissThisTurn = false;
-  let missCountThisTurn = 0;
+  let missCountForCurrent = 0;
+  let totalMissesThisGrid = 0;
+  let hadAssistedThisGrid = false;
   let singleTapStreak = 0;
-  let teacherSolvedOnce = false;
+  let gridComplete = false;
+  let teacherRecordedThisGrid = false;
   let dragPointerId = null;
   let kbFocusIdx = 0;
   let wrongClearTimer = null;
@@ -550,9 +726,19 @@
     EskariUI.renderProgressDots(el.progressDots, session.progress());
   }
 
+  function getLockedKeySet() {
+    const keys = new Set();
+    for (const idx of lockedCellIndices) {
+      const r = Math.floor(idx / GRID_N);
+      const c = idx % GRID_N;
+      keys.add(cellKey(r, c));
+    }
+    return keys;
+  }
+
   function getCellEl(r, c) {
-    if (!currentPuzzle) return null;
-    return cellEls[r * currentPuzzle.n + c] || null;
+    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N) return null;
+    return cellEls[r * GRID_N + c] || null;
   }
 
   function cacheGeometry() {
@@ -560,23 +746,25 @@
       cachedCells = [];
       return;
     }
-    const boardRect = el.wormBoard.getBoundingClientRect();
+    const boardRect = el.matoBoard.getBoundingClientRect();
     if (boardRect.width === 0 || boardRect.height === 0) {
       cachedCells = [];
       return;
     }
-    el.wormSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
-    el.wormOverlaySvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
+    el.loopSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
+    el.hintSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
 
     cachedCells = cellEls.map((node, idx) => {
       const rect = node.getBoundingClientRect();
-      const r = Math.floor(idx / currentPuzzle.n);
-      const c = idx % currentPuzzle.n;
+      const r = Math.floor(idx / GRID_N);
+      const c = idx % GRID_N;
+      const center = isCenter(r, c);
       return {
         idx,
         r,
         c,
-        val: currentPuzzle.grid[r][c],
+        isCenter: center,
+        val: center ? null : currentPuzzle.grid[r][c],
         cx: rect.left - boardRect.left + rect.width / 2,
         cy: rect.top - boardRect.top + rect.height / 2,
         left: rect.left - boardRect.left,
@@ -589,51 +777,24 @@
   }
 
   function getCachedCell(r, c) {
+    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N) return null;
+    return cachedCells[r * GRID_N + c] || null;
+  }
+
+  function pickRemainingHintPath() {
     if (!currentPuzzle) return null;
-    return cachedCells[r * currentPuzzle.n + c] || null;
+    const lockedKeys = getLockedKeySet();
+
+    // Prefer an untouched planted path (shortest first for friendliest scaffolding)
+    const planted = currentPuzzle.solutionPaths
+      .filter(p => validatePath(currentPuzzle.grid, p, currentPuzzle.target, lockedKeys).valid)
+      .sort((a, b) => a.length - b.length);
+    if (planted.length > 0) return planted[0];
+
+    return findValidPath(currentPuzzle.grid, currentPuzzle.target, lockedKeys);
   }
 
-  function setReadout(text, stateClass = '') {
-    el.chainSlot.textContent = text;
-    el.chainSlot.className = stateClass ? `chain-slot ${stateClass}` : 'chain-slot';
-  }
-
-  function updateReadoutForChain(chain) {
-    if (chain.length === 0) {
-      setReadout('?');
-      el.chainSlot.setAttribute('aria-label', 'Tyhjä');
-      return;
-    }
-    // Locked pedagogy guardrail: NEVER show a live running sum or '=' while dragging!
-    const addends = chain.map(cell => cell.val).join(' + ');
-    setReadout(addends, 'is-dragging');
-    el.chainSlot.setAttribute('aria-label', addends);
-  }
-
-  function syncCellClasses() {
-    const chainSet = new Set(activeChain.map(cell => cell.idx));
-    const isResolved = wormVariant !== 'brand';
-    const sol = currentPuzzle ? currentPuzzle.solutionPath : [];
-    const hintStartIdx = (hintStep >= 1 && sol[0]) ? sol[0].r * currentPuzzle.n + sol[0].c : -1;
-    const hintStepIdx = (hintStep >= 2 && sol.length >= 3 && sol[1]) ? sol[1].r * currentPuzzle.n + sol[1].c : -1;
-
-    for (let i = 0; i < cellEls.length; i++) {
-      const node = cellEls[i];
-      const inChain = chainSet.has(i);
-      node.classList.toggle('is-chain', inChain);
-      node.classList.toggle('is-correct', inChain && wormVariant === 'sage');
-      node.classList.toggle('is-wrong', inChain && wormVariant === 'ochre' && phase !== 'verified');
-      node.classList.toggle('is-assisted', inChain && wormVariant === 'ochre' && phase === 'verified');
-      node.classList.toggle('is-teacher', inChain && wormVariant === 'teacher');
-
-      node.classList.toggle('is-hint-start', !inChain && !isResolved && hintStep >= 1 && i === hintStartIdx);
-      node.classList.toggle('is-hint-step', !inChain && !isResolved && hintStep >= 2 && i === hintStepIdx);
-      node.setAttribute('aria-selected', inChain ? 'true' : 'false');
-      node.setAttribute('tabindex', i === kbFocusIdx ? '0' : '-1');
-    }
-  }
-
-  function buildSmoothPathD(points) {
+  function buildPathD(points) {
     if (points.length === 0) return '';
     if (points.length === 1) {
       return `M ${points[0].cx.toFixed(1)} ${points[0].cy.toFixed(1)} L ${(points[0].cx + 0.1).toFixed(1)} ${points[0].cy.toFixed(1)}`;
@@ -645,90 +806,147 @@
     return d;
   }
 
-  function drawHeadFeatures(container, headPt, prevPt, happy) {
-    const size = headPt.size || 80;
-    // Direction vector pointing forward away from the previous tile (default up on single tile)
-    let dx = 0;
-    let dy = -1;
-    if (prevPt) {
-      const vx = headPt.cx - prevPt.cx;
-      const vy = headPt.cy - prevPt.cy;
-      const len = Math.hypot(vx, vy) || 1;
-      dx = vx / len;
-      dy = vy / len;
+  function drawLoopPath(pts, stateClass) {
+    if (!pts || pts.length === 0) return;
+    const size = pts[0].size || 72;
+    const d = buildPathD(pts);
+    const outerW = size * 0.88;
+    const innerW = size * 0.78;
+    const group = svgEl('g', { class: `loop-state--${stateClass}` });
+
+    group.appendChild(svgEl('path', {
+      d,
+      class: 'loop-shadow',
+      'stroke-width': outerW.toFixed(1),
+      transform: 'translate(2 3)'
+    }));
+    group.appendChild(svgEl('path', {
+      d,
+      class: 'loop-outline',
+      'stroke-width': outerW.toFixed(1)
+    }));
+    group.appendChild(svgEl('path', {
+      d,
+      class: 'loop-fill',
+      'stroke-width': innerW.toFixed(1)
+    }));
+
+    el.loopSvg.appendChild(group);
+  }
+
+  function renderSolutionsStrip() {
+    if (!currentPuzzle) {
+      el.solutionsStrip.replaceChildren();
+      return;
     }
-    // Perpendicular unit vector
-    const px = -dy;
-    const py = dx;
+    const target = currentPuzzle.target;
+    const frag = document.createDocumentFragment();
+    const slotCount = gridComplete ? foundSolutions.length : SOLUTIONS_PER_GRID;
 
-    // Place eyes & smile cleanly inside the soft head fill (well clear of both numeral and outer stroke),
-    // and tuck delicate curled antennae into the tile gutter so they never poke into neighbor tiles.
-    const eyeForward = size * 0.305;
-    const eyeSpread = size * 0.135;
-    const eyeR = Math.max(2.6, size * 0.036);
+    for (let i = 0; i < slotCount; i++) {
+      const chip = document.createElement('span');
+      chip.className = 'sol-chip';
 
-    for (const side of [-1, 1]) {
-      const ex = headPt.cx + dx * eyeForward + px * (eyeSpread * side);
-      const ey = headPt.cy + dy * eyeForward + py * (eyeSpread * side);
+      if (i < foundSolutions.length) {
+        const sol = foundSolutions[i];
+        chip.classList.add(`is-${sol.paletteClass}`);
+        chip.textContent = sol.expr;
+        chip.setAttribute('aria-label', `${sol.expr} on ${target}`);
+      } else if (i === foundSolutions.length && wrongFeedback) {
+        chip.classList.add('is-wrong');
+        chip.textContent = `${wrongFeedback.expr} = ${wrongFeedback.sum}`;
+        chip.setAttribute('aria-label', `${wrongFeedback.expr} on ${wrongFeedback.sum}`);
+      } else if (i === foundSolutions.length && activeChain.length > 0 && activeVariant === 'brand') {
+        // Locked pedagogy guardrail: NEVER show a live running sum or '=' while dragging!
+        const addends = activeChain.map(cell => cell.val).join(' + ');
+        chip.classList.add('is-dragging');
+        chip.textContent = addends;
+        chip.setAttribute('aria-label', addends);
+      } else {
+        chip.textContent = '?';
+        chip.setAttribute('aria-label', 'Tyhjä');
+      }
 
-      // Tiny curled antenna rising neatly from the outer rim into the gutter
-      const abx = headPt.cx + dx * (size * 0.43) + px * (size * 0.145 * side);
-      const aby = headPt.cy + dy * (size * 0.43) + py * (size * 0.145 * side);
-      const acx = headPt.cx + dx * (size * 0.485) + px * (size * 0.19 * side);
-      const acy = headPt.cy + dy * (size * 0.485) + py * (size * 0.19 * side);
-      const atx = headPt.cx + dx * (size * 0.495) + px * (size * 0.245 * side);
-      const aty = headPt.cy + dy * (size * 0.495) + py * (size * 0.245 * side);
-
-      container.appendChild(svgEl('path', {
-        d: `M ${abx.toFixed(1)} ${aby.toFixed(1)} Q ${acx.toFixed(1)} ${acy.toFixed(1)} ${atx.toFixed(1)} ${aty.toFixed(1)}`,
-        class: 'worm-face-stroke',
-        'stroke-width': Math.max(2, size * 0.023).toFixed(1)
-      }));
-      container.appendChild(svgEl('circle', {
-        cx: atx.toFixed(1),
-        cy: aty.toFixed(1),
-        r: Math.max(2.1, size * 0.028).toFixed(1),
-        class: 'worm-face-ink'
-      }));
-      container.appendChild(svgEl('circle', {
-        cx: ex.toFixed(1),
-        cy: ey.toFixed(1),
-        r: eyeR.toFixed(1),
-        class: 'worm-face-ink'
-      }));
+      frag.appendChild(chip);
     }
 
-    if (happy) {
-      // Subtle happy smile tucked cleanly on the soft head fill between the eyes
-      const mForward = size * 0.325;
-      const mSpread = size * 0.075;
-      const x1 = headPt.cx + dx * mForward - px * mSpread;
-      const y1 = headPt.cy + dy * mForward - py * mSpread;
-      const x2 = headPt.cx + dx * mForward + px * mSpread;
-      const y2 = headPt.cy + dy * mForward + py * mSpread;
-      const cx = headPt.cx + dx * (size * 0.375);
-      const cy = headPt.cy + dy * (size * 0.375);
-      container.appendChild(svgEl('path', {
-        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-        class: 'worm-face-stroke',
-        'stroke-width': Math.max(1.9, size * 0.023).toFixed(1)
-      }));
+    el.solutionsStrip.replaceChildren(frag);
+  }
+
+  function syncCellClasses() {
+    const activeSet = new Set(activeChain.map(cell => cell.idx));
+    const lockedStyleByIdx = new Map();
+    for (const sol of foundSolutions) {
+      for (const idx of sol.indices) lockedStyleByIdx.set(idx, sol.paletteClass);
+    }
+
+    const hintPath = activeHintPath || [];
+    const hintStartIdx = (hintStep >= 1 && hintPath[0])
+      ? hintPath[0].r * GRID_N + hintPath[0].c
+      : -1;
+    const hintStepIdx = (hintStep >= 2 && hintPath.length >= 3 && hintPath[1])
+      ? hintPath[1].r * GRID_N + hintPath[1].c
+      : -1;
+
+    for (let i = 0; i < cellEls.length; i++) {
+      if (i === CENTER_IDX) continue;
+      const node = cellEls[i];
+      const lockedStyle = lockedStyleByIdx.get(i) || '';
+      const inActive = activeSet.has(i);
+      const isLocked = Boolean(lockedStyle);
+      const inLoop = isLocked || inActive;
+
+      node.className = 'grid-cell';
+      if (inLoop) node.classList.add('is-in-loop');
+
+      if (isLocked) {
+        node.classList.add('is-locked', `is-${lockedStyle}`);
+      } else if (inActive) {
+        node.classList.add(activeVariant === 'wrong' ? 'is-wrong' : 'is-dragging');
+      } else if (!gridComplete && hintStep >= 1 && i === hintStartIdx) {
+        node.classList.add('is-hint-start');
+      } else if (!gridComplete && hintStep >= 2 && i === hintStepIdx) {
+        node.classList.add('is-hint-step');
+      }
+
+      node.setAttribute('aria-selected', inLoop ? 'true' : 'false');
+      node.setAttribute('aria-disabled', isLocked ? 'true' : 'false');
+      node.setAttribute('tabindex', i === kbFocusIdx ? '0' : '-1');
     }
   }
 
-  function renderWorm() {
-    el.wormSvg.replaceChildren();
-    el.wormOverlaySvg.replaceChildren();
+  function renderLoops() {
+    el.loopSvg.replaceChildren();
+    el.hintSvg.replaceChildren();
     syncCellClasses();
 
     if (!currentPuzzle) return;
     if (cachedCells.length === 0) cacheGeometry();
     if (cachedCells.length === 0) return;
 
-    // Miss 2 calm dashed ochre directional cue (solutionPath[0] -> solutionPath[1])
-    if (hintStep >= 2 && wormVariant === 'brand' && activeChain.length === 0 && currentPuzzle.solutionPath.length >= 2) {
-      const p0 = getCachedCell(currentPuzzle.solutionPath[0].r, currentPuzzle.solutionPath[0].c);
-      const p1 = getCachedCell(currentPuzzle.solutionPath[1].r, currentPuzzle.solutionPath[1].c);
+    // Locked solutions drawn first underneath any active drag
+    for (const sol of foundSolutions) {
+      const pts = sol.indices.map(idx => cachedCells[idx]).filter(Boolean);
+      drawLoopPath(pts, sol.paletteClass);
+    }
+
+    // Active drag / wrong attempt loop on top
+    if (activeChain.length > 0) {
+      const pts = activeChain.map(cell => cachedCells[cell.idx]).filter(Boolean);
+      drawLoopPath(pts, activeVariant === 'wrong' ? 'wrong' : 'brand');
+    }
+
+    // Miss 2 calm dashed ochre directional cue (activeHintPath[0] -> activeHintPath[1])
+    if (
+      !gridComplete
+      && hintStep >= 2
+      && activeVariant === 'brand'
+      && activeChain.length === 0
+      && activeHintPath
+      && activeHintPath.length >= 2
+    ) {
+      const p0 = getCachedCell(activeHintPath[0].r, activeHintPath[0].c);
+      const p1 = getCachedCell(activeHintPath[1].r, activeHintPath[1].c);
       if (p0 && p1) {
         const vx = p1.cx - p0.cx;
         const vy = p1.cy - p0.cy;
@@ -739,93 +957,54 @@
         const sy = p0.cy + uy * (p0.size * 0.34);
         const ex = p1.cx - ux * (p1.size * 0.30);
         const ey = p1.cy - uy * (p1.size * 0.30);
-        el.wormOverlaySvg.appendChild(svgEl('line', {
+
+        el.hintSvg.appendChild(svgEl('line', {
           x1: sx.toFixed(1),
           y1: sy.toFixed(1),
           x2: ex.toFixed(1),
           y2: ey.toFixed(1),
-          class: 'worm-hint-arrow'
+          class: 'loop-hint-arrow'
         }));
-        const headLen = Math.max(10, p0.size * 0.14);
+
+        const headLen = Math.max(9, p0.size * 0.14);
         const px = -uy;
         const py = ux;
         const ax1 = ex - ux * headLen + px * (headLen * 0.62);
         const ay1 = ey - uy * headLen + py * (headLen * 0.62);
         const ax2 = ex - ux * headLen - px * (headLen * 0.62);
         const ay2 = ey - uy * headLen - py * (headLen * 0.62);
-        el.wormOverlaySvg.appendChild(svgEl('path', {
+        el.hintSvg.appendChild(svgEl('path', {
           d: `M ${ax1.toFixed(1)} ${ay1.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)} L ${ax2.toFixed(1)} ${ay2.toFixed(1)}`,
-          class: 'worm-hint-head'
+          class: 'loop-hint-head'
         }));
       }
     }
-
-    if (activeChain.length === 0) return;
-
-    const pts = activeChain
-      .map(cell => cachedCells[cell.idx])
-      .filter(Boolean);
-    if (pts.length === 0) return;
-
-    const size = pts[0].size || 80;
-    const bodyD = buildSmoothPathD(pts);
-    const outerW = size * 0.88;
-    const innerW = size * 0.78;
-    const group = svgEl('g', { class: `worm-state--${wormVariant}` });
-
-    // Subtle Risograph offset shadow behind worm body
-    group.appendChild(svgEl('path', {
-      d: bodyD,
-      class: 'worm-shadow',
-      'stroke-width': outerW.toFixed(1),
-      transform: 'translate(2.5 3.5)'
-    }));
-    // Outer ink stroke
-    group.appendChild(svgEl('path', {
-      d: bodyD,
-      class: 'worm-outline',
-      'stroke-width': outerW.toFixed(1)
-    }));
-    // Soft inner worm fill
-    group.appendChild(svgEl('path', {
-      d: bodyD,
-      class: 'worm-fill',
-      'stroke-width': innerW.toFixed(1)
-    }));
-
-    // Subtle segment rings on trailing body tiles (leave head tile open for clean eyes/smile)
-    if (pts.length >= 2) {
-      const jointR = (size * 0.365).toFixed(1);
-      for (let i = 0; i < pts.length - 1; i++) {
-        const pt = pts[i];
-        group.appendChild(svgEl('circle', {
-          cx: pt.cx.toFixed(1),
-          cy: pt.cy.toFixed(1),
-          r: jointR,
-          class: 'worm-joint'
-        }));
-      }
-    }
-
-    el.wormSvg.appendChild(group);
-
-    // Subtle outer-rim eyes & antennae on the leading head tile (never covering numeral)
-    const headPt = pts[pts.length - 1];
-    const prevPt = pts.length >= 2 ? pts[pts.length - 2] : null;
-    drawHeadFeatures(el.wormOverlaySvg, headPt, prevPt, wormVariant === 'sage');
   }
 
   function renderGrid(puzzle) {
-    el.wormBoard.dataset.grid = String(puzzle.n);
     const frag = document.createDocumentFragment();
     cellEls = [];
 
-    for (let r = 0; r < puzzle.n; r++) {
-      for (let c = 0; c < puzzle.n; c++) {
-        const idx = r * puzzle.n + c;
+    for (let r = 0; r < GRID_N; r++) {
+      for (let c = 0; c < GRID_N; c++) {
+        const idx = r * GRID_N + c;
+        if (isCenter(r, c)) {
+          const wrap = document.createElement('div');
+          wrap.className = 'grid-target-cell';
+          wrap.setAttribute('role', 'gridcell');
+          wrap.setAttribute('aria-label', `Tavoitesumma ${puzzle.target}`);
+          const box = document.createElement('div');
+          box.className = 'grid-target-box';
+          box.textContent = String(puzzle.target);
+          wrap.appendChild(box);
+          frag.appendChild(wrap);
+          cellEls.push(wrap);
+          continue;
+        }
+
         const val = puzzle.grid[r][c];
         const cell = document.createElement('div');
-        cell.className = 'worm-cell';
+        cell.className = 'grid-cell';
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('aria-label', String(val));
         cell.dataset.row = String(r);
@@ -838,10 +1017,10 @@
       }
     }
 
-    el.wormGrid.replaceChildren(frag);
+    el.matoGrid.replaceChildren(frag);
     requestAnimationFrame(() => {
       cacheGeometry();
-      renderWorm();
+      renderLoops();
     });
   }
 
@@ -852,14 +1031,19 @@
     if (!currentPuzzle || !EskariUI.isStageLive()) return false;
     if (!el.exitModal.classList.contains('hidden')) return false;
     if (!el.endScreen.classList.contains('hidden')) return false;
-    if (config.playMode === 'teacher') {
-      return phase === 'answering' || phase === 'verified';
-    }
+    if (gridComplete) return false;
     return phase === 'answering' || phase === 'retry';
+  }
+
+  function isCellSelectable(cell) {
+    if (!cell || cell.isCenter) return false;
+    if (lockedCellIndices.has(cell.idx)) return false;
+    return true;
   }
 
   function hitTestInitialCell(x, y) {
     for (const cell of cachedCells) {
+      if (!isCellSelectable(cell)) continue;
       if (x >= cell.left && x <= cell.right && y >= cell.top && y <= cell.bottom) {
         return cell;
       }
@@ -871,6 +1055,7 @@
     let closest = null;
     let bestD2 = Infinity;
     for (const cell of cachedCells) {
+      if (!isCellSelectable(cell)) continue;
       const r = cell.size * HIT_RADIUS_FACTOR;
       const dx = x - cell.cx;
       const dy = y - cell.cy;
@@ -888,12 +1073,13 @@
       clearTimeout(wrongClearTimer);
       wrongClearTimer = null;
     }
-    if (wormVariant === 'ochre' && phase !== 'verified') {
+    if (activeVariant === 'wrong') {
       activeChain = [];
-      wormVariant = 'brand';
+      activeVariant = 'brand';
+      wrongFeedback = null;
       el.stageCard.classList.remove('state-retry');
-      setReadout('?');
-      renderWorm();
+      renderSolutionsStrip();
+      renderLoops();
     }
   }
 
@@ -904,10 +1090,12 @@
     for (const [dr, dc] of DIRS) {
       const nr = originCell.r + dr;
       const nc = originCell.c + dc;
-      if (nr >= 0 && nr < currentPuzzle.n && nc >= 0 && nc < currentPuzzle.n) {
-        const neighbor = getCellEl(nr, nc);
-        if (neighbor) neighbor.classList.add('is-drag-cue');
-      }
+      if (nr < 0 || nr >= GRID_N || nc < 0 || nc >= GRID_N) continue;
+      if (isCenter(nr, nc)) continue;
+      const nIdx = nr * GRID_N + nc;
+      if (lockedCellIndices.has(nIdx)) continue;
+      const neighbor = getCellEl(nr, nc);
+      if (neighbor) neighbor.classList.add('is-drag-cue');
     }
     dragCueTimer = setTimeout(() => {
       dragCueTimer = null;
@@ -915,17 +1103,58 @@
     }, DRAG_CUE_MS);
   }
 
-  function chainFromPath(path) {
-    if (!currentPuzzle) return [];
-    return path.map(step => {
-      const idx = step.r * currentPuzzle.n + step.c;
-      return {
-        idx,
-        r: step.r,
-        c: step.c,
-        val: currentPuzzle.grid[step.r][step.c]
-      };
+  function lockSolution(path, variant) {
+    const indices = path.map(step => step.r * GRID_N + step.c);
+    const values = path.map(step => currentPuzzle.grid[step.r][step.c]);
+    const expr = values.join(' + ');
+    let paletteClass;
+    if (variant === 'assisted') paletteClass = 'assisted';
+    else if (variant === 'teacher') paletteClass = 'teacher';
+    else paletteClass = LOOP_PALETTES[foundSolutions.length % LOOP_PALETTES.length];
+
+    foundSolutions.push({ path, indices, values, expr, paletteClass, variant });
+    for (const idx of indices) lockedCellIndices.add(idx);
+  }
+
+  function checkAndFinishIfComplete() {
+    const remaining = findValidPath(currentPuzzle.grid, currentPuzzle.target, getLockedKeySet());
+    const done = foundSolutions.length >= SOLUTIONS_PER_GRID || !remaining;
+    if (!done) return false;
+
+    gridComplete = true;
+    phase = 'verified';
+    hintStep = 0;
+    activeHintPath = null;
+
+    if (config.playMode === 'teacher') {
+      el.btnGmReveal.classList.add('hidden');
+      el.btnGmNext.classList.remove('hidden');
+      if (!teacherRecordedThisGrid) {
+        teacherRecordedThisGrid = true;
+        session.record({ correct: true, assisted: false });
+        renderProgress();
+        advanceGate.arm();
+      }
+      el.stageCard.classList.remove('state-retry');
+      if (foundSolutions.some(s => s.variant === 'teacher') && !foundSolutions.some(s => s.variant === 'found')) {
+        el.stageCard.classList.add('state-teacher-focus');
+      } else {
+        el.stageCard.classList.add('state-correct');
+      }
+      return true;
+    }
+
+    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    if (!hadAssistedThisGrid) el.stageCard.classList.add('state-correct');
+
+    session.record({
+      correct: !hadAssistedThisGrid && totalMissesThisGrid <= 1,
+      assisted: hadAssistedThisGrid
     });
+    renderProgress();
+    el.nextBar.classList.remove('hidden');
+    advanceGate.arm();
+    return true;
   }
 
   function submitChain(chain) {
@@ -935,10 +1164,11 @@
     if (chain.length < 2) {
       const tapped = chain[0] || null;
       activeChain = [];
-      wormVariant = 'brand';
-      setReadout('?');
-      renderWorm();
-      if (tapped) {
+      activeVariant = 'brand';
+      wrongFeedback = null;
+      renderSolutionsStrip();
+      renderLoops();
+      if (tapped && !gridComplete) {
         singleTapStreak += 1;
         if (singleTapStreak >= 2) {
           triggerDragCue(tapped);
@@ -953,117 +1183,131 @@
     const expr = chain.map(cell => cell.val).join(' + ');
     const target = currentPuzzle.target;
 
-    // Exact match — accept ANY valid self-avoiding orthogonal path summing to target
+    // Exact match — accept ANY valid self-avoiding orthogonal path of unlocked tiles summing to target
     if (sum === target) {
-      activeChain = chain.slice();
-      wormVariant = 'sage';
-      el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
-      el.stageCard.classList.add('state-correct');
-      setReadout(`${expr} = ${target}`, 'is-correct');
-      el.chainSlot.setAttribute('aria-label', `${expr} on ${target}`);
+      const path = chain.map(cell => ({ r: cell.r, c: cell.c }));
+      activeChain = [];
+      activeVariant = 'brand';
+      wrongFeedback = null;
+      missCountForCurrent = 0;
+      hintStep = 0;
+      activeHintPath = null;
+      el.stageCard.classList.remove('state-retry');
+
+      lockSolution(path, 'found');
 
       if (config.playMode === 'teacher') {
-        if (!teacherSolvedOnce) {
-          teacherSolvedOnce = true;
-          phase = 'verified';
+        if (!teacherRecordedThisGrid) {
+          teacherRecordedThisGrid = true;
           session.record({ correct: true, assisted: false });
           renderProgress();
           el.btnGmNext.classList.remove('hidden');
           advanceGate.arm();
-        } else if (phase !== 'verified') {
-          phase = 'verified';
-          el.btnGmNext.classList.remove('hidden');
-          advanceGate.arm();
         }
-        renderWorm();
+        checkAndFinishIfComplete();
+        renderSolutionsStrip();
+        renderLoops();
         return;
       }
 
-      phase = 'verified';
-      session.record({ correct: !hadMissThisTurn, assisted: false });
-      renderProgress();
-      renderWorm();
-      el.nextBar.classList.remove('hidden');
-      advanceGate.arm();
+      const finished = checkAndFinishIfComplete();
+      if (!finished) phase = 'answering';
+      renderSolutionsStrip();
+      renderLoops();
       return;
     }
 
     // Wrong sum — mathematically honest true sum in calm ochre (NEVER red, NEVER false '=')
     activeChain = chain.slice();
-    wormVariant = 'ochre';
-    setReadout(`${expr} = ${sum}`, 'is-wrong');
-    el.chainSlot.setAttribute('aria-label', `${expr} on ${sum}`);
+    activeVariant = 'wrong';
+    wrongFeedback = { expr, sum };
 
     if (config.playMode === 'teacher') {
-      renderWorm();
+      renderSolutionsStrip();
+      renderLoops();
       wrongClearTimer = setTimeout(() => {
         wrongClearTimer = null;
-        if (wormVariant === 'ochre') {
+        if (activeVariant === 'wrong') {
           activeChain = [];
-          wormVariant = 'brand';
-          setReadout('?');
-          renderWorm();
+          activeVariant = 'brand';
+          wrongFeedback = null;
+          renderSolutionsStrip();
+          renderLoops();
         }
       }, WRONG_CLEAR_MS);
       return;
     }
 
-    hadMissThisTurn = true;
-    missCountThisTurn += 1;
+    missCountForCurrent += 1;
+    totalMissesThisGrid += 1;
     el.stageCard.classList.add('state-retry');
 
-    if (missCountThisTurn === 1) {
+    if (
+      !activeHintPath
+      || !validatePath(currentPuzzle.grid, activeHintPath, target, getLockedKeySet()).valid
+    ) {
+      activeHintPath = pickRemainingHintPath();
+    }
+
+    if (missCountForCurrent === 1) {
       phase = 'retry';
-      hintStep = 1;
-      renderWorm();
+      hintStep = activeHintPath ? 1 : 0;
+      renderSolutionsStrip();
+      renderLoops();
       wrongClearTimer = setTimeout(() => {
         wrongClearTimer = null;
-        if (phase === 'retry' && wormVariant === 'ochre') {
+        if (activeVariant === 'wrong') {
           activeChain = [];
-          wormVariant = 'brand';
-          setReadout('?');
-          renderWorm();
+          activeVariant = 'brand';
+          wrongFeedback = null;
+          renderSolutionsStrip();
+          renderLoops();
         }
       }, WRONG_CLEAR_MS);
       return;
     }
 
-    if (missCountThisTurn === 2) {
+    if (missCountForCurrent === 2) {
       phase = 'retry';
-      hintStep = 2;
-      renderWorm();
+      hintStep = activeHintPath ? 2 : 0;
+      renderSolutionsStrip();
+      renderLoops();
       wrongClearTimer = setTimeout(() => {
         wrongClearTimer = null;
-        if (phase === 'retry' && wormVariant === 'ochre') {
+        if (activeVariant === 'wrong') {
           activeChain = [];
-          wormVariant = 'brand';
-          setReadout('?');
-          renderWorm();
+          activeVariant = 'brand';
+          wrongFeedback = null;
+          renderSolutionsStrip();
+          renderLoops();
         }
       }, WRONG_CLEAR_MS);
       return;
     }
 
-    // Miss 3: Assisted Reveal (calm ochre worm + true equation; scheduler re-queues target on fresh grid)
-    phase = 'verified';
+    // Miss 3: Lock JUST this one hinted solution in calm ochre so the child finishes the rest
+    if (activeHintPath) {
+      lockSolution(activeHintPath, 'assisted');
+      hadAssistedThisGrid = true;
+    }
+    activeChain = [];
+    activeVariant = 'brand';
+    wrongFeedback = null;
+    missCountForCurrent = 0;
     hintStep = 0;
-    const solChain = chainFromPath(currentPuzzle.solutionPath);
-    const solExpr = solChain.map(cell => cell.val).join(' + ');
-    activeChain = solChain;
-    wormVariant = 'ochre';
-    session.record({ correct: false, assisted: true });
-    renderProgress();
-    setReadout(`${solExpr} = ${target}`, 'is-assisted');
-    el.chainSlot.setAttribute('aria-label', `${solExpr} on ${target}`);
-    renderWorm();
-    el.nextBar.classList.remove('hidden');
-    advanceGate.arm();
+    activeHintPath = null;
+    el.stageCard.classList.remove('state-retry');
+
+    const finished = checkAndFinishIfComplete();
+    if (!finished) phase = 'answering';
+    renderSolutionsStrip();
+    renderLoops();
   }
 
   function handlePointerDown(e) {
     if (!canInteract()) return;
     if (e.button !== undefined && e.pointerType === 'mouse' && e.button !== 0) return;
-    if (dragPointerId !== null) return; // Ignore secondary resting-palm touches
+    if (dragPointerId !== null) return;
 
     clearWrongFeedbackNow();
     if (dragCueTimer !== null) {
@@ -1073,7 +1317,7 @@
     }
 
     cacheGeometry();
-    const boardRect = el.wormBoard.getBoundingClientRect();
+    const boardRect = el.matoBoard.getBoundingClientRect();
     const x = e.clientX - boardRect.left;
     const y = e.clientY - boardRect.top;
     const hit = hitTestInitialCell(x, y);
@@ -1082,24 +1326,24 @@
     e.preventDefault();
     dragPointerId = e.pointerId;
     try {
-      el.wormBoard.setPointerCapture(e.pointerId);
+      el.matoBoard.setPointerCapture(e.pointerId);
     } catch (_) {
       // ignore if capture unsupported in synthetic test env
     }
 
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
-    wormVariant = 'brand';
+    activeVariant = 'brand';
+    wrongFeedback = null;
     activeChain = [{ idx: hit.idx, r: hit.r, c: hit.c, val: hit.val }];
     kbFocusIdx = hit.idx;
-    updateReadoutForChain(activeChain);
-    renderWorm();
+    renderSolutionsStrip();
+    renderLoops();
   }
 
   function handlePointerMove(e) {
     if (dragPointerId === null || e.pointerId !== dragPointerId) return;
     e.preventDefault();
 
-    const boardRect = el.wormBoard.getBoundingClientRect();
+    const boardRect = el.matoBoard.getBoundingClientRect();
     const x = e.clientX - boardRect.left;
     const y = e.clientY - boardRect.top;
     const hit = hitTestInnerRadius(x, y);
@@ -1113,8 +1357,8 @@
     // Natural drag-back undo onto the previous tile
     if (len >= 2 && hit.idx === activeChain[len - 2].idx) {
       activeChain.pop();
-      updateReadoutForChain(activeChain);
-      renderWorm();
+      renderSolutionsStrip();
+      renderLoops();
       return;
     }
 
@@ -1126,8 +1370,8 @@
 
     activeChain.push({ idx: hit.idx, r: hit.r, c: hit.c, val: hit.val });
     kbFocusIdx = hit.idx;
-    updateReadoutForChain(activeChain);
-    renderWorm();
+    renderSolutionsStrip();
+    renderLoops();
   }
 
   function handlePointerEnd(e, canceled) {
@@ -1135,19 +1379,19 @@
     const endedId = dragPointerId;
     dragPointerId = null;
     try {
-      if (el.wormBoard.hasPointerCapture && el.wormBoard.hasPointerCapture(endedId)) {
-        el.wormBoard.releasePointerCapture(endedId);
+      if (el.matoBoard.hasPointerCapture && el.matoBoard.hasPointerCapture(endedId)) {
+        el.matoBoard.releasePointerCapture(endedId);
       }
     } catch (_) {
       // ignore
     }
 
     if (canceled) {
-      // Clean abort without penalty
       activeChain = [];
-      wormVariant = 'brand';
-      setReadout('?');
-      renderWorm();
+      activeVariant = 'brand';
+      wrongFeedback = null;
+      renderSolutionsStrip();
+      renderLoops();
       return;
     }
 
@@ -1155,18 +1399,18 @@
     submitChain(finishedChain);
   }
 
-  el.wormBoard.addEventListener('pointerdown', handlePointerDown);
-  el.wormBoard.addEventListener('pointermove', handlePointerMove);
-  el.wormBoard.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
-  el.wormBoard.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
-  el.wormBoard.addEventListener('lostpointercapture', (e) => handlePointerEnd(e, true));
+  el.matoBoard.addEventListener('pointerdown', handlePointerDown);
+  el.matoBoard.addEventListener('pointermove', handlePointerMove);
+  el.matoBoard.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
+  el.matoBoard.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
+  el.matoBoard.addEventListener('lostpointercapture', (e) => handlePointerEnd(e, true));
 
   window.addEventListener('resize', () => {
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
       cacheGeometry();
-      renderWorm();
+      renderLoops();
     });
   });
 
@@ -1184,8 +1428,8 @@
       pool: roundPuzzles.map(p => p.key),
       roundLength: ROUND_LENGTH,
       preserveOrder: true,
-      maxExtraTurns: config.playMode === 'teacher' ? 0 : 3,
-      maxRequeuesPerKey: 2,
+      maxExtraTurns: config.playMode === 'teacher' ? 0 : 2,
+      maxRequeuesPerKey: 1,
       sameGroup: (k1, k2) => {
         const p1 = turnMap.get(k1);
         const p2 = turnMap.get(k2);
@@ -1222,12 +1466,11 @@
       return;
     }
 
-    // Expanding retrieval: regenerate a FRESH mini-grid for returning missed/assisted targets
+    // Expanding retrieval: regenerate a FRESH 5×5 grid for returning missed/assisted targets
     const puzzle = item.isReview
       ? generatePuzzle({
           target: basePuzzle.target,
           range: config.range,
-          gridSize: config.gridSize,
           isWarmup: false
         })
       : basePuzzle;
@@ -1236,23 +1479,25 @@
       currentPuzzle = puzzle;
       phase = 'answering';
       advanceGate.reset();
+      foundSolutions = [];
+      lockedCellIndices = new Set();
       activeChain = [];
-      wormVariant = 'brand';
+      activeVariant = 'brand';
+      wrongFeedback = null;
+      activeHintPath = null;
       hintStep = 0;
-      hadMissThisTurn = false;
-      missCountThisTurn = 0;
+      missCountForCurrent = 0;
+      totalMissesThisGrid = 0;
+      hadAssistedThisGrid = false;
       singleTapStreak = 0;
-      teacherSolvedOnce = false;
+      gridComplete = false;
+      teacherRecordedThisGrid = false;
       kbFocusIdx = 0;
 
       renderProgress();
       el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
 
-      el.targetNum.textContent = String(puzzle.target);
-      el.targetBadge.setAttribute('aria-label', `Tavoitesumma ${puzzle.target}`);
-      setReadout('?');
-      el.chainSlot.setAttribute('aria-label', 'Tyhjä');
-
+      renderSolutionsStrip();
       renderGrid(puzzle);
 
       if (config.playMode === 'player') {
@@ -1271,35 +1516,41 @@
   }
 
   function revealForTeacher() {
-    if (config.playMode !== 'teacher' || !currentPuzzle) return;
-    if (phase !== 'answering' && phase !== 'verified') return;
-
+    if (config.playMode !== 'teacher' || !currentPuzzle || gridComplete) return;
     cancelTimers();
-    if (!teacherSolvedOnce) {
-      teacherSolvedOnce = true;
+    clearWrongFeedbackNow();
+
+    const path = pickRemainingHintPath();
+    if (!path) {
+      checkAndFinishIfComplete();
+      renderSolutionsStrip();
+      renderLoops();
+      return;
+    }
+
+    lockSolution(path, 'teacher');
+
+    if (!teacherRecordedThisGrid) {
+      teacherRecordedThisGrid = true;
       session.record({ correct: true, assisted: false });
       renderProgress();
+      el.btnGmNext.classList.remove('hidden');
+      advanceGate.arm();
     }
-    phase = 'verified';
-    hintStep = 0;
 
-    const solChain = chainFromPath(currentPuzzle.solutionPath);
-    const solExpr = solChain.map(cell => cell.val).join(' + ');
-    activeChain = solChain;
-    wormVariant = 'teacher';
+    checkAndFinishIfComplete();
+    renderSolutionsStrip();
+    renderLoops();
+  }
 
-    el.stageCard.classList.remove('state-correct', 'state-retry');
-    el.stageCard.classList.add('state-teacher-focus');
-    setReadout(`${solExpr} = ${currentPuzzle.target}`, 'is-teacher');
-    el.chainSlot.setAttribute('aria-label', `${solExpr} on ${currentPuzzle.target}`);
-    renderWorm();
-
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
+  function canAdvanceNow() {
+    if (!advanceGate.ready()) return false;
+    if (gridComplete) return true;
+    return config.playMode === 'teacher' && teacherRecordedThisGrid;
   }
 
   function nextTurn() {
-    if (phase !== 'verified' || !advanceGate.ready()) return;
+    if (!canAdvanceNow()) return;
     advanceGate.reset();
     if (session.isDone()) {
       finishRound();
@@ -1315,12 +1566,12 @@
     endScreenCtrl.show();
   }
 
-  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
+  EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: canAdvanceNow });
   EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
+  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: canAdvanceNow });
 
   /* ==========================================================================
-     KEYBOARD SUPPORT (Arrows move focus, Space toggle/extend/backtrack, Enter submit)
+     KEYBOARD SUPPORT (Arrows skip center (2,2), Space toggle/extend, Enter submit)
      ========================================================================== */
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -1342,19 +1593,25 @@
     }
 
     if (!currentPuzzle) return;
-    const n = currentPuzzle.n;
-    const r = Math.floor(kbFocusIdx / n);
-    const c = kbFocusIdx % n;
+    const r = Math.floor(kbFocusIdx / GRID_N);
+    const c = kbFocusIdx % GRID_N;
 
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      let nr = r;
-      let nc = c;
-      if (e.key === 'ArrowUp') nr = Math.max(0, r - 1);
-      else if (e.key === 'ArrowDown') nr = Math.min(n - 1, r + 1);
-      else if (e.key === 'ArrowLeft') nc = Math.max(0, c - 1);
-      else if (e.key === 'ArrowRight') nc = Math.min(n - 1, c + 1);
-      kbFocusIdx = nr * n + nc;
+      let dr = 0;
+      let dc = 0;
+      if (e.key === 'ArrowUp') dr = -1;
+      else if (e.key === 'ArrowDown') dr = 1;
+      else if (e.key === 'ArrowLeft') dc = -1;
+      else if (e.key === 'ArrowRight') dc = 1;
+
+      let nr = Math.max(0, Math.min(GRID_N - 1, r + dr));
+      let nc = Math.max(0, Math.min(GRID_N - 1, c + dc));
+      if (isCenter(nr, nc)) {
+        nr = Math.max(0, Math.min(GRID_N - 1, nr + dr));
+        nc = Math.max(0, Math.min(GRID_N - 1, nc + dc));
+      }
+      kbFocusIdx = nr * GRID_N + nc;
       syncCellClasses();
       const targetCell = cellEls[kbFocusIdx];
       if (targetCell && targetCell.focus) targetCell.focus();
@@ -1363,9 +1620,10 @@
 
     if (e.code === 'Space' && canInteract()) {
       e.preventDefault();
+      if (isCenter(r, c) || lockedCellIndices.has(kbFocusIdx)) return;
       clearWrongFeedbackNow();
-      el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
-      wormVariant = 'brand';
+      activeVariant = 'brand';
+      wrongFeedback = null;
 
       const cell = { idx: kbFocusIdx, r, c, val: currentPuzzle.grid[r][c] };
       if (activeChain.length === 0) {
@@ -1383,22 +1641,22 @@
           activeChain.push(cell);
         }
       }
-      updateReadoutForChain(activeChain);
-      renderWorm();
+      renderSolutionsStrip();
+      renderLoops();
       return;
     }
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (canInteract() && activeChain.length >= 2 && wormVariant === 'brand') {
+      if (canInteract() && activeChain.length >= 2 && activeVariant === 'brand') {
         submitChain(activeChain.slice());
         return;
       }
-      if (phase === 'verified' && advanceGate.ready()) {
+      if (canAdvanceNow()) {
         nextTurn();
         return;
       }
-      if (config.playMode === 'teacher' && phase === 'answering') {
+      if (config.playMode === 'teacher' && !gridComplete) {
         revealForTeacher();
       }
     }
@@ -1409,7 +1667,13 @@
       buildRound,
       generatePuzzle,
       validatePath,
-      getAdjacentPairMatchRatio
+      findValidPath,
+      getAdjacentPairMatchRatio,
+      GRID_N,
+      CENTER_R,
+      CENTER_C,
+      SOLUTIONS_PER_GRID,
+      ROUND_LENGTH
     };
   }
 

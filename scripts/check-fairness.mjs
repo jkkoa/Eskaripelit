@@ -1048,31 +1048,31 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
   {
     const { hooks } = loadGameHooks(rootDir, 'games/laskumato/app.js', ['shared/scheduler.js']);
     const M = hooks['laskumato'];
-    if (!M || !M.buildRound || !M.generatePuzzle || !M.validatePath || !M.getAdjacentPairMatchRatio) {
+    if (
+      !M
+      || !M.buildRound
+      || !M.generatePuzzle
+      || !M.validatePath
+      || !M.findValidPath
+      || !M.getAdjacentPairMatchRatio
+    ) {
       fail('Laskumato hooks missing on window.__ESKARI_HOOKS');
     } else {
-      const combos = [
-        { range: '1-5',  gridSize: '3x3', n: 3 },
-        { range: '1-5',  gridSize: '4x4', n: 4 },
-        { range: '1-10', gridSize: '3x3', n: 3 },
-        { range: '1-10', gridSize: '4x4', n: 4 },
-        { range: '1-20', gridSize: '3x3', n: 3 },
-        { range: '1-20', gridSize: '4x4', n: 4 }
-      ];
-
-      // Pure validatePath unit checks
+      // Pure validatePath & findValidPath unit checks on a 5×5 center-null grid
       const sampleGrid = [
-        [1, 2, 3],
-        [4, 5, 6],
-        [7, 8, 9]
+        [1, 2, 3, 4, 1],
+        [4, 2, 1, 2, 3],
+        [2, 3, null, 1, 4],
+        [1, 4, 2, 3, 2],
+        [3, 1, 4, 2, 1]
       ];
-      if (!M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 0, c: 1 }, { r: 1, c: 1 }], 8).valid) {
+      if (!M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 0, c: 1 }, { r: 1, c: 1 }], 5).valid) {
         fail('Laskumato validatePath must accept valid 3-tile orthogonal path');
       }
       if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }], 1).valid) {
         fail('Laskumato validatePath must reject 1-tile path');
       }
-      if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 1, c: 1 }], 6).valid) {
+      if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 1, c: 1 }], 3).valid) {
         fail('Laskumato validatePath must reject diagonal move');
       }
       if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 0, c: 1 }, { r: 0, c: 0 }], 4).valid) {
@@ -1084,23 +1084,42 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: -1, c: 0 }], 1).valid) {
         fail('Laskumato validatePath must reject out-of-bounds step');
       }
+      if (M.validatePath(sampleGrid, [{ r: 2, c: 1 }, { r: 2, c: 2 }], 3).valid) {
+        fail('Laskumato validatePath must reject center target cell (2,2)');
+      }
+      if (M.validatePath(sampleGrid, [{ r: 0, c: 0 }, { r: 0, c: 1 }], 3, new Set(['0,1'])).valid) {
+        fail('Laskumato validatePath must reject locked cell');
+      }
+      const found = M.findValidPath(sampleGrid, 5, new Set());
+      if (!found || !M.validatePath(sampleGrid, found, 5).valid) {
+        fail('Laskumato findValidPath must return a valid path when available');
+      }
+      const allKeys = new Set();
+      for (let rr = 0; rr < 5; rr++) {
+        for (let cc = 0; cc < 5; cc++) allKeys.add(`${rr},${cc}`);
+      }
+      if (M.findValidPath(sampleGrid, 5, allKeys) !== null) {
+        fail('Laskumato findValidPath must return null when all cells are locked');
+      }
 
+      const ranges = ['1-5', '1-10', '1-20'];
       const ROUNDS = 1000;
-      for (const combo of combos) {
-        const label = `Laskumato(${combo.range},${combo.gridSize})`;
+      for (const range of ranges) {
+        const label = `Laskumato(${range},5x5)`;
         let lenViol = 0;
         let domainViol = 0;
         let adjDupViol = 0;
         let stratViol = 0;
         let gridViol = 0;
         let trapViol = 0;
-        let pathViol = 0;
+        let disjointViol = 0;
         let warmupViol = 0;
         let densityViol = 0;
+        let remainViol = 0;
 
         for (let r = 0; r < ROUNDS; r++) {
-          const round = M.buildRound(combo);
-          if (!Array.isArray(round) || round.length !== 8) {
+          const round = M.buildRound({ range });
+          if (!Array.isArray(round) || round.length !== 4) {
             lenViol += 1;
             continue;
           }
@@ -1108,20 +1127,17 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
           const targets = round.map(p => p.target);
           const distinctTargets = new Set(targets);
 
-          // Target domain & stratification checks
-          if (combo.range === '1-5') {
+          if (range === '1-5') {
             if (targets.some(t => t < 3 || t > 5)) domainViol += 1;
-            const c3 = targets.filter(t => t === 3).length;
-            const c4 = targets.filter(t => t === 4).length;
-            const c5 = targets.filter(t => t === 5).length;
-            if (c3 !== 2 || c4 !== 3 || c5 !== 3) stratViol += 1;
-          } else if (combo.range === '1-10') {
+            if (!distinctTargets.has(3) || !distinctTargets.has(4) || !distinctTargets.has(5)) {
+              stratViol += 1;
+            }
+          } else if (range === '1-10') {
             if (targets.some(t => t < 5 || t > 10)) domainViol += 1;
-            const tens = targets.filter(t => t === 10).length;
-            if (distinctTargets.size < 6 || tens < 2) stratViol += 1;
+            if (distinctTargets.size !== 4 || !distinctTargets.has(10)) stratViol += 1;
           } else {
             if (targets.some(t => t < 11 || t > 20)) domainViol += 1;
-            if (distinctTargets.size !== 8 || !distinctTargets.has(15) || !distinctTargets.has(20)) {
+            if (distinctTargets.size !== 4 || !distinctTargets.has(15) || !distinctTargets.has(20)) {
               stratViol += 1;
             }
           }
@@ -1132,51 +1148,73 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
               adjDupViol += 1;
             }
 
-            // Grid size, integer range [1..9], zero 0s, zero tile === target single-tile traps
-            if (!Array.isArray(p.grid) || p.grid.length !== combo.n) {
+            if (!Array.isArray(p.grid) || p.grid.length !== 5 || p.grid[2][2] !== null) {
               gridViol += 1;
               continue;
             }
             let badCell = false;
             let hasTrap = false;
-            for (let row = 0; row < combo.n; row++) {
-              if (!Array.isArray(p.grid[row]) || p.grid[row].length !== combo.n) {
+            for (let row = 0; row < 5; row++) {
+              if (!Array.isArray(p.grid[row]) || p.grid[row].length !== 5) {
                 badCell = true;
                 break;
               }
-              for (let col = 0; col < combo.n; col++) {
+              for (let col = 0; col < 5; col++) {
+                if (row === 2 && col === 2) continue;
                 const v = p.grid[row][col];
                 if (!Number.isInteger(v) || v < 1 || v > 9) badCell = true;
-                if (combo.range === '1-5' && v > 4) badCell = true;
+                if (range === '1-5' && v > 4) badCell = true;
                 if (v === p.target || v === 0) hasTrap = true;
               }
             }
             if (badCell) gridViol += 1;
             if (hasTrap) trapViol += 1;
 
-            // Planted solutionPath verification
-            const check = M.validatePath(p.grid, p.solutionPath, p.target);
-            if (!check.valid) pathViol += 1;
+            // Verify 4 pairwise-disjoint valid planted solutions
+            if (!Array.isArray(p.solutionPaths) || p.solutionPaths.length !== 4) {
+              disjointViol += 1;
+            } else {
+              const seen = new Set();
+              let ok = true;
+              for (const sp of p.solutionPaths) {
+                if (!M.validatePath(p.grid, sp, p.target, seen).valid) {
+                  ok = false;
+                  break;
+                }
+                for (const step of sp) seen.add(`${step.r},${step.c}`);
+              }
+              if (!ok) disjointViol += 1;
 
-            // Warm-up turns 1-2 have 2-tile planted solutions
-            if (i < 2 && (!Array.isArray(p.solutionPath) || p.solutionPath.length !== 2)) {
-              warmupViol += 1;
+              // Locking first 2 planted paths must still leave a valid remaining path
+              const locked2 = new Set();
+              for (const sp of [p.solutionPaths[0], p.solutionPaths[1]]) {
+                for (const step of sp) locked2.add(`${step.r},${step.c}`);
+              }
+              if (!M.findValidPath(p.grid, p.target, locked2)) {
+                remainViol += 1;
+              }
             }
 
-            // Non-triviality adjacent pair match density <= 0.60
+            // Warm-up grid 0 has >= 2 planted 2-tile paths (when target <= 18)
+            if (i === 0 && p.target <= 18) {
+              const twoCount = (p.solutionPaths || []).filter(sp => sp.length === 2).length;
+              if (twoCount < 2) warmupViol += 1;
+            }
+
             const ratio = M.getAdjacentPairMatchRatio(p.grid, p.target);
             if (ratio > 0.60 + 1e-9) densityViol += 1;
           }
         }
 
-        if (lenViol > 0) fail(`${label}: ${lenViol} round(s) did not have 8 turns`);
+        if (lenViol > 0) fail(`${label}: ${lenViol} round(s) did not have 4 grids`);
         if (domainViol > 0) fail(`${label}: ${domainViol} round(s) had out-of-range targets`);
         if (adjDupViol > 0) fail(`${label}: ${adjDupViol} back-to-back duplicate target(s)`);
         if (stratViol > 0) fail(`${label}: ${stratViol} round(s) violated stratification rules`);
-        if (gridViol > 0) fail(`${label}: ${gridViol} board(s) had invalid grid dimensions or tile values`);
+        if (gridViol > 0) fail(`${label}: ${gridViol} board(s) had invalid 5×5 center-null grid or tile values`);
         if (trapViol > 0) fail(`${label}: ${trapViol} board(s) had 0 or tile === target single-tile trap`);
-        if (pathViol > 0) fail(`${label}: ${pathViol} board(s) failed validatePath`);
-        if (warmupViol > 0) fail(`${label}: ${warmupViol} warm-up turn(s) did not have 2-tile planted path`);
+        if (disjointViol > 0) fail(`${label}: ${disjointViol} board(s) failed 4 pairwise-disjoint solutionPaths check`);
+        if (remainViol > 0) fail(`${label}: ${remainViol} board(s) had no remaining valid path after locking 2 solutions`);
+        if (warmupViol > 0) fail(`${label}: ${warmupViol} warm-up grid(s) had < 2 planted 2-tile paths`);
         if (densityViol > 0) fail(`${label}: ${densityViol} board(s) exceeded 60% adjacent pair match ratio`);
       }
     }
