@@ -308,6 +308,38 @@
       ]
     },
     {
+      id: 'laskumato',
+      domain: 'math',
+      title: 'Laskumato',
+      tint: 'apricot',
+      bgVar: 'var(--crayon-apricot)',
+      defaults: {
+        range: '1-5',
+        gridSize: '3x3'
+      },
+      groups: [
+        {
+          key: 'range',
+          label: 'Luvut',
+          type: 'seg',
+          opts: [
+            { v: '1-5',  l: '1–5' },
+            { v: '1-10', l: '1–10' },
+            { v: '1-20', l: '1–20' }
+          ]
+        },
+        {
+          key: 'gridSize',
+          label: 'Ruudukko',
+          type: 'seg',
+          opts: [
+            { v: '3x3', l: '3×3' },
+            { v: '4x4', l: '4×4' }
+          ]
+        }
+      ]
+    },
+    {
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',

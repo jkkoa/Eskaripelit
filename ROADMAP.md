@@ -6,13 +6,14 @@ Single source of truth for future development in `jkkoa/Eskaripelit` (supersedes
 
 ## 1. Current Lineup (Shipped & Verified)
 
-### Matikka (6 games)
+### Matikka (7 games)
 1. **Subitisaatio** (`games/subitisaatio/`) — `1–5` / `1–10`; `Pisteet`, `Ruudukko`, `Sormet`, `Nopat`; `2 s` / `1 s` / `0,7 s`.
 2. **Vertailu** (`games/lukumaarien-vertailu/`) — `1–5` / `1–10` / `1–20`; `Pisteet`, `Ruudukko`, `Sormet`, `Nopat`, `Numerot`; `Enemmän` / `Vähemmän` / `> = <`.
 3. **Lukusuora** (`games/lukusuora/`) — `0–10` / `0–20` / `0–100`; `Viivat` / `Puoliväli` / `Tyhjä`; `Sijoita` / `Arvioi` / `Hypyt`.
 4. **Lukujonot** (`games/lukujonot/`) — `0–10` / `0–20` / `0–100`; `Järjestä` / `Puuttuva` / `Askeleet` (`2`, plus `5` & `10` on `0–100`); `Eteen` / `Taakse`.
 5. **Sarjoittaminen** (`games/sarjoittaminen/`) — `Jatka` / `Puuttuva` (`AAB · ABC`, `AABB · ABCD`) / `Matriisi` (`2×2`, `3×3`).
 6. **Laskut** (`games/yhteen-ja-vahennyslasku/`) — ThinkMath always-2×5 ten-frame addition, subtraction, change-unknown missing number & make-10 (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`, default `Ei`), 5 ordered choice pebbles, 2-tier mistake hints (`a` dots → dots added/crossed out, no grid pop-in on first-try correct), and `Taulu` `Kuva` + `Näytä` flow.
+7. **Laskumato** (`games/laskumato/`) — Touch-drag target-sum worm (`Luvut`: `1–5` / `1–10` / `1–20`; `Ruudukko`: `3×3` / `4×4`); strictly 4-way orthogonal drag with cached `0.44 * tileSize` hit radius, drag-back undo, zero-penalty single-tile tap forgiveness, honest no-live-sum expression strip, planted-first solver (zero `0`s, zero `tile === target` traps, ≤ 60% adjacent pair density), 3-step ochre scaffolding, fresh grid on expanding-retrieval return, and `Taulu` live multi-decomposition drag + `Näytä` flow.
 
 ### Kirjaimet (3 games)
 1. **Tavutus** (`games/tavutus/`) — 60-word KÄTS deck (`shared/words.js`, `img/words/*.webp`); `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / `Vapaa` (`∞`); 8-beat uncapped drum input, 3-step ochre scaffolding, and compact 8-word tappable End gallery.
@@ -23,8 +24,7 @@ Single source of truth for future development in `jkkoa/Eskaripelit` (supersedes
 
 ## 2. Prioritized Future Roadmap
 
-### Priority 1 — `Laskumato` (`games/laskumato/`, *Matikka*)
-Touch-drag / swipe chain to compose target sums (*"Kosketusvedolla koottavat tavoitesummat"*).
+- *No unshipped items queued yet.* (Priority 1 **`Laskumato`** shipped in `games/laskumato/`, completing the balanced 5+5 10-game Hub tray.)
 
 ---
 

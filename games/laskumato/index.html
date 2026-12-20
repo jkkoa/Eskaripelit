@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F5F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Laskumato" />
+  <title>Laskumato – Eskaripelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../shared/palette.css" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-surface="game">
+  <main id="game-screen" class="screen game-screen laskumato-screen">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-beads" aria-label="Edistyminen"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" aria-label="Päävalikko"></button>
+      </div>
+    </header>
+
+    <div class="play-cluster stage-md">
+      <section class="stage-zone">
+        <div id="stage-card" class="stage-card">
+          <div id="turn-content" class="mato-turn">
+            <div id="target-strip" class="target-strip">
+              <div id="target-badge" class="target-badge" aria-label="Tavoitesumma">
+                <svg class="target-worm-ico" viewBox="0 0 36 32" aria-hidden="true">
+                  <path d="M12,10 C10.5,5 8.2,2.8 5.8,2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="5.2" cy="2.8" r="1.9" fill="currentColor" />
+                  <path d="M24,10 C25.5,5 27.8,2.8 30.2,2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="30.8" cy="2.8" r="1.9" fill="currentColor" />
+                  <circle cx="18" cy="19" r="11" class="target-worm-head" />
+                  <circle cx="14" cy="17" r="1.9" fill="currentColor" />
+                  <circle cx="22" cy="17" r="1.9" fill="currentColor" />
+                  <path d="M13.5,22.5 Q18,26.2 22.5,22.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+                </svg>
+                <span id="target-num" class="target-num">5</span>
+              </div>
+
+              <div id="chain-readout" class="chain-readout" aria-live="polite">
+                <span id="chain-slot" class="chain-slot">?</span>
+              </div>
+            </div>
+
+            <div id="worm-board" class="worm-board">
+              <svg id="worm-svg" class="worm-svg worm-svg--body" aria-hidden="true"></svg>
+              <div id="worm-grid" class="worm-grid" role="grid" aria-label="Laskuruudukko"></div>
+              <svg id="worm-overlay-svg" class="worm-svg worm-svg--overlay" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="answer-dock compact">
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+        </div>
+
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Päävalikko"></div>
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis"></div>
+
+  <script src="../../shared/games.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -106,6 +106,33 @@ window.EskariHubIcons = (() => {
       </svg>`;
     },
 
+    laskumato: () => {
+      const seg1 = 'M11,71 C11,60.5 18,54.5 27.5,54.5 C37.2,54.5 44.5,60.5 44.5,71 C44.5,81.5 37.5,88 27.5,88 C18,88 11,81.5 11,71 Z';
+      const seg2 = 'M41.5,50 C41.5,39.2 49,32.5 59,32.5 C69.2,32.5 76.8,39.2 76.8,50 C76.8,60.8 69.2,67.5 59,67.5 C49,67.5 41.5,60.8 41.5,50 Z';
+      const head = 'M72.5,66.5 C72.5,55.2 80.5,48 91,48 C101.8,48 109.5,55.2 109.5,66.5 C109.5,77.8 101.8,85 91,85 C80.5,85 72.5,77.8 72.5,66.5 Z';
+      return `<svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M22,87 L20,93 M32,87 L33.5,93 M54,67 L52,73 M64,67 L66,73" fill="none" stroke="var(--ink-line)" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M85.5,49 C84,41 81,35.5 76.5,34.5" fill="none" stroke="var(--ink-line)" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="75.5" cy="34.5" r="2.7" fill="var(--ink-line)" />
+        <path d="M96,49 C97.5,41 100.5,35.5 105,35" fill="none" stroke="var(--ink-line)" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="106" cy="35" r="2.7" fill="var(--ink-line)" />
+        <g transform="rotate(-7 28 71)">
+          ${risoPath(seg1, 'var(--surface)', 2.1, 1.6, 1.8)}
+          ${glyph('2', 27.8, 71.5, 16.5)}
+        </g>
+        <g transform="rotate(3 59 50)">
+          ${risoPath(seg2, 'var(--crayon-butter)', 2.1, 1.6, 1.8)}
+          ${glyph('3', 59.2, 50.5, 17)}
+        </g>
+        <g transform="rotate(4 91 66.5)">
+          ${risoPath(head, 'var(--art-sage)', 2.1, 1.7, 1.9)}
+          <circle cx="85" cy="62.5" r="2.8" fill="var(--ink-line)" />
+          <circle cx="97.5" cy="62.5" r="2.8" fill="var(--ink-line)" />
+          <path d="M85,71.2 Q91.2,76.8 97.5,71.2" fill="none" stroke="var(--ink-line)" stroke-width="2.3" stroke-linecap="round" />
+        </g>
+      </svg>`;
+    },
+
     tavutus: () => {
       const leftBlk = 'M10,47 C10.6,40 16,38.8 29,39.2 C41,39.6 47.5,41 48,48.5 C48.5,59 48,71 46.5,76.5 C45,81 38,82 28,81.5 C16,81 10,79.5 9.4,71.5 C8.8,62 9.4,53 10,47 Z';
       const rightBlk = 'M72,44 C72.6,37 78,35.8 91,36.2 C103,36.6 109.5,38 110,45.5 C110.5,56 110,68 108.5,73.5 C107,78 100,79 90,78.5 C78,78 72,76.5 71.4,68.5 C70.8,59 71.4,50 72,44 Z';
