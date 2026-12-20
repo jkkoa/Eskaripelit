@@ -57,7 +57,7 @@
 | **Lukujonot** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Tapa`: Järjestä / Puuttuva / Askeleet; `Askel`: `2` (plus `5` & `10` on `0–100`); `Suunta`: Eteen / Taakse |
 | **Sarjoittaminen** | Matikka | `Tapa`: Jatka / Puuttuva / Matriisi; `Sarja`: `AAB · ABC` / `AABB · ABCD`; `Taso` (Matriisi): `2×2` / `3×3` |
 | **Laskut** | Matikka | `Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10` (hidden in `Kymppiparit`); `Lasku`: `+` / `−` / `+ −` (hidden in `Kymppiparit`); `Tuki`: `Ruudukko` / `Ei` (default `Ei`) |
-| **Laskumato** | Matikka | `Luvut`: `1–5` / `1–10` / `1–20` (5×5 center-target grid, 4 grids/round × 4 disjoint solutions/grid, colored-pencil loops, no live sum during drag) |
+| **Laskumato** | Matikka | `Luvut`: `1–5` / `1–10` / `1–20` (6×6 grid with `2×2` center target, 4 grids/round × 4 disjoint 2–5 tile solutions/grid, Sage/Sky/Lavender/Berry loops, no live sum during drag) |
 | **Tavutus** | Kirjaimet | `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Puuttuva kirjain** | Kirjaimet | `Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` (3–6 letters) / `Kaikki`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Tavut sekaisin** | Kirjaimet | `Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` (`3+` only); `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |

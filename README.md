@@ -11,7 +11,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Lukujonot** — Järjestä luvut, etsi puuttuva luku tai laske askelin (`0–10` / `0–20` / `0–100`; askel `2`, sekä `5` ja `10` välillä `0–100`; suunta `Eteen` / `Taakse`).
 - **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).
 - **Laskut** — Yhteen- ja vähennyslaskut, puuttuva luku ja kymppiparit ThinkMathin 2×5-kymppiruudukolla (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`).
-- **Laskumato** — Kosketusvedolla koottavat tavoitesummat 5×5-ruudukolla, jossa tavoitesumma on keskellä (`Luvut`: `1–5` / `1–10` / `1–20`; 4 erillistä ratkaisua ruudukkoa kohti, 4 ruudukkoa kierroksessa). Ei juoksevaa summaa vedon aikana — vapaasti useampi yhteenlaskettava (`a + b` / `a + b + c`), värikynämäiset silmukat ja rehellinen loppusumma vapautettaessa.
+- **Laskumato** — Kosketusvedolla koottavat tavoitesummat 6×6-ruudukolla, jossa tavoitesumma on keskellä isossa 2×2-ruudussa (`Luvut`: `1–5` / `1–10` / `1–20`; 4 erillistä ratkaisua ruudukkoa kohti, 4 ruudukkoa kierroksessa). Ei juoksevaa summaa vedon aikana — vapaasti 2–5 yhteenlaskettavaa, selkeät värikynämäiset silmukat (salvia, taivas, laventeli, marja) ja rehellinen loppusumma vapautettaessa.
 
 ### Kirjaimet
 - **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` tai vapaa yhteistuokio).

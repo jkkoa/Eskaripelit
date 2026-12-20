@@ -1,10 +1,10 @@
-/* Laskumato — 5×5 Center-Target Multi-Solution Loop Grid
+/* Laskumato — 6×6 Center-Target (2×2) Multi-Solution Loop Grid
  * Strictly silent Math game (zero shared/audio.js).
  * Direct launch from Hub config, 4 grids per round × 4 disjoint solutions per grid
  * (+ up to 2 expanding-retrieval review grids regenerating fresh layouts for missed/assisted targets).
- * Clean worksheet-style colored-pencil rounded loops (zero worm body/eyes/antennae/faces),
- * 4-way orthogonal drag with cached inner hit radius (0.44 * tileSize), drag-back undo,
- * zero-penalty single-tile tap forgiveness, honest no-live-sum equation strip,
+ * Clean worksheet-style colored-pencil rounded loops (Sage, Sky, Lavender, Berry — zero ochre look-alike,
+ * zero worm body/eyes/antennae/faces), 4-way orthogonal drag with cached inner hit radius (0.44 * tileSize),
+ * drag-back undo, zero-penalty single-tile tap forgiveness, honest no-live-sum equation strip,
  * dynamic remaining-path 3-step calm ochre scaffolding (Miss 3 locks only that single solution),
  * Taulu live multi-student circling + reveal-one-at-a-time Näytä flow,
  * muted ⌂ exit modal, static star-holding T-Rex End screen.
@@ -14,10 +14,11 @@
   const GAME_ID = 'laskumato';
   EskariUI.setLastGameId(GAME_ID);
 
-  const GRID_N = 5;
-  const CENTER_R = 2;
-  const CENTER_C = 2;
-  const CENTER_IDX = CENTER_R * GRID_N + CENTER_C; // 12
+  const GRID_N = 6;
+  const CENTER_CELLS = [
+    [2, 2], [2, 3],
+    [3, 2], [3, 3]
+  ];
   const SOLUTIONS_PER_GRID = 4;
   const ROUND_LENGTH = 4;
   const HIT_RADIUS_FACTOR = 0.44;
@@ -26,7 +27,7 @@
   const DRAG_CUE_MS = 850;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const LOOP_PALETTES = ['crayon-sage', 'crayon-sky', 'crayon-butter', 'crayon-berry'];
+  const LOOP_PALETTES = ['crayon-sage', 'crayon-sky', 'crayon-lavender', 'crayon-berry'];
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
@@ -88,14 +89,15 @@
     [0, 1]
   ];
 
-  // Exact 24-cell Hamiltonian cycle over all outer tiles of a 5×5 grid (avoiding center (2,2))
+  // Exact 32-cell Hamiltonian cycle over all outer tiles of a 6×6 grid (avoiding 2×2 center {2,3}×{2,3})
   const OUTER_CYCLE = [
-    [0, 0], [0, 1], [0, 2], [0, 3], [0, 4],
-    [1, 4], [1, 3], [1, 2], [1, 1],
-    [2, 1], [3, 1], [3, 2], [3, 3],
-    [2, 3], [2, 4], [3, 4], [4, 4],
-    [4, 3], [4, 2], [4, 1], [4, 0],
-    [3, 0], [2, 0], [1, 0]
+    [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5],
+    [1, 5], [2, 5], [3, 5], [4, 5], [5, 5],
+    [5, 4], [4, 4], [3, 4], [2, 4], [1, 4],
+    [1, 3], [1, 2], [1, 1],
+    [2, 1], [3, 1], [4, 1],
+    [4, 2], [4, 3], [5, 3], [5, 2], [5, 1], [5, 0],
+    [4, 0], [3, 0], [2, 0], [1, 0]
   ];
 
   function randInt(min, max) {
@@ -116,7 +118,7 @@
   }
 
   function isCenter(r, c) {
-    return r === CENTER_R && c === CENTER_C;
+    return (r === 2 || r === 3) && (c === 2 || c === 3);
   }
 
   function cellKey(r, c) {
@@ -214,7 +216,7 @@
     return total > 0 ? matches / total : 0;
   }
 
-  function findValidPath(grid, target, lockedKeys = new Set(), maxLen = 5) {
+  function findValidPath(grid, target, lockedKeys = new Set(), maxLen = 6) {
     if (!Array.isArray(grid) || grid.length === 0) return null;
     const n = grid.length;
     let maxCellVal = 0;
@@ -284,9 +286,9 @@
   }
 
   function sampleDisjointPaths(lengths) {
-    // Fast random-walk placement for 4 pairwise-disjoint paths avoiding center (2,2)
+    // Fast random-walk placement for 4 pairwise-disjoint paths avoiding 2×2 center {2,3}×{2,3}
     for (let attempt = 0; attempt < 40; attempt++) {
-      const used = new Set([cellKey(CENTER_R, CENTER_C)]);
+      const used = new Set(CENTER_CELLS.map(([r, c]) => cellKey(r, c)));
       const paths = [];
       let allOk = true;
 
@@ -303,7 +305,7 @@
         }
 
         let placed = null;
-        for (let walkTry = 0; walkTry < 16; walkTry++) {
+        for (let walkTry = 0; walkTry < 18; walkTry++) {
           const start = pickOne(available);
           const path = [start];
           const localUsed = new Set([cellKey(start.r, start.c)]);
@@ -345,7 +347,7 @@
       }
     }
 
-    // Deterministic guaranteed fallback using the 24-cell Hamiltonian cycle around (2,2)
+    // Deterministic guaranteed fallback using the 32-cell Hamiltonian cycle around {2,3}×{2,3}
     const offset = randInt(0, OUTER_CYCLE.length - 1);
     const totalUsed = lengths.reduce((a, b) => a + b, 0);
     const slack = OUTER_CYCLE.length - totalUsed;
@@ -424,16 +426,47 @@
   }
 
   function choosePlantedLengths(target, range, isWarmup) {
+    if (range === '1-5') {
+      if (target === 3) {
+        return isWarmup
+          ? shuffle([2, 2, 2, 3])
+          : shuffle(Math.random() < 0.5 ? [2, 2, 3, 3] : [2, 3, 3, 3]);
+      }
+      if (target === 4) {
+        return isWarmup
+          ? shuffle([2, 2, 3, 4])
+          : shuffle(Math.random() < 0.55 ? [2, 2, 3, 4] : [2, 3, 3, 4]);
+      }
+      // target === 5
+      if (isWarmup) return shuffle([2, 2, 3, 4]);
+      const roll = Math.random();
+      if (roll < 0.28) return shuffle([2, 3, 3, 5]);
+      if (roll < 0.68) return shuffle([2, 2, 3, 4]);
+      return shuffle([2, 3, 4, 4]);
+    }
+
+    if (range === '1-10') {
+      if (isWarmup) return shuffle([2, 2, 3, 4]);
+      const roll = Math.random();
+      if (target >= 7) {
+        if (roll < 0.30) return shuffle([2, 3, 4, 5]);
+        if (roll < 0.65) return shuffle([2, 3, 3, 4]);
+        return shuffle([2, 2, 3, 4]);
+      }
+      if (roll < 0.25) return shuffle([2, 3, 3, 5]);
+      if (roll < 0.65) return shuffle([2, 2, 3, 4]);
+      return shuffle([2, 3, 4, 4]);
+    }
+
+    // 1-20
     if (target >= 19) {
-      return Math.random() < 0.35 ? [3, 3, 3, 4] : [3, 3, 3, 3];
+      return Math.random() < 0.40 ? shuffle([3, 3, 4, 5]) : shuffle([3, 3, 4, 4]);
     }
-    if (isWarmup) {
-      return shuffle([2, 2, 2, 3]);
-    }
-    if (range === '1-20' && target >= 15 && Math.random() < 0.25) {
-      return shuffle([2, 3, 3, 4]);
-    }
-    return shuffle(Math.random() < 0.5 ? [2, 2, 3, 3] : [2, 2, 2, 3]);
+    if (isWarmup) return shuffle([2, 2, 3, 4]);
+    const roll = Math.random();
+    if (roll < 0.35) return shuffle([2, 3, 4, 5]);
+    if (roll < 0.70) return shuffle([2, 3, 3, 4]);
+    return shuffle([2, 3, 4, 4]);
   }
 
   function buildFillDomain(target, range) {
@@ -467,7 +500,6 @@
     }
     for (const { r, c } of shuffle(coords)) {
       if (!strictMinimize) {
-        // Mild natural distractor choice while strongly suppressing accidental target pairs
         let val;
         if (range === '1-10' && target < 9 && Math.random() < 0.14) {
           const above = domain.filter(v => v > target);
@@ -475,13 +507,12 @@
         } else {
           val = pickOne(domain);
         }
-        if (Math.random() < 0.78 && countNeighborMatches(grid, r, c, val, target) > 0) {
+        if (Math.random() < 0.88 && countNeighborMatches(grid, r, c, val, target) > 0) {
           const clean = domain.filter(d => countNeighborMatches(grid, r, c, d, target) === 0);
           if (clean.length > 0) val = pickOne(clean);
         }
         grid[r][c] = val;
       } else {
-        // Deterministic lowest-conflict fill
         let bestMatches = Infinity;
         let bestVals = [];
         for (const d of domain) {
@@ -495,6 +526,12 @@
         }
         grid[r][c] = pickOne(bestVals);
       }
+    }
+  }
+
+  function clearCenterCells(grid) {
+    for (const [r, c] of CENTER_CELLS) {
+      grid[r][c] = null;
     }
   }
 
@@ -530,7 +567,7 @@
       if (!paths || !partsList) continue;
 
       const grid = Array.from({ length: GRID_N }, () => new Array(GRID_N).fill(0));
-      grid[CENTER_R][CENTER_C] = null;
+      clearCenterCells(grid);
       const plantedSet = new Set();
 
       for (let i = 0; i < paths.length; i++) {
@@ -543,7 +580,7 @@
         }
       }
 
-      fillUnplantedCells(grid, plantedSet, target, normRange, domain, attempt >= 45);
+      fillUnplantedCells(grid, plantedSet, target, normRange, domain, attempt >= 35);
       if (!verifyDisjointSolutionSet(grid, paths, target)) continue;
 
       const ratio = getAdjacentPairMatchRatio(grid, target);
@@ -599,7 +636,7 @@
     const partsList = sampleDistinctPartitions(target, reqLengths, maxTile)
       || reqLengths.map(l => partitionTarget(target, l, maxTile));
     const grid = Array.from({ length: GRID_N }, () => new Array(GRID_N).fill(0));
-    grid[CENTER_R][CENTER_C] = null;
+    clearCenterCells(grid);
     const plantedSet = new Set();
     for (let i = 0; i < fallbackPaths.length; i++) {
       fallbackPaths[i].forEach((step, j) => {
@@ -640,7 +677,6 @@
 
   function buildTargetSequence(range) {
     if (range === '1-5') {
-      // Covers all of {3, 4, 5} + 1 extra from {4, 5}; warm-up grid 0 is 3 or 4
       const warmup = pickOne([3, 4]);
       const extra = pickOne([4, 5]);
       const core = [3, 4, 5, extra];
@@ -649,13 +685,11 @@
     }
 
     if (range === '1-10') {
-      // 4 distinct targets from {5..10}, warm-up grid 0 from {5, 6, 7}, always includes 10
       const warmup = pickOne([5, 6, 7]);
       const restPool = shuffle([5, 6, 7, 8, 9].filter(v => v !== warmup));
       return arrangeNoAdjacentDuplicates(warmup, [10, restPool[0], restPool[1]]);
     }
 
-    // 1-20: 4 distinct targets from {11..20}, warm-up from {11..14}, always includes 15 and 20
     const warmup = pickOne([11, 12, 13, 14]);
     const restPool = shuffle([11, 12, 13, 14, 16, 17, 18, 19].filter(v => v !== warmup));
     return arrangeNoAdjacentDuplicates(warmup, [15, 20, restPool[0]]);
@@ -682,8 +716,8 @@
   let turnMap = new Map();
   let phase = 'idle'; // 'idle' | 'answering' | 'retry' | 'verified'
   let currentPuzzle = null;
-  let cellEls = []; // Length 25 (index 12 is center target box wrapper)
-  let cachedCells = []; // [{ idx, r, c, cx, cy, size, val, isCenter }]
+  let cellEls = []; // Length 36 (null at the 4 center cells {2,3}×{2,3})
+  let cachedCells = []; // Length 36 [{ idx, r, c, cx, cy, size, val, isCenter }]
   let foundSolutions = []; // Array<{ path, indices, values, expr, paletteClass, variant }>
   let lockedCellIndices = new Set();
   let activeChain = []; // Array<{ idx, r, c, val }>
@@ -737,7 +771,7 @@
   }
 
   function getCellEl(r, c) {
-    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N) return null;
+    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N || isCenter(r, c)) return null;
     return cellEls[r * GRID_N + c] || null;
   }
 
@@ -754,17 +788,22 @@
     el.loopSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
     el.hintSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
 
-    cachedCells = cellEls.map((node, idx) => {
-      const rect = node.getBoundingClientRect();
+    cachedCells = new Array(GRID_N * GRID_N);
+    for (let idx = 0; idx < GRID_N * GRID_N; idx++) {
       const r = Math.floor(idx / GRID_N);
       const c = idx % GRID_N;
-      const center = isCenter(r, c);
-      return {
+      const node = cellEls[idx];
+      if (isCenter(r, c) || !node) {
+        cachedCells[idx] = { idx, r, c, isCenter: true, val: null };
+        continue;
+      }
+      const rect = node.getBoundingClientRect();
+      cachedCells[idx] = {
         idx,
         r,
         c,
-        isCenter: center,
-        val: center ? null : currentPuzzle.grid[r][c],
+        isCenter: false,
+        val: currentPuzzle.grid[r][c],
         cx: rect.left - boardRect.left + rect.width / 2,
         cy: rect.top - boardRect.top + rect.height / 2,
         left: rect.left - boardRect.left,
@@ -773,12 +812,13 @@
         bottom: rect.bottom - boardRect.top,
         size: Math.min(rect.width, rect.height)
       };
-    });
+    }
   }
 
   function getCachedCell(r, c) {
-    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N) return null;
-    return cachedCells[r * GRID_N + c] || null;
+    if (r < 0 || r >= GRID_N || c < 0 || c >= GRID_N || isCenter(r, c)) return null;
+    const cell = cachedCells[r * GRID_N + c];
+    return cell && !cell.isCenter ? cell : null;
   }
 
   function pickRemainingHintPath() {
@@ -808,7 +848,7 @@
 
   function drawLoopPath(pts, stateClass) {
     if (!pts || pts.length === 0) return;
-    const size = pts[0].size || 72;
+    const size = pts[0].size || 68;
     const d = buildPathD(pts);
     const outerW = size * 0.88;
     const innerW = size * 0.78;
@@ -889,8 +929,8 @@
       : -1;
 
     for (let i = 0; i < cellEls.length; i++) {
-      if (i === CENTER_IDX) continue;
       const node = cellEls[i];
+      if (!node) continue;
       const lockedStyle = lockedStyleByIdx.get(i) || '';
       const inActive = activeSet.has(i);
       const isLocked = Boolean(lockedStyle);
@@ -926,13 +966,13 @@
 
     // Locked solutions drawn first underneath any active drag
     for (const sol of foundSolutions) {
-      const pts = sol.indices.map(idx => cachedCells[idx]).filter(Boolean);
+      const pts = sol.indices.map(idx => cachedCells[idx]).filter(c => c && !c.isCenter);
       drawLoopPath(pts, sol.paletteClass);
     }
 
     // Active drag / wrong attempt loop on top
     if (activeChain.length > 0) {
-      const pts = activeChain.map(cell => cachedCells[cell.idx]).filter(Boolean);
+      const pts = activeChain.map(cell => cachedCells[cell.idx]).filter(c => c && !c.isCenter);
       drawLoopPath(pts, activeVariant === 'wrong' ? 'wrong' : 'brand');
     }
 
@@ -966,7 +1006,7 @@
           class: 'loop-hint-arrow'
         }));
 
-        const headLen = Math.max(9, p0.size * 0.14);
+        const headLen = Math.max(8, p0.size * 0.14);
         const px = -uy;
         const py = ux;
         const ax1 = ex - ux * headLen + px * (headLen * 0.62);
@@ -983,28 +1023,28 @@
 
   function renderGrid(puzzle) {
     const frag = document.createDocumentFragment();
-    cellEls = [];
+    cellEls = new Array(GRID_N * GRID_N).fill(null);
+
+    // 2×2 center target block positioned at grid-column: 3 / 5; grid-row: 3 / 5;
+    const targetWrap = document.createElement('div');
+    targetWrap.className = 'grid-target-cell';
+    targetWrap.setAttribute('role', 'gridcell');
+    targetWrap.setAttribute('aria-label', `Tavoitesumma ${puzzle.target}`);
+    const targetBox = document.createElement('div');
+    targetBox.className = 'grid-target-box';
+    targetBox.textContent = String(puzzle.target);
+    targetWrap.appendChild(targetBox);
+    frag.appendChild(targetWrap);
 
     for (let r = 0; r < GRID_N; r++) {
       for (let c = 0; c < GRID_N; c++) {
+        if (isCenter(r, c)) continue;
         const idx = r * GRID_N + c;
-        if (isCenter(r, c)) {
-          const wrap = document.createElement('div');
-          wrap.className = 'grid-target-cell';
-          wrap.setAttribute('role', 'gridcell');
-          wrap.setAttribute('aria-label', `Tavoitesumma ${puzzle.target}`);
-          const box = document.createElement('div');
-          box.className = 'grid-target-box';
-          box.textContent = String(puzzle.target);
-          wrap.appendChild(box);
-          frag.appendChild(wrap);
-          cellEls.push(wrap);
-          continue;
-        }
-
         const val = puzzle.grid[r][c];
         const cell = document.createElement('div');
         cell.className = 'grid-cell';
+        cell.style.gridRow = String(r + 1);
+        cell.style.gridColumn = String(c + 1);
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('aria-label', String(val));
         cell.dataset.row = String(r);
@@ -1013,7 +1053,7 @@
         cell.dataset.val = String(val);
         cell.textContent = String(val);
         frag.appendChild(cell);
-        cellEls.push(cell);
+        cellEls[idx] = cell;
       }
     }
 
@@ -1086,7 +1126,9 @@
   function triggerDragCue(originCell) {
     if (!currentPuzzle || !originCell) return;
     if (dragCueTimer !== null) clearTimeout(dragCueTimer);
-    for (const node of cellEls) node.classList.remove('is-drag-cue');
+    for (const node of cellEls) {
+      if (node) node.classList.remove('is-drag-cue');
+    }
     for (const [dr, dc] of DIRS) {
       const nr = originCell.r + dr;
       const nc = originCell.c + dc;
@@ -1099,7 +1141,9 @@
     }
     dragCueTimer = setTimeout(() => {
       dragCueTimer = null;
-      for (const node of cellEls) node.classList.remove('is-drag-cue');
+      for (const node of cellEls) {
+        if (node) node.classList.remove('is-drag-cue');
+      }
     }, DRAG_CUE_MS);
   }
 
@@ -1313,7 +1357,9 @@
     if (dragCueTimer !== null) {
       clearTimeout(dragCueTimer);
       dragCueTimer = null;
-      for (const node of cellEls) node.classList.remove('is-drag-cue');
+      for (const node of cellEls) {
+        if (node) node.classList.remove('is-drag-cue');
+      }
     }
 
     cacheGeometry();
@@ -1466,7 +1512,7 @@
       return;
     }
 
-    // Expanding retrieval: regenerate a FRESH 5×5 grid for returning missed/assisted targets
+    // Expanding retrieval: regenerate a FRESH 6×6 grid for returning missed/assisted targets
     const puzzle = item.isReview
       ? generatePuzzle({
           target: basePuzzle.target,
@@ -1571,7 +1617,7 @@
   EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: canAdvanceNow });
 
   /* ==========================================================================
-     KEYBOARD SUPPORT (Arrows skip center (2,2), Space toggle/extend, Enter submit)
+     KEYBOARD SUPPORT (Arrows skip 2×2 center block, Space toggle/extend, Enter submit)
      ========================================================================== */
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -1607,10 +1653,14 @@
 
       let nr = Math.max(0, Math.min(GRID_N - 1, r + dr));
       let nc = Math.max(0, Math.min(GRID_N - 1, c + dc));
-      if (isCenter(nr, nc)) {
-        nr = Math.max(0, Math.min(GRID_N - 1, nr + dr));
-        nc = Math.max(0, Math.min(GRID_N - 1, nc + dc));
+      while (isCenter(nr, nc)) {
+        const nextR = Math.max(0, Math.min(GRID_N - 1, nr + dr));
+        const nextC = Math.max(0, Math.min(GRID_N - 1, nc + dc));
+        if (nextR === nr && nextC === nc) break;
+        nr = nextR;
+        nc = nextC;
       }
+      if (isCenter(nr, nc)) return;
       kbFocusIdx = nr * GRID_N + nc;
       syncCellClasses();
       const targetCell = cellEls[kbFocusIdx];
@@ -1670,8 +1720,7 @@
       findValidPath,
       getAdjacentPairMatchRatio,
       GRID_N,
-      CENTER_R,
-      CENTER_C,
+      isCenter,
       SOLUTIONS_PER_GRID,
       ROUND_LENGTH
     };
