@@ -271,6 +271,7 @@ window.EskariQuantities = (() => {
     const showHint = state === 'hint1' || state === 'hint2';
     const isHint2 = state === 'hint2';
     const isSolved = state === 'solved';
+    const isBaseOnly = state === 'base';
 
     const cellOrigin = (idx) => ({
       x: ox + (idx % 5) * cell,
@@ -315,7 +316,10 @@ window.EskariQuantities = (() => {
       slashes += `</g>`;
     };
 
-    if (!isMissing) {
+    if (isBaseOnly) {
+      // Tier-1 hint: show ONLY the starting a solid black dots unmarked in the 2×5 grid
+      for (let i = 0; i < safeA; i++) addSolidDot(i);
+    } else if (!isMissing) {
       if (isSub) {
         for (let i = 0; i < safeA; i++) addSolidDot(i);
         for (let i = c; i < safeA; i++) addSlash(i);
@@ -368,15 +372,17 @@ window.EskariQuantities = (() => {
       lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="${INK}" stroke-width="2.6" />`;
     }
 
-    const label = isTens
-      ? (isSolved ? `Kymppiruudukko: ${safeA} ja ${10 - safeA} tekevät kymmenen` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta puuttuu kymmenestä`)
-      : isMissing
-        ? (isSub
-          ? (isSolved ? `Kymppiruudukko: ${safeA} miinus ${safeA - c} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta otetaan pois jotta jää ${c}`)
-          : (isSolved ? `Kymppiruudukko: ${safeA} plus ${c - safeA} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta lisää jotta saadaan ${c}`))
-        : (isSub
-          ? `Kymppiruudukko: ${safeA} pistettä, joista ${safeB} ylivedetty`
-          : `Kymppiruudukko: ${safeA} mustaa ja ${safeB} valkoista pistettä`);
+    const label = isBaseOnly
+      ? `Kymppiruudukko: ${safeA} pistettä`
+      : isTens
+        ? (isSolved ? `Kymppiruudukko: ${safeA} ja ${10 - safeA} tekevät kymmenen` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta puuttuu kymmenestä`)
+        : isMissing
+          ? (isSub
+            ? (isSolved ? `Kymppiruudukko: ${safeA} miinus ${safeA - c} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta otetaan pois jotta jää ${c}`)
+            : (isSolved ? `Kymppiruudukko: ${safeA} plus ${c - safeA} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta lisää jotta saadaan ${c}`))
+          : (isSub
+            ? `Kymppiruudukko: ${safeA} pistettä, joista ${safeB} ylivedetty`
+            : `Kymppiruudukko: ${safeA} mustaa ja ${safeB} valkoista pistettä`);
 
     const stateClass = `eq-frame--${state}`;
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg eq-frame ${stateClass}" role="img" aria-label="${label}">`

@@ -1022,6 +1022,25 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       if (countMatches(tensSolved, /eq-dot--open/g) !== 4) {
         fail('renderEquationFrame tens solved must fill 10-a white-outlined dots');
       }
+
+      // Tier-1 base state: ONLY a solid black dots unmarked across ALL modes & ops
+      const baseCases = [
+        { a: 3, b: 2, op: 'add', mode: 'calc' },
+        { a: 5, b: 2, op: 'sub', mode: 'calc' },
+        { a: 3, b: 4, op: 'add', mode: 'missing' },
+        { a: 7, b: 3, op: 'sub', mode: 'missing' },
+        { a: 6, b: 4, op: 'add', mode: 'tens' }
+      ];
+      for (const bc of baseCases) {
+        const svg = EskariQuantities.renderEquationFrame({ ...bc, state: 'base' });
+        if (
+          !svg.includes('viewBox="0 0 520 260"')
+          || countMatches(svg, /eq-dot--solid/g) !== bc.a
+          || /eq-dot--open|eq-slash|eq-target-ring|eq-excess-ring|eq-five-halo|eq-cell-cue/.test(svg)
+        ) {
+          fail(`renderEquationFrame base (${bc.mode} ${bc.op}) must show ONLY ${bc.a} solid black dots unmarked`);
+        }
+      }
     }
   }
 }

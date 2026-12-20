@@ -1,8 +1,8 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-830f6b6eac)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-c2f6fceb2f)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Precaches with { cache: 'reload' } to bypass HTTP caches; activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-830f6b6eac';
+const CACHE_NAME = 'eskaripelit-cache-c2f6fceb2f';
 
 const CORE_ASSETS = [
   './',

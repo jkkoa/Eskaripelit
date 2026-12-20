@@ -17,7 +17,7 @@
     mode: saved.mode === 'missing' || saved.mode === 'tens' ? saved.mode : 'calc',
     range: saved.range === '1-10' ? '1-10' : '1-5',
     op: saved.op === 'sub' || saved.op === 'mix' ? saved.op : 'add',
-    support: saved.support === 'none' ? 'none' : 'grid',
+    support: saved.support === 'grid' ? 'grid' : 'none',
     playMode: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
 
@@ -782,10 +782,12 @@
       el.stageCard.classList.add('state-correct');
       revealSlot(currentFact.answer, 'is-correct');
 
-      visualVisible = true;
-      frameState = 'solved';
-      renderFrame();
-      syncVisualStage();
+      if (visualVisible || config.support === 'grid') {
+        visualVisible = true;
+        frameState = 'solved';
+        renderFrame();
+        syncVisualStage();
+      }
 
       el.keypad.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
@@ -793,7 +795,7 @@
       return;
     }
 
-    // Wrong tap — calm 3-step ochre scaffolding (zero red)
+    // Wrong tap — calm ochre scaffolding (zero red)
     hadMissThisTurn = true;
     missCountThisTurn += 1;
     btn.classList.add('wrong');
@@ -803,9 +805,9 @@
     if (missCountThisTurn === 1) {
       phase = 'retry';
       if (config.support === 'none') {
-        // Tuki: Ei Miss 1 -> calmly fade in clean UNMARKED 2×5 grid
+        // Tuki: Ei — Tier 1 hint: reveal clean 2×5 grid with ONLY a solid black dots
         visualVisible = true;
-        frameState = 'initial';
+        frameState = 'base';
         renderFrame();
         syncVisualStage();
       } else {
@@ -820,7 +822,8 @@
       phase = 'retry';
       if (slotEl) slotEl.classList.add('is-retry-focus');
       visualVisible = true;
-      frameState = 'hint2';
+      // Tuki: Ei — Tier 2 hint: show dots added (white-outlined) or crossed out (diagonal slash)
+      frameState = config.support === 'none' ? 'solved' : 'hint2';
       renderFrame();
       syncVisualStage();
       return;

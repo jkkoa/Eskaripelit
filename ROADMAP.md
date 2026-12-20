@@ -12,7 +12,7 @@ Single source of truth for future development in `jkkoa/Eskaripelit` (supersedes
 3. **Lukusuora** (`games/lukusuora/`) — `0–10` / `0–20` / `0–100`; `Viivat` / `Puoliväli` / `Tyhjä`; `Sijoita` / `Arvioi` / `Hypyt`.
 4. **Lukujonot** (`games/lukujonot/`) — `0–10` / `0–20` / `0–100`; `Järjestä` / `Puuttuva` / `Askeleet` (`2`, plus `5` & `10` on `0–100`); `Eteen` / `Taakse`.
 5. **Sarjoittaminen** (`games/sarjoittaminen/`) — `Jatka` / `Puuttuva` (`AAB · ABC`, `AABB · ABCD`) / `Matriisi` (`2×2`, `3×3`).
-6. **Laskut** (`games/yhteen-ja-vahennyslasku/`) — ThinkMath always-2×5 ten-frame addition, subtraction, change-unknown missing number & make-10 (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`), 5 ordered choice pebbles, 3-step ochre scaffolding, and `Taulu` `Kuva` + `Näytä` flow.
+6. **Laskut** (`games/yhteen-ja-vahennyslasku/`) — ThinkMath always-2×5 ten-frame addition, subtraction, change-unknown missing number & make-10 (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`, default `Ei`), 5 ordered choice pebbles, 2-tier mistake hints (`a` dots → dots added/crossed out, no grid pop-in on first-try correct), and `Taulu` `Kuva` + `Näytä` flow.
 
 ### Kirjaimet (3 games)
 1. **Tavutus** (`games/tavutus/`) — 60-word KÄTS deck (`shared/words.js`, `img/words/*.webp`); `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / `Vapaa` (`∞`); 8-beat uncapped drum input, 3-step ochre scaffolding, and compact 8-word tappable End gallery.

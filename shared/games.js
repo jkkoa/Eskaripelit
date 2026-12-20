@@ -262,7 +262,7 @@
         mode: 'calc',
         range: '1-5',
         op: 'add',
-        support: 'grid'
+        support: 'none'
       },
       groups: [
         {
