@@ -160,6 +160,7 @@ function loadGameHooks(rootDir, gameRelPath, extraScripts = []) {
 
   return {
     EskariScheduler: sandbox.window.EskariScheduler,
+    EskariQuantities: sandbox.window.EskariQuantities,
     ESKARI_WORDS: sandbox.window.ESKARI_WORDS,
     hooks: sandbox.window.__ESKARI_HOOKS
   };
@@ -827,6 +828,199 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
           if (mixViolations > 0) fail(`${label}: ${mixViolations} round(s) missed 3+-warm-up 4/2/2 mix`);
           if (harmonyViolations > 0) fail(`${label}: ${harmonyViolations} distractor vowel-harmony mismatch(es)`);
         }
+      }
+    }
+  }
+
+  /* 8. Laskut (yhteen-ja-vahennyslasku) 1,000-round fairness suite across all 13 active combos */
+  {
+    const { hooks, EskariQuantities } = loadGameHooks(
+      rootDir,
+      'games/yhteen-ja-vahennyslasku/app.js',
+      ['shared/quantities.js']
+    );
+    const L = hooks['yhteen-ja-vahennyslasku'];
+    if (!L || !EskariQuantities || typeof EskariQuantities.renderEquationFrame !== 'function') {
+      fail('Failed to load Laskut test hooks or EskariQuantities.renderEquationFrame');
+    } else {
+      const combos = [
+        { mode: 'calc',    range: '1-5',  op: 'add' },
+        { mode: 'calc',    range: '1-5',  op: 'sub' },
+        { mode: 'calc',    range: '1-5',  op: 'mix' },
+        { mode: 'calc',    range: '1-10', op: 'add' },
+        { mode: 'calc',    range: '1-10', op: 'sub' },
+        { mode: 'calc',    range: '1-10', op: 'mix' },
+        { mode: 'missing', range: '1-5',  op: 'add' },
+        { mode: 'missing', range: '1-5',  op: 'sub' },
+        { mode: 'missing', range: '1-5',  op: 'mix' },
+        { mode: 'missing', range: '1-10', op: 'add' },
+        { mode: 'missing', range: '1-10', op: 'sub' },
+        { mode: 'missing', range: '1-10', op: 'mix' },
+        { mode: 'tens',    range: '1-10', op: 'add' }
+      ];
+
+      for (const combo of combos) {
+        const label = `Laskut ${combo.mode} ${combo.range} ${combo.op}`;
+        const maxVal = combo.mode === 'tens' ? 10 : (combo.range === '1-10' ? 10 : 5);
+        const slotCounts = [0, 0, 0, 0, 0];
+        let totalTurns = 0;
+
+        let lenViol = 0;
+        let uniqViol = 0;
+        let rangeViol = 0;
+        let zeroViol = 0;
+        let adjAnsViol = 0;
+        let adjCommViol = 0;
+        let mixViol = 0;
+        let choiceViol = 0;
+        let tensViol = 0;
+
+        for (let r = 0; r < SIM_ROUNDS; r++) {
+          const round = L.buildRound(combo);
+          if (!Array.isArray(round) || round.length !== 8) {
+            lenViol += 1;
+            continue;
+          }
+          if (new Set(round.map(f => f.key)).size !== 8) uniqViol += 1;
+
+          const zeros = round.filter(f => f.c === 0).length;
+          if (zeros > 1) zeroViol += 1;
+          if ((combo.op === 'add' || combo.mode === 'tens') && zeros > 0) zeroViol += 1;
+
+          if (combo.mode === 'tens') {
+            const ansSet = new Set(round.map(f => f.answer));
+            if (ansSet.size !== 8) tensViol += 1;
+            for (const f of round) {
+              if (f.c !== 10 || f.a < 1 || f.a > 9 || f.answer !== 10 - f.a || f.op !== 'add') tensViol += 1;
+            }
+          }
+
+          if (combo.mode !== 'tens' && combo.op === 'mix') {
+            const adds = round.filter(f => f.op === 'add').length;
+            const subs = round.filter(f => f.op === 'sub').length;
+            if (adds !== 4 || subs !== 4 || round[0].op === round[1].op) {
+              mixViol += 1;
+            } else {
+              let run = 1;
+              for (let i = 1; i < round.length; i++) {
+                if (round[i].op === round[i - 1].op) {
+                  run += 1;
+                  if (run > 2) { mixViol += 1; break; }
+                } else {
+                  run = 1;
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < round.length; i++) {
+            const f = round[i];
+            if (f.a < 1 || f.b < 1 || f.c < 0 || f.c > maxVal || f.answer < 0 || f.answer > maxVal) {
+              rangeViol += 1;
+            }
+            if (f.op === 'add' && f.a + f.b !== f.c) rangeViol += 1;
+            if (f.op === 'sub' && f.a - f.b !== f.c) rangeViol += 1;
+            if (f.mode === 'calc' && f.answer !== f.c) rangeViol += 1;
+            if ((f.mode === 'missing' || f.mode === 'tens') && f.answer !== f.b) rangeViol += 1;
+
+            if (i > 0) {
+              const prev = round[i - 1];
+              if (prev.answer === f.answer) adjAnsViol += 1;
+              if (prev.op === 'add' && f.op === 'add' && prev.a === f.b && prev.b === f.a) adjCommViol += 1;
+            }
+
+            const choices = L.buildChoices(f, combo);
+            const domain = L.getFactDomain({ mode: f.mode, range: combo.range, op: combo.op, answer: f.answer });
+            const ansIdx = choices.indexOf(f.answer);
+            if (
+              !Array.isArray(choices)
+              || choices.length !== 5
+              || new Set(choices).size !== 5
+              || ansIdx === -1
+              || choices.some(v => v < domain.min || v > domain.max)
+            ) {
+              choiceViol += 1;
+            } else {
+              for (let k = 1; k < choices.length; k++) {
+                if (choices[k] <= choices[k - 1]) choiceViol += 1;
+              }
+              slotCounts[ansIdx] += 1;
+              totalTurns += 1;
+            }
+          }
+        }
+
+        if (lenViol > 0) fail(`${label}: ${lenViol} round(s) did not have 8 turns`);
+        if (uniqViol > 0) fail(`${label}: ${uniqViol} round(s) had duplicate equations`);
+        if (rangeViol > 0) fail(`${label}: ${rangeViol} fact(s) violated range/arithmetic bounds`);
+        if (zeroViol > 0) fail(`${label}: ${zeroViol} round(s) violated zero-result limit`);
+        if (adjAnsViol > 0) fail(`${label}: ${adjAnsViol} back-to-back duplicate answer(s)`);
+        if (adjCommViol > 0) fail(`${label}: ${adjCommViol} back-to-back commutative/complementary pair(s)`);
+        if (mixViol > 0) fail(`${label}: ${mixViol} round(s) violated 4/4 op mix or max-2-in-a-row`);
+        if (choiceViol > 0) fail(`${label}: ${choiceViol} invalid 5-choice array(s)`);
+        if (tensViol > 0) fail(`${label}: ${tensViol} Kymppiparit invariant violation(s)`);
+
+        if (combo.range === '1-10' || combo.mode === 'tens') {
+          const maxShare = Math.max(...slotCounts.map(c => c / Math.max(1, totalTurns)));
+          if (maxShare > 0.35) {
+            fail(`${label}: middle/slot bias detected (max slot ${(maxShare * 100).toFixed(1)}% > 35%)`);
+          }
+        }
+      }
+
+      // ThinkMath 2×5 renderEquationFrame SVG contract checks
+      const countMatches = (str, re) => (str.match(re) || []).length;
+      const calcAddSvg = EskariQuantities.renderEquationFrame({ a: 3, b: 2, op: 'add', mode: 'calc', state: 'initial' });
+      if (!calcAddSvg.includes('viewBox="0 0 520 260"')) fail('renderEquationFrame calc+ must use 2×5 viewBox');
+      if (countMatches(calcAddSvg, /eq-dot--solid/g) !== 3 || countMatches(calcAddSvg, /eq-dot--open/g) !== 2) {
+        fail('renderEquationFrame calc+ 3+2 must render 3 solid + 2 white-outlined dots');
+      }
+
+      const calcSubSvg = EskariQuantities.renderEquationFrame({ a: 5, b: 2, op: 'sub', mode: 'calc', state: 'initial' });
+      if (countMatches(calcSubSvg, /eq-dot--solid/g) !== 5 || countMatches(calcSubSvg, /class="eq-slash"/g) !== 2) {
+        fail('renderEquationFrame calc- 5-2 must render 5 solid dots + 2 slashes');
+      }
+      if (/red|#[ef][0-9a-f]{2}|#[ef][0-9a-f]{5}/i.test(calcSubSvg.replace(/#FFFFFF/gi, ''))) {
+        fail('renderEquationFrame calc- must not use red');
+      }
+
+      const missAddInit = EskariQuantities.renderEquationFrame({ a: 3, b: 4, op: 'add', mode: 'missing', state: 'initial' });
+      if (countMatches(missAddInit, /eq-dot--solid/g) !== 3 || countMatches(missAddInit, /eq-dot--open/g) !== 0 || /eq-target-ring/.test(missAddInit)) {
+        fail('renderEquationFrame missing+ initial must show ONLY a solid black dots unmarked');
+      }
+      const missAddHint = EskariQuantities.renderEquationFrame({ a: 3, b: 4, op: 'add', mode: 'missing', state: 'hint1' });
+      if (countMatches(missAddHint, /eq-target-ring/g) !== 4) {
+        fail('renderEquationFrame missing+ hint1 must show b ochre target rings');
+      }
+      const missAddSolved = EskariQuantities.renderEquationFrame({ a: 3, b: 4, op: 'add', mode: 'missing', state: 'solved' });
+      if (countMatches(missAddSolved, /eq-dot--open/g) !== 4) {
+        fail('renderEquationFrame missing+ solved must show b white-outlined dots');
+      }
+
+      const missSubInit = EskariQuantities.renderEquationFrame({ a: 7, b: 3, op: 'sub', mode: 'missing', state: 'initial' });
+      if (countMatches(missSubInit, /eq-dot--solid/g) !== 7 || countMatches(missSubInit, /eq-slash/g) !== 0 || /eq-excess-ring/.test(missSubInit)) {
+        fail('renderEquationFrame missing- initial must show ONLY a solid black dots unmarked');
+      }
+      const missSubHint = EskariQuantities.renderEquationFrame({ a: 7, b: 3, op: 'sub', mode: 'missing', state: 'hint1' });
+      if (countMatches(missSubHint, /eq-excess-ring/g) !== 3) {
+        fail('renderEquationFrame missing- hint1 must show b ochre excess rings');
+      }
+      const missSubSolved = EskariQuantities.renderEquationFrame({ a: 7, b: 3, op: 'sub', mode: 'missing', state: 'solved' });
+      if (countMatches(missSubSolved, /class="eq-slash"/g) !== 3) {
+        fail('renderEquationFrame missing- solved must show b diagonal slashes');
+      }
+
+      const tensInit = EskariQuantities.renderEquationFrame({ a: 6, b: 4, op: 'add', mode: 'tens', state: 'initial' });
+      if (countMatches(tensInit, /eq-dot--solid/g) !== 6 || countMatches(tensInit, /eq-dot--open/g) !== 0 || /eq-target-ring/.test(tensInit)) {
+        fail('renderEquationFrame tens initial must show ONLY a solid black dots unmarked');
+      }
+      const tensHint = EskariQuantities.renderEquationFrame({ a: 6, b: 4, op: 'add', mode: 'tens', state: 'hint1' });
+      if (countMatches(tensHint, /eq-target-ring/g) !== 4) {
+        fail('renderEquationFrame tens hint1 must highlight 10-a empty cells');
+      }
+      const tensSolved = EskariQuantities.renderEquationFrame({ a: 6, b: 4, op: 'add', mode: 'tens', state: 'solved' });
+      if (countMatches(tensSolved, /eq-dot--open/g) !== 4) {
+        fail('renderEquationFrame tens solved must fill 10-a white-outlined dots');
       }
     }
   }

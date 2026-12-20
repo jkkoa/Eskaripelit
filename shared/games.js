@@ -253,6 +253,61 @@
       ]
     },
     {
+      id: 'yhteen-ja-vahennyslasku',
+      domain: 'math',
+      title: 'Laskut',
+      tint: 'fjord',
+      bgVar: 'var(--brand-soft)',
+      defaults: {
+        mode: 'calc',
+        range: '1-5',
+        op: 'add',
+        support: 'grid'
+      },
+      groups: [
+        {
+          key: 'mode',
+          label: 'Tapa',
+          type: 'seg',
+          opts: [
+            { v: 'calc',    l: 'Laske' },
+            { v: 'missing', l: 'Puuttuva' },
+            { v: 'tens',    l: 'Kymppiparit' }
+          ]
+        },
+        {
+          key: 'range',
+          label: 'Luvut',
+          type: 'seg',
+          visibleWhen: (cfg) => cfg.mode !== 'tens',
+          opts: [
+            { v: '1-5',  l: '1–5' },
+            { v: '1-10', l: '1–10' }
+          ]
+        },
+        {
+          key: 'op',
+          label: 'Lasku',
+          type: 'seg',
+          visibleWhen: (cfg) => cfg.mode !== 'tens',
+          opts: [
+            { v: 'add', l: '+',   ariaLabel: 'Yhteenlasku' },
+            { v: 'sub', l: '−',   ariaLabel: 'Vähennyslasku' },
+            { v: 'mix', l: '+ −', ariaLabel: 'Yhteen- ja vähennyslasku' }
+          ]
+        },
+        {
+          key: 'support',
+          label: 'Tuki',
+          type: 'seg',
+          opts: [
+            { v: 'grid', l: 'Ruudukko' },
+            { v: 'none', l: 'Ei' }
+          ]
+        }
+      ]
+    },
+    {
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',

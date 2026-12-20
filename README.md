@@ -10,6 +10,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Lukusuora** — Sijoita, arvioi ja tee hyppyjä lukusuoralla (`0–10` / `0–20` / `0–100`; asteikko `Viivat` / `Puoliväli` / `Tyhjä`).
 - **Lukujonot** — Järjestä luvut, etsi puuttuva luku tai laske askelin (`0–10` / `0–20` / `0–100`; askel `2`, sekä `5` ja `10` välillä `0–100`; suunta `Eteen` / `Taakse`).
 - **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).
+- **Laskut** — Yhteen- ja vähennyslaskut, puuttuva luku ja kymppiparit ThinkMathin 2×5-kymppiruudukolla (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`).
 
 ### Kirjaimet
 - **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` tai vapaa yhteistuokio).
@@ -17,8 +18,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Tavut sekaisin** — Rakenna sana sekaisin olevista tavuista (`Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` vain `3+`-tilassa; `Kierros`: `8` tai vapaa yhteistuokio) 60 kuvitetun sanan pakalla, lyhyellä tavuviivasillalla ja koko sanan häivytyksellä.
 
 ### Suunnitellut lisäykset
-- **Laskut** (*Matikka*, seuraavana) — Yhteen- ja vähennyslaskut.
-- **Laskumato** (*Matikka*) — Kosketusvedolla koottavat tavoitesummat.
+- **Laskumato** (*Matikka*, seuraavana) — Kosketusvedolla koottavat tavoitesummat.
 
 Katso tarkempi tiekartta ja suunnitteluperiaatteet tiedostosta [`ROADMAP.md`](./ROADMAP.md).
 

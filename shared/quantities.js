@@ -247,6 +247,146 @@ window.EskariQuantities = (() => {
     return svg;
   }
 
+  /* 7. EQUATION 2×5 TEN-FRAME (ThinkMath addition, subtraction, missing & kymppiparit) */
+  function renderEquationFrame({ a = 0, b = 0, op = 'add', mode = 'calc', state = 'initial' } = {}) {
+    const W = 520;
+    const H = 260;
+    const cols = 5;
+    const rows = 2;
+    const cell = 88;
+    const gridW = cols * cell;
+    const gridH = rows * cell;
+    const ox = (W - gridW) / 2;
+    const oy = (H - gridH) / 2;
+    const dotR = 22;
+    const whiteDotR = 20;
+    const slashHalf = 29;
+
+    const safeA = Math.max(0, Math.min(10, Math.round(a)));
+    const safeB = Math.max(0, Math.min(10, Math.round(b)));
+    const isSub = op === 'sub' && mode !== 'tens';
+    const isMissing = mode === 'missing' || mode === 'tens';
+    const isTens = mode === 'tens';
+    const c = isTens ? 10 : (isSub ? Math.max(0, safeA - safeB) : Math.min(10, safeA + safeB));
+    const showHint = state === 'hint1' || state === 'hint2';
+    const isHint2 = state === 'hint2';
+    const isSolved = state === 'solved';
+
+    const cellOrigin = (idx) => ({
+      x: ox + (idx % 5) * cell,
+      y: oy + Math.floor(idx / 5) * cell
+    });
+    const cellCenter = (idx) => {
+      const p = cellOrigin(idx);
+      return { cx: p.x + cell / 2, cy: p.y + cell / 2 };
+    };
+
+    let cellCues = '';
+    let fiveHalo = '';
+    let targetRings = '';
+    let excessRings = '';
+    let dots = '';
+    let slashes = '';
+
+    const addCellFill = (idx, cls) => {
+      const p = cellOrigin(idx);
+      cellCues += `<rect class="${cls}" x="${p.x + 2}" y="${p.y + 2}" width="${cell - 4}" height="${cell - 4}" rx="6" />`;
+    };
+
+    const addSolidDot = (idx) => {
+      const { cx, cy } = cellCenter(idx);
+      dots += `<circle class="eq-dot eq-dot--solid" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dotR}" fill="${INK}" />`;
+    };
+
+    const addWhiteDot = (idx) => {
+      const { cx, cy } = cellCenter(idx);
+      dots += `<circle class="eq-dot eq-dot--open" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${whiteDotR}" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5" />`;
+    };
+
+    const addSlash = (idx) => {
+      const { cx, cy } = cellCenter(idx);
+      const x1 = (cx + slashHalf).toFixed(1);
+      const y1 = (cy - slashHalf).toFixed(1);
+      const x2 = (cx - slashHalf).toFixed(1);
+      const y2 = (cy + slashHalf).toFixed(1);
+      slashes += `<g class="eq-slash">`;
+      slashes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFFFFF" stroke-width="10.5" stroke-linecap="round" />`;
+      slashes += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="5.5" stroke-linecap="round" />`;
+      slashes += `</g>`;
+    };
+
+    if (!isMissing) {
+      if (isSub) {
+        for (let i = 0; i < safeA; i++) addSolidDot(i);
+        for (let i = c; i < safeA; i++) addSlash(i);
+        if (showHint && safeA >= 5) {
+          fiveHalo = `<rect class="eq-five-halo${isHint2 ? ' is-strong' : ''}" x="${ox + 2}" y="${oy + 2}" width="${gridW - 4}" height="${cell - 4}" rx="8" />`;
+        }
+        if (isHint2) {
+          for (let i = 0; i < c; i++) addCellFill(i, 'eq-cell-cue is-strong');
+        }
+      } else {
+        for (let i = 0; i < safeA; i++) addSolidDot(i);
+        for (let i = safeA; i < c; i++) addWhiteDot(i);
+        if (showHint && c >= 5) {
+          fiveHalo = `<rect class="eq-five-halo${isHint2 ? ' is-strong' : ''}" x="${ox + 2}" y="${oy + 2}" width="${gridW - 4}" height="${cell - 4}" rx="8" />`;
+        }
+        if (isHint2) {
+          for (let i = 0; i < c; i++) addCellFill(i, 'eq-cell-cue is-strong');
+        }
+      }
+    } else if (isSub) {
+      // Puuttuva − (a − [?] = c): show ONLY a solid black dots unmarked until Miss 1
+      for (let i = 0; i < safeA; i++) addSolidDot(i);
+      if (showHint) {
+        for (let i = c; i < safeA; i++) {
+          addCellFill(i, `eq-cell-cue eq-cell-cue--excess${isHint2 ? ' is-strong' : ''}`);
+          const { cx, cy } = cellCenter(i);
+          excessRings += `<circle class="eq-excess-ring${isHint2 ? ' is-strong' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dotR + 9}" />`;
+        }
+      } else if (isSolved) {
+        for (let i = c; i < safeA; i++) addSlash(i);
+      }
+    } else {
+      // Puuttuva + (a + [?] = c) and Kymppiparit (a + [?] = 10):
+      // ONLY a solid black dots unmarked until Miss 1
+      for (let i = 0; i < safeA; i++) addSolidDot(i);
+      if (showHint) {
+        for (let i = safeA; i < c; i++) {
+          addCellFill(i, `eq-cell-cue eq-cell-cue--target${isHint2 ? ' is-strong' : ''}`);
+          const { cx, cy } = cellCenter(i);
+          targetRings += `<circle class="eq-target-ring${isHint2 ? ' is-strong' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${dotR}" />`;
+        }
+      } else if (isSolved) {
+        for (let i = safeA; i < c; i++) addWhiteDot(i);
+      }
+    }
+
+    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="${INK}" stroke-width="2.6" />`;
+    for (let col = 1; col < cols; col++) {
+      const x = ox + col * cell;
+      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="${INK}" stroke-width="2.6" />`;
+    }
+
+    const label = isTens
+      ? (isSolved ? `Kymppiruudukko: ${safeA} ja ${10 - safeA} tekevät kymmenen` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta puuttuu kymmenestä`)
+      : isMissing
+        ? (isSub
+          ? (isSolved ? `Kymppiruudukko: ${safeA} miinus ${safeA - c} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta otetaan pois jotta jää ${c}`)
+          : (isSolved ? `Kymppiruudukko: ${safeA} plus ${c - safeA} on ${c}` : `Kymppiruudukko: ${safeA} pistettä, kuinka monta lisää jotta saadaan ${c}`))
+        : (isSub
+          ? `Kymppiruudukko: ${safeA} pistettä, joista ${safeB} ylivedetty`
+          : `Kymppiruudukko: ${safeA} mustaa ja ${safeB} valkoista pistettä`);
+
+    const stateClass = `eq-frame--${state}`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg eq-frame ${stateClass}" role="img" aria-label="${label}">`
+      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" />`
+      + `${cellCues}${fiveHalo}${lines}`
+      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="none" stroke="${INK}" stroke-width="4.5" />`
+      + `${targetRings}${dots}${excessRings}${slashes}`
+      + `</svg>`;
+  }
+
   function render(n, format = 'subgroups') {
     switch (format) {
       case 'tenframe': return renderTenFrame(n);
@@ -258,5 +398,5 @@ window.EskariQuantities = (() => {
     }
   }
 
-  return { render, ready };
+  return { render, renderEquationFrame, ready };
 })();

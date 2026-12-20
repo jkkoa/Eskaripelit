@@ -91,6 +91,21 @@ window.EskariHubIcons = (() => {
       </g></svg>`;
     },
 
+    'yhteen-ja-vahennyslasku': () => {
+      const plusBlk = 'M17.5,24.5 C18,18.2 22.8,16.8 41,17.2 C58.5,17.6 64.5,19.2 65,26.5 C65.6,41 65,57 63.5,61.5 C62,65.2 55.5,66 40.5,65.5 C24,65 17.5,63.5 17,55.5 C16.4,43 17,32 17.5,24.5 Z';
+      const minusBlk = 'M55.5,62.5 C56,56.2 60.8,54.8 79,55.2 C96.5,55.6 102.5,57.2 103,64.5 C103.6,79 103,95 101.5,99.5 C100,103.2 93.5,104 78.5,103.5 C62,103 55.5,101.5 55,93.5 C54.4,81 55,70 55.5,62.5 Z';
+      return `<svg viewBox="0 0 120 120" aria-hidden="true">
+        <g transform="rotate(-6 41 41)">
+          ${risoPath(plusBlk, 'var(--art-sage)', 2.1, 1.8, 2.0)}
+          <path d="M41,30 L41,52.5 M29.8,41.2 L52.2,41.2" fill="none" stroke="var(--surface)" stroke-width="6.8" stroke-linecap="round" />
+        </g>
+        <g transform="rotate(5 79 79)">
+          ${risoPath(minusBlk, 'var(--art-coral)', 2.1, 1.8, 2.0)}
+          <path d="M67.5,79.2 L90.5,79.2" fill="none" stroke="var(--surface)" stroke-width="6.8" stroke-linecap="round" />
+        </g>
+      </svg>`;
+    },
+
     tavutus: () => {
       const leftBlk = 'M10,47 C10.6,40 16,38.8 29,39.2 C41,39.6 47.5,41 48,48.5 C48.5,59 48,71 46.5,76.5 C45,81 38,82 28,81.5 C16,81 10,79.5 9.4,71.5 C8.8,62 9.4,53 10,47 Z';
       const rightBlk = 'M72,44 C72.6,37 78,35.8 91,36.2 C103,36.6 109.5,38 110,45.5 C110.5,56 110,68 108.5,73.5 C107,78 100,79 90,78.5 C78,78 72,76.5 71.4,68.5 C70.8,59 71.4,50 72,44 Z';

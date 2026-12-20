@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards (*Taulu* and full-scale *Pelaaja*). It consolidates five numeracy (*Matikka*) games and three early literacy (*Kirjaimet*) games under a unified Nordic Risograph visual system and one friendly mascot (**T-Rex**).
+**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards (*Taulu* and full-scale *Pelaaja*). It consolidates six numeracy (*Matikka*) games and three early literacy (*Kirjaimet*) games under a unified Nordic Risograph visual system and one friendly mascot (**T-Rex**).
 
 ### Isolated-Iframe Stage Host + Standalone Fallback
 - Each game lives cleanly isolated in its own directory under `games/<id>/index.html`, eliminating timer/memory leaks across long school iPad days and preventing CSS bleed between games.
@@ -56,6 +56,7 @@
 | **Lukusuora** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Asteikko`: Viivat / Puoliväli / Tyhjä; `Tapa`: Sijoita / Arvioi / Hypyt |
 | **Lukujonot** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Tapa`: Järjestä / Puuttuva / Askeleet; `Askel`: `2` (plus `5` & `10` on `0–100`); `Suunta`: Eteen / Taakse |
 | **Sarjoittaminen** | Matikka | `Tapa`: Jatka / Puuttuva / Matriisi; `Sarja`: `AAB · ABC` / `AABB · ABCD`; `Taso` (Matriisi): `2×2` / `3×3` |
+| **Laskut** | Matikka | `Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10` (hidden in `Kymppiparit`); `Lasku`: `+` / `−` / `+ −` (hidden in `Kymppiparit`); `Tuki`: `Ruudukko` / `Ei` |
 | **Tavutus** | Kirjaimet | `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Puuttuva kirjain** | Kirjaimet | `Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` (3–6 letters) / `Kaikki`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Tavut sekaisin** | Kirjaimet | `Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` (`3+` only); `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
@@ -70,8 +71,8 @@
 ## Gameplay Shell, Scheduler & Pedagogical Guardrails
 
 - **Finite 8 Rounds & Expanding Retrieval (`shared/scheduler.js`):** All games run 8-turn rounds (+ up to 3 expanding-retrieval review turns in `Pelaaja` mode, `maxExtraTurns: 0` in `Taulu`). Missed or assisted items re-enter at expanding lag (2 turns, then 4–5 turns) using nearest non-adjacent slot search so duplicate items (and `Lukujonot` base sequences) never appear back-to-back.
-- **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`) and `Lukusuora` (`buildArvioiChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
-- **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
+- **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`), `Lukusuora` (`buildArvioiChoices`), and `Laskut` (`buildChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Laskut` enforces stratified 8-turn rounds (warm-up, exact 4/4 operator mix with max 2 identical ops in a row, max 1 zero-result per round, zero back-to-back duplicate answers or commutative pairs) and ThinkMath always-2×5 ten-frame dot/slash visuals (`renderEquationFrame`). `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
+- **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Laskut` (calm 3-step ochre cues + `Tuki: Ei` Miss-1 grid fade-in), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` and `Puuttuva kirjain` sessions stay light on school iPad RAM.
 - **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly. In-card Exit (`▶` / `⌂`) and End (`trex-celebrate.webp` static star-holding T-Rex + `↻` / `⌂`) overlays are 100% text-free.
 
@@ -82,7 +83,7 @@
 - `sw.js` & `manifest.json` — Atomic content-hashed offline Service Worker and PWA manifest
 - `icons/` — Raster PNG (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and SVG favicon (`icon-192.svg`)
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
-- `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `tavutus`, `puuttuva-kirjain`, `tavut-sekaisin`
+- `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `yhteen-ja-vahennyslasku`, `tavutus`, `puuttuva-kirjain`, `tavut-sekaisin`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
 - `img/` — `mascot/trex-hero.webp` (static glassless Hub T-Rex), `mascot/trex-celebrate.webp` (static star-holding End T-Rex), `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`
