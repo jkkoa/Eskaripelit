@@ -257,7 +257,7 @@
       domain: 'math',
       title: 'Laskut',
       tint: 'fjord',
-      bgVar: 'var(--brand-soft)',
+      bgVar: 'var(--crayon-fjord)',
       defaults: {
         mode: 'calc',
         range: '1-5',
@@ -311,8 +311,8 @@
       id: 'laskumato',
       domain: 'math',
       title: 'Laskumato',
-      tint: 'apricot',
-      bgVar: 'var(--crayon-apricot)',
+      tint: 'lavender',
+      bgVar: 'var(--crayon-lavender)',
       defaults: {
         range: '1-5'
       },
@@ -333,8 +333,8 @@
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',
-      tint: 'butter',
-      bgVar: 'var(--crayon-butter)',
+      tint: 'sand',
+      bgVar: 'var(--crayon-sand)',
       defaults: {
         syllables: '1-5',
         round: '8'
@@ -365,8 +365,8 @@
       id: 'puuttuva-kirjain',
       domain: 'literacy',
       title: 'Puuttuva kirjain',
-      tint: 'sky',
-      bgVar: 'var(--crayon-sky)',
+      tint: 'periwinkle',
+      bgVar: 'var(--crayon-periwinkle)',
       defaults: {
         mode: 'alku',
         words: 'lyhyet',
@@ -407,8 +407,8 @@
       id: 'tavut-sekaisin',
       domain: 'literacy',
       title: 'Tavut sekaisin',
-      tint: 'sage',
-      bgVar: 'var(--crayon-sage)',
+      tint: 'pistachio',
+      bgVar: 'var(--crayon-pistachio)',
       defaults: {
         syllables: '2',
         distractor: 'off',

@@ -70,19 +70,27 @@
   --ochre-riso: #E39B29;
   --ochre-ink: #724508;
 
-  /* Hub Crayon Pastels (Per-Game Identity) */
-  --crayon-butter: #FCF0C4;
-  --crayon-butter-riso: #E3C46C;
-  --crayon-sky: #D8ECF8;
-  --crayon-sky-riso: #9AC4DD;
-  --crayon-sage: #D9F0E1;
-  --crayon-sage-riso: #9BCAA8;
-  --crayon-apricot: #FDE2D0;
-  --crayon-apricot-riso: #E4AC8A;
-  --crayon-berry: #F8DCE5;
-  --crayon-berry-riso: #D9A2B4;
-  --crayon-lavender: #E6E0F5;
-  --crayon-lavender-riso: #B5A8D6;
+  /* Hub Crayon Pastels (10 Unique Per-Game Identities) */
+  --crayon-butter: #FCF0BA;
+  --crayon-butter-riso: #E0C05D;
+  --crayon-sky: #CDE7FA;
+  --crayon-sky-riso: #87B9DF;
+  --crayon-sage: #CCEBD7;
+  --crayon-sage-riso: #88C19E;
+  --crayon-apricot: #FDE0C2;
+  --crayon-apricot-riso: #E2AA74;
+  --crayon-berry: #F9D5E4;
+  --crayon-berry-riso: #DA97B3;
+  --crayon-fjord: #C4E5E4;
+  --crayon-fjord-riso: #7FB8B6;
+  --crayon-lavender: #E7D9F7;
+  --crayon-lavender-riso: #B69CD8;
+  --crayon-sand: #EDE2D0;
+  --crayon-sand-riso: #C6B497;
+  --crayon-periwinkle: #D6DDF8;
+  --crayon-periwinkle-riso: #97A5D9;
+  --crayon-pistachio: #E2F0BE;
+  --crayon-pistachio-riso: #AEC872;
 
   /* Hand-Drawn Hub Icon Ink Accents */
   --art-coral: #DC8465;
@@ -94,15 +102,17 @@
   --art-lavender: #7C6BA8;
   --lavender-ink: #3B2F5E;
 
-  /* Layer 1 Static Atmosphere — Borderless Fjord Mist & Wordmark Offset */
+  /* Layer 1 Static Atmosphere — Grounded Stone-Sage Hub Tray & Wordmark Offset */
   --mist-slip-back: #D8EAE8;
   --mist-slip-front: #E6ECE9;
-  --mist-puddle-back: #C9E2DF;
-  --mist-puddle-front: #D8EAE8;
-  --hub-blob-fill: #E8EEEC;
-  --hub-blob-prep: #DFE9E6;
+  --hub-blob-fill: #D5DFDC;
+  --hub-blob-border: #B5C4BF;
+  --hub-blob-prep: #C7DBD5;
+  --hub-blob-prep-border: #9EBAB2;
+  --hub-blob-taulu: #CFD9E1;
+  --hub-blob-taulu-border: #ABBBC8;
   --excluded-veil: rgba(244, 245, 243, 0.62);
-  --wordmark-shadow: #A8CFCB;
+  --wordmark-shadow: #B6D3CF;
   --wordmark-stroke: #26211D;
 
   /* Sheet & Rail Structural Dividers */
@@ -168,11 +178,15 @@
   --dur-press-out: 240ms;
   --dur-fast: 210ms;
   --dur-quick: 310ms;
+  --dur-nudge: 320ms;
+  --dur-tap-pop: 360ms;
   --dur-settle: 410ms;
   --dur-emphasis: 500ms;
   --dur-stage-out: 250ms;
   --dur-stage-in: 360ms;
   --dur-celebrate: 720ms;
+  --dur-confetti: 920ms;
+  --dur-confetti-delay: 70ms;
   --dur-stamp: 580ms;
   --dur-wiggle: 560ms;
   --dur-hold: 2000ms;

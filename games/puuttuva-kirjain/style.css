@@ -402,8 +402,8 @@
   .letter-btn {
     min-height: clamp(72px, 10.5vh, 86px);
   }
-  .in-card-end.has-gallery .end-mascot--compact {
-    height: clamp(60px, 9vh, 78px);
+  .in-card-end.has-gallery .end-reward--compact {
+    height: clamp(62px, 9.2vh, 80px);
   }
   .in-card-end.has-gallery .end-icon-btn {
     width: 66px;

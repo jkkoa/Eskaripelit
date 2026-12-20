@@ -152,11 +152,14 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   gap: clamp(18px, 3vh, 28px);
 }
 
-.stage-fallback-mascot {
-  height: clamp(136px, 22vh, 200px);
-  width: auto;
-  display: block;
-  pointer-events: none;
+.stage-fallback-title {
+  font-size: clamp(2.1rem, 4.4vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--brand);
+  text-shadow: 2.5px 3.5px 0 var(--wordmark-shadow);
+  line-height: 1.1;
+  user-select: none;
 }
 
 button {
@@ -306,13 +309,17 @@ button {
   }
 }
 
-/* Hub Crayon Pastel Tints */
-.tint-butter  { --riso-fill: var(--crayon-butter);  --riso-under: var(--crayon-butter-riso);  --grain-op: 0.34; }
-.tint-sky     { --riso-fill: var(--crayon-sky);     --riso-under: var(--crayon-sky-riso);     --grain-op: 0.36; }
-.tint-sage    { --riso-fill: var(--crayon-sage);    --riso-under: var(--crayon-sage-riso);    --grain-op: 0.36; }
-.tint-apricot { --riso-fill: var(--crayon-apricot); --riso-under: var(--crayon-apricot-riso); --grain-op: 0.34; }
-.tint-berry   { --riso-fill: var(--crayon-berry);   --riso-under: var(--crayon-berry-riso);   --grain-op: 0.36; }
-.tint-fjord   { --riso-fill: var(--brand-soft);     --riso-under: var(--brand-riso);          --grain-op: 0.36; }
+/* Hub Crayon Pastel Tints (10 Unique Per-Game Identities) */
+.tint-butter     { --riso-fill: var(--crayon-butter);     --riso-under: var(--crayon-butter-riso);     --grain-op: 0.34; }
+.tint-sky        { --riso-fill: var(--crayon-sky);        --riso-under: var(--crayon-sky-riso);        --grain-op: 0.36; }
+.tint-sage       { --riso-fill: var(--crayon-sage);       --riso-under: var(--crayon-sage-riso);       --grain-op: 0.36; }
+.tint-apricot    { --riso-fill: var(--crayon-apricot);    --riso-under: var(--crayon-apricot-riso);    --grain-op: 0.34; }
+.tint-berry      { --riso-fill: var(--crayon-berry);      --riso-under: var(--crayon-berry-riso);      --grain-op: 0.36; }
+.tint-fjord      { --riso-fill: var(--crayon-fjord);      --riso-under: var(--crayon-fjord-riso);      --grain-op: 0.36; }
+.tint-lavender   { --riso-fill: var(--crayon-lavender);   --riso-under: var(--crayon-lavender-riso);   --grain-op: 0.36; }
+.tint-sand       { --riso-fill: var(--crayon-sand);       --riso-under: var(--crayon-sand-riso);       --grain-op: 0.34; }
+.tint-periwinkle { --riso-fill: var(--crayon-periwinkle); --riso-under: var(--crayon-periwinkle-riso); --grain-op: 0.36; }
+.tint-pistachio  { --riso-fill: var(--crayon-pistachio);  --riso-under: var(--crayon-pistachio-riso);  --grain-op: 0.34; }
 
 /* Standard Stroke & Fill UI Icons */
 .ui-ico {
@@ -351,12 +358,99 @@ button {
   100% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes trexStationHop {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-  28%  { transform: translate3d(0, calc(var(--motion) * -14px), 0) rotate(calc(var(--motion) * -3deg)); }
-  58%  { transform: translate3d(0, 0, 0) rotate(calc(var(--motion) * 2deg)); }
-  78%  { transform: translate3d(0, calc(var(--motion) * -6px), 0) rotate(0deg); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+@keyframes wordmarkCelebrate {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  30%  { transform: translate3d(0, calc(var(--motion) * -7px), 0) scale(calc(1 + var(--motion) * 0.055)); }
+  62%  { transform: translate3d(0, 0, 0) scale(calc(1 - var(--motion) * 0.015)); }
+  82%  { transform: translate3d(0, calc(var(--motion) * -2px), 0) scale(calc(1 + var(--motion) * 0.018)); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes hubIconTap {
+  0%   { transform: scale(1) rotate(0deg); }
+  28%  { transform: scale(calc(1 - var(--motion) * 0.08)) rotate(calc(var(--motion) * -2.5deg)); }
+  64%  { transform: scale(calc(1 + var(--motion) * 0.09)) rotate(calc(var(--motion) * 2deg)); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes beadDonePop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(calc(1 + var(--motion) * 0.34)); }
+  100% { transform: scale(1); }
+}
+
+@keyframes answerRightPop {
+  0%   { transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0) scale(1); }
+  42%  { transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0) scale(calc(1 + var(--motion) * 0.065)); }
+  100% { transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0) scale(1); }
+}
+
+@keyframes risoRightPop {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  42%  { transform: translate3d(0, 0, 0) scale(calc(1 + var(--motion) * 0.06)); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes answerWrongNudge {
+  0%   { transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0); }
+  24%  { transform: translate3d(calc(var(--offset-md-x) + var(--motion) * -4.5px), var(--offset-md-y), 0); }
+  52%  { transform: translate3d(calc(var(--offset-md-x) + var(--motion) * 4px), var(--offset-md-y), 0); }
+  78%  { transform: translate3d(calc(var(--offset-md-x) + var(--motion) * -2px), var(--offset-md-y), 0); }
+  100% { transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0); }
+}
+
+@keyframes risoWrongNudge {
+  0%   { transform: translate3d(0, 0, 0); }
+  24%  { transform: translate3d(calc(var(--motion) * -4.5px), 0, 0); }
+  52%  { transform: translate3d(calc(var(--motion) * 4px), 0, 0); }
+  78%  { transform: translate3d(calc(var(--motion) * -2px), 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes stageCorrectPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(calc(1 + var(--motion) * 0.012)); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cardRetryNudge {
+  0%   { transform: translate3d(0, 0, 0); }
+  25%  { transform: translate3d(calc(var(--motion) * -3px), 0, 0); }
+  55%  { transform: translate3d(calc(var(--motion) * 3px), 0, 0); }
+  80%  { transform: translate3d(calc(var(--motion) * -1.5px), 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rewardHaloBloom {
+  0%   { opacity: 0; transform: scale(calc(1 - var(--motion) * 0.45)); }
+  65%  { opacity: 1; transform: scale(calc(1 + var(--motion) * 0.06)); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rewardStarStamp {
+  0%   { opacity: 0; transform: scale(calc(1 - var(--motion) * 0.62)) rotate(calc(var(--motion) * -14deg)); }
+  58%  { opacity: 1; transform: scale(calc(1 + var(--motion) * 0.1)) rotate(calc(var(--motion) * 4deg)); }
+  82%  { opacity: 1; transform: scale(calc(1 - var(--motion) * 0.03)) rotate(calc(var(--motion) * -1deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes confettiBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(var(--motion) * var(--cx)), calc(var(--motion) * var(--cy)), 0)
+               scale(calc(1 - var(--motion) * 0.72))
+               rotate(calc(var(--motion) * var(--cr)));
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(calc(var(--motion) * var(--cx) * -0.14), calc(var(--motion) * var(--cy) * -0.14), 0)
+               scale(calc(1 + var(--motion) * 0.12))
+               rotate(calc(var(--motion) * var(--cr) * -0.18));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
 }
 
 @keyframes restedWiggle {
@@ -599,8 +693,7 @@ button {
 .hub-inner {
   --hub-width: clamp(560px, min(62vw, 82vh), 720px);
   --hub-gap: clamp(12px, min(1.4vw, 1.8vh), 16px);
-  --mascot-h: clamp(114px, min(13.5vw, 18.5vh), 176px);
-  --tray-h: clamp(418px, 58vh, 496px);
+  --tray-h: clamp(430px, 60vh, 512px);
   --tray-pad-x: clamp(22px, 2.6vw, 34px);
   --tray-pad-y: clamp(18px, 2.2vh, 26px);
   --tray-reserve-v: clamp(98px, 13vh, 118px);
@@ -609,7 +702,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(12px, 2vh, 22px);
+  gap: clamp(16px, 2.6vh, 28px);
 }
 
 /* Widen row capacity automatically ONLY when catalog/visible games exceed 6 */
@@ -617,68 +710,29 @@ button {
   --hub-width: clamp(720px, min(92vw, calc(var(--hub-cols, 4) * 188px + 68px)), 1140px);
 }
 
-/* Centered Horizontal Hero Lockup (Landscape): T-Rex feet aligned cleanly with ESKARIPELIT baseline */
+/* Clean Centered Typographic Masthead (No Mascot or Header Illustration) */
 .hub-masthead {
   width: 100%;
   display: flex;
-  flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  gap: clamp(14px, 2vw, 26px);
 }
 
-.masthead-mascot-stage {
-  position: relative;
-  height: var(--mascot-h);
-  width: calc(var(--mascot-h) * 0.925);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  flex-shrink: 0;
-  isolation: isolate;
+.hub-wordmark {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: clamp(2.85rem, min(6.2vw, 8.6vh), 4.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--brand);
+  text-shadow: 3px 4px 0 var(--wordmark-shadow);
+  text-align: center;
+  user-select: none;
 }
 
-.masthead-mascot-stage.is-station-hop .masthead-mascot-img {
-  animation: trexStationHop var(--dur-hop) var(--ease-out);
-}
-
-.masthead-puddle {
-  position: absolute;
-  inset: 16% -14% -5% -14%;
-  width: 128%;
-  height: 89%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.masthead-mascot-img {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-  display: block;
-  pointer-events: none;
-}
-
-.hub-wordmark-wrap {
-  flex: 0 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  position: relative;
-  z-index: 2;
-}
-
-.hub-wordmark-svg {
-  width: clamp(290px, min(41vw, 52vh), 460px);
-  max-width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
+.hub-wordmark.is-station-celebrate {
+  animation: wordmarkCelebrate var(--dur-hop) var(--ease-out);
 }
 
 /* ==========================================================================
@@ -692,9 +746,11 @@ button {
   grid-template: 'tray' 100% / 100%;
   border-radius: var(--radius-tray);
   background: var(--hub-blob-fill);
+  border: var(--stroke-w-soft) solid var(--hub-blob-border);
   isolation: isolate;
   contain: layout style;
-  transition: background-color var(--dur-settle) var(--ease-out);
+  transition: background-color var(--dur-settle) var(--ease-out),
+              border-color var(--dur-settle) var(--ease-out);
 }
 
 .hub-tray::after {
@@ -704,7 +760,7 @@ button {
   border-radius: var(--radius-tray);
   background-image: url('../img/textures/soy-ink-grain-2x.webp');
   background-size: 82px 82px;
-  opacity: 0.24;
+  opacity: 0.28;
   pointer-events: none;
   z-index: 0;
   transition: opacity var(--dur-quick) ease;
@@ -712,10 +768,16 @@ button {
 
 .hub-tray.is-kid-prep:not(.is-setup-open) {
   background: var(--hub-blob-prep);
+  border-color: var(--hub-blob-prep-border);
 }
 
 .hub-tray.is-taulu:not(.is-setup-open) {
-  background: var(--accent-soft);
+  background: var(--hub-blob-taulu);
+  border-color: var(--hub-blob-taulu-border);
+}
+
+.hub-tray.is-setup-open {
+  border-color: transparent;
 }
 
 .hub-tray.is-setup-open::after {
@@ -903,7 +965,18 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--dur-quick) var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out),
+              transform var(--dur-quick) var(--ease-spring);
+}
+
+.hub-stamp.is-tapped .hub-stamp-art {
+  animation: hubIconTap var(--dur-tap-pop) var(--ease-spring);
+}
+
+@media (hover: hover) {
+  .hub-stamp:not(:disabled):not(.is-rested):not(.is-excluded):hover .hub-stamp-art {
+    transform: scale(calc(1 + var(--motion) * 0.045)) rotate(calc(var(--motion) * -1.8deg));
+  }
 }
 
 .hub-stamp.is-rested .hub-stamp-art {
@@ -946,7 +1019,7 @@ button {
 }
 
 .played-stamp.is-stamp-in {
-  animation: stampPop var(--dur-stamp) var(--ease-spring) backwards;
+  animation: stampPop var(--dur-stamp) var(--ease-spring) calc(var(--wave-i, 0) * var(--stagger-step)) backwards;
 }
 
 /* Kid-Prep Corner Toggle Badge (permanently mounted SVG, GPU scale/opacity only) */
@@ -1382,38 +1455,25 @@ button {
   height: 20px;
 }
 
-/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Stacked Mascot + ESKARIPELIT + 3x2 Pebbles */
+/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Eskaripelit + Compact Pebbles */
 @media (orientation: portrait) {
   .hub-inner {
     --hub-width: min(88vw, 600px);
     --hub-gap: clamp(10px, 1.8vw, 14px);
-    --mascot-h: clamp(148px, min(23vw, 18vh), 194px);
-    --tray-h: clamp(468px, 47.5vh, 502px);
+    --tray-h: clamp(468px, 50vh, 520px);
     --tray-pad-x: clamp(20px, 3.2vw, 32px);
     --tray-pad-y: clamp(20px, 2.5vh, 28px);
     --tray-reserve-v: clamp(106px, 11vh, 126px);
     --prep-lift: clamp(-24px, -2.4vh, -18px);
-    gap: clamp(16px, 2.3vh, 24px);
+    gap: clamp(18px, 2.6vh, 28px);
   }
 
   .hub-inner[data-wide="true"] {
     --hub-width: min(94vw, 680px);
   }
 
-  .hub-masthead {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(8px, 1.2vh, 14px);
-  }
-
-  .hub-wordmark-wrap {
-    width: 100%;
-    align-items: center;
-  }
-
-  .hub-wordmark-svg {
-    width: min(84%, 430px);
+  .hub-wordmark {
+    font-size: clamp(2.8rem, 8.8vw, 4.4rem);
   }
 
   .hub-tray-setup {
@@ -1546,6 +1606,10 @@ button {
 .prog-bead.done .bead-top    { fill: var(--brand); }
 .prog-bead.done .bead-grain  { opacity: 0.9; }
 .prog-bead.done .bead-stroke { stroke: var(--ink-line); stroke-width: 1.5px; }
+
+.prog-bead.is-just-done {
+  animation: beadDonePop var(--dur-settle) var(--ease-spring);
+}
 
 .prog-bead.current {
   transform: scale(1.25);
@@ -1681,6 +1745,7 @@ button {
   --riso-under: var(--sage-riso);
   --riso-stroke: var(--sage);
   --grain-op: 0.22;
+  animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .stage-card.state-teacher-focus {
@@ -1695,6 +1760,7 @@ button {
   --riso-under: var(--ochre-riso);
   --riso-stroke: var(--ochre-deep);
   --grain-op: 0.22;
+  animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
 /* Shared Reveal Numeral Badge */
@@ -1939,7 +2005,7 @@ button {
   box-shadow: none;
 }
 
-/* No red on kid answers: tried option sinks into calm muted neutral */
+/* No red on kid answers: tried option nudges calmly and sinks into muted neutral */
 .num-btn.wrong {
   background: var(--muted-fill);
   border-color: var(--muted-ink);
@@ -1947,6 +2013,15 @@ button {
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
+  animation: answerWrongNudge var(--dur-nudge) var(--ease-out);
+}
+
+.choice-btn.wrong {
+  animation: answerWrongNudge var(--dur-nudge) var(--ease-out);
+}
+
+.sym-btn.wrong > .riso-face {
+  animation: risoWrongNudge var(--dur-nudge) var(--ease-out);
 }
 
 .is-chosen:is(.num-btn, .choice-btn),
@@ -1957,6 +2032,7 @@ button {
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 var(--sage-deep);
+  animation: answerRightPop var(--dur-tap-pop) var(--ease-spring);
 }
 
 .is-chosen.sym-btn,
@@ -1977,6 +2053,10 @@ button {
   --grain-op: 0.3;
   color: #FFFFFF;
   opacity: 1;
+}
+
+.is-chosen:is(.sym-btn, .btn-primary) > .riso-face {
+  animation: risoRightPop var(--dur-tap-pop) var(--ease-spring);
 }
 
 /* ==========================================================================
@@ -2211,15 +2291,44 @@ button {
   color: var(--ink);
 }
 
-.end-mascot {
-  height: clamp(150px, 25vh, 232px);
+.end-reward {
+  height: clamp(164px, 27vh, 246px);
   width: auto;
-  display: block;
+  aspect-ratio: 220 / 176;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 
-.end-mascot--compact {
-  height: clamp(72px, 11vh, 108px);
+.end-reward--compact {
+  height: clamp(78px, 11.8vh, 112px);
+}
+
+.end-reward-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.end-reward .reward-halo,
+.end-reward .reward-star,
+.end-reward .confetti-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.end-reward.is-burst .reward-halo {
+  animation: rewardHaloBloom var(--dur-celebrate) var(--ease-out) var(--dur-cross-delay) backwards;
+}
+
+.end-reward.is-burst .reward-star {
+  animation: rewardStarStamp var(--dur-celebrate) var(--ease-spring) var(--dur-cross-delay) backwards;
+}
+
+.end-reward.is-burst .confetti-piece {
+  animation: confettiBurst var(--dur-confetti) var(--ease-out) calc(var(--dur-cross-delay) + var(--dur-confetti-delay) + var(--ci, 0) * var(--stagger-step) * 0.35) backwards;
 }
 
 .end-actions {

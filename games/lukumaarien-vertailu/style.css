@@ -74,6 +74,7 @@
   --riso-under: var(--sage-riso);
   --riso-stroke: var(--sage);
   --grain-op: 0.22;
+  animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .compare-card.state-teacher-focus {
@@ -88,6 +89,15 @@
   --riso-under: var(--ochre-riso);
   --riso-stroke: var(--ochre-deep);
   --grain-op: 0.22;
+  animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
+}
+
+@keyframes compareWrongNudge {
+  0%   { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
+  24%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -4px), var(--offset-lg-y), 0); }
+  54%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * 3.5px), var(--offset-lg-y), 0); }
+  80%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -1.5px), var(--offset-lg-y), 0); }
+  100% { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
 }
 
 .compare-card.state-wrong {
@@ -98,6 +108,7 @@
   transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0);
   box-shadow: 0 0 0 0 transparent;
   cursor: default;
+  animation: compareWrongNudge var(--dur-nudge) var(--ease-out);
 }
 
 .compare-card.state-wrong .stimulus-layer {

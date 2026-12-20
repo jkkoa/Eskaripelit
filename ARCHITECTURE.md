@@ -2,12 +2,12 @@
 
 ## Overview
 
-**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards (*Taulu* and full-scale *Pelaaja*). It consolidates seven numeracy (*Matikka*) games and three early literacy (*Kirjaimet*) games under a unified Nordic Risograph visual system and one friendly mascot (**T-Rex**).
+**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards (*Taulu* and full-scale *Pelaaja*). It consolidates seven numeracy (*Matikka*) games and three early literacy (*Kirjaimet*) games under a unified, character-free Nordic Risograph visual system.
 
 ### Isolated-Iframe Stage Host + Standalone Fallback
 - Each game lives cleanly isolated in its own directory under `games/<id>/index.html`, eliminating timer/memory leaks across long school iPad days and preventing CSS bleed between games.
 - When launched from the Hub (`index.html`) over HTTP(S), `shared/ui.js` mounts the target game inside `#game-stage-host` (a GPU-composited full-viewport `<iframe>`) while keeping the persistent Hub DOM and cotton-paper ground intact underneath for zero-flash Hub ↔ Game transitions.
-- Readiness handshake & safety net: embedded games wait for fonts and initial stage images, then post `eskari:game-ready` to the Hub. Input stays blocked until the Hub posts `eskari:stage-live`. If a game fails to initialize within 2.5 s or catches an uncaught `error`/`unhandledrejection` (`eskari:game-error`), the Hub displays a friendly T-Rex recovery card with a working `⌂` button.
+- Readiness handshake & safety net: embedded games wait for fonts and initial stage images, then post `eskari:game-ready` to the Hub. Input stays blocked until the Hub posts `eskari:stage-live`. If a game fails to initialize within 2.5 s or catches an uncaught `error`/`unhandledrejection` (`eskari:game-error`), the Hub displays a clean recovery card with a working `⌂` button.
 - Standalone fallback: opening any `games/<id>/index.html` directly still works cleanly without the Hub wrapper.
 
 ### Atomic Offline PWA (`sw.js`, `scripts/sync-sw-cache.mjs`)
@@ -19,13 +19,13 @@
 ## Visual System: Unified Nordic Risograph
 
 - **Unified Neutral Cotton Ground (`#F4F5F3`)**: Shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, `manifest.json`, and raster PNG Home Screen icons (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Vector Wordmark**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub `"ESKARIPELIT"` masthead wordmark is rendered as crisp inline SVG `<path>` outlines in `shared/ui.js` (zero display font download or FOIT).
+- **Self-Hosted Typography & Clean Wordmark**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility, including the centered title-case `"Eskaripelit"` Hub masthead with soft risograph offset shadow (character-free).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand: #215D63`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent: #4A5560`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage: #3B7B54`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre: #DF9726`)
-  - Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`
+  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `fjord`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside a grounded stone-sage bordered Hub tray (`--hub-blob-fill` / `--hub-blob-border`)
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -45,7 +45,7 @@
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
   - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a **2000 ms** radial hold (no keyboard shortcut) to unlock back to `Lapsitila` prep.
   - Shows only included games for 1-tap launch, always enforcing `Pelaaja` mode (and forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion).
-  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point T-Rex hops in celebration and all pebbles reopen for free play while keeping their `✓` badges visible.
+  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub title pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
 
 ## Active Game Settings (`shared/games.js`)
 
@@ -75,16 +75,16 @@
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`), `Lukusuora` (`buildArvioiChoices`), and `Laskut` (`buildChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Laskut` enforces stratified 8-turn rounds (warm-up, exact 4/4 operator mix with max 2 identical ops in a row, max 1 zero-result per round, zero back-to-back duplicate answers or commutative pairs) and ThinkMath always-2×5 ten-frame dot/slash visuals (`renderEquationFrame`). `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
 - **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Laskut` (default `Tuki: Ei` keeps the grid hidden on first-try correct, then uses 2-tier ochre hints — Miss 1 reveals `a` dots only, Miss 2 adds white-outlined dots or diagonal slashes; `Ruudukko` uses ochre cues), `Laskumato` (honest no-live-sum 4-slot equation strip showing addends only during drag, true sum on release in calm ochre on miss, dynamic DFS-backed Miss 1 start halo → Miss 2 directional ochre cue → Miss 3 locks just that single solution in ochre with fresh-grid expanding retrieval), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` and `Puuttuva kirjain` sessions stay light on school iPad RAM.
-- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly. In-card Exit (`▶` / `⌂`) and End (`trex-celebrate.webp` static star-holding T-Rex + `↻` / `⌂`) overlays are 100% text-free.
+- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated Risograph star stamp + settling geometric paper confetti + `↻` / `⌂`) overlays are 100% text-free.
 
 ## Directory Layout
 
-- `index.html` — Consolidated `ESKARIPELIT` Hub, in-place setup tray, and `#game-stage-host` iframe shell
-- `ROADMAP.md` — Prioritized upcoming games and canonical UI/mascot guardrails
+- `index.html` — Consolidated `Eskaripelit` Hub, in-place setup tray, and `#game-stage-host` iframe shell
+- `ROADMAP.md` — Prioritized upcoming games and canonical UI guardrails
 - `sw.js` & `manifest.json` — Atomic content-hashed offline Service Worker and PWA manifest
 - `icons/` — Raster PNG (`icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and SVG favicon (`icon-192.svg`)
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `yhteen-ja-vahennyslasku`, `laskumato`, `tavutus`, `puuttuva-kirjain`, `tavut-sekaisin`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
-- `img/` — `mascot/trex-hero.webp` (static glassless Hub T-Rex), `mascot/trex-celebrate.webp` (static star-holding End T-Rex), `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`

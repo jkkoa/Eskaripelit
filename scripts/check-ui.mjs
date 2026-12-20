@@ -216,7 +216,6 @@ if (!fs.existsSync(swPath)) {
     checkDirPrecached('icons', listedCore, 'CORE_ASSETS');
     checkDirPrecached('shared', listedCore, 'CORE_ASSETS');
     checkDirPrecached('fonts', listedAll, 'MEDIA_ASSETS');
-    checkDirPrecached('img/mascot', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/textures', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/hands', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/words', listedAll, 'MEDIA_ASSETS');

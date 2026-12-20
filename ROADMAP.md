@@ -28,13 +28,13 @@ Single source of truth for future development in `jkkoa/Eskaripelit` (supersedes
 
 ---
 
-## 3. Canonical UI, Mascot & Scope Guardrails (Do NOT Re-Introduce)
+## 3. Canonical UI & Scope Guardrails (Do NOT Re-Introduce)
 
 To prevent drift across future chats and agents, always preserve these locked decisions (see [`ARCHITECTURE.md`](./ARCHITECTURE.md) for full technical details):
 
 - **Hub & Setup:** Persistent Hub with collapsible top-right mode switcher (`Opettaja` / `Taulu` / `Lapsitila`) + in-place morphing setup tray + hardened 2000 ms `🔒` Kid Lock (`kidLocked`). **Never** add a separate `Asetukset` modal, `⚙` button, `#setup-screen`, or `Vapaa | Kaikki kerran` toggle.
-- **Mascot:** Static glassless Hub T-Rex (`img/mascot/trex-hero.webp`, holding calculator & pencil) + static star-holding End T-Rex (`img/mascot/trex-celebrate.webp`). **Never** add glasses to T-Rex, eye-blink sprites, Dino Stomp flipbooks, or progress-trail dino eggs. (Only the brief Hub station-complete `trexStationHop` remains.)
+- **Character-Free Branding & End Reward:** Clean centered `"Eskaripelit"` Andika wordmark on the Hub (no dinosaur mascot or header illustrations), and an inline Risograph star stamp + settling geometric paper confetti burst on the End screen. **Never** re-introduce mascot characters, dino flipbooks, or trophy/sticker collections.
 - **Audio:** Math games stay silent; Kirjaimet games use only the lightweight synthesized Web Audio marimba chimes (`shared/audio.js`). **Never** add recorded voice packs, TTS, or spoken word audio clips.
-- **Visual System:** Unified Nordic Risograph on `#F4F5F3` cotton ground (`shared/palette.css` tokens only — zero raw hex colors, zero raw CSS durations, zero hardcoded `border-radius`, `100vh` before `100dvh`), SIL Andika typography, inline SVG wordmark (`ESKARIPELIT`), zero red on kid answers (calm ochre retry + miss-3 assisted reveal).
+- **Visual System:** Unified Nordic Risograph on `#F4F5F3` cotton ground (`shared/palette.css` tokens only — zero raw hex colors, zero raw CSS durations, zero hardcoded `border-radius`, `100vh` before `100dvh`), SIL Andika typography, 10 unique Hub pastel tints on a grounded bordered stone-sage tray, and zero red on kid answers (calm ochre retry + miss-3 assisted reveal).
 - **Retained Settings Discipline:** Do **not** restore retired options (`Lautaset`/`dots`, `5–10`, `10–20`, `Haaste`). Note that `Kymppiparit` was retired from *Subitisaatio* and now lives properly inside `Laskut`.
 - **Privacy & Classroom Rules:** Strictly **zero PII** (no names, scores, analytics, or collectibles/trophies), offline-first atomic SHA-256 `sw.js`, and every new game must add 1,000-round fairness tests in `scripts/check-fairness.mjs` and pass `node scripts/check-ui.mjs`.
