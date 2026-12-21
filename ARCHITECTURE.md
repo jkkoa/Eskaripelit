@@ -19,13 +19,13 @@
 ## Visual System: Unified Nordic Risograph
 
 - **Unified Neutral Cotton Ground (`#F4F5F3`)**: Shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, `manifest.json`, and raster PNG Home Screen icons (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Clean Wordmark**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The centered all-caps `"ESKARIPELIT"` Hub masthead uses the rounded inline SVG wordmark with a very subtle outline and soft risograph offset shadow (character-free).
+- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, centering the unified white Risograph card directly on the cotton ground.
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand: #215D63`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent: #4A5560`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage: #3B7B54`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre: #DF9726`)
-  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `coral`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside a light Fjord Petrol mist (`--brand-soft` `#D8EAE8`) bordered Hub tray with soy-ink grain
+  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `coral`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside the unified white Risograph card (`--surface` `#FFFFFF`, `2px solid --ink-line`, `--surface-riso` offset shadow, soy-ink grain; Fjord Petrol border/shadow in *Lapsitila* prep and Chalkboard Slate in *Taulu*)
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -45,7 +45,7 @@
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
   - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a **2000 ms** radial hold (no keyboard shortcut) to unlock back to `Lapsitila` prep.
   - Shows only included games for 1-tap launch, always enforcing `Pelaaja` mode (and forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion).
-  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub title pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
+  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub card pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
 
 ## Active Game Settings (`shared/games.js`)
 

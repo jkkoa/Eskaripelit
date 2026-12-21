@@ -152,17 +152,6 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   gap: clamp(18px, 3vh, 28px);
 }
 
-.stage-fallback-wordmark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.stage-fallback-wordmark .hub-wordmark-svg {
-  width: clamp(220px, 42vw, 320px);
-}
-
 button {
   font-family: inherit;
 }
@@ -357,14 +346,6 @@ button {
   0%   { opacity: 0; transform: scale(calc(1 + var(--motion) * 0.42)); }
   65%  { opacity: 1; transform: scale(calc(1 - var(--motion) * 0.06)); }
   100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes wordmarkCelebrate {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  30%  { transform: translate3d(0, calc(var(--motion) * -7px), 0) scale(calc(1 + var(--motion) * 0.055)); }
-  62%  { transform: translate3d(0, 0, 0) scale(calc(1 - var(--motion) * 0.015)); }
-  82%  { transform: translate3d(0, calc(var(--motion) * -2px), 0) scale(calc(1 + var(--motion) * 0.018)); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes hubIconTap {
@@ -711,35 +692,8 @@ button {
   --hub-width: clamp(720px, min(92vw, calc(var(--hub-cols, 4) * 188px + 68px)), 1140px);
 }
 
-/* Clean Centered Rounded All-Caps SVG Wordmark (No Mascot or Header Illustration) */
-.hub-masthead {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hub-wordmark-wrap {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hub-wordmark-svg {
-  width: clamp(310px, min(48vw, 58vh), 500px);
-  max-width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-
-.hub-wordmark-svg.is-station-celebrate {
-  animation: wordmarkCelebrate var(--dur-hop) var(--ease-out);
-}
-
 /* ==========================================================================
-   7. CONSTANT-HEIGHT GPU-COMPOSITED TRAY & IN-PLACE SETUP CARD (ZERO REFLOW)
+   7. UNIFIED WHITE RISOGRAPH HUB CARD & IN-PLACE SETUP (ZERO REFLOW)
    ========================================================================== */
 .hub-tray {
   position: relative;
@@ -748,12 +702,13 @@ button {
   display: grid;
   grid-template: 'tray' 100% / 100%;
   border-radius: var(--radius-tray);
-  background: var(--hub-blob-fill);
-  border: var(--stroke-w-soft) solid var(--hub-blob-border);
+  background: var(--surface);
+  border: var(--stroke-w) solid var(--ink-line);
+  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--surface-riso);
   isolation: isolate;
   contain: layout style;
-  transition: background-color var(--dur-settle) var(--ease-out),
-              border-color var(--dur-settle) var(--ease-out);
+  transition: border-color var(--dur-settle) var(--ease-out),
+              box-shadow var(--dur-settle) var(--ease-out);
 }
 
 .hub-tray::after {
@@ -763,73 +718,33 @@ button {
   border-radius: var(--radius-tray);
   background-image: url('../img/textures/soy-ink-grain-2x.webp');
   background-size: 82px 82px;
-  opacity: 0.28;
+  opacity: 0.1;
   pointer-events: none;
   z-index: 0;
-  transition: opacity var(--dur-quick) ease;
 }
 
 .hub-tray.is-kid-prep:not(.is-setup-open) {
-  background: var(--hub-blob-prep);
-  border-color: var(--hub-blob-prep-border);
+  border-color: var(--brand);
+  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--brand-riso);
 }
 
 .hub-tray.is-taulu:not(.is-setup-open) {
-  background: var(--hub-blob-taulu);
-  border-color: var(--hub-blob-taulu-border);
+  border-color: var(--accent);
+  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--accent-riso);
 }
 
-.hub-tray.is-setup-open {
-  border-color: transparent;
-}
-
-.hub-tray.is-setup-open::after {
-  opacity: 0;
+.hub-tray.is-station-celebrate {
+  animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 /* Instant transition-free reset when closing setup while Hub is completely offscreen */
 .hub-tray.is-instant-snap,
 .hub-tray.is-instant-snap::after,
-.hub-tray.is-instant-snap .hub-tray-setup-bg,
 .hub-tray.is-instant-snap .hub-tray-pebbles,
 .hub-tray.is-instant-snap .hub-tray-setup,
 .hub-tray.is-instant-snap .hub-tray-footer {
   transition: none !important;
   animation: none !important;
-}
-
-/* Dedicated Pre-Painted Setup Card Surface (above pebbles so setup card never splits around them) */
-.hub-tray-setup-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: var(--radius-tray);
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-lg-x) var(--offset-lg-y) 0 0 var(--surface-riso);
-  opacity: 0;
-  transform: scale(var(--zoom-xs));
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
-}
-
-.hub-tray-setup-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-tray);
-  background-image: url('../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.hub-tray.is-setup-open .hub-tray-setup-bg {
-  opacity: 1;
-  transform: scale(1);
-  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
-              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
 }
 
 /* Layer A: Permanent Grid-Stacked Game Pebbles + Overlaid GPU-Composited Valmis Footer */
@@ -1458,7 +1373,7 @@ button {
   height: 20px;
 }
 
-/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered Eskaripelit + Compact Pebbles */
+/* Portrait Orientation (iPad 768x1024 & 820x1180): Centered White Hub Card */
 @media (orientation: portrait) {
   .hub-inner {
     --hub-width: min(88vw, 600px);
@@ -1473,10 +1388,6 @@ button {
 
   .hub-inner[data-wide="true"] {
     --hub-width: min(94vw, 680px);
-  }
-
-  .hub-wordmark-svg {
-    width: min(86%, 450px);
   }
 
   .hub-tray-setup {
