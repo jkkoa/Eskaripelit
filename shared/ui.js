@@ -1571,10 +1571,14 @@ window.EskariUI = (() => {
     let openSetupGameId = null;
     let setupOpenRaf = 0;
     let setupOpenTimer = 0;
+    let setupSheetAnim = null;
+    let setupInnerAnim = null;
+    let setupSourceBtn = null;
     let initialEntranceDone = false;
     let activeStage = null;
     let ignoringPopstate = false;
     let hubPebbleUnlockAt = 0;
+    let modeToggleUnlockAt = 0;
     let kidPrepIdleTimer = 0;
     const pebbleAnims = new WeakMap();
 
@@ -1582,6 +1586,7 @@ window.EskariUI = (() => {
     const LOCK_SLOP_PX = 32;
     const STAGE_READY_TIMEOUT_MS = 2500;
     const HUB_PEBBLE_COOLDOWN_MS = 450;
+    const MODE_TOGGLE_UNLOCK_GUARD_MS = 300;
     const KID_PREP_IDLE_MS = 60 * 1000;
     const catalog = getCatalog();
 
@@ -1592,8 +1597,6 @@ window.EskariUI = (() => {
     };
 
     /* Mount persistent Hub DOM ONCE — never nuked on mode/toggle/setup changes! */
-    const holdRingHtml = `<svg class="lock-hold-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" /></svg>`;
-
     const triggerIconsHtml = `
       <span class="hub-mode-trigger-stack" aria-hidden="true">
         <span class="hub-mode-trigger-ico" data-trigger-ico="teacher">${ICON_TEACHER}</span>
@@ -1640,66 +1643,64 @@ window.EskariUI = (() => {
           ${RisoShapes.btn({
             cls: 'hub-lock-btn',
             attrs: 'id="btn-hub-lock" aria-label="Avaa opettajatila (pidä pohjassa)" title="Pidä pohjassa avataksesi"',
-            inner: `${ICON_LOCK}${holdRingHtml}`
+            inner: ICON_LOCK
           })}
         </div>
 
-        <div id="hub-inner" class="hub-inner" data-wide="false">
-          <section id="hub-tray" class="hub-tray" aria-label="Pelivalikko">
-            <div id="hub-tray-pebbles" class="hub-tray-pebbles">
-              <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
-                ${pebblesHtml}
-              </nav>
-              <div id="hub-tray-footer" class="hub-tray-footer" aria-hidden="true">
-                ${RisoShapes.btn({
-                  cls: 'hub-nollaa-btn hidden',
-                  attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
-                  inner: `<span>Nollaa</span>${ICON_CHECK}`
-                })}
-                ${RisoShapes.btn({
-                  cls: 'hub-valmis-btn',
-                  attrs: 'id="btn-hub-valmis"',
-                  inner: `${ICON_CHECK}<span>Valmis</span>`
-                })}
-              </div>
-            </div>
+        <div id="hub-grid-wrap" class="hub-grid-wrap">
+          <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
+            ${pebblesHtml}
+          </nav>
+        </div>
 
-            <div id="hub-tray-setup" class="hub-tray-setup" role="region" aria-label="Pelin asetukset" aria-hidden="true">
-              <div class="setup-head">
-                <div class="setup-title-wrap">
-                  <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
-                  <h2 id="setup-title" class="setup-title"></h2>
-                  <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
-                </div>
-                ${RisoShapes.btn({
-                  cls: 'setup-close-btn',
-                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                  inner: ICON_CLOSE
-                })}
+        <div id="hub-prep-footer" class="hub-prep-footer" aria-hidden="true">
+          ${RisoShapes.btn({
+            cls: 'hub-nollaa-btn hidden',
+            attrs: 'id="btn-hub-nollaa" aria-label="Nollaa pelatut leimat"',
+            inner: `<span>Nollaa</span>${ICON_CHECK}`
+          })}
+          ${RisoShapes.btn({
+            cls: 'hub-valmis-btn',
+            attrs: 'id="btn-hub-valmis"',
+            inner: `${ICON_CHECK}<span>Valmis</span>`
+          })}
+        </div>
+
+        <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-hidden="true">
+          <div class="hub-setup-inner">
+            <div class="setup-head">
+              <div class="setup-title-wrap">
+                <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
+                <h2 id="setup-title" class="setup-title"></h2>
+                <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
               </div>
-              <div id="setup-groups" class="setup-groups"></div>
-              <div class="setup-footer">
-                ${RisoShapes.btn({
-                  cls: 'setup-launch-btn',
-                  attrs: 'id="btn-setup-primary"',
-                  inner: `${ICON_PLAY}<span>Aloita</span>`
-                })}
-              </div>
+              ${RisoShapes.btn({
+                cls: 'setup-close-btn',
+                attrs: 'id="btn-setup-close" aria-label="Sulje"',
+                inner: ICON_CLOSE
+              })}
             </div>
-          </section>
+            <div id="setup-groups" class="setup-groups"></div>
+            <div class="setup-footer">
+              ${RisoShapes.btn({
+                cls: 'setup-launch-btn',
+                attrs: 'id="btn-setup-primary"',
+                inner: `${ICON_PLAY}<span>Aloita</span>`
+              })}
+            </div>
+          </div>
         </div>
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
-    const hubInner = document.getElementById('hub-inner');
     const hubModeBar = document.getElementById('hub-mode-bar');
     const hubModeDrawer = document.getElementById('hub-mode-drawer');
     const btnModeToggle = document.getElementById('btn-hub-mode-toggle');
-    const hubTray = document.getElementById('hub-tray');
-    const hubTrayPebbles = document.getElementById('hub-tray-pebbles');
+    const hubGridWrap = document.getElementById('hub-grid-wrap');
     const hubGrid = document.getElementById('hub-grid');
-    const hubTrayFooter = document.getElementById('hub-tray-footer');
-    const hubTraySetup = document.getElementById('hub-tray-setup');
+    const hubPrepFooter = document.getElementById('hub-prep-footer');
+    const hubSetupSheet = document.getElementById('hub-setup-sheet');
+    const hubSetupInner = hubSetupSheet.querySelector('.hub-setup-inner');
     const btnValmis = document.getElementById('btn-hub-valmis');
     const btnNollaa = document.getElementById('btn-hub-nollaa');
     const btnLock = document.getElementById('btn-hub-lock');
@@ -1711,8 +1712,8 @@ window.EskariUI = (() => {
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
     hubModeDrawer.inert = true;
-    hubTrayFooter.inert = true;
-    hubTraySetup.inert = true;
+    hubPrepFooter.inert = true;
+    hubSetupSheet.inert = true;
     if (stageHost) stageHost.inert = true;
 
     const pebbleNodes = Array.from(screenRoot.querySelectorAll('[data-hub-act="pebble"]'));
@@ -1721,6 +1722,33 @@ window.EskariUI = (() => {
 
     let renderedSetupGameId = null;
     let modeDrawerCloseTimer = 0;
+
+    function computeHubGridLayout(count) {
+      const n = Math.max(1, count);
+      let colsL;
+      let rowsL;
+      if (n <= 3) { colsL = n; rowsL = 1; }
+      else if (n === 4) { colsL = 2; rowsL = 2; }
+      else if (n <= 6) { colsL = 3; rowsL = 2; }
+      else if (n <= 8) { colsL = 4; rowsL = 2; }
+      else if (n <= 10) { colsL = 5; rowsL = 2; }
+      else if (n <= 12) { colsL = 4; rowsL = 3; }
+      else if (n <= 15) { colsL = 5; rowsL = 3; }
+      else { colsL = 5; rowsL = Math.ceil(n / 5); }
+
+      let colsP;
+      let rowsP;
+      if (n <= 3) { colsP = n; rowsP = 1; }
+      else if (n === 4) { colsP = 2; rowsP = 2; }
+      else if (n <= 6) { colsP = 3; rowsP = 2; }
+      else if (n <= 9) { colsP = 3; rowsP = 3; }
+      else if (n <= 11) { colsP = 4; rowsP = 3; }
+      else if (n === 12) { colsP = 3; rowsP = 4; }
+      else if (n <= 15) { colsP = 3; rowsP = 5; }
+      else { colsP = 3; rowsP = Math.ceil(n / 3); }
+
+      return { colsL, rowsL, colsP, rowsP };
+    }
 
     function clearKidPrepIdleTimer() {
       if (kidPrepIdleTimer) {
@@ -1956,16 +1984,47 @@ window.EskariUI = (() => {
       });
     }
 
+    let setupAnimGen = 0;
+
+    function cancelSetupAnims() {
+      if (setupSheetAnim) {
+        setupSheetAnim.cancel();
+        setupSheetAnim = null;
+      }
+      if (setupInnerAnim) {
+        setupInnerAnim.cancel();
+        setupInnerAnim = null;
+      }
+    }
+
+    function computeSetupFlipTransform(sourceBtn) {
+      if (!sourceBtn) return null;
+      const tileRect = sourceBtn.getBoundingClientRect();
+      const sheetRect = hubSetupSheet.getBoundingClientRect();
+      if (tileRect.width <= 0 || tileRect.height <= 0 || sheetRect.width <= 0 || sheetRect.height <= 0) {
+        return null;
+      }
+      const dx = (tileRect.left + tileRect.width / 2) - (sheetRect.left + sheetRect.width / 2);
+      const dy = (tileRect.top + tileRect.height / 2) - (sheetRect.top + sheetRect.height / 2);
+      const sx = tileRect.width / sheetRect.width;
+      const sy = tileRect.height / sheetRect.height;
+      return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    }
+
     function openBlobSetup(gameId) {
       const game = catalog.find(g => g.id === gameId);
       if (!game) return;
       setModeDrawerOpen(false);
+      setupAnimGen += 1;
+      const gen = setupAnimGen;
       openSetupGameId = gameId;
       setLastGameId(gameId, { deferStorage: true });
 
       const isTaulu = hubMode === 'taulu';
       const isKidPrep = hubMode === 'kid-prep';
 
+      hubSetupSheet.classList.toggle('is-taulu', isTaulu);
+      hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
       setupThumb.style.background = game.bgVar;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
@@ -1978,7 +2037,7 @@ window.EskariUI = (() => {
         isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
       );
 
-      // Build/sync setup controls while still invisible (opacity: 0), then reveal cleanly after tactile press beat
+      // Build/sync setup controls while sheet is still hidden so getBoundingClientRect() returns final size
       renderSetupGroups(gameId);
 
       clearTimeout(setupOpenTimer);
@@ -1987,23 +2046,69 @@ window.EskariUI = (() => {
         cancelAnimationFrame(setupOpenRaf);
         setupOpenRaf = 0;
       }
+
+      const nextSource = pebbleNodes.find(b => b.dataset.game === gameId) || null;
       const tk = motionTokens();
       const beat = tk.motion === 0 ? 0 : Math.min(60, tk.pressIn);
+
       const revealSetup = () => {
         setupOpenRaf = requestAnimationFrame(() => {
           setupOpenRaf = 0;
-          if (openSetupGameId !== gameId) return;
-          hubTray.classList.add('is-setup-open');
-          hubTraySetup.setAttribute('aria-hidden', 'false');
-          hubTraySetup.inert = false;
-          hubTrayPebbles.inert = true;
-          hubTrayFooter.inert = true;
+          if (openSetupGameId !== gameId || setupAnimGen !== gen) return;
+
+          cancelSetupAnims();
+          if (setupSourceBtn && setupSourceBtn !== nextSource) {
+            setupSourceBtn.classList.remove('is-setup-source');
+          }
+          setupSourceBtn = nextSource;
+
+          const fromTransform = tk.motion !== 0 ? computeSetupFlipTransform(setupSourceBtn) : null;
+
+          hubScreen.classList.add('is-setup-open');
+          hubSetupSheet.classList.add('is-open');
+          hubSetupSheet.setAttribute('aria-hidden', 'false');
+          hubSetupSheet.inert = false;
+          hubGridWrap.inert = true;
+          hubPrepFooter.inert = true;
+          if (setupSourceBtn) setupSourceBtn.classList.add('is-setup-source');
+
+          if (fromTransform && typeof hubSetupSheet.animate === 'function') {
+            setupSheetAnim = hubSetupSheet.animate(
+              [
+                { transform: fromTransform, opacity: 0.85 },
+                { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+              ],
+              { duration: tk.quick, easing: tk.easeOut }
+            );
+            setupSheetAnim.finished.then(() => {
+              if (setupAnimGen === gen) setupSheetAnim = null;
+            }, () => {
+              if (setupAnimGen === gen) setupSheetAnim = null;
+            });
+
+            if (hubSetupInner && typeof hubSetupInner.animate === 'function') {
+              setupInnerAnim = hubSetupInner.animate(
+                [
+                  { opacity: 0, offset: 0 },
+                  { opacity: 0, offset: 0.32 },
+                  { opacity: 1, offset: 1 }
+                ],
+                { duration: tk.quick, easing: tk.easeOut }
+              );
+              setupInnerAnim.finished.then(() => {
+                if (setupAnimGen === gen) setupInnerAnim = null;
+              }, () => {
+                if (setupAnimGen === gen) setupInnerAnim = null;
+              });
+            }
+          }
         });
       };
+
       if (beat > 0) {
         setupOpenTimer = setTimeout(() => {
           setupOpenTimer = 0;
-          if (openSetupGameId !== gameId) return;
+          if (openSetupGameId !== gameId || setupAnimGen !== gen) return;
           revealSetup();
         }, beat);
       } else {
@@ -2020,22 +2125,81 @@ window.EskariUI = (() => {
         cancelAnimationFrame(setupOpenRaf);
         setupOpenRaf = 0;
       }
-      if (!openSetupGameId && !hubTray.classList.contains('is-setup-open')) return;
+      if (!openSetupGameId && !hubSetupSheet.classList.contains('is-open') && !hubScreen.classList.contains('is-setup-open')) {
+        return;
+      }
+
+      setupAnimGen += 1;
+      const gen = setupAnimGen;
+      const prevSource = setupSourceBtn;
+      const wasOpen = hubSetupSheet.classList.contains('is-open');
       openSetupGameId = null;
-      if (immediate) {
-        hubTray.classList.add('is-instant-snap');
+
+      cancelSetupAnims();
+
+      const finalizeClose = () => {
+        if (setupAnimGen !== gen) return;
+        hubScreen.classList.remove('is-setup-open');
+        hubSetupSheet.classList.remove('is-open');
+        hubSetupSheet.setAttribute('aria-hidden', 'true');
+        hubSetupSheet.inert = true;
+        hubGridWrap.inert = false;
+        const cfg = loadConfig();
+        const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
+        hubPrepFooter.inert = !isKidPrep;
+        if (prevSource) prevSource.classList.remove('is-setup-source');
+        if (setupSourceBtn === prevSource) setupSourceBtn = null;
+      };
+
+      const tk = motionTokens();
+      if (immediate || !wasOpen || tk.motion === 0 || typeof hubSetupSheet.animate !== 'function') {
+        if (immediate) hubScreen.classList.add('is-instant-snap');
+        finalizeClose();
+        if (immediate) {
+          void hubScreen.offsetWidth;
+          hubScreen.classList.remove('is-instant-snap');
+        }
+        return;
       }
-      hubTray.classList.remove('is-setup-open');
-      hubTraySetup.setAttribute('aria-hidden', 'true');
-      hubTraySetup.inert = true;
-      hubTrayPebbles.inert = false;
-      const cfg = loadConfig();
-      const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
-      hubTrayFooter.inert = !isKidPrep;
-      if (immediate) {
-        void hubTray.offsetWidth;
-        hubTray.classList.remove('is-instant-snap');
+
+      const toTransform = computeSetupFlipTransform(prevSource);
+      if (!toTransform) {
+        finalizeClose();
+        return;
       }
+
+      hubScreen.classList.remove('is-setup-open');
+      hubSetupSheet.inert = true;
+
+      const sheetAnim = hubSetupSheet.animate(
+        [
+          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+          { transform: toTransform, opacity: 0 }
+        ],
+        { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
+      );
+      setupSheetAnim = sheetAnim;
+
+      if (hubSetupInner && typeof hubSetupInner.animate === 'function') {
+        setupInnerAnim = hubSetupInner.animate(
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 0, offset: 0.55 },
+            { opacity: 0, offset: 1 }
+          ],
+          { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
+        );
+      }
+
+      sheetAnim.finished.then(() => {
+        if (setupAnimGen !== gen) return;
+        cancelSetupAnims();
+        finalizeClose();
+      }, () => {
+        if (setupAnimGen !== gen) return;
+        cancelSetupAnims();
+        finalizeClose();
+      });
     }
 
     /* Seamless Isolated-Iframe Game Stage Host (Zero-Flash Hub <-> Game Transitions) */
@@ -2341,10 +2505,10 @@ window.EskariUI = (() => {
     });
 
     function triggerStationCelebrate() {
-      if (hubTray) {
-        hubTray.classList.remove('is-station-celebrate');
-        void hubTray.offsetWidth;
-        hubTray.classList.add('is-station-celebrate');
+      if (hubGrid) {
+        hubGrid.classList.remove('is-station-celebrate');
+        void hubGrid.offsetWidth;
+        hubGrid.classList.add('is-station-celebrate');
       }
       const stamps = Array.from(screenRoot.querySelectorAll('.played-stamp:not(.hidden)'));
       stamps.forEach((stamp, idx) => {
@@ -2387,24 +2551,23 @@ window.EskariUI = (() => {
         const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
         const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
         const shownCount = isLocked ? visibleGames.length : catalog.length;
-        const shownCols = shownCount > 6 ? Math.ceil(shownCount / 2) : 3;
+        const layout = computeHubGridLayout(shownCount);
 
         hubScreen.classList.toggle('is-kid-locked', isLocked);
         hubScreen.classList.toggle('is-kid-prep', isKidPrep);
         hubScreen.classList.toggle('is-taulu-mode', isTaulu);
 
-        hubTray.classList.toggle('is-kid-prep', isKidPrep);
-        hubTray.classList.toggle('is-taulu', isTaulu);
-
-        // Keep compact 3-col tray for <= 6 games; expand row width ONLY for 7+ games
-        hubInner.dataset.wide = shownCount > 6 ? 'true' : 'false';
-        hubInner.style.setProperty('--hub-cols', String(shownCols));
+        hubGrid.style.setProperty('--cols-l', String(layout.colsL));
+        hubGrid.style.setProperty('--rows-l', String(layout.rowsL));
+        hubGrid.style.setProperty('--cols-p', String(layout.colsP));
+        hubGrid.style.setProperty('--rows-p', String(layout.rowsP));
         hubGrid.dataset.count = String(shownCount);
+        hubGrid.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
 
-        hubTrayFooter.setAttribute('aria-hidden', String(!isKidPrep));
-        hubTrayFooter.inert = !isKidPrep || Boolean(openSetupGameId);
-        hubTraySetup.inert = !openSetupGameId;
-        hubTrayPebbles.inert = Boolean(openSetupGameId);
+        hubPrepFooter.setAttribute('aria-hidden', String(!isKidPrep));
+        hubPrepFooter.inert = !isKidPrep || Boolean(openSetupGameId);
+        hubSetupSheet.inert = !openSetupGameId;
+        hubGridWrap.inert = Boolean(openSetupGameId);
         hubModeBar.setAttribute('aria-hidden', String(isLocked));
         hubModeBar.inert = isLocked;
         hubModeDrawer.inert = !modeDrawerOpen || isLocked;
@@ -2415,7 +2578,7 @@ window.EskariUI = (() => {
         if (isLocked) setModeDrawerOpen(false);
         syncKidPrepIdleTimer();
 
-        // Subdued lock-weight mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
+        // Active mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
         const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
         for (const ico of triggerIcoNodes) {
           ico.classList.toggle('is-shown', ico.dataset.triggerIco === hubMode);
@@ -2428,12 +2591,12 @@ window.EskariUI = (() => {
           syncModeDrawerVisibility();
         }
 
-        // Station-complete celebration pulse on Hub card
-        if (hubTray) {
-          hubTray.classList.remove('is-station-celebrate');
+        // Station-complete celebration pulse on Hub grid
+        if (hubGrid) {
+          hubGrid.classList.remove('is-station-celebrate');
           if (stationCompleteHop) {
-            void hubTray.offsetWidth;
-            hubTray.classList.add('is-station-celebrate');
+            void hubGrid.offsetWidth;
+            hubGrid.classList.add('is-station-celebrate');
           }
         }
 
@@ -2501,18 +2664,19 @@ window.EskariUI = (() => {
       else goToGame(openSetupGameId);
     });
 
-    // Clicking outside collapses mode drawer and/or folds open setup card
+    // Clicking outside collapses mode drawer and/or zooms open setup sheet back to its tile
     const hubTopCorner = screenRoot.querySelector('.hub-top-corner');
     hubScreen.addEventListener('pointerdown', (e) => {
       if (!isValidPointerDown(e)) return;
       const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
       const inCorner = (hubTopCorner && path.includes(hubTopCorner)) || Boolean(e.target && e.target.closest && e.target.closest('.hub-top-corner'));
-      const inTray = path.includes(hubTray) || Boolean(e.target && e.target.closest && e.target.closest('#hub-tray'));
+      const inSetup = path.includes(hubSetupSheet) || Boolean(e.target && e.target.closest && e.target.closest('#hub-setup-sheet'));
+      const inPebble = Boolean(e.target && e.target.closest && e.target.closest('[data-hub-act="pebble"]'));
 
       if (modeDrawerOpen && !inCorner) {
         setModeDrawerOpen(false);
       }
-      if (openSetupGameId && !inTray && !inCorner) {
+      if (openSetupGameId && !inSetup && !inCorner && !inPebble) {
         closeBlobSetup();
       }
     });
@@ -2521,7 +2685,7 @@ window.EskariUI = (() => {
     bindFastTap(btnModeToggle, () => {
       if (loadConfig().kidLocked) return;
       setModeDrawerOpen(!modeDrawerOpen);
-    });
+    }, { guard: () => performance.now() >= modeToggleUnlockAt });
 
     // Drawer mode buttons switch mode & immediately collapse drawer
     drawerModeBtns.forEach((btn) => {
@@ -2543,7 +2707,7 @@ window.EskariUI = (() => {
       });
     });
 
-    // Compact bottom-right Valmis & Nollaa ✓ inside tray
+    // Floating bottom-right Valmis & Nollaa ✓ in Lapsitila prep
     bindFastTap(btnValmis, () => {
       setModeDrawerOpen(false);
       closeBlobSetup({ immediate: true });
@@ -2582,7 +2746,7 @@ window.EskariUI = (() => {
       });
     });
 
-    // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), in-place blob setup otherwise
+    // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), tile-to-sheet setup otherwise
     pebbleNodes.forEach((btn) => {
       const gameId = btn.dataset.game;
       const playTapPop = () => {
@@ -2617,7 +2781,7 @@ window.EskariUI = (() => {
       }, { guard: () => !activeStage && performance.now() >= hubPebbleUnlockAt });
     });
 
-    // Hold-to-unlock 🔒 padlock (Option A: unlocks directly into Lapsitila prep, zero-reflow GPU FLIP)
+    // Stealth hold-to-unlock 🔒 padlock (zero progress ring; unlocks to Lapsitila prep with drawer open)
     (() => {
       let holdTimer = 0;
       let activeId = null;
@@ -2633,16 +2797,18 @@ window.EskariUI = (() => {
           detach = null;
         }
         activeId = null;
-        btnLock.classList.remove('is-holding', 'pressed');
+        btnLock.classList.remove('pressed');
       };
 
       const unlockToKidPrep = () => {
         cancelHold();
+        modeToggleUnlockAt = performance.now() + MODE_TOGGLE_UNLOCK_GUARD_MS;
         const cfg = loadConfig();
         cfg.kidLocked = false;
         saveConfig(cfg, { deferStorage: true });
         hubMode = 'kid-prep';
         syncHubState({ animateFlip: true });
+        setModeDrawerOpen(true);
       };
 
       const insideLock = (ev) => {
@@ -2658,7 +2824,7 @@ window.EskariUI = (() => {
         lastTouchTime = performance.now();
         cancelHold();
         activeId = e.pointerId;
-        btnLock.classList.add('pressed', 'is-holding');
+        btnLock.classList.add('pressed');
 
         const onMove = (ev) => {
           if (ev.pointerId !== activeId) return;

@@ -25,8 +25,8 @@
       id: 'subitisaatio',
       domain: 'math',
       title: 'Subitisaatio',
-      tint: 'butter',
-      bgVar: 'var(--crayon-butter)',
+      tint: 'periwinkle',
+      bgVar: 'var(--crayon-periwinkle)',
       defaults: {
         range: '1-5',
         formats: ['subgroups', 'tenframe', 'fingers', 'dice'],
@@ -152,8 +152,8 @@
       id: 'lukujonot',
       domain: 'math',
       title: 'Lukujonot',
-      tint: 'apricot',
-      bgVar: 'var(--crayon-apricot)',
+      tint: 'lavender',
+      bgVar: 'var(--crayon-lavender)',
       defaults: {
         range: '0-10',
         task: 'jarjesta',
@@ -212,8 +212,8 @@
       id: 'sarjoittaminen',
       domain: 'math',
       title: 'Sarjoittaminen',
-      tint: 'berry',
-      bgVar: 'var(--crayon-berry)',
+      tint: 'pistachio',
+      bgVar: 'var(--crayon-pistachio)',
       defaults: {
         task: 'jatka',
         tier: 'tri',
@@ -256,8 +256,8 @@
       id: 'yhteen-ja-vahennyslasku',
       domain: 'math',
       title: 'Laskut',
-      tint: 'sand',
-      bgVar: 'var(--crayon-sand)',
+      tint: 'lavender',
+      bgVar: 'var(--crayon-lavender)',
       defaults: {
         mode: 'calc',
         range: '1-5',
@@ -311,8 +311,8 @@
       id: 'laskumato',
       domain: 'math',
       title: 'Laskumato',
-      tint: 'lavender',
-      bgVar: 'var(--crayon-lavender)',
+      tint: 'periwinkle',
+      bgVar: 'var(--crayon-periwinkle)',
       defaults: {
         range: '1-5'
       },
@@ -365,8 +365,8 @@
       id: 'puuttuva-kirjain',
       domain: 'literacy',
       title: 'Puuttuva kirjain',
-      tint: 'periwinkle',
-      bgVar: 'var(--crayon-periwinkle)',
+      tint: 'berry',
+      bgVar: 'var(--crayon-berry)',
       defaults: {
         mode: 'alku',
         words: 'lyhyet',
@@ -407,8 +407,8 @@
       id: 'tavut-sekaisin',
       domain: 'literacy',
       title: 'Tavut sekaisin',
-      tint: 'pistachio',
-      bgVar: 'var(--crayon-pistachio)',
+      tint: 'apricot',
+      bgVar: 'var(--crayon-apricot)',
       defaults: {
         syllables: '2',
         distractor: 'off',

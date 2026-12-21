@@ -19,13 +19,13 @@
 ## Visual System: Unified Nordic Risograph
 
 - **Unified Neutral Cotton Ground (`#F4F5F3`)**: Shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, `manifest.json`, and raster PNG Home Screen icons (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, centering the unified white Risograph card directly on the cotton ground.
+- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square Risograph game tiles directly on the neutral cotton ground with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand: #215D63`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent: #4A5560`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage: #3B7B54`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre: #DF9726`)
-  - 10 Unique Hub Crayon Pastels: `butter`, `sky`, `sage`, `apricot`, `berry`, `coral`, `lavender`, `sand`, `periwinkle`, `pistachio`, framed inside the unified white Risograph card (`--surface` `#FFFFFF`, `2px solid --ink-line`, `--surface-riso` offset shadow, soy-ink grain; Fjord Petrol border/shadow in *Lapsitila* prep and Chalkboard Slate in *Taulu*)
+  - Domain-Scoped Hub Crayon Pastels (10 curated tokens split into two families so 15+ tiles stay visually organized without labels): cool/fresh family for *Matikka* (`periwinkle`, `sky`, `sage`, `lavender`, `pistachio`) and warm family for *Kirjaimet* (`coral`, `berry`, `apricot`, plus `butter` & `sand` reserved for upcoming literacy games). Active mode tints the top-right trigger button and setup sheet border/shadow (Fjord Petrol in *Lapsitila* prep, Chalkboard Slate in *Taulu*).
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -36,16 +36,16 @@
   - `Taulu` (`mode-teacher`): Widened stages, enlarged reveal badges, and bold centered Lukusuora typography readable from the back of the classroom.
   - 65" `Pelaaja` (`@media (min-width: 1400px)`): Scales non-teacher stages, keypads, stimuli, and choice tiles up so children playing directly on the 65" board get a full-sized stage.
 
-## Hub Modes, In-Place Setup & Hardened Kid Lock
+## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
-- **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`)**:
-  - **`Opettaja` (default):** Tapping any game pebble smoothly transitions the constant-height tray into that game's in-place setup card (`▶ Aloita` launches `Pelaaja` mode).
-  - **`Taulu`:** Tapping any game pebble opens its setup card with Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
-  - **`Lapsitila` (Kid Station Prep):** Corner on/off toggles appear on pebbles (≥ 1 visible guardrail); tapping a pebble opens its options with `OK`; bottom-right tray footer provides **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
+- **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
+  - **`Opettaja` (default):** Tapping any game tile launches a compositor-only WAAPI FLIP zoom from that tile into the centered white Risograph setup sheet (`min(92vw, 540px)`) over the dimmed grid (`▶ Aloita` launches `Pelaaja` mode).
+  - **`Taulu`:** Mode trigger and setup sheet use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
+  - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
-  - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a **2000 ms** radial hold (no keyboard shortcut) to unlock back to `Lapsitila` prep.
-  - Shows only included games for 1-tap launch, always enforcing `Pelaaja` mode (and forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion).
-  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub card pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
+  - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a stealth **2000 ms** hold (no progress ring, no keyboard shortcut) to unlock back into `Lapsitila` prep with the mode drawer automatically opened (guarded briefly so lifting a finger cannot accidentally close it).
+  - Shows only included games for 1-tap launch (capped in size so 1–4 games never look oversized), always enforcing `Pelaaja` mode (and forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion).
+  - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub grid pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
 
 ## Active Game Settings (`shared/games.js`)
 
