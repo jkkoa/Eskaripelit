@@ -1110,17 +1110,6 @@ button {
   color: var(--ink-deep);
 }
 
-.setup-close-btn {
-  width: var(--setup-head-btn);
-  height: var(--setup-head-btn);
-  --radius-riso: var(--radius-control);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
 .setup-groups {
   flex: 1 1 auto;
   display: flex;
@@ -2035,11 +2024,11 @@ button {
   display: none;
 }
 
-.game-screen.is-round-ended .play-cluster {
+:root:not([data-ground]) .game-screen.is-round-ended .play-cluster {
   gap: 0;
 }
 
-.game-screen.is-round-ended .stage-zone {
+:root:not([data-ground]) .game-screen.is-round-ended .stage-zone {
   max-height: clamp(460px, 78vh, 660px);
 }
 
@@ -2423,9 +2412,15 @@ button {
   line-height: 1.1;
 }
 
-[data-ground] .setup-close-btn {
-  --riso-fill: var(--role-exit);
-  color: var(--ink-teal);
+/* The corner button closes the sheet while it is open */
+[data-ground] .hub-screen.is-setup-open .hub-mode-trigger-ico.is-shown {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+[data-ground] .hub-screen.is-setup-open .hub-mode-trigger-ico.is-close {
+  opacity: 1;
+  transform: scale(1);
 }
 
 [data-ground] .setup-group-label {
@@ -2534,9 +2529,68 @@ button {
   box-shadow: none;
 }
 
-/* Exit: the big numbers would show through behind the two buttons, so they fade out fully */
-[data-ground] .stage-card.is-exit-open > :not(.in-card-overlay) {
+/* The star has the card to itself, unless the round's words are shown too */
+[data-ground] .end-reward:not(.end-reward--compact) {
+  height: min(82%, 420px);
+}
+
+[data-ground] .in-card-end.has-gallery .end-reward--compact {
+  height: clamp(96px, 17vh, 180px);
+}
+
+/* Exit and end: two buttons on the coloured page, exactly where the answers were.
+   The topbar home button leaves meanwhile, so there is one home button on the screen. */
+[data-ground] .answer-dock > .dock-actions {
+  z-index: 2;
+  animation: none;
+  gap: clamp(18px, 2.6vw, 28px);
   opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
+}
+
+[data-ground] .is-exit-active .in-card-exit-actions,
+[data-ground] .is-round-ended .end-actions {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .answer-dock {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The answers come back late, so a double tap on continue never lands on one */
+[data-ground] .answer-dock > :not(.dock-actions) {
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              visibility var(--dur-zero) linear calc(var(--dur-cross-delay) + var(--dur-quick));
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .answer-dock > :not(.dock-actions) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              visibility var(--dur-zero) linear var(--dur-fast);
+}
+
+[data-ground] :is(.exit-icon-btn, .end-icon-btn) {
+  width: min(var(--dock-h), 112px);
+  height: min(var(--dock-h), 112px);
+}
+
+[data-ground] .topbar-tools > #btn-exit {
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .topbar-tools > #btn-exit {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* Answers: plain white cards with big teal letters and numbers */

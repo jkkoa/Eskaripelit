@@ -1373,6 +1373,19 @@ window.EskariUI = (() => {
     overlayCloseCleanups.set(host, cleanup);
   }
 
+  /* Pages with data-ground: the exit and end buttons take the answers' place below the card,
+     so the card holds only the task or the reward. Other pages keep them in the card. */
+  function moveActionsToDock(actions, label) {
+    const dock = document.documentElement.dataset.ground ? document.querySelector('.answer-dock') : null;
+    if (!dock) return null;
+    actions.classList.add('dock-actions');
+    actions.setAttribute('role', 'group');
+    actions.setAttribute('aria-label', label);
+    actions.inert = true;
+    dock.appendChild(actions);
+    return actions;
+  }
+
   function wireExitModal({ triggerBtn, modal, onConfirm }) {
     if (!triggerBtn) return null;
     decorateTopbarTool(triggerBtn, ICON_HOME, 'pebble-3');
@@ -1408,6 +1421,7 @@ window.EskariUI = (() => {
 
     const cancelBtn = exitLayer.querySelector('[data-exit-act="cancel"]');
     const confirmBtn = exitLayer.querySelector('[data-exit-act="confirm"]');
+    const dockActions = moveActionsToDock(exitLayer.querySelector('.in-card-exit-actions'), 'Päävalikko');
     let isOpen = false;
 
     const confirmExit = () => {
@@ -1437,6 +1451,7 @@ window.EskariUI = (() => {
       if (modal) modal.classList.remove('hidden');
       exitLayer.setAttribute('aria-hidden', 'false');
       exitLayer.inert = false;
+      if (dockActions) dockActions.inert = false;
     };
 
     const close = ({ immediate = false } = {}) => {
@@ -1452,6 +1467,7 @@ window.EskariUI = (() => {
       if (modal) modal.classList.add('hidden');
       exitLayer.setAttribute('aria-hidden', 'true');
       exitLayer.inert = true;
+      if (dockActions) dockActions.inert = true;
     };
 
     bindFastTap(triggerBtn, open);
@@ -1551,7 +1567,9 @@ window.EskariUI = (() => {
     const rewardEl = endLayer.querySelector('.end-reward');
     const btnReplay = endLayer.querySelector('[data-end-act="replay"]');
     const btnHome = endLayer.querySelector('[data-end-act="home"]');
-    const endGate = createAdvanceGate(450);
+    const dockActions = moveActionsToDock(endLayer.querySelector('.end-actions'), 'Kierros valmis');
+    // Below the card, play again lands under the finger that just tapped Next, so it waits longer
+    const endGate = createAdvanceGate(dockActions ? 900 : 450);
 
     bindFastTap(btnReplay, () => {
       if (!endGate.ready()) return;
@@ -1604,6 +1622,7 @@ window.EskariUI = (() => {
       if (container) container.classList.remove('hidden');
       endLayer.setAttribute('aria-hidden', 'false');
       endLayer.inert = false;
+      if (dockActions) dockActions.inert = false;
       if (rewardEl) {
         rewardEl.classList.remove('is-burst');
         void rewardEl.offsetWidth;
@@ -1627,6 +1646,7 @@ window.EskariUI = (() => {
       if (container) container.classList.add('hidden');
       endLayer.setAttribute('aria-hidden', 'true');
       endLayer.inert = true;
+      if (dockActions) dockActions.inert = true;
     }
 
     function canReplay() {
@@ -1695,6 +1715,7 @@ window.EskariUI = (() => {
         <span class="hub-mode-trigger-ico" data-trigger-ico="teacher">${ICON_TEACHER}</span>
         <span class="hub-mode-trigger-ico" data-trigger-ico="taulu">${ICON_TAULU}</span>
         <span class="hub-mode-trigger-ico" data-trigger-ico="kid-prep">${ICON_KID}</span>
+        <span class="hub-mode-trigger-ico is-close">${ICON_CLOSE}</span>
       </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
@@ -1747,18 +1768,13 @@ window.EskariUI = (() => {
             </nav>
           </div>
 
-          <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-hidden="true">
+          <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-labelledby="setup-title" aria-hidden="true">
             <div class="hub-setup-inner">
               <div class="setup-head">
                 <div class="setup-title-wrap">
                   <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
                   <h2 id="setup-title" class="setup-title"></h2>
                 </div>
-                ${RisoShapes.btn({
-                  cls: 'setup-close-btn',
-                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                  inner: ICON_CLOSE
-                })}
               </div>
               <div id="setup-groups" class="setup-groups"></div>
               <div class="setup-footer">
@@ -1801,7 +1817,6 @@ window.EskariUI = (() => {
     const setupThumb = document.getElementById('setup-thumb');
     const setupTitle = document.getElementById('setup-title');
     const setupGroups = document.getElementById('setup-groups');
-    const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
     hubModeDrawer.inert = true;
@@ -1872,6 +1887,13 @@ window.EskariUI = (() => {
         btn.classList.toggle('is-drawer-hidden', isCurrent);
         btn.setAttribute('aria-pressed', 'false');
       }
+    }
+
+    function syncCornerLabel() {
+      const { label } = MODE_META[hubMode] || MODE_META.teacher;
+      const isClose = hubScreen.classList.contains('is-setup-open');
+      btnModeToggle.setAttribute('aria-label', isClose ? 'Sulje' : `${label} (vaihda tilaa)`);
+      btnModeToggle.setAttribute('title', isClose ? 'Sulje' : `${label} – vaihda tilaa`);
     }
 
     function setModeDrawerOpen(open) {
@@ -2195,6 +2217,7 @@ window.EskariUI = (() => {
           setupOrigin = origin;
 
           hubScreen.classList.add('is-setup-open');
+          syncCornerLabel();
           hubSetupSheet.classList.add('is-open');
           hubSetupSheet.setAttribute('aria-hidden', 'false');
           hubSetupSheet.inert = false;
@@ -2273,6 +2296,7 @@ window.EskariUI = (() => {
         hubSetupSheet.inert = true;
         cancelSetupAnims();
         hubScreen.classList.remove('is-setup-open');
+        syncCornerLabel();
         hubGridWrap.inert = false;
         const cfg = loadConfig();
         const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
@@ -2300,6 +2324,7 @@ window.EskariUI = (() => {
 
       // Release grid immediately so all background tiles bloom back in lockstep with sheet glide
       hubScreen.classList.remove('is-setup-open');
+      syncCornerLabel();
       hubSetupSheet.inert = true;
       hubGridWrap.inert = false;
       const cfgNow = loadConfig();
@@ -2718,12 +2743,10 @@ window.EskariUI = (() => {
         syncKidPrepIdleTimer();
 
         // Active mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
-        const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
         for (const ico of triggerIcoNodes) {
           ico.classList.toggle('is-shown', ico.dataset.triggerIco === hubMode);
         }
-        btnModeToggle.setAttribute('aria-label', `${activeMeta.label} (vaihda tilaa)`);
-        btnModeToggle.setAttribute('title', `${activeMeta.label} – vaihda tilaa`);
+        syncCornerLabel();
 
         // Never swap drawer buttons while drawer is visibly fading closed
         if (!modeDrawerOpen && !modeDrawerCloseTimer) {
@@ -2797,7 +2820,6 @@ window.EskariUI = (() => {
     hubScreen.addEventListener('pointerdown', touchKidPrepActivity, { capture: true, passive: true });
     window.addEventListener('keydown', touchKidPrepActivity, { passive: true });
 
-    bindFastTap(btnSetupClose, () => closeBlobSetup());
     bindFastTap(btnSetupPrimary, () => {
       if (!openSetupGameId) return;
       if (hubMode === 'kid-prep') closeBlobSetup();
@@ -2821,9 +2843,14 @@ window.EskariUI = (() => {
       }
     });
 
-    // Active mode button toggles collapsible drawer
+    // The corner button closes an open setup sheet; otherwise it toggles the mode drawer
     bindFastTap(btnModeToggle, () => {
       if (loadConfig().kidLocked) return;
+      if (openSetupGameId) {
+        modeToggleUnlockAt = performance.now() + MODE_TOGGLE_UNLOCK_GUARD_MS;
+        closeBlobSetup();
+        return;
+      }
       setModeDrawerOpen(!modeDrawerOpen);
     }, { guard: () => performance.now() >= modeToggleUnlockAt });
 

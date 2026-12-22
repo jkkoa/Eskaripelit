@@ -88,26 +88,26 @@
   --ink-amber: #FA961D;
   --ink-amber-tint: #FEE0BB;
 
-  /* Hub Tile Colours. A game's page has the colour of its tile.
-   * The blue page is one step deeper, so the pale buttons show on it. */
+  /* Hub Tile Colours. A game's page has exactly the colour of its tile. */
   --tile-blue: var(--ink-pale);
   --tile-yellow: var(--ink-yellow);
   --tile-red: var(--ink-red);
   --tile-pink: var(--ink-pink);
   --ground-paper: var(--bg-page);
-  --ground-blue: #A9C3C7;
+  --ground-blue: var(--tile-blue);
   --ground-yellow: var(--tile-yellow);
   --ground-red: var(--tile-red);
   --ground-pink: var(--tile-pink);
 
   /* One Job per Ink (used on every page with data-ground)
    * go:   finished turns (progress dots), start, OK, ready, continue, next, play again, check, correct answer
-   * exit: every top right button (hub and games), home and close: pale with a teal icon
+   * exit: every top right button (hub and games), home and close: white with a teal icon.
+   *       They always sit on the page, never on a white card
    * pick: the chosen option in the setup sheet
    * rest: options not chosen, empty slots, disabled buttons
    * try again is always --ink-amber and nothing else is amber. Red is a page and picture colour only. */
   --role-go: var(--ink-green);
-  --role-exit: var(--ink-pale);
+  --role-exit: var(--surface);
   --role-pick: var(--ink-yellow);
   --role-rest: var(--ink-pale);
   --role-retry: var(--ink-amber);
