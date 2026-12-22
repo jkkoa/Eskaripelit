@@ -19,8 +19,8 @@
 
 ## Visual System: Unified Nordic Risograph
 
-- **Colour Makes the Shape**: No outlines and no offset shadows. Hub, setup, games and end screens are flat ink shapes with slightly uneven, hand-cut corners. Every page opts in with `<html data-ground="paper|blue|yellow|red|pink">`, and the shared rules live in section 13 of `shared/style.css`.
-- **One Page Colour per Game**: The Hub sits on cotton paper (`#F8F6F0`, also used for `<meta name="theme-color">` and `manifest.json`). A game's setup screen and page take exactly the colour of its Hub tile (`tile` in `shared/games.js` = `data-ground` in the game's `index.html`; `check-ui` compares them). Yellow is paler on the 65" board. The task sits on a white card, answers are plain white buttons with teal letters and numbers below it.
+- **Colour Makes the Shape**: No outlines and no offset shadows. Hub, setup, games and end screens are flat ink shapes with slightly uneven, hand-cut corners. Every page opts in with `<html data-ground="paper|calm">`, and the shared rules live in section 13 of `shared/style.css`.
+- **One Calm Page for All Games**: The Hub sits on cotton paper (`#F8F6F0`, also used for `<meta name="theme-color">` and `manifest.json`). Every setup screen and game uses the same paper one step darker (`--ground-calm`, `data-ground="calm"`, checked by `check-ui`), so white cards and buttons stand out without outlines. Strong colour belongs to the Hub tiles, the pictures and the task, never to the page. The task sits on a white card, answers are plain white buttons with teal letters and numbers below it.
 - **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square Risograph game tiles directly on the cotton paper with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Inks: teal `#215D63` (letters, numbers, icons, `Näytä`), yellow `#FFCD28`, red `#F15448`, green `#3AA868`, pale blue-grey `#C8D7D9`, pink `#FABBB6`, amber `#FA961D`.
@@ -29,7 +29,7 @@
     - `--role-exit` white with a teal icon: every top-right button and home. These always sit on the page, never on a white card
     - `--role-pick` yellow: the chosen option, a tile the child has placed
     - `--role-rest` pale: options not chosen, loose tiles, empty slots (with a dashed teal line)
-    - `--role-retry` amber: try again and assisted reveal, and nothing else. **Never red on kid answers**; red is a page and picture colour only
+    - `--role-retry` amber: try again and assisted reveal, and nothing else. **Never red on kid answers**; red is a tile and picture colour only
   - Right, retry and teacher reveal are a coloured frame inside the white card (`--feedback-frame`).
   - Hub tiles are inline SVG (`shared/hub-icons.js`): *Matikka* alternates pale blue-grey and yellow, *Kirjaimet* is red, pink, red.
   - Dots, ten-frames, dice (`--count-ink`) and the four Laskumato loop colours keep their own tested colours.

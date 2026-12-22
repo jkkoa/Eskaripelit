@@ -1488,7 +1488,7 @@ window.EskariUI = (() => {
     const starPath = 'M110,43 C112.5,43 118.4,62.4 121.6,65.2 C124.8,68 145.6,69.8 147.6,72.8 C149.4,75.8 134.8,89.4 133.6,93.6 C132.4,97.8 136.4,117.4 133.4,120.2 C130.4,122.8 114.4,112.2 110,112.2 C105.6,112.2 89.6,122.8 86.6,120.2 C83.6,117.4 87.6,97.8 86.4,93.6 C85.2,89.4 70.6,75.8 72.4,72.8 C74.4,69.8 95.2,68 98.4,65.2 C101.6,62.4 107.5,43 110,43 Z';
     return `<svg class="end-reward-svg" viewBox="0 0 220 176" aria-hidden="true">
       <g class="reward-halo">
-        <circle cx="110" cy="86" r="52" fill="var(--ground-pink)" />
+        <circle cx="110" cy="86" r="52" fill="var(--tile-pink)" />
       </g>
       <g class="reward-sunburst">
         <g class="sunburst-ray" style="--rx:8px;--ry:-11px;--ri:0">
@@ -2173,7 +2173,6 @@ window.EskariUI = (() => {
 
       hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
-      hubScreen.style.setProperty('--setup-ground', `var(--ground-${game.tile})`);
       setupThumb.style.background = `var(--tile-${game.tile})`;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;

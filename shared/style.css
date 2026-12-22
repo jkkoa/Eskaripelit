@@ -1834,7 +1834,7 @@ button {
 }
 
 .num-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.55;
   cursor: default;
   box-shadow: none;
 }
@@ -2257,7 +2257,7 @@ button {
 }
 
 /* ==========================================================================
-   13. FLAT RISO SURFACES (pages with <html data-ground="paper|blue|yellow|red|pink">)
+   13. FLAT RISO SURFACES (pages with <html data-ground="paper|calm">)
    Colour alone makes the shape: no outlines, no offset shadows, no grain on letters.
    Setting the stroke and offset tokens to zero flattens every shared component at once.
    ========================================================================== */
@@ -2302,10 +2302,7 @@ button {
   --press-scale: calc(1 - var(--motion) * 0.05);
 }
 
-:root[data-ground="blue"]   { --ground: var(--ground-blue); }
-:root[data-ground="yellow"] { --ground: var(--ground-yellow); }
-:root[data-ground="red"]    { --ground: var(--ground-red); }
-:root[data-ground="pink"]   { --ground: var(--ground-pink); }
+:root[data-ground="calm"] { --ground: var(--ground-calm); }
 
 [data-ground] .game-screen {
   background: var(--ground);
@@ -2364,12 +2361,12 @@ button {
   color: var(--ink-teal);
 }
 
-/* Setup: the page takes the tapped tile's colour behind the white sheet */
+/* Setup: the same calm page as the games behind the white sheet */
 [data-ground] .hub-screen::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--setup-ground, var(--ground-paper));
+  background: var(--ground-calm);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-stage-in) var(--ease-out);
@@ -2379,7 +2376,7 @@ button {
   opacity: 1;
 }
 
-/* Taulu and Lapsitila are chosen modes, so they are yellow until a coloured page opens behind them */
+/* Taulu and Lapsitila are chosen modes, so they are yellow until the setup page opens behind them */
 [data-ground] .hub-screen:is(.is-taulu-mode, .is-kid-prep) .hub-mode-trigger {
   --riso-fill: var(--role-pick);
   color: var(--ink-teal);
@@ -2474,10 +2471,10 @@ button {
 [data-ground] :is(.btn-primary, .btn-brand, .btn-next):disabled {
   --riso-fill: var(--surface);
   color: var(--ink-teal);
-  opacity: 0.42;
+  opacity: 0.55;
 }
 
-/* Progress: green for done, like every other "ready" sign, white for the turns ahead */
+/* Progress: green for done, like every other "ready" sign, pale for the turns ahead */
 [data-ground] .prog-bead .bead-under,
 [data-ground] .prog-bead .bead-grain,
 [data-ground] .prog-bead .bead-stroke {
@@ -2485,18 +2482,11 @@ button {
 }
 
 [data-ground] .prog-bead .bead-top {
-  fill: var(--surface);
+  fill: var(--role-rest);
 }
 
 [data-ground] .prog-bead.done .bead-top {
   fill: var(--role-go);
-}
-
-/* Green on red is hard to see for colour-blind eyes, so the dot keeps a white rim there */
-[data-ground="red"] .prog-bead.done .bead-top {
-  stroke: var(--surface);
-  stroke-width: 4px;
-  paint-order: stroke;
 }
 
 /* Corner tools, home and close look the same everywhere, in the hub too */
@@ -2578,7 +2568,7 @@ button {
   color: var(--ink-teal);
 }
 
-/* Exit and end: two buttons on the coloured page, exactly where the answers were.
+/* Exit and end: two buttons on the page, exactly where the answers were.
    The topbar home button leaves meanwhile, so there is one home button on the screen. */
 [data-ground] .answer-dock > .dock-actions {
   z-index: 2;

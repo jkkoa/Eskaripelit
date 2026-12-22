@@ -263,7 +263,7 @@
 }
 
 .choice-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.55;
   cursor: default;
 }
 

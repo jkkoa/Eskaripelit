@@ -172,14 +172,14 @@ for (const { abs, rel } of allFiles) {
   }
 }
 
-/* 3b. Riso look: a game's page has its Hub tile's colour, and nothing has an outline or an offset shadow */
-for (const { id, tile } of registeredGames) {
+/* 3b. Riso look: every game's page is the same calm paper, and nothing has an outline or an offset shadow */
+for (const { id } of registeredGames) {
   const htmlRel = `games/${id}/index.html`;
   const abs = path.join(ROOT, htmlRel);
   if (!fs.existsSync(abs)) continue;
   const ground = (/<html[^>]*\bdata-ground="([a-z]+)"/i.exec(fs.readFileSync(abs, 'utf8')) || [])[1];
-  if (ground !== tile) {
-    fail(`${htmlRel} needs <html data-ground="${tile}"> to match its Hub tile in shared/games.js (found "${ground || 'none'}")`);
+  if (ground !== 'calm') {
+    fail(`${htmlRel} needs <html data-ground="calm">, the shared page colour of all games (found "${ground || 'none'}")`);
   }
 }
 

@@ -88,16 +88,14 @@
   --ink-amber: #FA961D;
   --ink-amber-tint: #FEE0BB;
 
-  /* Hub Tile Colours. A game's page has exactly the colour of its tile. */
+  /* Hub Tile Colours. Strong colour stays in the hub tiles and in the task itself. Every setup and
+     game page is the same calm paper, a step darker than the hub so white cards and buttons stand out. */
   --tile-blue: var(--ink-pale);
   --tile-yellow: var(--ink-yellow);
   --tile-red: var(--ink-red);
   --tile-pink: var(--ink-pink);
   --ground-paper: var(--bg-page);
-  --ground-blue: var(--tile-blue);
-  --ground-yellow: var(--tile-yellow);
-  --ground-red: var(--tile-red);
-  --ground-pink: var(--tile-pink);
+  --ground-calm: #EBE9E1;
 
   /* One Job per Ink (used on every page with data-ground)
    * go:   finished turns (progress dots), start, OK, ready, continue, next, play again, check, correct answer
@@ -105,7 +103,7 @@
    *       They always sit on the page, never on a white card
    * pick: the chosen option in the setup sheet
    * rest: options not chosen, empty slots, disabled buttons
-   * try again is always --ink-amber and nothing else is amber. Red is a page and picture colour only. */
+   * try again is always --ink-amber and nothing else is amber. Red is a tile and picture colour only. */
   --role-go: var(--ink-green);
   --role-exit: var(--surface);
   --role-pick: var(--ink-yellow);
@@ -227,13 +225,6 @@
 
   /* Typography */
   --font-main: 'EskariReader', 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-
-/* 65" board: a full yellow wall is tiring, so the page tint is paler there */
-@media (min-width: 1400px) {
-  :root {
-    --ground-yellow: #FFE07A;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
