@@ -695,16 +695,9 @@ button {
     calc((var(--hub-stage-w) - (var(--grid-cols) - 1) * var(--hub-gap)) / var(--grid-cols)),
     calc((var(--hub-stage-h) - (var(--grid-rows) - 1) * var(--hub-gap)) / var(--grid-rows))
   );
-  --setup-span-cols: var(--setup-cols-l, 3);
-  --setup-max-w: var(--hub-stage-w);
-  --setup-w: min(
-    var(--setup-max-w),
-    max(
-      min(460px, var(--hub-stage-w)),
-      calc(var(--setup-span-cols) * var(--pebble-size) + (var(--setup-span-cols) - 1) * var(--hub-gap))
-    )
-  );
-  --setup-min-h: calc(2 * var(--pebble-size) + var(--hub-gap));
+  /* Consistent orientation-independent setup sheet footprint across Landscape & Portrait */
+  --setup-w: min(var(--hub-stage-w), 580px);
+  --setup-min-h: clamp(468px, 61vmin, 504px);
   position: relative;
   width: 100%;
   flex: 1 1 auto;
@@ -766,15 +759,8 @@ button {
   display: none;
 }
 
-/* Uncovered outer tiles remain softly visible framing the grid-aligned setup sheet */
+/* Clean cotton canvas handoff in both orientations while setup is open */
 .hub-screen.is-setup-open .hub-stamp {
-  opacity: 0.24;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-out);
-}
-
-/* Any tile intersecting the setup sheet fades out cleanly so no icon is ever sliced in half */
-.hub-screen.is-setup-open .hub-stamp.is-under-setup {
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out),
               transform var(--dur-quick) var(--ease-out);
@@ -1020,7 +1006,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Grid-Aligned Risograph Setup Sheet (shares exact .hub-stage center & tile module) */
+/* Centered Risograph Setup Sheet (consistent vmin proportions across Landscape & Portrait) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;
@@ -1031,6 +1017,7 @@ button {
   max-height: calc(100dvh - 40px);
   display: flex;
   flex-direction: column;
+  --setup-head-btn: clamp(44px, 5.8vmin, 52px);
   --sheet-under: var(--sheet-tint-under, var(--surface-riso));
   border-radius: var(--radius-art);
   background: var(--surface);
@@ -1079,19 +1066,19 @@ button {
   z-index: 1;
   width: 100%;
   flex: 1 1 auto;
-  padding: clamp(12px, 1.8vh, 26px) clamp(20px, 2.6vw, 32px) clamp(14px, 2.1vh, 28px);
+  padding: clamp(20px, 2.8vmin, 28px) clamp(24px, 3.4vmin, 34px);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(8px, 1.3vh, 18px);
+  gap: clamp(14px, 2vmin, 20px);
 }
 
 .setup-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: clamp(7px, 1.1vh, 14px);
+  gap: 14px;
+  padding-bottom: clamp(14px, 1.9vmin, 18px);
   border-bottom: 1.5px dashed var(--sheet-divider);
   flex-shrink: 0;
 }
@@ -1099,19 +1086,20 @@ button {
 .setup-title-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
 .setup-thumb {
-  width: clamp(36px, 4vw, 52px);
-  height: clamp(36px, 4vw, 52px);
+  width: var(--setup-head-btn);
+  height: var(--setup-head-btn);
   border-radius: var(--radius-control);
   border: var(--stroke-w) solid var(--ink-line);
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sheet-tint-under, var(--surface-riso));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
+  padding: 6px;
   flex-shrink: 0;
 }
 
@@ -1123,24 +1111,14 @@ button {
 
 .setup-title {
   margin: 0;
-  font-size: clamp(1.12rem, 1.75vw, 1.48rem);
+  font-size: clamp(1.24rem, 2.3vmin, 1.54rem);
   font-weight: 700;
   color: var(--ink-deep);
 }
 
-.setup-mode-tag {
-  font-size: clamp(0.74rem, 0.96vw, 0.86rem);
-  font-weight: 700;
-  color: #FFFFFF;
-  background: var(--accent);
-  padding: 4px 11px;
-  border-radius: var(--radius-pill);
-  letter-spacing: 0.02em;
-}
-
 .setup-close-btn {
-  width: clamp(36px, 4.2vh, 46px);
-  height: clamp(36px, 4.2vh, 46px);
+  width: var(--setup-head-btn);
+  height: var(--setup-head-btn);
   --radius-riso: var(--radius-control);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
@@ -1154,14 +1132,14 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(7px, 1.15vh, 14px);
+  gap: clamp(14px, 2vmin, 18px);
   padding: 2px 4px 4px 2px;
 }
 
 .setup-group-pair {
   display: flex;
   align-items: flex-end;
-  gap: clamp(12px, 1.6vw, 18px);
+  gap: clamp(14px, 2vmin, 20px);
 }
 
 .setup-group-pair > .setup-group {
@@ -1176,11 +1154,11 @@ button {
 .setup-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .setup-group-label {
-  font-size: clamp(0.78rem, 0.98vw, 0.92rem);
+  font-size: clamp(0.86rem, 1.45vmin, 0.98rem);
   font-weight: 700;
   color: var(--ink-soft);
   padding-left: 2px;
@@ -1189,12 +1167,12 @@ button {
 .seg-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .seg-pill {
-  height: clamp(34px, 4.4vh, 46px);
-  min-width: clamp(72px, 8.2vw, 112px);
+  height: clamp(42px, 5.5vmin, 50px);
+  min-width: clamp(72px, 9.5vmin, 112px);
   flex: 1 1 0;
   --radius-riso: var(--radius-control);
   --riso-dx: var(--offset-sm-x);
@@ -1202,7 +1180,7 @@ button {
   --riso-sw: var(--stroke-w);
   --riso-fill: var(--surface-soft);
   --riso-under: var(--surface-soft-riso);
-  font-size: clamp(0.84rem, 1.08vw, 0.98rem);
+  font-size: clamp(0.92rem, 1.55vmin, 1.04rem);
   font-weight: 700;
   color: var(--ink);
   transition: opacity var(--dur-quick) ease;
@@ -1214,8 +1192,8 @@ button {
 }
 
 .seg-pill > .riso-face > .riso-content > .ui-ico {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   stroke-width: 2.3;
 }
 
@@ -1232,7 +1210,7 @@ button {
 
 .kuvat-grid {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .kuvat-grid--4 {
@@ -1244,7 +1222,7 @@ button {
 }
 
 .kuva-tile {
-  height: clamp(46px, 6.2vh, 66px);
+  height: clamp(58px, 7.6vmin, 68px);
   --radius-riso: var(--radius-btn);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
@@ -1269,13 +1247,13 @@ button {
 
 .kuva-tile > .riso-face > .riso-content {
   flex-direction: column;
-  gap: 3px;
-  padding: 5px;
+  gap: 4px;
+  padding: 6px;
 }
 
 .kuva-tile > .riso-face > .riso-content > svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.85;
@@ -1283,7 +1261,7 @@ button {
 }
 
 .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
-  font-size: clamp(0.7rem, 0.88vw, 0.8rem);
+  font-size: clamp(0.76rem, 1.25vmin, 0.86rem);
   font-weight: 700;
 }
 
@@ -1319,7 +1297,8 @@ button {
 
 .setup-footer {
   flex-shrink: 0;
-  padding-top: 2px;
+  padding-top: clamp(14px, 1.9vmin, 18px);
+  border-top: 1.5px dashed var(--sheet-divider);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1327,27 +1306,17 @@ button {
 
 .setup-launch-btn {
   width: 100%;
-  height: clamp(42px, 5.2vh, 56px);
+  height: clamp(48px, 6.4vmin, 56px);
   --radius-riso: var(--radius-tile);
-  --riso-fill: var(--brand);
-  --riso-under: var(--brand-deep);
+  --riso-fill: var(--sage);
+  --riso-under: var(--sage-deep);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   --riso-sw: var(--stroke-w);
   --grain-op: 0.32;
   color: #FFFFFF;
-  font-size: clamp(0.96rem, 1.32vw, 1.14rem);
+  font-size: clamp(1rem, 1.7vmin, 1.16rem);
   font-weight: 700;
-}
-
-.setup-launch-btn.is-taulu {
-  --riso-fill: var(--accent);
-  --riso-under: var(--accent-deep);
-}
-
-.setup-launch-btn.is-ok {
-  --riso-fill: var(--sage);
-  --riso-under: var(--sage-deep);
 }
 
 .setup-launch-btn > .riso-face > .riso-content {
@@ -1376,8 +1345,6 @@ button {
   .hub-stage {
     --grid-cols: var(--cols-p, 4);
     --grid-rows: var(--rows-p, 3);
-    --setup-span-cols: var(--setup-cols-p, 4);
-    --setup-max-w: min(var(--hub-stage-w), 600px);
   }
 
   .played-stamp {
@@ -1391,6 +1358,8 @@ button {
   .hub-stage {
     --hub-stage-w: min(calc(100vw - 2 * var(--hub-pad-x)), 1360px);
     --pebble-max: 224px;
+    --setup-w: min(var(--hub-stage-w), 660px);
+    --setup-min-h: clamp(512px, 57vmin, 544px);
   }
 
   .hub-stage[data-size-tier="compact"] {

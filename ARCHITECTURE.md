@@ -40,8 +40,8 @@
 ## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
 - **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
-  - **`Opettaja` (default):** Tapping any game tile opens a grid-aligned white Risograph setup sheet inside the shared `#hub-stage` coordinate space (snapped to the 3 center columns × 2 rows in 5-column Landscape, with uncovered outer tiles softly visible and any intersecting tiles smoothly faded out) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode).
-  - **`Taulu`:** Mode trigger and setup sheet use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
+  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the clean cotton-paper ground in both Landscape and Portrait while opening a consistently sized white Risograph setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode).
+  - **`Taulu`:** Mode trigger and setup sheet border/shadow use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
   - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
   - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a stealth **2000 ms** hold (no progress ring, no keyboard shortcut) to unlock back into `Lapsitila` prep with the mode drawer automatically opened (guarded briefly so lifting a finger cannot accidentally close it).

@@ -1663,7 +1663,6 @@ window.EskariUI = (() => {
     let openSetupGameId = null;
     let setupOpenRaf = 0;
     let setupOpenTimer = 0;
-    let setupMaskRaf = 0;
     let setupSheetAnim = null;
     let setupSourceBtn = null;
     let setupOrigin = null;
@@ -1758,7 +1757,6 @@ window.EskariUI = (() => {
                 <div class="setup-title-wrap">
                   <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
                   <h2 id="setup-title" class="setup-title"></h2>
-                  <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
                 </div>
                 ${RisoShapes.btn({
                   cls: 'setup-close-btn',
@@ -1806,7 +1804,6 @@ window.EskariUI = (() => {
     const btnLock = document.getElementById('btn-hub-lock');
     const setupThumb = document.getElementById('setup-thumb');
     const setupTitle = document.getElementById('setup-title');
-    const setupModeTag = document.getElementById('setup-mode-tag');
     const setupGroups = document.getElementById('setup-groups');
     const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
@@ -1847,10 +1844,7 @@ window.EskariUI = (() => {
       else if (n <= 15) { colsP = 3; rowsP = 5; }
       else { colsP = 3; rowsP = Math.ceil(n / 3); }
 
-      const setupColsL = colsL >= 5 ? 3 : colsL;
-      const setupColsP = colsP >= 5 ? 3 : colsP;
-
-      return { colsL, rowsL, colsP, rowsP, setupColsL, setupColsP };
+      return { colsL, rowsL, colsP, rowsP };
     }
 
     function clearKidPrepIdleTimer() {
@@ -2065,10 +2059,6 @@ window.EskariUI = (() => {
         const hasVisible = Boolean(pairEl.querySelector(':scope > .setup-group:not(.hidden)'));
         pairEl.classList.toggle('hidden', !hasVisible);
       });
-
-      if (openSetupGameId === gameId && hubSetupSheet.classList.contains('is-open')) {
-        scheduleSetupTileMask();
-      }
     }
 
     function renderSetupGroups(gameId) {
@@ -2133,45 +2123,6 @@ window.EskariUI = (() => {
       return { left, top, right: left + width, bottom: top + height, width, height };
     }
 
-    function syncSetupTileMask() {
-      const sheet = getSetupRestingRect();
-      if (sheet.width <= 0 || sheet.height <= 0) return;
-      const pad = 5;
-      for (const btn of pebbleNodes) {
-        if (btn.classList.contains('is-hidden-game')) {
-          btn.classList.remove('is-under-setup');
-          continue;
-        }
-        const r = btn.getBoundingClientRect();
-        const overlaps =
-          r.right + pad > sheet.left &&
-          r.left - pad < sheet.right &&
-          r.bottom + pad > sheet.top &&
-          r.top - pad < sheet.bottom;
-        btn.classList.toggle('is-under-setup', overlaps);
-      }
-    }
-
-    function clearSetupTileMask() {
-      if (setupMaskRaf) {
-        cancelAnimationFrame(setupMaskRaf);
-        setupMaskRaf = 0;
-      }
-      for (const btn of pebbleNodes) {
-        btn.classList.remove('is-under-setup');
-      }
-    }
-
-    function scheduleSetupTileMask() {
-      if (setupMaskRaf) cancelAnimationFrame(setupMaskRaf);
-      setupMaskRaf = requestAnimationFrame(() => {
-        setupMaskRaf = 0;
-        if (openSetupGameId && hubSetupSheet.classList.contains('is-open')) {
-          syncSetupTileMask();
-        }
-      });
-    }
-
     /* Calm uniform-scale directional origin offset from the tapped tile (zero border distortion) */
     function computeSetupOriginOffset(sourceBtn) {
       if (!sourceBtn) return { ox: 0, oy: 10 };
@@ -2216,10 +2167,7 @@ window.EskariUI = (() => {
       setupThumb.style.background = game.bgVar;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
-      setupModeTag.classList.toggle('hidden', !isTaulu);
 
-      btnSetupPrimary.classList.toggle('is-taulu', isTaulu);
-      btnSetupPrimary.classList.toggle('is-ok', isKidPrep);
       RisoShapes.setBtnContent(
         btnSetupPrimary,
         isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
@@ -2247,7 +2195,6 @@ window.EskariUI = (() => {
           cancelSetupAnims();
           setupSourceBtn = nextSource;
 
-          syncSetupTileMask();
           const origin = computeSetupOriginOffset(setupSourceBtn);
           setupOrigin = origin;
 
@@ -2330,7 +2277,6 @@ window.EskariUI = (() => {
         hubSetupSheet.inert = true;
         cancelSetupAnims();
         hubScreen.classList.remove('is-setup-open');
-        clearSetupTileMask();
         hubGridWrap.inert = false;
         const cfg = loadConfig();
         const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
@@ -2356,9 +2302,8 @@ window.EskariUI = (() => {
 
       const origin = (prevSource ? computeSetupOriginOffset(prevSource) : null) || prevOrigin || { ox: 0, oy: 10 };
 
-      // Release grid & clear tile masks immediately so background tiles bloom back in lockstep with sheet glide
+      // Release grid immediately so all background tiles bloom back in lockstep with sheet glide
       hubScreen.classList.remove('is-setup-open');
-      clearSetupTileMask();
       hubSetupSheet.inert = true;
       hubGridWrap.inert = false;
       const cfgNow = loadConfig();
@@ -2758,8 +2703,6 @@ window.EskariUI = (() => {
         hubStage.style.setProperty('--rows-l', String(layout.rowsL));
         hubStage.style.setProperty('--cols-p', String(layout.colsP));
         hubStage.style.setProperty('--rows-p', String(layout.rowsP));
-        hubStage.style.setProperty('--setup-cols-l', String(layout.setupColsL));
-        hubStage.style.setProperty('--setup-cols-p', String(layout.setupColsP));
         hubStage.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
         hubGrid.dataset.count = String(shownCount);
         hubGrid.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
@@ -3105,12 +3048,6 @@ window.EskariUI = (() => {
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) bootHubState({ fromBfcache: true });
     });
-
-    window.addEventListener('resize', () => {
-      if (openSetupGameId && hubSetupSheet.classList.contains('is-open')) {
-        scheduleSetupTileMask();
-      }
-    }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
