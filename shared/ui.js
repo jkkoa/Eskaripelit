@@ -823,7 +823,7 @@ window.EskariUI = (() => {
       }
       if (registration && Date.now() - lastUpdateCheckAt >= SW_UPDATE_CHECK_MS) {
         lastUpdateCheckAt = Date.now();
-        registration.update().catch(() => {});
+        whenNoGameOpens(() => registration.update().catch(() => {}), 4000);
       }
     });
 
@@ -834,16 +834,18 @@ window.EskariUI = (() => {
       }).catch(() => {});
     };
 
+    // Runs once no game is opening: right away in a resting Hub, otherwise after the game has opened
+    const whenNoGameOpens = (fn, delayMs) => {
+      pendingSWRegister = fn;
+      setTimeout(() => {
+        if (!hubStageActive) flushPendingSWRegister();
+      }, delayMs);
+    };
+
     window.addEventListener('load', () => {
-      if (navigator.serviceWorker.controller) {
-        register();
-      } else {
-        // First visit: a game tapped right away gets the whole connection before offline precaching starts
-        pendingSWRegister = register;
-        setTimeout(() => {
-          if (!hubStageActive) flushPendingSWRegister();
-        }, 1500);
-      }
+      // First visit: a game tapped right away gets the whole connection before offline precaching starts.
+      // Later visits: installing a new version re-reads every file, so leave time to open a game first.
+      whenNoGameOpens(register, navigator.serviceWorker.controller ? 4000 : 1500);
       if (navigator.storage && typeof navigator.storage.persist === 'function') {
         navigator.storage.persist().catch(() => {});
       }
