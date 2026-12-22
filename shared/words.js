@@ -1,6 +1,6 @@
 /* Eskaripelit — Shared Finnish Esikoulu Word Deck (60-Word KÄTS Deck)
  * Balanced across 1–5 syllables, 20 initial phonemes, and 10 final phonemes.
- * Matching 512x512 transparent flat-2D .webp files live in img/words/<id>.webp.
+ * Matching 640x640 transparent flat-2D .webp files live in img/words/<id>.webp.
  */
 window.ESKARI_WORDS = [
   // 1 tavu (6)

@@ -5,8 +5,8 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 ## Pelit
 
 ### Matikka
-- **Subitisaatio** — Hahmota lukumäärä yhdellä silmäyksellä (`1–5` / `1–10`; pisteet, kymppiruudukko, sormet, nopat; esitysaika `2 s` / `1 s` / `0,7 s`).
-- **Vertailu** — Kumpi on enemmän, vähemmän tai `> = <` (`1–5` / `1–10` / `1–20`; pisteet, kymppiruudukko, sormet, nopat, numerot).
+- **Subitisaatio** — Hahmota lukumäärä yhdellä silmäyksellä (`1–5` / `1–10`; pisteet, kymppiruudukko, nopat; esitysaika `2 s` / `1 s` / `0,7 s`).
+- **Vertailu** — Kumpi on enemmän, vähemmän tai `> = <` (`1–5` / `1–10` / `1–20`; pisteet, kymppiruudukko, nopat, numerot).
 - **Lukusuora** — Sijoita, arvioi ja tee hyppyjä lukusuoralla (`0–10` / `0–20` / `0–100`; asteikko `Viivat` / `Puoliväli` / `Tyhjä`).
 - **Lukujonot** — Järjestä luvut, etsi puuttuva luku tai laske askelin (`0–10` / `0–20` / `0–100`; askel `2`, sekä `5` ja `10` välillä `0–100`; suunta `Eteen` / `Taakse`).
 - **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).

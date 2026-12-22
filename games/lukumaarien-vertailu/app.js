@@ -19,14 +19,10 @@
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     rangeId: saved.range || '1-5',
-    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'fingers', 'dice']),
+    formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'dice']),
     taskId: saved.task || 'more',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
   };
-
-  if (config.formats.has('fingers') && EskariQuantities && EskariQuantities.ready && typeof EskariUI.waitForReady === 'function') {
-    EskariUI.waitForReady(EskariQuantities.ready);
-  }
 
   const el = {
     gameScreen: document.getElementById('game-screen'),

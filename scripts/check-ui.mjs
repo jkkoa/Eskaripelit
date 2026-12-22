@@ -217,7 +217,6 @@ if (!fs.existsSync(swPath)) {
     checkDirPrecached('shared', listedCore, 'CORE_ASSETS');
     checkDirPrecached('fonts', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/textures', listedAll, 'MEDIA_ASSETS');
-    checkDirPrecached('img/hands', listedAll, 'MEDIA_ASSETS');
     checkDirPrecached('img/words', listedAll, 'MEDIA_ASSETS');
 
     for (const id of gameIds) {

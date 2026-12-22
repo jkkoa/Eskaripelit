@@ -1,7 +1,7 @@
 /* Eskaripelit — Reusable Quantity Renderer
  * Shared by Subitisaatio and Vertailu.
- * Clean ThinkMath-style solid charcoal dots/ten-frames, dice, numerals (SIL Andika),
- * and closed-wrist WebP hands. Includes optional subtle 5-group visual cue elements
+ * Clean ThinkMath-style solid charcoal dots/ten-frames, dice and numerals (SIL Andika).
+ * Includes optional subtle 5-group visual cue elements
  * activated via .is-five-cue on Subitisaatio 1–10 miss 2.
  */
 window.EskariQuantities = (() => {
@@ -9,32 +9,6 @@ window.EskariQuantities = (() => {
   const PLATE_BG = 'var(--surface)';
   const DIE_FACE = 'var(--surface)';
   const DIE_SHADOW = 'var(--edge)';
-
-  // Resolve ../img/hands/ relative to shared/quantities.js regardless of page depth
-  const HANDS_BASE = (() => {
-    const src = document.currentScript && document.currentScript.src;
-    return src ? new URL('../img/hands/', src).href : '../../img/hands/';
-  })();
-
-  // Preload & decode all 5 hand assets eagerly so turn 1 never pops in
-  const PRELOADED_HANDS = [];
-  const handReadyPromises = [];
-  if (typeof Image !== 'undefined') {
-    for (let i = 1; i <= 5; i++) {
-      const preload = new Image();
-      preload.decoding = 'async';
-      preload.src = `${HANDS_BASE}hand-${i}.webp`;
-      const p = typeof preload.decode === 'function'
-        ? preload.decode().catch(() => {})
-        : new Promise((resolve) => {
-            preload.onload = resolve;
-            preload.onerror = resolve;
-          });
-      handReadyPromises.push(p);
-      PRELOADED_HANDS.push(preload);
-    }
-  }
-  const ready = Promise.all(handReadyPromises);
 
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -73,7 +47,6 @@ window.EskariQuantities = (() => {
   }
 
   const TENFRAME_CACHE = new Map();
-  const FINGERS_CACHE = new Map();
   const NUMERAL_CACHE = new Map();
 
   /* 1. TEN-FRAME (Kymppiruudukko) */
@@ -220,24 +193,7 @@ window.EskariQuantities = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg qty-svg--dice" role="img" aria-label="${n} nopissa">${inner}</svg>`;
   }
 
-  /* 5. HANDS (Sormet) */
-  function renderFingers(n) {
-    const clamped = Math.max(1, Math.min(10, n));
-    const cached = FINGERS_CACHE.get(clamped);
-    if (cached) return cached;
-
-    let html;
-    if (clamped <= 5) {
-      html = `<div class="qty-hands single" role="img" aria-label="${clamped} sormea"><img class="qty-hand" src="${HANDS_BASE}hand-${clamped}.webp" alt="" decoding="async" draggable="false" /></div>`;
-    } else {
-      const rightCount = clamped - 5;
-      html = `<div class="qty-hands pair" role="img" aria-label="${clamped} sormea"><img class="qty-hand qty-hand--five" src="${HANDS_BASE}hand-5.webp" alt="" decoding="async" draggable="false" /><img class="qty-hand mirror" src="${HANDS_BASE}hand-${rightCount}.webp" alt="" decoding="async" draggable="false" /></div>`;
-    }
-    FINGERS_CACHE.set(clamped, html);
-    return html;
-  }
-
-  /* 6. NUMERAL (EskariReader so numerals render cleanly in SIL Andika) */
+  /* 5. NUMERAL (EskariReader so numerals render cleanly in SIL Andika) */
   function renderNumeral(n) {
     const cached = NUMERAL_CACHE.get(n);
     if (cached) return cached;
@@ -397,11 +353,10 @@ window.EskariQuantities = (() => {
       case 'tenframe': return renderTenFrame(n);
       case 'subgroups': return renderSubgroups(n);
       case 'dice': return renderDice(n);
-      case 'fingers': return renderFingers(n);
       case 'numeral': return renderNumeral(n);
       default: return renderSubgroups(n);
     }
   }
 
-  return { render, renderEquationFrame, ready };
+  return { render, renderEquationFrame };
 })();

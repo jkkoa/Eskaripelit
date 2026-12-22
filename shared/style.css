@@ -1145,12 +1145,12 @@ button {
   gap: 10px;
 }
 
-.kuvat-grid--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.kuvat-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.kuvat-grid--5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.kuvat-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .kuva-tile {
