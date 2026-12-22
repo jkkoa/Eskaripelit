@@ -10,9 +10,9 @@
   const ROUND_LENGTH = 8;
 
   const RANGES = {
-    '0-10':  { id: '0-10',  min: 0,  max: 10,  mid: 5,  majorStep: 5,  unitStep: 1,  tolerance: 0.72, viivatTol: 0 },
-    '0-20':  { id: '0-20',  min: 0,  max: 20,  mid: 10, majorStep: 5,  unitStep: 1,  tolerance: 1.35, hypytTolerance: 0.85, viivatTol: 0 },
-    '0-100': { id: '0-100', min: 0,  max: 100, mid: 50, majorStep: 10, unitStep: 10, tolerance: 6.0,  viivatTol: 5 }
+    '0-10':  { id: '0-10',  min: 0,  max: 10,  mid: 5,  majorStep: 5,  unitStep: 1,  tolerance: 0.72, hypytTolerance: 0.45, viivatTol: 0 },
+    '0-20':  { id: '0-20',  min: 0,  max: 20,  mid: 10, majorStep: 5,  unitStep: 1,  tolerance: 1.35, hypytTolerance: 0.45, viivatTol: 0 },
+    '0-100': { id: '0-100', min: 0,  max: 100, mid: 50, majorStep: 10, unitStep: 10, tolerance: 6.0,  hypytTolerance: 4.5,  viivatTol: 5 }
   };
 
   const saved = EskariUI.getGameConfig(GAME_ID);

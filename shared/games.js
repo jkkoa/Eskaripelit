@@ -112,7 +112,7 @@
       bgVar: 'var(--crayon-sage)',
       defaults: {
         range: '0-10',
-        scale: 'puolivali',
+        scale: 'viivat',
         task: 'sijoita'
       },
       groups: [

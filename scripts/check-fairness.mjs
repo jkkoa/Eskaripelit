@@ -415,9 +415,17 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
         || S.isWithinTolerance(56, 50, S.RANGES['0-100'], 'sijoita', 'viivat')) {
         fail('Lukusuora 0-100 viivat sijoita tolerance must be 5');
       }
-      if (!S.isWithinTolerance(10.8, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')
-        || S.isWithinTolerance(11.1, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')) {
-        fail('Lukusuora 0-20 unmarked hypyt tolerance must be ~0.85');
+      if (!S.isWithinTolerance(5.6, 6, S.RANGES['0-10'], 'hypyt', 'puolivali')
+        || S.isWithinTolerance(5.35, 6, S.RANGES['0-10'], 'hypyt', 'puolivali')) {
+        fail('Lukusuora 0-10 unmarked hypyt tolerance must be < 0.5 (0.45)');
+      }
+      if (!S.isWithinTolerance(10.4, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')
+        || S.isWithinTolerance(10.6, 10, S.RANGES['0-20'], 'hypyt', 'puolivali')) {
+        fail('Lukusuora 0-20 unmarked hypyt tolerance must be < 0.5 (0.45)');
+      }
+      if (!S.isWithinTolerance(54, 50, S.RANGES['0-100'], 'hypyt', 'puolivali')
+        || S.isWithinTolerance(55, 50, S.RANGES['0-100'], 'hypyt', 'puolivali')) {
+        fail('Lukusuora 0-100 unmarked hypyt tolerance must be < 5 (4.5)');
       }
 
       for (const rangeId of ['0-10', '0-20', '0-100']) {
@@ -643,8 +651,13 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             }
 
             const wordIds = new Set(round.map(t => t.wordId));
-            const targetLetters = new Set(round.map(t => t.targetLetter));
-            if (wordIds.size !== 8 || targetLetters.size !== 8) {
+            const letterCounts = new Map();
+            for (const t of round) {
+              letterCounts.set(t.targetLetter, (letterCounts.get(t.targetLetter) || 0) + 1);
+            }
+            const maxLetterCount = Math.max(...letterCounts.values());
+            const allowRepeated = mode === 'loppu' && wordsFilter === 'lyhyet';
+            if (wordIds.size !== 8 || (allowRepeated ? maxLetterCount > 2 : letterCounts.size !== 8)) {
               distinctViolations += 1;
             }
 

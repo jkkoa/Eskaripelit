@@ -223,14 +223,18 @@
     return cands;
   }
 
-  function pickOneFromCandidates(cands, usedWords, usedLetters, preferPredicate = null) {
-    const avail = cands.filter(c => !usedWords.has(c.word.id) && !usedLetters.has(c.targetLetter));
+  function pickOneFromCandidates(cands, usedWords, letterCounts, preferPredicate = null, maxPerLetter = 1, balanceByLetter = true) {
+    const avail = cands.filter(c => !usedWords.has(c.word.id) && (letterCounts.get(c.targetLetter) || 0) < maxPerLetter);
     if (avail.length === 0) return null;
 
-    // Group by targetLetter first so rare letters get equal representation instead of skewing to A/I
     const pool = preferPredicate ? avail.filter(preferPredicate) : avail;
     const source = pool.length > 0 ? pool : avail;
 
+    if (!balanceByLetter) {
+      return source[Math.floor(Math.random() * source.length)];
+    }
+
+    // Group by targetLetter first so rare letters get equal representation instead of skewing to A/I
     const byLetter = new Map();
     for (const c of source) {
       if (!byLetter.has(c.targetLetter)) byLetter.set(c.targetLetter, []);
@@ -242,14 +246,23 @@
     return letterCands[Math.floor(Math.random() * letterCands.length)];
   }
 
+  function hasAdjacentDuplicateLetter(turns) {
+    for (let i = 1; i < turns.length; i++) {
+      if (turns[i - 1].targetLetter === turns[i].targetLetter) return true;
+    }
+    return false;
+  }
+
   function buildSingleStratifiedBlock(mode, wordsFilter, avoidFirstWordId = null, avoidFirstLetter = null) {
     const isWarmupInitial = (c) => c.word.syllables.length === 2 && CONTINUANT_ONSETS.has(c.targetLetter);
     const isWarmupFinal = (c) => c.word.syllables.length === 2 && VOWEL_SET.has(c.targetLetter);
     const isWarmupMedial = (c) => c.word.syllables.length === 2 && VOWEL_SET.has(c.targetLetter);
+    const allowRepeatedLetters = mode === 'loppu' && wordsFilter === 'lyhyet';
+    const maxPerLetter = allowRepeatedLetters ? 2 : 1;
 
     for (let attempt = 0; attempt < 24; attempt++) {
       const usedWords = new Set();
-      const usedLetters = new Set();
+      const letterCounts = new Map();
       const warmup = [];
       const rest = [];
 
@@ -258,10 +271,17 @@
         const filtered = forbidFirst
           ? allCands.filter(c => c.word.id !== avoidFirstWordId && c.targetLetter !== avoidFirstLetter)
           : allCands;
-        const picked = pickOneFromCandidates(filtered.length > 0 ? filtered : allCands, usedWords, usedLetters, preferFn);
+        const picked = pickOneFromCandidates(
+          filtered.length > 0 ? filtered : allCands,
+          usedWords,
+          letterCounts,
+          preferFn,
+          maxPerLetter,
+          !allowRepeatedLetters
+        );
         if (!picked) return false;
         usedWords.add(picked.word.id);
-        usedLetters.add(picked.targetLetter);
+        letterCounts.set(picked.targetLetter, (letterCounts.get(picked.targetLetter) || 0) + 1);
         targetArr.push(makeTurn(picked.word, picked.blankIndex, picked.slotType));
         return true;
       };
@@ -301,7 +321,12 @@
       }
 
       if (ok && warmup.length + rest.length === ROUND_LENGTH) {
-        return [...warmup, ...shuffle(rest)];
+        for (let tries = 0; tries < 12; tries++) {
+          const candidate = [...warmup, ...shuffle(rest)];
+          if (!hasAdjacentDuplicateLetter(candidate)) {
+            return candidate;
+          }
+        }
       }
     }
 

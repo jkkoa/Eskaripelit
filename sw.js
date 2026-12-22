@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-c5c56e0992)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-2c3b6e2eda)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-c5c56e0992';
+const CACHE_NAME = 'eskaripelit-cache-2c3b6e2eda';
 
 const CORE_ASSETS = [
   './',
@@ -152,10 +152,10 @@ const ASSET_HASHES = {
   './games/lukumaarien-vertailu/app.js': 'd4a32040984ee827',
   './games/lukumaarien-vertailu/index.html': '41d3cb6b7ac0bbe5',
   './games/lukumaarien-vertailu/style.css': '5af6796444c11f63',
-  './games/lukusuora/app.js': '1c861a7ed54cf714',
+  './games/lukusuora/app.js': '6a8084f43a92dd44',
   './games/lukusuora/index.html': 'fd10b754d16427fc',
   './games/lukusuora/style.css': '2a040b25d4a6887a',
-  './games/puuttuva-kirjain/app.js': '0e7892c9aa1d550a',
+  './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
   './games/puuttuva-kirjain/index.html': '2a3efec54d39cb8e',
   './games/puuttuva-kirjain/style.css': 'ca0048da47239d15',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
@@ -249,7 +249,7 @@ const ASSET_HASHES = {
   './manifest.json': '45b189266424c61e',
   './shared/art.js': 'aa8e8939406b20d9',
   './shared/audio.js': '1dc6232e6b234114',
-  './shared/games.js': 'bf78a7a018df7b66',
+  './shared/games.js': '1a7e437039a66b12',
   './shared/hub-icons.js': 'b3c444f43a5c531e',
   './shared/math.css': '411a4f913c4a3a07',
   './shared/palette.css': '8b9e7992479e67b8',
