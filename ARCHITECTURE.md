@@ -52,8 +52,8 @@
 
 | Game | Domain | Settings |
 | :---- | :---- | :---- |
-| **Subitisaatio** | Matikka | `Luvut`: `1–5` / `1–10`; `Kuvat`: Pisteet, Ruudukko, Sormet, Nopat; `Aika`: `2 s` / `1 s` / `0,7 s` |
-| **Vertailu** | Matikka | `Luvut`: `1–5` / `1–10` / `1–20` (`1–20` forces Numerot); `Kuvat`: Pisteet, Ruudukko, Sormet, Nopat, Numerot; `Tapa`: Enemmän / Vähemmän / `> = <` |
+| **Subitisaatio** | Matikka | `Luvut`: `1–5` / `1–10`; `Kuvat`: Pisteet, Ruudukko, Nopat; `Aika`: `2 s` / `1 s` / `0,7 s` |
+| **Vertailu** | Matikka | `Luvut`: `1–5` / `1–10` / `1–20` (`1–20` forces Numerot); `Kuvat`: Pisteet, Ruudukko, Nopat, Numerot; `Tapa`: Enemmän / Vähemmän / `> = <` |
 | **Lukusuora** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Asteikko`: Viivat / Puoliväli / Tyhjä; `Tapa`: Sijoita / Arvioi / Hypyt |
 | **Lukujonot** | Matikka | `Luvut`: `0–10` / `0–20` / `0–100`; `Tapa`: Järjestä / Puuttuva / Askeleet; `Askel`: `2` (plus `5` & `10` on `0–100`); `Suunta`: Eteen / Taakse |
 | **Sarjoittaminen** | Matikka | `Tapa`: Jatka / Puuttuva / Matriisi; `Sarja`: `AAB · ABC` / `AABB · ABCD`; `Taso` (Matriisi): `2×2` / `3×3` |
@@ -87,5 +87,5 @@
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `yhteen-ja-vahennyslasku`, `laskumato`, `tavutus`, `puuttuva-kirjain`, `tavut-sekaisin`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
-- `img/` — `textures/*-2x.webp`, `hands/hand-1..5.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `textures/*-2x.webp`, `words/*.webp` (60 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`

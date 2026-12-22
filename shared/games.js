@@ -11,7 +11,6 @@
   const KUVAT_SUBIT = [
     { id: 'subgroups', label: 'Pisteet' },
     { id: 'tenframe',  label: 'Ruudukko' },
-    { id: 'fingers',   label: 'Sormet' },
     { id: 'dice',      label: 'Nopat' }
   ];
 
@@ -27,7 +26,7 @@
       title: 'Subitisaatio',
       defaults: {
         range: '1-5',
-        formats: ['subgroups', 'tenframe', 'fingers', 'dice'],
+        formats: ['subgroups', 'tenframe', 'dice'],
         speed: 'slow'
       },
       groups: [
@@ -44,7 +43,7 @@
           key: 'formats',
           label: 'Kuvat',
           type: 'kuvat',
-          cols: 4,
+          cols: 3,
           opts: KUVAT_SUBIT
         },
         {
@@ -65,7 +64,7 @@
       title: 'Vertailu',
       defaults: {
         range: '1-5',
-        formats: ['subgroups', 'tenframe', 'fingers', 'dice'],
+        formats: ['subgroups', 'tenframe', 'dice'],
         task: 'more'
       },
       groups: [
@@ -83,7 +82,7 @@
           key: 'formats',
           label: 'Kuvat',
           type: 'kuvat',
-          cols: 5,
+          cols: 4,
           opts: KUVAT_VERTAILU,
           forcedWhen: (cfg) => (cfg.range === '1-20' ? ['numeral'] : null),
           disabledWhen: (cfg, optId) => cfg.range === '1-20' && optId !== 'numeral'

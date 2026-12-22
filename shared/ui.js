@@ -302,12 +302,6 @@ window.EskariUI = (() => {
         <line x1="7.4" y1="5" x2="7.4" y2="15"></line>
         <line x1="12.6" y1="5" x2="12.6" y2="15"></line>
       </svg>`,
-    fingers: `
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M6.5 11V5.5a1.2 1.2 0 0 1 2.4 0V10"></path>
-        <path d="M8.9 9.8V4.2a1.2 1.2 0 0 1 2.4 0V10"></path>
-        <path d="M11.3 10V5.8a1.2 1.2 0 0 1 2.4 0V13a4.5 4.5 0 0 1-4.5 4.5h-.8A4.2 4.2 0 0 1 4.2 13.3V10.5a1.2 1.2 0 0 1 2.3-.4"></path>
-      </svg>`,
     dice: `
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="3"></rect>
@@ -1936,7 +1930,7 @@ window.EskariUI = (() => {
     function renderSingleSetupGroup(game, grp) {
       const flexAttr = grp.pairFlex ? ` style="--pair-flex:${grp.pairFlex}"` : '';
       if (grp.type === 'kuvat') {
-        const colsCls = grp.cols === 4 ? 'kuvat-grid kuvat-grid--4' : 'kuvat-grid kuvat-grid--5';
+        const colsCls = grp.cols === 3 ? 'kuvat-grid kuvat-grid--3' : 'kuvat-grid kuvat-grid--4';
         const tiles = grp.opts.map((opt) => RisoShapes.btn({
           cls: 'kuva-tile',
           attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" aria-pressed="false"`,

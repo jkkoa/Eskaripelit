@@ -172,14 +172,6 @@
   max-height: 520px;
 }
 
-.subit-screen.mode-teacher .qty-hand {
-  max-height: 440px;
-}
-
-.subit-screen.mode-teacher .qty-hands.single .qty-hand {
-  max-height: 470px;
-}
-
 /* Subtle 5-group visual cue revealed on miss 2 in Subitisaatio 1-10 */
 .five-cue-halo {
   fill: var(--ochre-soft);
@@ -195,23 +187,10 @@
   opacity: 0.72;
 }
 
-.stimulus-layer.is-five-cue .qty-hand--five {
-  border-radius: var(--radius-art);
-  background: var(--ochre-soft);
-  box-shadow: 0 0 0 3px var(--ochre-deep);
-  padding: 6px;
-}
-
 @media (min-width: 1400px) {
   .subit-screen:not(.mode-teacher) .qty-svg {
     max-width: 740px;
     max-height: 460px;
-  }
-  .subit-screen:not(.mode-teacher) .qty-hand {
-    max-height: 400px;
-  }
-  .subit-screen:not(.mode-teacher) .qty-hands.single .qty-hand {
-    max-height: 430px;
   }
   .subit-screen:not(.mode-teacher) .answer-dock {
     --dock-h: clamp(160px, 22vh, 210px);

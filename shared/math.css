@@ -1,35 +1,6 @@
-/* Eskaripelit — Math-Specific Shared Styles (Quantity Hand Images)
- * Linked by games that render finger quantities (Subitisaatio, Vertailu).
+/* Eskaripelit — Math-Specific Shared Styles (5-group cue in quantity SVGs)
+ * Linked by games that render quantities (Subitisaatio, Vertailu, Yhteen- ja vähennyslasku).
  */
-
-.qty-hands {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 3vw, 38px);
-}
-
-.qty-hand {
-  height: 86%;
-  max-height: 310px;
-  width: auto;
-  max-width: 44%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-.qty-hands.single .qty-hand {
-  height: 92%;
-  max-height: 335px;
-  max-width: 72%;
-}
-
-.qty-hand.mirror {
-  transform: scaleX(-1);
-}
 
 .five-cue-halo {
   fill: none;
