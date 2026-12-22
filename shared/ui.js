@@ -1715,7 +1715,6 @@ window.EskariUI = (() => {
         <span class="hub-mode-trigger-ico" data-trigger-ico="teacher">${ICON_TEACHER}</span>
         <span class="hub-mode-trigger-ico" data-trigger-ico="taulu">${ICON_TAULU}</span>
         <span class="hub-mode-trigger-ico" data-trigger-ico="kid-prep">${ICON_KID}</span>
-        <span class="hub-mode-trigger-ico is-close">${ICON_CLOSE}</span>
       </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
@@ -1887,13 +1886,6 @@ window.EskariUI = (() => {
         btn.classList.toggle('is-drawer-hidden', isCurrent);
         btn.setAttribute('aria-pressed', 'false');
       }
-    }
-
-    function syncCornerLabel() {
-      const { label } = MODE_META[hubMode] || MODE_META.teacher;
-      const isClose = hubScreen.classList.contains('is-setup-open');
-      btnModeToggle.setAttribute('aria-label', isClose ? 'Sulje' : `${label} (vaihda tilaa)`);
-      btnModeToggle.setAttribute('title', isClose ? 'Sulje' : `${label} – vaihda tilaa`);
     }
 
     function setModeDrawerOpen(open) {
@@ -2217,7 +2209,6 @@ window.EskariUI = (() => {
           setupOrigin = origin;
 
           hubScreen.classList.add('is-setup-open');
-          syncCornerLabel();
           hubSetupSheet.classList.add('is-open');
           hubSetupSheet.setAttribute('aria-hidden', 'false');
           hubSetupSheet.inert = false;
@@ -2296,7 +2287,6 @@ window.EskariUI = (() => {
         hubSetupSheet.inert = true;
         cancelSetupAnims();
         hubScreen.classList.remove('is-setup-open');
-        syncCornerLabel();
         hubGridWrap.inert = false;
         const cfg = loadConfig();
         const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
@@ -2324,7 +2314,6 @@ window.EskariUI = (() => {
 
       // Release grid immediately so all background tiles bloom back in lockstep with sheet glide
       hubScreen.classList.remove('is-setup-open');
-      syncCornerLabel();
       hubSetupSheet.inert = true;
       hubGridWrap.inert = false;
       const cfgNow = loadConfig();
@@ -2746,7 +2735,9 @@ window.EskariUI = (() => {
         for (const ico of triggerIcoNodes) {
           ico.classList.toggle('is-shown', ico.dataset.triggerIco === hubMode);
         }
-        syncCornerLabel();
+        const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
+        btnModeToggle.setAttribute('aria-label', `${activeMeta.label} (vaihda tilaa)`);
+        btnModeToggle.setAttribute('title', `${activeMeta.label} – vaihda tilaa`);
 
         // Never swap drawer buttons while drawer is visibly fading closed
         if (!modeDrawerOpen && !modeDrawerCloseTimer) {
@@ -2843,14 +2834,9 @@ window.EskariUI = (() => {
       }
     });
 
-    // The corner button closes an open setup sheet; otherwise it toggles the mode drawer
+    // Active mode button toggles collapsible drawer
     bindFastTap(btnModeToggle, () => {
       if (loadConfig().kidLocked) return;
-      if (openSetupGameId) {
-        modeToggleUnlockAt = performance.now() + MODE_TOGGLE_UNLOCK_GUARD_MS;
-        closeBlobSetup();
-        return;
-      }
       setModeDrawerOpen(!modeDrawerOpen);
     }, { guard: () => performance.now() >= modeToggleUnlockAt });
 

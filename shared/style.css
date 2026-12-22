@@ -2412,17 +2412,6 @@ button {
   line-height: 1.1;
 }
 
-/* The corner button closes the sheet while it is open */
-[data-ground] .hub-screen.is-setup-open .hub-mode-trigger-ico.is-shown {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-[data-ground] .hub-screen.is-setup-open .hub-mode-trigger-ico.is-close {
-  opacity: 1;
-  transform: scale(1);
-}
-
 [data-ground] .setup-group-label {
   font-size: clamp(0.98rem, 1.9vmin, 1.15rem);
 }
