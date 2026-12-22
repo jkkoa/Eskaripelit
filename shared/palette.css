@@ -101,12 +101,12 @@
 
   /* One Job per Ink (used on every page with data-ground)
    * go:   start, OK, ready, continue, next, play again, check, correct answer
-   * exit: home, close, and the other corner tools
+   * exit: every top right button (hub and games), home and close: white with a teal icon
    * pick: the chosen option in the setup sheet
    * rest: options not chosen, empty slots, disabled buttons
    * try again is always --ink-amber and nothing else is amber. Red is a page and picture colour only. */
   --role-go: var(--ink-green);
-  --role-exit: var(--ink-teal);
+  --role-exit: var(--surface);
   --role-pick: var(--ink-yellow);
   --role-rest: var(--ink-pale);
   --role-retry: var(--ink-amber);

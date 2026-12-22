@@ -2363,8 +2363,10 @@ button {
 }
 
 [data-ground] .hub-mode-ico,
+[data-ground] .hub-mode-bar.is-expanded .hub-mode-trigger,
 [data-ground] .hub-lock-btn {
-  --riso-fill: var(--role-rest);
+  --riso-fill: var(--role-exit);
+  color: var(--ink-teal);
 }
 
 /* Setup: the page takes the tapped tile's colour behind the white sheet */
@@ -2382,13 +2384,14 @@ button {
   opacity: 1;
 }
 
-[data-ground] .hub-screen.is-kid-prep .hub-mode-trigger {
+/* Taulu and Lapsitila are chosen modes, so they are yellow until a coloured page opens behind them */
+[data-ground] .hub-screen:is(.is-taulu-mode, .is-kid-prep) .hub-mode-trigger {
   --riso-fill: var(--role-pick);
   color: var(--ink-teal);
 }
 
-[data-ground] .hub-screen.is-setup-open:not(.is-taulu-mode) .hub-mode-ico {
-  --riso-fill: var(--surface);
+[data-ground] .hub-screen.is-setup-open .hub-mode-bar .hub-mode-ico {
+  --riso-fill: var(--role-exit);
 }
 
 [data-ground] .setup-head,
@@ -2422,7 +2425,13 @@ button {
 
 [data-ground] .setup-close-btn {
   --riso-fill: var(--role-exit);
-  color: #FFFFFF;
+  color: var(--ink-teal);
+}
+
+/* White on the white sheet, so the icon carries the button */
+[data-ground] .setup-close-btn > .riso-face > .riso-content > .ui-ico {
+  width: 64%;
+  height: 64%;
 }
 
 [data-ground] .setup-group-label {
@@ -2492,15 +2501,10 @@ button {
   fill: var(--brand);
 }
 
-/* Corner tools, home and close look the same everywhere: teal with a white icon */
+/* Corner tools, home and close look the same everywhere, in the hub too */
 [data-ground] .icon-pebble,
 [data-ground] :is(.exit-icon-btn, .end-icon-btn).is-home {
   --riso-fill: var(--role-exit);
-  color: #FFFFFF;
-}
-
-[data-ground] .icon-pebble.muted {
-  --riso-fill: var(--surface);
   color: var(--ink-teal);
 }
 
@@ -2532,7 +2536,9 @@ button {
   box-shadow: inset 0 0 0 var(--feedback-frame) var(--accent);
 }
 
-[data-ground] .stage-card.is-end-open {
+/* Exit and end: the card turns pale, so the white home button stands out on it */
+[data-ground] .stage-card:is(.is-exit-open, .is-end-open) {
+  --riso-fill: var(--role-rest);
   box-shadow: none;
 }
 
