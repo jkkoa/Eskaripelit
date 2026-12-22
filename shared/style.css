@@ -61,7 +61,7 @@ body::before {
   background-image: url('../img/textures/cotton-paper-2x.webp');
   background-size: 100px 100px;
   background-repeat: repeat;
-  opacity: 0.3;
+  opacity: 0.55;
 }
 
 /* Seamless Embedded Game Stage (inherits parent index.html's single paper ground) */
@@ -543,9 +543,9 @@ button {
   width: var(--hub-corner-size);
   height: var(--hub-corner-size);
   --radius-riso: var(--radius-btn);
-  --riso-fill: var(--surface-paper);
+  --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-paper-under);
+  --riso-stroke: var(--surface-riso);
   --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
@@ -626,9 +626,9 @@ button {
   width: var(--hub-corner-size);
   height: var(--hub-corner-size);
   --radius-riso: var(--radius-btn);
-  --riso-fill: var(--surface-paper);
+  --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-paper-under);
+  --riso-stroke: var(--surface-riso);
   --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
@@ -725,8 +725,8 @@ button {
   width: var(--pebble-size);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
-  --riso-fill: var(--surface-paper);
-  --riso-under: var(--surface-paper-under);
+  --riso-fill: var(--tile-mist);
+  --riso-under: var(--tile-mist-under);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   flex: 0 0 auto;
@@ -852,7 +852,7 @@ button {
   height: clamp(28px, 3vw, 36px);
   border-radius: var(--radius-dot);
   background: var(--surface);
-  box-shadow: inset 0 0 0 var(--stroke-w) var(--surface-paper-under), 0 0 0 3px var(--bg-page);
+  box-shadow: inset 0 0 0 var(--stroke-w) var(--tile-mist-under), 0 0 0 3px var(--bg-page);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -978,7 +978,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Centered Paper Setup Sheet on the white page (tap outside or Escape closes it) */
+/* Centered White Setup Sheet on the paper page (tap outside or Escape closes it) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;
@@ -991,8 +991,8 @@ button {
   flex-direction: column;
   --setup-head-btn: clamp(50px, 6.6vmin, 62px);
   border-radius: var(--radius-card);
-  background: var(--surface-paper);
-  border: var(--stroke-w) solid var(--surface-paper-under);
+  background: var(--surface);
+  border: none;
   box-shadow: var(--shadow-sheet);
   overflow-y: auto;
   isolation: isolate;
@@ -1049,8 +1049,8 @@ button {
   width: var(--setup-head-btn);
   height: var(--setup-head-btn);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w-soft) solid var(--surface-paper-under);
-  background: var(--surface);
+  border: var(--stroke-w-soft) solid var(--tile-mist-under);
+  background: var(--tile-mist);
   box-shadow: none;
   display: flex;
   align-items: center;
@@ -1122,9 +1122,9 @@ button {
   --riso-dx: 0px;
   --riso-dy: 0px;
   --riso-sw: var(--stroke-w-soft);
-  --riso-fill: var(--surface);
+  --riso-fill: var(--brand-soft);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-paper-under);
+  --riso-stroke: var(--tile-mist-under);
   font-size: clamp(1.12rem, 2.3vmin, 1.55rem);
   font-weight: 700;
   color: var(--ink);
@@ -1148,9 +1148,9 @@ button {
 }
 
 .seg-pill.is-active {
-  --riso-fill: var(--brand);
-  --riso-stroke: var(--brand);
-  color: #FFFFFF;
+  --riso-fill: var(--ochre);
+  --riso-stroke: var(--ochre-deep);
+  color: var(--ink-deep);
 }
 
 .seg-pill:disabled {
@@ -1176,9 +1176,9 @@ button {
   --riso-dx: 0px;
   --riso-dy: 0px;
   --riso-sw: var(--stroke-w-soft);
-  --riso-fill: var(--surface);
+  --riso-fill: var(--brand-soft);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-paper-under);
+  --riso-stroke: var(--tile-mist-under);
   color: var(--ink);
   transition: opacity var(--dur-quick) ease;
 }
@@ -1189,9 +1189,9 @@ button {
 }
 
 .kuva-tile.is-active {
-  --riso-fill: var(--brand);
-  --riso-stroke: var(--brand);
-  color: #FFFFFF;
+  --riso-fill: var(--ochre);
+  --riso-stroke: var(--ochre-deep);
+  color: var(--ink-deep);
 }
 
 .kuva-tile.is-locked {
@@ -1225,8 +1225,8 @@ button {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--brand);
+  background: var(--ink);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1433,9 +1433,9 @@ button {
 .icon-pebble {
   width: clamp(44px, min(4.4vw, 5.6vh), 58px);
   height: clamp(44px, min(4.4vw, 5.6vh), 58px);
-  --riso-fill: var(--surface-paper);
+  --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-paper-under);
+  --riso-stroke: var(--surface-riso);
   --riso-sw: var(--stroke-w-soft);
   --riso-shadow: var(--shadow-btn);
   --radius-riso: var(--radius-btn);
@@ -1487,14 +1487,14 @@ button {
   justify-content: center;
 }
 
-/* Borderless Stage Surface (.stage-card & .compare-card): content sits straight on the white page */
+/* Calm Paper-Cutout Card Surface (.stage-card & .compare-card) */
 .riso-card-surface {
   --riso-fill: var(--surface);
   --riso-under: transparent;
   --riso-stroke: transparent;
   --riso-dx: 0px;
   --riso-dy: 0px;
-  --riso-shadow: none;
+  --riso-shadow: var(--shadow-sheet);
   border-radius: var(--radius-card);
   background: var(--riso-fill);
   border: none;
@@ -1675,8 +1675,8 @@ button {
 }
 
 .btn-secondary {
-  --riso-fill: var(--surface-paper);
-  --riso-under: var(--surface-paper-under);
+  --riso-fill: var(--surface);
+  --riso-under: var(--surface-riso);
   color: var(--ink);
 }
 
@@ -1731,15 +1731,15 @@ button {
   min-height: clamp(62px, 9.2vh, 80px);
   padding: 0 6px;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--surface-riso);
+  background: var(--surface);
   color: var(--ink-deep);
   font-family: inherit;
   font-size: clamp(1.55rem, 2.9vw, 2.2rem);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -1916,7 +1916,7 @@ button {
               transform var(--dur-fast) var(--ease-stage-out);
 }
 
-/* End-of-Round (in-card): puzzle fades cleanly, stage returns to the white page */
+/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
 }

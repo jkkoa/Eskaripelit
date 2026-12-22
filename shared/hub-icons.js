@@ -101,7 +101,7 @@ window.EskariHubIcons = (() => {
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="44" cy="44" r="28" fill="var(--cutout-yellow)" />
         <path d="M44,31 L44,57 M31,44 L57,44" fill="none" stroke="var(--cutout-petrol)" stroke-width="7.4" stroke-linecap="round" />
-        <circle cx="76" cy="76" r="30.5" fill="var(--surface-paper)" />
+        <circle cx="76" cy="76" r="30.5" fill="var(--tile-mist)" />
         <circle cx="76" cy="76" r="28" fill="var(--cutout-petrol)" />
         <path d="M63,76 L89,76" fill="none" stroke="var(--surface)" stroke-width="7.4" stroke-linecap="round" />
       </svg>`,

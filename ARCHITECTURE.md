@@ -19,14 +19,14 @@
 
 ## Visual System: Flat Paper Cutout
 
-- **White Page + Warm Paper**: The page is white (`--bg-page`) and warm paper (`--surface-paper`, edge `--surface-paper-under`) is used on cards and buttons, so paper marks what can be tapped; stage content sits straight on the page. The white page is shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, and `manifest.json`, paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the white page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
+- **Warm Paper Page + White Cards**: The page is warm paper (`--bg-page`) with white cards (`--surface`) in Setup and games. The page colour is shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, and `manifest.json`, paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
+- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the paper page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
-  - Lead highlight: **Fjord Petrol** (`--brand`), also the chosen setup option
+  - Lead highlight: **Fjord Petrol** (`--brand`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage`)
-  - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre`)
-  - Hub: every tile is the same paper colour, and icons use petrol, yellow and white only. Active mode tints the top-right trigger button and setup sheet border.
+  - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Yellow** (`--ochre`), also the chosen setup option
+  - Hub: every tile is the same soft blue (`--tile-mist`), matching the setup options, and icons use petrol, yellow and white only. Active mode tints the top-right trigger button and setup sheet border.
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -40,7 +40,7 @@
 ## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
 - **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
-  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the white page in both Landscape and Portrait while opening a consistently sized paper setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
+  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the paper page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
   - **`Taulu`:** Mode trigger and setup sheet border/shadow use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
   - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
