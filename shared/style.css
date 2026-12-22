@@ -99,8 +99,9 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
-  transition: opacity var(--dur-stage-in) var(--ease-out),
-              transform var(--dur-stage-in) var(--ease-out);
+  /* The game waits until the Hub or setup sheet has faded out, so the two never overlap */
+  transition: opacity var(--dur-stage-in) var(--ease-out) var(--dur-stage-out),
+              transform var(--dur-stage-in) var(--ease-out) var(--dur-stage-out);
 }
 
 .game-stage-frame {
@@ -1619,11 +1620,6 @@ button {
   animation: dockEnter var(--dur-quick) var(--ease-out) var(--dock-enter-delay, var(--dur-zero)) backwards;
 }
 
-.answer-dock > #next-bar:not(.hidden):not(.is-dock-settled),
-#teacher-bar > #btn-gm-next:not(.hidden):not(.is-dock-settled) {
-  animation-delay: var(--dur-zero);
-}
-
 .dock-action-bar {
   display: flex;
   align-items: center;
@@ -1918,26 +1914,31 @@ button {
               transform var(--dur-quick) var(--ease-out) var(--dur-cross-delay);
 }
 
-/* Mid-game Exit (in-card): puzzle softens cleanly (no expensive blur repaint) */
-.stage-card.is-exit-open > :not(.in-card-overlay) {
-  opacity: 0.1;
-  transform: scale(0.985);
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
+.stage-card.is-overlay-closing.is-end-closing > :not(.in-card-overlay) {
+  transition-delay: var(--dur-morph);
 }
 
-/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
+/* Mid-game Exit (in-card): the puzzle fades out fully, so no faint copy of it shows behind the buttons */
+.stage-card.is-exit-open > :not(.in-card-overlay) {
+  opacity: 0;
+  transform: scale(0.985);
+  pointer-events: none;
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out),
+              transform var(--dur-swap-out) var(--ease-stage-out);
+}
+
+/* End-of-Round (in-card): 1. puzzle and dock fade (.is-end-leaving), 2. the card grows (.is-end-layout), 3. reward fades in */
+.stage-card.is-end-leaving,
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
   --riso-shadow: inset 0 0 0 var(--stroke-w) var(--edge);
 }
 
+.stage-card.is-end-leaving > :not(.in-card-overlay),
 .stage-card.is-end-open > :not(.in-card-overlay) {
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out);
 }
 
 /* Soften dock on Exit, hide cleanly on End */
@@ -1945,26 +1946,35 @@ button {
   transition: opacity var(--dur-quick) var(--ease-out);
 }
 
-.game-screen.is-exit-active .answer-dock {
-  opacity: 0.16;
+.game-screen.is-exit-active .answer-dock,
+.game-screen.is-round-ended .answer-dock {
+  opacity: 0;
   pointer-events: none;
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out);
 }
 
-.game-screen.is-round-ended .answer-dock {
+.game-screen.is-end-layout .answer-dock {
   display: none;
 }
 
 /* The card shows its own home button on Exit & End, so the corner one steps aside */
-.game-screen.is-exit-active #btn-exit,
-.game-screen.is-round-ended #btn-exit {
-  visibility: hidden;
+#btn-exit {
+  transition: opacity var(--dur-quick) var(--ease-out);
 }
 
-.game-screen.is-round-ended .play-cluster {
+.game-screen.is-exit-active #btn-exit,
+.game-screen.is-round-ended #btn-exit {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out),
+              visibility var(--dur-zero) linear var(--dur-swap-out);
+}
+
+.game-screen.is-end-layout .play-cluster {
   gap: 0;
 }
 
-.game-screen.is-round-ended .stage-zone {
+.game-screen.is-end-layout .stage-zone {
   max-height: clamp(460px, 78vh, 660px);
 }
 
@@ -1979,8 +1989,8 @@ button {
   opacity: 0;
   transform: scale(0.97);
   pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out),
+              transform var(--dur-swap-out) var(--ease-stage-out);
 }
 
 .compare-overlay-card {
@@ -1993,8 +2003,8 @@ button {
   transform: scale(0.96);
   pointer-events: none;
   z-index: 6;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out),
+              transform var(--dur-swap-out) var(--ease-stage-out);
 }
 
 .compare-overlay-card.is-visible {
@@ -2019,8 +2029,8 @@ button {
   opacity: 0;
   transform: scale(0.96);
   pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-stage-out),
-              transform var(--dur-fast) var(--ease-stage-out);
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out),
+              transform var(--dur-swap-out) var(--ease-stage-out);
 }
 
 .stage-card.is-exit-open .in-card-exit,
@@ -2030,6 +2040,28 @@ button {
   pointer-events: auto;
   transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
               transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
+}
+
+/* The whole overlay card is already fading in here; fading its contents too would leave the stage blank for longer */
+.compare-overlay-card.is-exit-open .in-card-exit,
+.compare-overlay-card.is-end-open .in-card-end {
+  transition: none;
+}
+
+/* End waits for the cards to fade before it opens, so no second wait here */
+.compare-overlay-card.is-end-open.is-visible {
+  transition-delay: var(--dur-zero);
+}
+
+/* The card finishes changing size before the reward shows */
+.stage-card:not(.compare-overlay-card).is-end-open .in-card-end {
+  transition-delay: var(--dur-morph);
+}
+
+.stage-card.is-end-open.is-end-exiting .in-card-end {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-swap-out) var(--ease-stage-out);
 }
 
 .in-card-exit-actions {

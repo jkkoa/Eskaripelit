@@ -126,7 +126,7 @@ window.EskariUI = (() => {
             try {
               window.parent.postMessage({ type: 'eskari:game-ready' }, window.location.origin);
             } catch (_) {}
-            const liveFallbackMs = (motionMs('--dur-stage-in') || 360) + 280;
+            const liveFallbackMs = (motionMs('--dur-stage-out') || 180) + (motionMs('--dur-stage-in') || 360) + 280;
             setTimeout(markStageLive, liveFallbackMs);
           });
         });
@@ -861,8 +861,10 @@ window.EskariUI = (() => {
       fast: motionMs('--dur-fast') || 210,
       quick: motionMs('--dur-quick') || 310,
       settle: motionMs('--dur-settle') || 410,
-      stageOut: motionMs('--dur-stage-out') || 250,
+      stageOut: motionMs('--dur-stage-out') || 180,
       stageIn: motionMs('--dur-stage-in') || 360,
+      swapOut: motionMs('--dur-swap-out') || 150,
+      morph: motionMs('--dur-morph') || 240,
       motion: motionVal,
       riseMd: 10 * motionVal,
       easeOut: cs.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -875,7 +877,7 @@ window.EskariUI = (() => {
   }
 
   /* ========================================================================
-     OVERLAPPED FADE-THROUGH CONTENT SWAP (Smooth Turn Changes, Zero Blink)
+     FADE-THROUGH CONTENT SWAP (old content fully out, then new content in)
      ======================================================================== */
   const swapStates = new WeakMap();
 
@@ -889,12 +891,19 @@ window.EskariUI = (() => {
     if (prev.ghost) prev.ghost.remove();
     if (prev.reveal) prev.reveal.cancel();
     node.style.removeProperty('opacity');
+    node.style.removeProperty('transition');
     node.style.removeProperty('pointer-events');
   }
 
   function clearSwap(target) {
     const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
     for (const node of nodes) clearSwapNode(node);
+  }
+
+  /* A cloned <img> may paint empty until it is decoded again: decode it with the frame instead */
+  function decodeCloneSync(ghost) {
+    const imgs = ghost instanceof HTMLImageElement ? [ghost] : ghost.querySelectorAll('img');
+    imgs.forEach((img) => { img.decoding = 'sync'; });
   }
 
   function makeGhost(node) {
@@ -911,6 +920,7 @@ window.EskariUI = (() => {
     const hostRect = host.getBoundingClientRect();
 
     const ghost = node.cloneNode(true);
+    decodeCloneSync(ghost);
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach((n) => {
       if (!n.closest('svg')) n.removeAttribute('id');
@@ -944,36 +954,101 @@ window.EskariUI = (() => {
     return ghost;
   }
 
-  const dockDelayTimers = new WeakMap();
+  let dockDelayTimer = 0;
 
-  function syncDockSwapDelay(nodes, overlapDelay, inDur) {
-    if (!nodes.length || overlapDelay <= 0) return;
-    const screen = nodes[0].closest && nodes[0].closest('.game-screen');
-    const dock = (screen && screen.querySelector('.answer-dock')) || document.querySelector('.answer-dock');
-    if (!dock) return;
-    const prevTimer = dockDelayTimers.get(dock);
-    if (prevTimer) clearTimeout(prevTimer);
-    dock.style.setProperty('--dock-enter-delay', `${overlapDelay}ms`);
-    const cleanup = setTimeout(() => {
-      dockDelayTimers.delete(dock);
+  function delayDockEntrance(dock, delayMs) {
+    clearTimeout(dockDelayTimer);
+    dock.style.setProperty('--dock-enter-delay', `${delayMs}ms`);
+    dockDelayTimer = setTimeout(() => {
       dock.style.removeProperty('--dock-enter-delay');
-    }, overlapDelay + inDur + 30);
-    dockDelayTimers.set(dock, cleanup);
+    }, delayMs + motionTokens().quick + 30);
   }
+
+  /* Games switch dock buttons by toggling .hidden, which alone would blink the old ones out in a single frame.
+     This fades a copy of whatever just got hidden, and the new buttons enter once it is gone. */
+  function initDockFade() {
+    const dock = document.querySelector('.game-screen .answer-dock');
+    if (!dock || typeof MutationObserver !== 'function' || typeof dock.animate !== 'function') return;
+    const teacherBar = dock.querySelector('#teacher-bar');
+
+    const observer = new MutationObserver((records) => {
+      const oldClass = new Map();
+      for (const { target, oldValue } of records) {
+        const isUnit = target.parentElement === dock || (teacherBar && target.parentElement === teacherBar);
+        if (isUnit && !oldClass.has(target)) oldClass.set(target, oldValue || '');
+      }
+      if (oldClass.size === 0) return;
+      const tk = motionTokens();
+      if (tk.motion === 0 || !isStageLive() || dock.getClientRects().length === 0) return;
+
+      const isHidden = (n) => n.classList.contains('hidden');
+      const wasHidden = (n) => (oldClass.has(n) ? oldClass.get(n).split(/\s+/).includes('hidden') : isHidden(n));
+      const ghosts = [];
+
+      for (const bar of Array.from(dock.children)) {
+        if (bar.classList.contains('dock-ghost') || wasHidden(bar)) continue;
+        const barGone = isHidden(bar);
+        const kids = bar === teacherBar ? Array.from(bar.children) : [];
+        if (!barGone && !kids.some((k) => !wasHidden(k) && isHidden(k))) continue;
+
+        const ghost = bar.cloneNode(true);
+        if (oldClass.has(bar)) ghost.className = oldClass.get(bar);
+        ghost.classList.add('swap-ghost', 'dock-ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.inert = true;
+        const staying = [];
+        kids.forEach((kid, i) => {
+          const copy = ghost.children[i];
+          if (oldClass.has(kid)) copy.className = oldClass.get(kid);
+          if (!barGone && !wasHidden(kid) && !isHidden(kid)) {
+            copy.style.visibility = 'hidden';
+            staying.push([kid, copy]);
+          }
+        });
+        ghost.removeAttribute('id');
+        ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+        ghosts.push({ ghost, staying });
+      }
+      if (ghosts.length === 0) return;
+
+      delayDockEntrance(dock, tk.swapOut);
+      for (const { ghost } of ghosts) dock.appendChild(ghost);
+      for (const { ghost, staying } of ghosts) {
+        // A button that stays (Laskumato's Näytä) glides to its new place instead of jumping
+        for (const [kid, copy] of staying) {
+          const dx = copy.getBoundingClientRect().left - kid.getBoundingClientRect().left;
+          if (Math.abs(dx) > 1) {
+            kid.animate(
+              [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+              { duration: tk.quick, easing: tk.easeOut }
+            );
+          }
+        }
+        const remove = () => ghost.remove();
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tk.swapOut, easing: tk.easeIn, fill: 'forwards' })
+          .finished.then(remove, remove);
+      }
+    });
+    observer.observe(dock, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  }
+
+  // After the first turn has been laid out, so setting up the game never fades anything
+  if (document.readyState === 'complete') initDockFade();
+  else window.addEventListener('load', initDockFade, { once: true });
 
   function beginSwap(target, { animate = true } = {}) {
     const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
     const started = performance.now();
     const t = motionTokens();
-    const outDur = t.fast;
+    const outDur = t.swapOut;
     const entries = nodes.map((node) => {
       clearSwapNode(node);
       if (!animate || t.motion === 0) return { node, state: null };
+      // No ghost when nothing was visible here: the new content still waits its turn and fades in with the rest
       const ghost = makeGhost(node);
-      if (!ghost) return { node, state: null };
-      const parsedFrom = parseFloat(ghost.dataset.fromOpacity);
+      const parsedFrom = ghost ? parseFloat(ghost.dataset.fromOpacity) : 1;
       const fromOpacity = Number.isFinite(parsedFrom) ? parsedFrom : 1;
-      const ghostAnim = typeof ghost.animate === 'function'
+      const ghostAnim = ghost && typeof ghost.animate === 'function'
         ? ghost.animate(
             [
               { opacity: fromOpacity, transform: 'translate3d(0, 0, 0)' },
@@ -982,6 +1057,8 @@ window.EskariUI = (() => {
             { duration: outDur, easing: t.easeIn, fill: 'forwards' }
           )
         : null;
+      // A CSS opacity transition on the node would show the new content early, on top of the old copy
+      node.style.transition = 'none';
       node.style.opacity = '0';
       node.style.pointerEvents = 'none';
       const state = { ghost, ghostAnim, reveal: null, timer: 0, blocking: true };
@@ -997,10 +1074,6 @@ window.EskariUI = (() => {
       return { node, state };
     });
 
-    if (animate && t.motion !== 0 && entries.some((entry) => entry.state)) {
-      syncDockSwapDelay(nodes, Math.round(outDur * 0.42), t.quick);
-    }
-
     let committed = false;
     return {
       commit() {
@@ -1010,7 +1083,9 @@ window.EskariUI = (() => {
         const inDur = tk.quick;
         for (const { node, state } of entries) {
           if (!state || swapStates.get(node) !== state) continue;
-          const overlapDelay = Math.max(0, Math.round(outDur * 0.42) - (performance.now() - started));
+          // Count from the old copy's own clock: on a slow frame it starts late, and the new content must wait for it
+          const fadedFor = state.ghostAnim ? Number(state.ghostAnim.currentTime) || 0 : performance.now() - started;
+          const enterDelay = Math.max(0, outDur - fadedFor);
           const isHiddenNow = node.classList.contains('hidden') || node.getClientRects().length === 0;
           node.style.removeProperty('opacity');
           if (!isHiddenNow && typeof node.animate === 'function') {
@@ -1019,7 +1094,7 @@ window.EskariUI = (() => {
                 { opacity: 0, transform: `translate3d(0, ${Math.round(tk.riseMd * 0.7)}px, 0)` },
                 { opacity: 1, transform: 'translate3d(0, 0, 0)' }
               ],
-              { duration: inDur, delay: overlapDelay, easing: tk.easeOut, fill: 'backwards' }
+              { duration: inDur, delay: enterDelay, easing: tk.easeOut, fill: 'backwards' }
             );
             state.reveal.finished.then(() => {
               if (swapStates.get(node) === state) swapStates.delete(node);
@@ -1027,11 +1102,12 @@ window.EskariUI = (() => {
           }
           state.timer = setTimeout(() => {
             state.blocking = false;
+            node.style.removeProperty('transition');
             node.style.removeProperty('pointer-events');
             if (!state.reveal && swapStates.get(node) === state) {
               swapStates.delete(node);
             }
-          }, overlapDelay + 16);
+          }, enterDelay + 16);
         }
       },
       cancel() {
@@ -1311,10 +1387,33 @@ window.EskariUI = (() => {
       prev();
       overlayCloseCleanups.delete(host);
     }
-    host.classList.remove('is-overlay-closing');
+    host.classList.remove('is-overlay-closing', 'is-end-closing');
   }
 
-  function markOverlayClosing(host) {
+  /* Resize the stage card smoothly around a layout change (its contents are faded out meanwhile) */
+  function morphCard(card, applyLayout) {
+    const tk = motionTokens();
+    if (tk.motion === 0 || typeof card.animate !== 'function') {
+      applyLayout();
+      return;
+    }
+    const from = card.getBoundingClientRect();
+    applyLayout();
+    const to = card.getBoundingClientRect();
+    if (from.width === 0 || to.width === 0) return;
+    const dx = (from.left + from.right - to.left - to.right) / 2;
+    const dy = (from.top + from.bottom - to.top - to.bottom) / 2;
+    // left/top rather than transform: Safari runs transforms on another thread, out of step with width/height
+    card.animate(
+      [
+        { width: `${from.width}px`, height: `${from.height}px`, maxWidth: 'none', flexShrink: 0, left: `${dx}px`, top: `${dy}px` },
+        { width: `${to.width}px`, height: `${to.height}px`, maxWidth: 'none', flexShrink: 0, left: '0px', top: '0px' }
+      ],
+      { duration: tk.morph, easing: tk.easeOut }
+    );
+  }
+
+  function markOverlayClosing(host, { delayMs = motionTokens().swapOut } = {}) {
     if (!host) return;
     clearOverlayClosing(host);
     const tk = motionTokens();
@@ -1324,7 +1423,7 @@ window.EskariUI = (() => {
     const cleanup = () => {
       clearTimeout(timer);
       host.removeEventListener('transitionend', onEnd);
-      host.classList.remove('is-overlay-closing');
+      host.classList.remove('is-overlay-closing', 'is-end-closing');
       if (overlayCloseCleanups.get(host) === cleanup) {
         overlayCloseCleanups.delete(host);
       }
@@ -1334,7 +1433,7 @@ window.EskariUI = (() => {
         cleanup();
       }
     };
-    const fallbackMs = tk.quick + (motionMs('--dur-cross-delay') || 210) + 60;
+    const fallbackMs = tk.quick + delayMs + 60;
     const timer = setTimeout(cleanup, fallbackMs);
     host.addEventListener('transitionend', onEnd);
     overlayCloseCleanups.set(host, cleanup);
@@ -1520,6 +1619,7 @@ window.EskariUI = (() => {
     const btnReplay = endLayer.querySelector('[data-end-act="replay"]');
     const btnHome = endLayer.querySelector('[data-end-act="home"]');
     const endGate = createAdvanceGate(450);
+    let visualTimer = 0;
 
     bindFastTap(btnReplay, () => {
       if (!endGate.ready()) return;
@@ -1562,35 +1662,84 @@ window.EskariUI = (() => {
 
       clearOverlayClosing(host);
       host.classList.remove('is-exit-open');
-      host.classList.add('is-end-open');
-      if (isCompare) host.classList.add('is-visible');
+      host.classList.remove('is-end-exiting');
+      host.classList.add('is-end-leaving');
       if (gameScreen) {
         gameScreen.classList.remove('is-exit-active');
         gameScreen.classList.add('is-round-ended');
-        if (hasGallery) gameScreen.classList.add('is-end-gallery');
       }
       if (container) container.classList.remove('hidden');
       endLayer.setAttribute('aria-hidden', 'false');
       endLayer.inert = false;
+      const tk = motionTokens();
+      afterFade(revealEnd);
+      endGate.arm(tk.motion === 0 ? 450 : 450 + tk.swapOut);
+    }
+
+    /* Run once the current contents have faded out (right away under reduced motion) */
+    function afterFade(fn) {
+      clearTimeout(visualTimer);
+      visualTimer = 0;
+      const tk = motionTokens();
+      if (tk.motion === 0) fn();
+      else visualTimer = setTimeout(fn, tk.swapOut);
+    }
+
+    function setEndLayout(on) {
+      if (!gameScreen) return;
+      gameScreen.classList.toggle('is-end-layout', on);
+      if (hasGallery) gameScreen.classList.toggle('is-end-gallery', on);
+    }
+
+    function revealEnd() {
+      const apply = () => {
+        host.classList.remove('is-end-leaving');
+        host.classList.add('is-end-open');
+        setEndLayout(true);
+      };
+      if (isCompare) {
+        apply();
+        host.classList.add('is-visible');
+      } else {
+        morphCard(host, apply);
+      }
       if (rewardEl) {
         rewardEl.classList.remove('is-burst');
         void rewardEl.offsetWidth;
         rewardEl.classList.add('is-burst');
       }
-      endGate.arm();
+    }
+
+    function restoreStage() {
+      const apply = () => {
+        host.classList.remove('is-end-open', 'is-end-exiting');
+        setEndLayout(false);
+      };
+      if (rewardEl) rewardEl.classList.remove('is-burst');
+      if (isCompare) {
+        apply();
+        if (!host.classList.contains('is-exit-open')) host.classList.remove('is-visible');
+        return;
+      }
+      const tk = motionTokens();
+      const dock = gameScreen && gameScreen.querySelector('.answer-dock');
+      if (dock && tk.motion !== 0) delayDockEntrance(dock, tk.morph);
+      markOverlayClosing(host, { delayMs: tk.morph });
+      if (tk.motion !== 0) host.classList.add('is-end-closing');
+      morphCard(host, apply);
     }
 
     function hide() {
       const wasOpen = host.classList.contains('is-end-open');
       endGate.reset();
-      if (wasOpen) markOverlayClosing(host);
-      host.classList.remove('is-end-open');
-      if (rewardEl) rewardEl.classList.remove('is-burst');
-      if (isCompare && !host.classList.contains('is-exit-open')) {
-        host.classList.remove('is-visible');
-      }
-      if (gameScreen) {
-        gameScreen.classList.remove('is-round-ended', 'is-end-gallery');
+      clearTimeout(visualTimer);
+      visualTimer = 0;
+      host.classList.remove('is-end-leaving');
+      if (gameScreen) gameScreen.classList.remove('is-round-ended');
+      if (wasOpen) {
+        host.classList.add('is-end-exiting');
+        if (isCompare) host.classList.remove('is-visible');
+        afterFade(restoreStage);
       }
       if (container) container.classList.add('hidden');
       endLayer.setAttribute('aria-hidden', 'true');
@@ -2378,10 +2527,11 @@ window.EskariUI = (() => {
           if (!stage || stage !== activeStage || stage.closing || stage.errored) return;
           // Hub glides out and the game glides in together, only once the game is really there
           hubScreen.inert = true;
-          hubScreen.classList.remove('is-launching');
           hubScreen.classList.add('is-game-active');
           stage.setupSnapTimer = setTimeout(() => {
             if (activeStage === stage && !stage.closing) {
+              // Undo the slow-connection dimming only now: any earlier and the Hub would brighten while fading out
+              hubScreen.classList.remove('is-launching');
               closeBlobSetup({ immediate: true });
             }
           }, tk.motion === 0 ? 0 : tk.stageOut + 40);
@@ -2394,7 +2544,7 @@ window.EskariUI = (() => {
             }
           } catch (_) {}
           const inMs = Math.max(
-            STAGE_LIVE_LEAD_MS,
+            STAGE_LIVE_LEAD_MS + (tk.motion === 0 ? 0 : tk.stageOut),
             STAGE_DOUBLE_TAP_GUARD_MS - (performance.now() - stage.launchedAt)
           );
           stage.liveTimer = setTimeout(() => {

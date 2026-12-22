@@ -152,6 +152,11 @@
   animation: rulerFade var(--dur-quick) var(--ease-out) backwards;
 }
 
+.reveal-fade.is-after-swap,
+.pin-group.pin-appear.is-after-swap .pin-head-wrap {
+  animation-delay: var(--dur-swap-out);
+}
+
 @keyframes rulerFade {
   from { opacity: 0; }
   to   { opacity: 1; }

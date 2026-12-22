@@ -205,13 +205,15 @@ window.EskariAudio = (() => {
     } catch (_) {}
   }
 
-  function resumeContext(ac) {
+  /* fresh: ask again even if an earlier resume is still pending. Safari can leave a resume() made
+     without a tap (after switching apps) unsettled forever, so a tap must never wait for it. */
+  function resumeContext(ac, { fresh = false } = {}) {
     if (!ac || ac.state === 'running') {
       needsPrime = false;
       resumeInFlight = null;
       return Promise.resolve();
     }
-    if (resumeInFlight) return resumeInFlight;
+    if (resumeInFlight && !fresh) return resumeInFlight;
     const p = ac.resume()
       .then(() => {
         if (ctx === ac && ac.state === 'running') {
@@ -353,6 +355,7 @@ window.EskariAudio = (() => {
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) {
+      resumeInFlight = null;
       needsPrime = true;
       lastPrimeAt = 0;
       if (ctx.state === 'running') ctx.suspend().catch(() => {});
@@ -370,7 +373,7 @@ window.EskariAudio = (() => {
       if (ac.state === 'running') {
         needsPrime = false;
       } else {
-        resumeContext(ac);
+        resumeContext(ac, { fresh: true });
       }
     }
   }
