@@ -37,8 +37,8 @@ window.ESKARI_WORDS = [
   { id: 'uuni', syllables: ['UU', 'NI'] },
   { id: 'nena', syllables: ['NE', 'NÄ'] },
   { id: 'rapu', syllables: ['RA', 'PU'] },
-  { id: 'ilves', syllables: ['IL', 'VES'] },
-  { id: 'varis', syllables: ['VA', 'RIS'] },
+  { id: 'lammas', syllables: ['LAM', 'MAS'] },
+  { id: 'sormus', syllables: ['SOR', 'MUS'] },
   { id: 'tyyny', syllables: ['TYY', 'NY'] },
   { id: 'poyta', syllables: ['PÖY', 'TÄ'] },
   { id: 'joutsen', syllables: ['JOUT', 'SEN'] },
@@ -61,11 +61,11 @@ window.ESKARI_WORDS = [
   { id: 'traktori', syllables: ['TRAK', 'TO', 'RI'] },
   { id: 'ampari', syllables: ['ÄM', 'PÄ', 'RI'] },
   { id: 'paaryna', syllables: ['PÄÄ', 'RY', 'NÄ'] },
-  { id: 'nuotio', syllables: ['NUO', 'TI', 'O'] },
+  { id: 'kypara', syllables: ['KY', 'PÄ', 'RÄ'] },
   { id: 'vasara', syllables: ['VA', 'SA', 'RA'] },
   { id: 'hevonen', syllables: ['HE', 'VO', 'NEN'] },
   { id: 'raketti', syllables: ['RA', 'KET', 'TI'] },
-  { id: 'vadelma', syllables: ['VA', 'DEL', 'MA'] },
+  { id: 'porkkana', syllables: ['PORK', 'KA', 'NA'] },
   { id: 'sammakko', syllables: ['SAM', 'MAK', 'KO'] },
 
   // 4 tavua (15)
@@ -83,7 +83,7 @@ window.ESKARI_WORDS = [
   { id: 'tietokone', syllables: ['TIE', 'TO', 'KO', 'NE'] },
   { id: 'hamahakki', syllables: ['HÄ', 'MÄ', 'HÄK', 'KI'] },
   { id: 'lentokone', syllables: ['LEN', 'TO', 'KO', 'NE'] },
-  { id: 'mehilainen', syllables: ['ME', 'HI', 'LÄI', 'NEN'] },
+  { id: 'kilpikonna', syllables: ['KIL', 'PI', 'KON', 'NA'] },
 
   // 5 tavua (9)
   { id: 'helikopteri', syllables: ['HE', 'LI', 'KOP', 'TE', 'RI'] },
