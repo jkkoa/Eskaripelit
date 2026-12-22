@@ -6,9 +6,9 @@
  */
 window.EskariQuantities = (() => {
   const INK = 'var(--ink)';
-  const PLATE_BG = 'var(--surface-paper)';
-  const DIE_FACE = 'var(--surface-paper)';
-  const DIE_SHADOW = 'var(--surface-paper-under)';
+  const PLATE_BG = 'var(--surface)';
+  const DIE_FACE = 'var(--surface)';
+  const DIE_SHADOW = 'var(--edge)';
 
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -84,7 +84,7 @@ window.EskariQuantities = (() => {
       dots += svgDot(cx, cy, dotR);
     }
 
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface-paper)" stroke="var(--border-strong)" stroke-width="3.5" />${fiveCue}${lines}${dots}</svg>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="3.5" />${fiveCue}${lines}${dots}</svg>`;
     TENFRAME_CACHE.set(n, svg);
     return svg;
   }
@@ -341,7 +341,7 @@ window.EskariQuantities = (() => {
 
     const stateClass = `eq-frame--${state}`;
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg eq-frame ${stateClass}" role="img" aria-label="${label}">`
-      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface-paper)" />`
+      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface)" />`
       + `${cellCues}${fiveHalo}${lines}`
       + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="none" stroke="var(--border-strong)" stroke-width="3.5" />`
       + `${targetRings}${dots}${excessRings}${slashes}`

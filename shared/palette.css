@@ -2,8 +2,9 @@
  * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
  *
  * Visual language:
- * - Warm paper page (#EFECE5) + white cards (#FFFFFF) in Setup and games.
- * - Hub tiles and setup options are soft blue; Hub icons use only Petrol, Yellow and white pieces.
+ * - Faint cool page, pure white cards, zero paper tint or texture, so the pictures stay vivid.
+ * - What you tap is soft blue (--tap) with a darker edge (--edge); tiles that hold colour shapes or pictures stay white.
+ *   Hub icons use only Petrol, Yellow and white pieces.
  * - Exact Nanobanana illustration colors: Petrol (#215A60), Yellow (#FFC928),
  *   Coral (#F15346), Green (#3CA366), Mist (#C7D6D8).
  * - Selective darker tonal borders on interactive tiles & Hub stamps (never harsh charcoal),
@@ -18,15 +19,14 @@
  */
 
 :root {
-  /* Warm Paper Page & White Card Surfaces */
-  --bg-page: #EFECE5;
-  --bg-game: #EFECE5;
-  --bg-page-veil: rgba(239, 236, 229, 0.94);
+  /* Faint Cool Page */
+  --bg-page: #F1F6F7;
+  --bg-game: #F1F6F7;
+  --bg-page-veil: rgba(241, 246, 247, 0.94);
 
   --surface: #FFFFFF;
-  --surface-riso: #AEBDBB;
-  --surface-paper: #F4F1EB;
-  --surface-paper-under: #A79F8E;
+  --tap: var(--tile-mist);
+  --edge: var(--tile-mist-under);
   --surface-soft: #C7D6D8;
   --surface-soft-riso: #9EB5B9;
 
@@ -89,7 +89,7 @@
 
   /* Soft Cardstock Tints + Darker Tonal Borders (loops & rewards) */
   --tile-mist: #CFDFE3;
-  --tile-mist-under: #8AA7B0;
+  --tile-mist-under: #6C8C96;
   --tile-butter: #FAEBBA;
   --tile-butter-under: #CFAF4D;
   --tile-sage: #D5ECD9;
@@ -134,7 +134,7 @@
   /* Layer 1 Atmosphere & Veils */
   --mist-slip-back: #DCE8EA;
   --mist-slip-front: #E8EEEF;
-  --excluded-veil: rgba(239, 236, 229, 0.66);
+  --excluded-veil: rgba(255, 255, 255, 0.66);
 
   /* Subtle Structural Dividers */
   --sheet-divider: #E6E3DC;

@@ -30,14 +30,14 @@
   max-height: clamp(76px, 16.5vh, 134px);
   width: 100%;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--surface);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(6px, 1vw, 10px);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
@@ -63,7 +63,7 @@
 }
 
 .pat-tile.is-queued-slot {
-  background: var(--surface-paper);
+  background: var(--surface);
   border: var(--slot-stroke) dashed var(--border-strong);
   color: var(--ink-faded);
   box-shadow: none;
@@ -175,14 +175,14 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--surface);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(8px, 1.2vh, 12px);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
@@ -260,13 +260,13 @@
   height: clamp(76px, 11.4vh, 98px);
   padding: clamp(6px, 1vh, 10px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-riso);
+  border: var(--stroke-w) solid var(--edge);
   background: var(--surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -307,7 +307,7 @@
 
 @media (hover: hover) {
   .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    background: var(--surface-paper);
+    background: var(--brand-soft);
   }
 }
 

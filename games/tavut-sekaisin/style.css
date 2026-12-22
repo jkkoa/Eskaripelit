@@ -73,7 +73,7 @@
   height: var(--tile-h);
   border-radius: var(--radius-tile);
   border: var(--slot-stroke) dashed var(--border-strong);
-  background: var(--surface-paper);
+  background: var(--surface);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--tile-fs);
@@ -135,7 +135,7 @@
 .tavu-slot.is-filled {
   border-style: solid;
   border-color: var(--brand-riso);
-  background: var(--surface-paper);
+  background: var(--tap);
   color: var(--ink-deep);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
   cursor: grab;
@@ -316,10 +316,10 @@
   width: 100%;
   height: var(--bank-h);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--tap);
   color: var(--ink);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   font-family: inherit;
   font-size: var(--bank-fs);
   font-weight: 700;
@@ -599,9 +599,9 @@
 
 .gallery-card {
   position: relative;
-  background: var(--surface-paper);
-  border: var(--stroke-w-soft) solid var(--surface-paper-under);
-  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
+  background: var(--surface);
+  border: var(--stroke-w-soft) solid var(--edge);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--edge);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;

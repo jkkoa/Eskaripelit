@@ -6,7 +6,7 @@
 
 ### Isolated-Iframe Stage Host + Standalone Fallback
 - Each game lives cleanly isolated in its own directory under `games/<id>/index.html`, eliminating timer/memory leaks across long school iPad days and preventing CSS bleed between games.
-- When launched from the Hub (`index.html`) over HTTP(S), `shared/ui.js` mounts the target game inside `#game-stage-host` (a GPU-composited full-viewport `<iframe>`) while keeping the persistent Hub DOM and cotton-paper ground intact underneath for zero-flash Hub ↔ Game transitions.
+- When launched from the Hub (`index.html`) over HTTP(S), `shared/ui.js` mounts the target game inside `#game-stage-host` (a GPU-composited full-viewport `<iframe>`) while keeping the persistent Hub DOM and pale page intact underneath for zero-flash Hub ↔ Game transitions.
 - Readiness handshake & safety net: embedded games wait for fonts and initial stage images, then post `eskari:game-ready` to the Hub. The Hub keeps showing until then, crossfades to the game the moment it is ready, and posts `eskari:stage-live` once ≥ 120 ms of the reveal has played and ≥ 350 ms has passed since the tap (so the second tap of a double-tap never lands as an answer). Slow downloads dim the Hub calmly instead of failing: the recovery card (working `⌂` button) appears only if a game is not ready 2.5 s after its document has loaded, has not loaded within 20 s, or throws an uncaught `error`/`unhandledrejection` **before** it has started (`eskari:game-error`). Errors after a successful start never close a running game.
 - Standalone fallback: opening any `games/<id>/index.html` directly still works cleanly without the Hub wrapper.
 
@@ -19,8 +19,8 @@
 
 ## Visual System: Flat Paper Cutout
 
-- **Warm Paper Page + White Cards**: The page is warm paper (`--bg-page`) with white cards (`--surface`) in Setup and games. The page colour is shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, and `manifest.json`, paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the paper page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
+- **Faint Cool Page, White Cards**: A barely blue page (`--bg-page`, #F1F6F7) with pure white cards and no paper tint or texture, so the cards lift and the pictures stay vivid. Edges (`--edge`) keep at least 3:1 contrast against both. It is shared across Hub, Setup, Gameplay, Exit and End, `<meta name="theme-color">` and `manifest.json`. Game cards have a thin blue-grey outline (`--edge`), replaced by a thick green or yellow frame after an answer. What you tap is soft blue (`--tap`) with a darker edge (`--edge`); tiles that hold colour shapes or pictures stay white.
+- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the pale page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent`)
@@ -40,7 +40,7 @@
 ## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
 - **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
-  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the paper page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
+  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the pale page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
   - **`Taulu`:** Mode trigger and setup sheet border/shadow use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
   - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
