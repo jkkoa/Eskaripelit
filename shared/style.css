@@ -2543,6 +2543,33 @@ button {
   height: min(82%, 420px);
 }
 
+/* Word gallery: the picture keeps the white card behind it, so yellow and grey pictures
+   stay clear while the tile around it is pale, or yellow when tapped */
+[data-ground] .gallery-card {
+  padding: 6px 6px clamp(6px, 0.9vh, 10px);
+}
+
+[data-ground] .gallery-card .gallery-img {
+  width: 100%;
+  height: clamp(64px, 12.4vh, 136px);
+  padding: 5px;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+@media (orientation: portrait) {
+  [data-ground] .gallery-card {
+    padding: 6px;
+  }
+  [data-ground] .gallery-card .gallery-img {
+    width: clamp(60px, 8.6vh, 100px);
+    height: clamp(52px, 7.6vh, 88px);
+  }
+  [data-ground] .gallery-card .gallery-word {
+    font-size: clamp(0.96rem, 2.2vw, 1.4rem);
+  }
+}
+
 [data-ground] .in-card-end.has-gallery .end-reward--compact {
   height: clamp(96px, 17vh, 180px);
 }

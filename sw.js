@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-24c09e9384)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-429cdedb50)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-24c09e9384';
+const CACHE_NAME = 'eskaripelit-cache-429cdedb50';
 
 const CORE_ASSETS = [
   './',
@@ -169,7 +169,7 @@ const ASSET_HASHES = {
   './games/tavut-sekaisin/style.css': '2f3b298d394aa2c9',
   './games/tavutus/app.js': 'd9f16421feb4a93d',
   './games/tavutus/index.html': '84b1b80071f923bf',
-  './games/tavutus/style.css': 'a8914ce7679974b5',
+  './games/tavutus/style.css': 'e82728e5dc6e05fd',
   './games/yhteen-ja-vahennyslasku/app.js': 'b1c0705bcc52c13c',
   './games/yhteen-ja-vahennyslasku/index.html': '43f7f8d435c05364',
   './games/yhteen-ja-vahennyslasku/style.css': '569e86fb7dc57491',
@@ -255,7 +255,7 @@ const ASSET_HASHES = {
   './shared/palette.css': 'd28a33e8a4283a48',
   './shared/quantities.js': '959418e01b37775f',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '187dcc24486098ad',
+  './shared/style.css': '4d8a6103af313376',
   './shared/ui.js': '02019a92d654d70a',
   './shared/words.js': '99a1fc1f7cdfd99e'
 };

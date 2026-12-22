@@ -420,7 +420,7 @@
   height: 22px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: var(--role-rest);
   color: var(--ink);
   font-size: 0.78rem;
   font-weight: 700;
@@ -440,7 +440,7 @@
   .gallery-card {
     flex-direction: row;
     justify-content: flex-start;
-    padding: 9px 30px 9px 12px;
+    padding: 9px 12px;
     gap: 10px;
   }
   .gallery-img {
@@ -465,5 +465,12 @@
   .gallery-img {
     width: clamp(46px, 8vh, 68px);
     height: clamp(46px, 8vh, 68px);
+  }
+}
+
+/* Phone: the syllable count keeps its own column beside the word */
+@media (max-width: 720px) and (orientation: portrait) {
+  .gallery-card .gallery-word {
+    padding-right: 20px;
   }
 }
