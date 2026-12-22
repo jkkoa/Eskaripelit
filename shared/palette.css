@@ -194,6 +194,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-stage-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-soft: cubic-bezier(0.3, 0, 0.3, 1); /* starts and lands gently: content changes that should not feel abrupt */
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
   --dur-zero: 0ms;
@@ -215,7 +216,9 @@
   --dur-wiggle: 560ms;
   --dur-hold: 2000ms;
   --dur-hop: 780ms;
-  --dur-swap-out: 150ms; /* old content is fully gone before new content starts, so the two never show at once */
+  --dur-turn-out: 210ms; /* next question: the old one is fully gone before the new one starts, so the two never show at once */
+  --dur-turn-in: 460ms;
+  --dur-swap-out: 150ms; /* same idea, quicker, for the pause card and End screen */
   --dur-cross-delay: 150ms;
   --dur-morph: 240ms; /* stage card growing into / out of the End screen */
   --stagger-step: 60ms;

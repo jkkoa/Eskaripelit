@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-e3b3c24dc0)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-247e5988fc)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-e3b3c24dc0';
+const CACHE_NAME = 'eskaripelit-cache-247e5988fc';
 
 const CORE_ASSETS = [
   './',
@@ -146,18 +146,18 @@ const ASSET_HASHES = {
   './games/lukumaarien-vertailu/app.js': 'ddac193ed21f9b55',
   './games/lukumaarien-vertailu/index.html': 'b66f31b86c5e3946',
   './games/lukumaarien-vertailu/style.css': '8a90312617a6cc8a',
-  './games/lukusuora/app.js': '67d0026953e5b5a1',
+  './games/lukusuora/app.js': '606fb4fb63f5c705',
   './games/lukusuora/index.html': '0f547aa5ad348e0c',
-  './games/lukusuora/style.css': 'e41f669d008eb68a',
+  './games/lukusuora/style.css': '9506df7113bc7c99',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
   './games/puuttuva-kirjain/index.html': 'dfd50a7de4a482b4',
   './games/puuttuva-kirjain/style.css': 'edb97fd8e9d77249',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '71d5e2bf432fb0b5',
   './games/sarjoittaminen/style.css': 'f687a27fd3db9691',
-  './games/subitisaatio/app.js': '071ba48aa1ec3a0c',
+  './games/subitisaatio/app.js': '052e36cfe00af729',
   './games/subitisaatio/index.html': '183cabdc54af78a0',
-  './games/subitisaatio/style.css': '11ed57008d1a8631',
+  './games/subitisaatio/style.css': 'a4c79faaacde447d',
   './games/tavut-sekaisin/app.js': '031becd349175920',
   './games/tavut-sekaisin/index.html': 'ef6ae433daf0d0bd',
   './games/tavut-sekaisin/style.css': 'b869484178a2c317',
@@ -235,16 +235,16 @@ const ASSET_HASHES = {
   './img/words/yksisarvinen.webp': '7d1366650a3f4caa',
   './index.html': '13588affa3843673',
   './manifest.json': '0e2672ef14f764af',
-  './shared/art.js': 'aa8e8939406b20d9',
-  './shared/audio.js': '05666b8d0344aa21',
+  './shared/art.js': 'ce4bc9ef91147803',
+  './shared/audio.js': '1086b3f75941d493',
   './shared/games.js': '52f3341dbd7b15f5',
   './shared/hub-icons.js': '316e23a2fe9499dd',
   './shared/math.css': 'cd845ee5231b3a65',
-  './shared/palette.css': '8a30902264871508',
+  './shared/palette.css': 'a3b14a115a8bf7f3',
   './shared/quantities.js': 'bce89e37c4d6ba22',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '5f64093d6970eb4e',
-  './shared/ui.js': 'a1b845f59ad3506d',
+  './shared/style.css': '995463a444efa842',
+  './shared/ui.js': 'a4d382c7b2d397f1',
   './shared/words.js': '20fcf71acd4e6441'
 };
 

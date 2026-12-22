@@ -89,6 +89,20 @@ window.EskariUI = (() => {
   function markStageLive() {
     settleInitialDock();
     document.documentElement.classList.add('is-stage-live');
+    if (stageLiveCallbacks.length === 0) return;
+    // The fade-in still has a moment left when input opens
+    setTimeout(() => {
+      for (const fn of stageLiveCallbacks.splice(0)) fn();
+    }, motionMs('--dur-stage-in') || 360);
+  }
+
+  /* Background preparation (next pictures, sounds) waits until the game has finished opening:
+     Safari has no requestIdleCallback, so "idle" work would otherwise land in the middle of the fade-in */
+  const stageLiveCallbacks = [];
+
+  function afterStageLive(fn) {
+    if (isStageLive()) fn();
+    else stageLiveCallbacks.push(fn);
   }
 
   let gameStarted = false;
@@ -126,7 +140,8 @@ window.EskariUI = (() => {
             try {
               window.parent.postMessage({ type: 'eskari:game-ready' }, window.location.origin);
             } catch (_) {}
-            const liveFallbackMs = (motionMs('--dur-stage-out') || 180) + (motionMs('--dur-stage-in') || 360) + 280;
+            const liveFallbackMs = (motionMs('--dur-stage-out') || 180) + (motionMs('--dur-stage-in') || 360) + 280
+              + 500; // the Hub's STAGE_WARM_MAX_MS
             setTimeout(markStageLive, liveFallbackMs);
           });
         });
@@ -863,11 +878,14 @@ window.EskariUI = (() => {
       settle: motionMs('--dur-settle') || 410,
       stageOut: motionMs('--dur-stage-out') || 180,
       stageIn: motionMs('--dur-stage-in') || 360,
+      turnOut: motionMs('--dur-turn-out') || 210,
+      turnIn: motionMs('--dur-turn-in') || 460,
       swapOut: motionMs('--dur-swap-out') || 150,
       morph: motionMs('--dur-morph') || 240,
       motion: motionVal,
       riseMd: 10 * motionVal,
       easeOut: cs.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)',
+      easeSoft: cs.getPropertyValue('--ease-soft').trim() || 'cubic-bezier(0.3, 0, 0.3, 1)',
       easeIn: cs.getPropertyValue('--ease-stage-out').trim() || 'cubic-bezier(0.4, 0, 0.2, 1)'
     };
     return tokenCache;
@@ -961,7 +979,7 @@ window.EskariUI = (() => {
     dock.style.setProperty('--dock-enter-delay', `${delayMs}ms`);
     dockDelayTimer = setTimeout(() => {
       dock.style.removeProperty('--dock-enter-delay');
-    }, delayMs + motionTokens().quick + 30);
+    }, delayMs + motionTokens().turnIn + 30);
   }
 
   /* Games switch dock buttons by toggling .hidden, which alone would blink the old ones out in a single frame.
@@ -1011,7 +1029,7 @@ window.EskariUI = (() => {
       }
       if (ghosts.length === 0) return;
 
-      delayDockEntrance(dock, tk.swapOut);
+      delayDockEntrance(dock, tk.turnOut);
       for (const { ghost } of ghosts) dock.appendChild(ghost);
       for (const { ghost, staying } of ghosts) {
         // A button that stays (Laskumato's Näytä) glides to its new place instead of jumping
@@ -1025,7 +1043,7 @@ window.EskariUI = (() => {
           }
         }
         const remove = () => ghost.remove();
-        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tk.swapOut, easing: tk.easeIn, fill: 'forwards' })
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tk.turnOut, easing: tk.easeIn, fill: 'forwards' })
           .finished.then(remove, remove);
       }
     });
@@ -1040,7 +1058,7 @@ window.EskariUI = (() => {
     const nodes = (Array.isArray(target) ? target : [target]).filter(Boolean);
     const started = performance.now();
     const t = motionTokens();
-    const outDur = t.swapOut;
+    const outDur = t.turnOut;
     const entries = nodes.map((node) => {
       clearSwapNode(node);
       if (!animate || t.motion === 0) return { node, state: null };
@@ -1080,7 +1098,7 @@ window.EskariUI = (() => {
         if (committed) return;
         committed = true;
         const tk = motionTokens();
-        const inDur = tk.quick;
+        const inDur = tk.turnIn;
         for (const { node, state } of entries) {
           if (!state || swapStates.get(node) !== state) continue;
           // Count from the old copy's own clock: on a slow frame it starts late, and the new content must wait for it
@@ -1094,7 +1112,7 @@ window.EskariUI = (() => {
                 { opacity: 0, transform: `translate3d(0, ${Math.round(tk.riseMd * 0.7)}px, 0)` },
                 { opacity: 1, transform: 'translate3d(0, 0, 0)' }
               ],
-              { duration: inDur, delay: enterDelay, easing: tk.easeOut, fill: 'backwards' }
+              { duration: inDur, delay: enterDelay, easing: tk.easeSoft, fill: 'backwards' }
             );
             state.reveal.finished.then(() => {
               if (swapStates.get(node) === state) swapStates.delete(node);
@@ -1792,8 +1810,10 @@ window.EskariUI = (() => {
     const LOCK_SLOP_PX = 32;
     const STAGE_READY_TIMEOUT_MS = 2500; // after the game document has loaded
     const STAGE_LOAD_TIMEOUT_MS = 20 * 1000; // slow network ceiling
-    const STAGE_SLOW_CUE_MS = 450;
+    const STAGE_SLOW_CUE_MS = 1000; // later than a normal first open, or the Hub would dim and then fade right after
     const STAGE_LIVE_LEAD_MS = 120;
+    const STAGE_WARM_MAX_MS = 500; // never hold a ready game back longer than this
+    const STAGE_SMOOTH_GAP_MS = 28;
     const STAGE_DOUBLE_TAP_GUARD_MS = 350; // the second tap of a double-tap must never land as an answer
     const HUB_PEBBLE_COOLDOWN_MS = 450;
     const MODE_TOGGLE_UNLOCK_GUARD_MS = 300;
@@ -2451,7 +2471,7 @@ window.EskariUI = (() => {
       }
       stage.frame = null;
       if (activeStage === stage) {
-        stageHost.classList.remove('is-visible', 'is-mounted', 'is-fallback');
+        stageHost.classList.remove('is-visible', 'is-mounted', 'is-fallback', 'is-warming');
         stageHost.setAttribute('aria-hidden', 'true');
         stageHost.inert = true;
         stageHost.textContent = '';
@@ -2505,6 +2525,7 @@ window.EskariUI = (() => {
       }, { on: 'up' });
 
       stageHost.textContent = '';
+      stageHost.classList.remove('is-warming');
       stageHost.appendChild(overlay);
       stage.revealed = true;
       stageHost.classList.add('is-mounted', 'is-visible', 'is-fallback');
@@ -2512,21 +2533,42 @@ window.EskariUI = (() => {
       stageHost.inert = false;
     }
 
+    /* The first draw of a game takes the longest, most of all one that has not been open for a while. Do it while
+       nothing moves yet, and continue once frames come at an even pace again. */
+    function warmStage(stage, onSmooth) {
+      stageHost.classList.add('is-warming');
+      stageHost.inert = false;
+      hubScreen.inert = true;
+      try {
+        if (stage.frame && stage.frame.contentWindow) stage.frame.contentWindow.focus();
+      } catch (_) {}
+      const startedAt = performance.now();
+      let last = startedAt;
+      let smoothFrames = 0;
+      const tick = () => {
+        if (stage !== activeStage || stage.closing || stage.errored) return;
+        const now = performance.now();
+        smoothFrames = now - last <= STAGE_SMOOTH_GAP_MS ? smoothFrames + 1 : 0;
+        last = now;
+        if (smoothFrames >= 3 || now - startedAt >= STAGE_WARM_MAX_MS) onSmooth();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
     function revealActiveStage(stage) {
       if (!stage || stage !== activeStage || stage.revealed || stage.closing || stage.errored) return;
       const tk = motionTokens();
       const minElapsed = tk.motion === 0 ? 0 : stage.pressBeat;
-      const remaining = Math.max(0, minElapsed - (performance.now() - stage.launchedAt));
       clearTimeout(stage.revealTimer);
       clearTimeout(stage.slowCueTimer);
-      stage.revealTimer = setTimeout(() => {
+      const reveal = () => {
         if (!stage || stage !== activeStage || stage.revealed || stage.closing || stage.errored) return;
         stage.revealed = true;
         clearTimeout(stage.fallbackTimer);
         requestAnimationFrame(() => {
           if (!stage || stage !== activeStage || stage.closing || stage.errored) return;
           // Hub glides out and the game glides in together, only once the game is really there
-          hubScreen.inert = true;
           hubScreen.classList.add('is-game-active');
           stage.setupSnapTimer = setTimeout(() => {
             if (activeStage === stage && !stage.closing) {
@@ -2534,15 +2576,10 @@ window.EskariUI = (() => {
               hubScreen.classList.remove('is-launching');
               closeBlobSetup({ immediate: true });
             }
-          }, tk.motion === 0 ? 0 : tk.stageOut + 40);
+          }, tk.motion === 0 ? 0 : tk.stageOut + tk.stageIn + 60); // tidy the hidden Hub only after the fade-in
+          stageHost.classList.remove('is-warming');
           stageHost.classList.add('is-visible');
           stageHost.setAttribute('aria-hidden', 'false');
-          stageHost.inert = false;
-          try {
-            if (stage.frame && stage.frame.contentWindow) {
-              stage.frame.contentWindow.focus();
-            }
-          } catch (_) {}
           const inMs = Math.max(
             STAGE_LIVE_LEAD_MS + (tk.motion === 0 ? 0 : tk.stageOut),
             STAGE_DOUBLE_TAP_GUARD_MS - (performance.now() - stage.launchedAt)
@@ -2554,9 +2591,14 @@ window.EskariUI = (() => {
                 stage.frame.contentWindow.postMessage({ type: 'eskari:stage-live' }, window.location.origin);
               }
             } catch (_) {}
+            // Offline precaching starts only once the game has opened
+            setTimeout(flushPendingSWRegister, tk.stageIn);
           }, inMs);
         });
-      }, remaining);
+      };
+      warmStage(stage, () => {
+        stage.revealTimer = setTimeout(reveal, Math.max(0, minElapsed - (performance.now() - stage.launchedAt)));
+      });
     }
 
     function goToGame(gameId, { fromPopstate = false } = {}) {
@@ -2730,7 +2772,6 @@ window.EskariUI = (() => {
         if (activeStage.errored) return;
         clearTimeout(activeStage.fallbackTimer);
         activeStage.ready = true;
-        flushPendingSWRegister();
         revealActiveStage(activeStage);
       } else if (msg.type === 'eskari:game-error') {
         if (activeStage.ready) return;
@@ -3209,6 +3250,7 @@ window.EskariUI = (() => {
     isGhostClick,
     createAdvanceGate,
     waitForReady,
+    afterStageLive,
     goHome,
     swapContent,
     beginSwap,
