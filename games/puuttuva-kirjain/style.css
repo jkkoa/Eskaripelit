@@ -358,7 +358,7 @@
 
 .gallery-ch.is-practiced {
   color: var(--brand);
-  background: var(--brand-soft);
+  background: var(--surface);
   border-radius: var(--radius-control);
   padding: 0 3px;
   margin: 0 1px;

@@ -199,11 +199,6 @@ window.EskariUI = (() => {
       <path d="M5.5 9.5V20h13V9.5"></path>
     </svg>`;
 
-  const ICON_CLOSE = `
-    <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <line x1="18" y1="6" x2="6" y2="18"></line>
-      <line x1="6" y1="6" x2="18" y2="18"></line>
-    </svg>`;
 
   const ICON_TEACHER = `
     <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -1677,7 +1672,7 @@ window.EskariUI = (() => {
       </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
-      cls: `hub-stamp tint-${g.tint}`,
+      cls: `hub-stamp`,
       attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
       inner: `
         <div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
@@ -1733,11 +1728,6 @@ window.EskariUI = (() => {
                   <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
                   <h2 id="setup-title" class="setup-title"></h2>
                 </div>
-                ${RisoShapes.btn({
-                  cls: 'setup-close-btn',
-                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                  inner: ICON_CLOSE
-                })}
               </div>
               <div id="setup-groups" class="setup-groups"></div>
               <div class="setup-footer">
@@ -1780,7 +1770,6 @@ window.EskariUI = (() => {
     const setupThumb = document.getElementById('setup-thumb');
     const setupTitle = document.getElementById('setup-title');
     const setupGroups = document.getElementById('setup-groups');
-    const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
     hubModeDrawer.inert = true;
@@ -2138,8 +2127,6 @@ window.EskariUI = (() => {
 
       hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
-      hubSetupSheet.style.setProperty('--sheet-tint-under', `var(--crayon-${game.tint}-riso)`);
-      setupThumb.style.background = game.bgVar;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
 
@@ -2776,7 +2763,6 @@ window.EskariUI = (() => {
     hubScreen.addEventListener('pointerdown', touchKidPrepActivity, { capture: true, passive: true });
     window.addEventListener('keydown', touchKidPrepActivity, { passive: true });
 
-    bindFastTap(btnSetupClose, () => closeBlobSetup());
     bindFastTap(btnSetupPrimary, () => {
       if (!openSetupGameId) return;
       if (hubMode === 'kid-prep') closeBlobSetup();
@@ -3042,7 +3028,6 @@ window.EskariUI = (() => {
   return {
     ROOT_BASE,
     ICON_HOME,
-    ICON_CLOSE,
     ICON_TEACHER,
     ICON_TAULU,
     ICON_KID,

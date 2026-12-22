@@ -48,12 +48,18 @@
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 2.4vh, 26px);
-  border: var(--stroke-w) solid var(--surface-riso);
+  --riso-fill: var(--surface-paper);
+  border: var(--stroke-w) solid var(--surface-paper-under);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
               border-color var(--dur-quick) ease,
               opacity var(--dur-fast) ease;
+}
+
+/* Plates, dice and the dot strip turn white on the paper card */
+.compare-card > * {
+  --surface-paper: var(--surface);
 }
 
 .compare-card.tappable {
@@ -273,8 +279,8 @@
   height: clamp(86px, 12.2vh, 108px);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
-  --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-fill: var(--surface-paper);
+  --riso-under: var(--surface-paper-under);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   color: var(--ink);
@@ -303,10 +309,10 @@
 
 @media (hover: hover) {
   .sym-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    --riso-fill: var(--surface-paper);
+    --riso-fill: var(--brand-soft);
   }
   .compare-card.tappable:not(.state-wrong):hover {
-    --riso-fill: var(--surface-paper);
+    --riso-fill: var(--brand-soft);
   }
 }
 
