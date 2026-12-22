@@ -10,11 +10,14 @@ window.EskariAudio = (() => {
   let softTapBuffer = null;
   let silentBuffer = null;
   let needsPrime = true;
+  let resumeInFlight = null;
+  let lastPrimeAt = 0;
 
   // Rising C-major pentatonic scale (C5, D5, E5, G5, A5, C6)
   const MARIMBA_FREQS = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
   const SYNTH_SAMPLE_RATE = 24000;
   const SCHEDULE_CUSHION_SEC = 0.01;
+  const PRIME_COOLDOWN_MS = 120;
   const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 40));
 
   const notePcm = new Array(MARIMBA_FREQS.length).fill(null);
@@ -185,8 +188,15 @@ window.EskariAudio = (() => {
     }
   }
 
+  function hasUserActivation() {
+    return Boolean(navigator.userActivation && navigator.userActivation.isActive);
+  }
+
   function primeOutput(ac) {
     if (!ac || !silentBuffer) return;
+    const now = performance.now();
+    if (now - lastPrimeAt < PRIME_COOLDOWN_MS) return;
+    lastPrimeAt = now;
     try {
       const src = ac.createBufferSource();
       src.buffer = silentBuffer;
@@ -198,34 +208,57 @@ window.EskariAudio = (() => {
   function resumeContext(ac) {
     if (!ac || ac.state === 'running') {
       needsPrime = false;
+      resumeInFlight = null;
       return Promise.resolve();
     }
-    return ac.resume()
+    if (resumeInFlight) return resumeInFlight;
+    const p = ac.resume()
       .then(() => {
         if (ctx === ac && ac.state === 'running') {
           needsPrime = false;
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (resumeInFlight === p) {
+          resumeInFlight = null;
+        }
+      });
+    resumeInFlight = p;
+    return p;
   }
 
-  function ensureContext() {
+  function prepareContext() {
     if (muted) return null;
     if (!ctx) {
       ctx = createAudioContext();
       if (!ctx) return null;
+      try {
+        ctx.addEventListener('statechange', () => {
+          if (ctx.state === 'running') {
+            needsPrime = false;
+            resumeInFlight = null;
+          }
+        });
+      } catch (_) {}
       materializeAllBuffers(ctx);
-      needsPrime = true;
-    }
-    if (needsPrime || ctx.state !== 'running') {
-      primeOutput(ctx);
-      if (ctx.state === 'running') {
-        needsPrime = false;
-      } else {
-        resumeContext(ctx);
-      }
+      needsPrime = ctx.state !== 'running';
     }
     return ctx;
+  }
+
+  function ensureContext() {
+    const ac = prepareContext();
+    if (!ac) return null;
+    if (needsPrime || ac.state !== 'running') {
+      primeOutput(ac);
+      if (ac.state === 'running') {
+        needsPrime = false;
+      } else {
+        resumeContext(ac);
+      }
+    }
+    return ac;
   }
 
   function getNoteBuffer(ac, idx) {
@@ -247,32 +280,34 @@ window.EskariAudio = (() => {
   }
 
   function playBuffer(buffer, delaySec = 0) {
-    const ac = ensureContext();
+    const ac = prepareContext();
     if (!ac || !buffer) return;
-    if (ac.state === 'running') {
-      startBufferNow(ac, buffer, delaySec);
-    } else {
-      resumeContext(ac).then(() => {
-        if (!muted && ctx === ac && ac.state === 'running') {
-          startBufferNow(ac, buffer, delaySec);
-        }
-      });
+    if (ac.state !== 'running') {
+      resumeContext(ac);
     }
+    startBufferNow(ac, buffer, delaySec);
   }
 
   function unlock() {
-    ensureContext();
+    const ac = prepareContext();
+    if (ac && hasUserActivation()) {
+      ensureContext();
+    }
   }
 
   function setMuted(flag) {
-    muted = Boolean(flag);
+    const next = Boolean(flag);
+    const changed = muted !== next;
+    muted = next;
     if (muted) {
       needsPrime = true;
       if (ctx && ctx.state === 'running') {
         ctx.suspend().catch(() => {});
       }
-    } else {
+    } else if (changed || hasUserActivation()) {
       ensureContext();
+    } else {
+      prepareContext();
     }
   }
 
@@ -281,14 +316,14 @@ window.EskariAudio = (() => {
   }
 
   function playSyllable(stepIndex = 0, delaySec = 0) {
-    const ac = ensureContext();
+    const ac = prepareContext();
     if (!ac || !noteBuffers) return;
     const idx = Math.max(0, Math.min(stepIndex, noteBuffers.length - 1));
     playBuffer(getNoteBuffer(ac, idx), delaySec);
   }
 
   function playSoftTap() {
-    const ac = ensureContext();
+    const ac = prepareContext();
     if (!ac) return;
     if (!softTapBuffer) softTapBuffer = pcmToAudioBuffer(ac, getSoftTapPcm());
     playBuffer(softTapBuffer, 0);
@@ -296,7 +331,7 @@ window.EskariAudio = (() => {
 
   function playRoundComplete() {
     if (muted) return;
-    const ac = ensureContext();
+    const ac = prepareContext();
     if (!ac || !noteBuffers) return;
     const schedule = () => {
       if (muted || ctx !== ac || ac.state !== 'running') return;
@@ -319,6 +354,7 @@ window.EskariAudio = (() => {
     if (!ctx) return;
     if (document.hidden) {
       needsPrime = true;
+      lastPrimeAt = 0;
       if (ctx.state === 'running') ctx.suspend().catch(() => {});
     } else if (!muted && ctx.state !== 'running') {
       resumeContext(ctx);
@@ -327,8 +363,15 @@ window.EskariAudio = (() => {
 
   function handleGestureUnlock() {
     if (muted) return;
-    if (!ctx || ctx.state !== 'running' || needsPrime) {
-      ensureContext();
+    const ac = prepareContext();
+    if (!ac) return;
+    if (ac.state !== 'running' || needsPrime) {
+      primeOutput(ac);
+      if (ac.state === 'running') {
+        needsPrime = false;
+      } else {
+        resumeContext(ac);
+      }
     }
   }
   window.addEventListener('pointerdown', handleGestureUnlock, { capture: true, passive: true });
