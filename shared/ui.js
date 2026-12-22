@@ -1571,9 +1571,10 @@ window.EskariUI = (() => {
     let openSetupGameId = null;
     let setupOpenRaf = 0;
     let setupOpenTimer = 0;
+    let setupMaskRaf = 0;
     let setupSheetAnim = null;
-    let setupInnerAnim = null;
     let setupSourceBtn = null;
+    let setupOrigin = null;
     let initialEntranceDone = false;
     let activeStage = null;
     let ignoringPopstate = false;
@@ -1647,10 +1648,37 @@ window.EskariUI = (() => {
           })}
         </div>
 
-        <div id="hub-grid-wrap" class="hub-grid-wrap">
-          <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
-            ${pebblesHtml}
-          </nav>
+        <div id="hub-stage" class="hub-stage">
+          <div id="hub-grid-wrap" class="hub-grid-wrap">
+            <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli">
+              ${pebblesHtml}
+            </nav>
+          </div>
+
+          <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-hidden="true">
+            <div class="hub-setup-inner">
+              <div class="setup-head">
+                <div class="setup-title-wrap">
+                  <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
+                  <h2 id="setup-title" class="setup-title"></h2>
+                  <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
+                </div>
+                ${RisoShapes.btn({
+                  cls: 'setup-close-btn',
+                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
+                  inner: ICON_CLOSE
+                })}
+              </div>
+              <div id="setup-groups" class="setup-groups"></div>
+              <div class="setup-footer">
+                ${RisoShapes.btn({
+                  cls: 'setup-launch-btn',
+                  attrs: 'id="btn-setup-primary"',
+                  inner: `${ICON_PLAY}<span>Aloita</span>`
+                })}
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="hub-prep-footer" class="hub-prep-footer" aria-hidden="true">
@@ -1665,42 +1693,17 @@ window.EskariUI = (() => {
             inner: `${ICON_CHECK}<span>Valmis</span>`
           })}
         </div>
-
-        <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-hidden="true">
-          <div class="hub-setup-inner">
-            <div class="setup-head">
-              <div class="setup-title-wrap">
-                <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
-                <h2 id="setup-title" class="setup-title"></h2>
-                <span id="setup-mode-tag" class="setup-mode-tag hidden">Taulu</span>
-              </div>
-              ${RisoShapes.btn({
-                cls: 'setup-close-btn',
-                attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                inner: ICON_CLOSE
-              })}
-            </div>
-            <div id="setup-groups" class="setup-groups"></div>
-            <div class="setup-footer">
-              ${RisoShapes.btn({
-                cls: 'setup-launch-btn',
-                attrs: 'id="btn-setup-primary"',
-                inner: `${ICON_PLAY}<span>Aloita</span>`
-              })}
-            </div>
-          </div>
-        </div>
       </main>`;
 
     const hubScreen = document.getElementById('hub-screen');
     const hubModeBar = document.getElementById('hub-mode-bar');
     const hubModeDrawer = document.getElementById('hub-mode-drawer');
     const btnModeToggle = document.getElementById('btn-hub-mode-toggle');
+    const hubStage = document.getElementById('hub-stage');
     const hubGridWrap = document.getElementById('hub-grid-wrap');
     const hubGrid = document.getElementById('hub-grid');
     const hubPrepFooter = document.getElementById('hub-prep-footer');
     const hubSetupSheet = document.getElementById('hub-setup-sheet');
-    const hubSetupInner = hubSetupSheet.querySelector('.hub-setup-inner');
     const btnValmis = document.getElementById('btn-hub-valmis');
     const btnNollaa = document.getElementById('btn-hub-nollaa');
     const btnLock = document.getElementById('btn-hub-lock');
@@ -1747,7 +1750,10 @@ window.EskariUI = (() => {
       else if (n <= 15) { colsP = 3; rowsP = 5; }
       else { colsP = 3; rowsP = Math.ceil(n / 3); }
 
-      return { colsL, rowsL, colsP, rowsP };
+      const setupColsL = colsL >= 5 ? 3 : colsL;
+      const setupColsP = colsP >= 5 ? 3 : colsP;
+
+      return { colsL, rowsL, colsP, rowsP, setupColsL, setupColsP };
     }
 
     function clearKidPrepIdleTimer() {
@@ -1872,35 +1878,53 @@ window.EskariUI = (() => {
       }
     }
 
+    function renderSingleSetupGroup(game, grp) {
+      const flexAttr = grp.pairFlex ? ` style="--pair-flex:${grp.pairFlex}"` : '';
+      if (grp.type === 'kuvat') {
+        const colsCls = grp.cols === 4 ? 'kuvat-grid kuvat-grid--4' : 'kuvat-grid kuvat-grid--5';
+        const tiles = grp.opts.map((opt) => RisoShapes.btn({
+          cls: 'kuva-tile',
+          attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" aria-pressed="false"`,
+          inner: `<span class="kuva-check" aria-hidden="true">${ICON_CHECK}</span>${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
+        })).join('');
+        return `<div class="setup-group" data-group-key="${grp.key}"${flexAttr}><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
+      }
+
+      const pills = grp.opts.map((opt) => {
+        const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
+        const inner = opt.icon === 'infinity' ? ICON_INFINITY : opt.l;
+        return RisoShapes.btn({
+          cls: 'seg-pill',
+          attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" aria-pressed="false" ${ariaLbl}`,
+          inner
+        });
+      }).join('');
+      return `<div class="setup-group" data-group-key="${grp.key}"${flexAttr}><div class="setup-group-label">${grp.label}</div><div class="seg-row">${pills}</div></div>`;
+    }
+
     function mountSetupGroups(gameId) {
       const game = catalog.find(g => g.id === gameId);
       if (!game) return;
       renderedSetupGameId = gameId;
 
-      const html = (game.groups || []).map((grp) => {
-        if (grp.type === 'kuvat') {
-          const colsCls = grp.cols === 4 ? 'kuvat-grid kuvat-grid--4' : 'kuvat-grid kuvat-grid--5';
-          const tiles = grp.opts.map((opt) => RisoShapes.btn({
-            cls: 'kuva-tile',
-            attrs: `data-opt-act="toggle-kuva" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.id}" aria-pressed="false"`,
-            inner: `<span class="kuva-check" aria-hidden="true">${ICON_CHECK}</span>${FORMAT_ICONS[opt.id] || ''}<span>${opt.label}</span>`
-          })).join('');
-          return `<div class="setup-group" data-group-key="${grp.key}"><div class="setup-group-label">${grp.label}</div><div class="${colsCls}">${tiles}</div></div>`;
+      const groups = game.groups || [];
+      const chunks = [];
+      for (let i = 0; i < groups.length; i++) {
+        const grp = groups[i];
+        if (grp.pair) {
+          const pairId = grp.pair;
+          const paired = [grp];
+          while (i + 1 < groups.length && groups[i + 1].pair === pairId) {
+            i += 1;
+            paired.push(groups[i]);
+          }
+          chunks.push(`<div class="setup-group-pair" data-pair="${pairId}">${paired.map(g => renderSingleSetupGroup(game, g)).join('')}</div>`);
+        } else {
+          chunks.push(renderSingleSetupGroup(game, grp));
         }
+      }
 
-        const pills = grp.opts.map((opt) => {
-          const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
-          const inner = opt.icon === 'infinity' ? ICON_INFINITY : opt.l;
-          return RisoShapes.btn({
-            cls: 'seg-pill',
-            attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" aria-pressed="false" ${ariaLbl}`,
-            inner
-          });
-        }).join('');
-        return `<div class="setup-group" data-group-key="${grp.key}"><div class="setup-group-label">${grp.label}</div><div class="seg-row">${pills}</div></div>`;
-      }).join('');
-
-      setupGroups.innerHTML = html;
+      setupGroups.innerHTML = chunks.join('');
       wireSetupGroupButtons();
     }
 
@@ -1938,6 +1962,15 @@ window.EskariUI = (() => {
             btn.setAttribute('aria-pressed', String(isActive));
           });
         }
+      }
+
+      setupGroups.querySelectorAll('.setup-group-pair').forEach((pairEl) => {
+        const hasVisible = Boolean(pairEl.querySelector(':scope > .setup-group:not(.hidden)'));
+        pairEl.classList.toggle('hidden', !hasVisible);
+      });
+
+      if (openSetupGameId === gameId && hubSetupSheet.classList.contains('is-open')) {
+        scheduleSetupTileMask();
       }
     }
 
@@ -1991,30 +2024,87 @@ window.EskariUI = (() => {
         setupSheetAnim.cancel();
         setupSheetAnim = null;
       }
-      if (setupInnerAnim) {
-        setupInnerAnim.cancel();
-        setupInnerAnim = null;
+    }
+
+    /* Untransformed layout box of #hub-setup-sheet inside #hub-stage (immune to active WAAPI transforms) */
+    function getSetupRestingRect() {
+      const stageRect = hubStage.getBoundingClientRect();
+      const left = stageRect.left + hubSetupSheet.offsetLeft;
+      const top = stageRect.top + hubSetupSheet.offsetTop;
+      const width = hubSetupSheet.offsetWidth;
+      const height = hubSetupSheet.offsetHeight;
+      return { left, top, right: left + width, bottom: top + height, width, height };
+    }
+
+    function syncSetupTileMask() {
+      const sheet = getSetupRestingRect();
+      if (sheet.width <= 0 || sheet.height <= 0) return;
+      const pad = 5;
+      for (const btn of pebbleNodes) {
+        if (btn.classList.contains('is-hidden-game')) {
+          btn.classList.remove('is-under-setup');
+          continue;
+        }
+        const r = btn.getBoundingClientRect();
+        const overlaps =
+          r.right + pad > sheet.left &&
+          r.left - pad < sheet.right &&
+          r.bottom + pad > sheet.top &&
+          r.top - pad < sheet.bottom;
+        btn.classList.toggle('is-under-setup', overlaps);
       }
     }
 
-    function computeSetupFlipTransform(sourceBtn) {
-      if (!sourceBtn) return null;
-      const tileRect = sourceBtn.getBoundingClientRect();
-      const sheetRect = hubSetupSheet.getBoundingClientRect();
-      if (tileRect.width <= 0 || tileRect.height <= 0 || sheetRect.width <= 0 || sheetRect.height <= 0) {
-        return null;
+    function clearSetupTileMask() {
+      if (setupMaskRaf) {
+        cancelAnimationFrame(setupMaskRaf);
+        setupMaskRaf = 0;
       }
-      const dx = (tileRect.left + tileRect.width / 2) - (sheetRect.left + sheetRect.width / 2);
-      const dy = (tileRect.top + tileRect.height / 2) - (sheetRect.top + sheetRect.height / 2);
-      const sx = tileRect.width / sheetRect.width;
-      const sy = tileRect.height / sheetRect.height;
-      return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      for (const btn of pebbleNodes) {
+        btn.classList.remove('is-under-setup');
+      }
+    }
+
+    function scheduleSetupTileMask() {
+      if (setupMaskRaf) cancelAnimationFrame(setupMaskRaf);
+      setupMaskRaf = requestAnimationFrame(() => {
+        setupMaskRaf = 0;
+        if (openSetupGameId && hubSetupSheet.classList.contains('is-open')) {
+          syncSetupTileMask();
+        }
+      });
+    }
+
+    /* Calm uniform-scale directional origin offset from the tapped tile (zero border distortion) */
+    function computeSetupOriginOffset(sourceBtn) {
+      if (!sourceBtn) return { ox: 0, oy: 10 };
+      const tileRect = sourceBtn.getBoundingClientRect();
+      const sheet = getSetupRestingRect();
+      if (tileRect.width <= 0 || tileRect.height <= 0 || sheet.width <= 0 || sheet.height <= 0) {
+        return { ox: 0, oy: 10 };
+      }
+      const dx = (tileRect.left + tileRect.width / 2) - (sheet.left + sheet.width / 2);
+      const dy = (tileRect.top + tileRect.height / 2) - (sheet.top + sheet.height / 2);
+      const clamp = (v, max) => Math.max(-max, Math.min(max, v));
+      const ox = clamp(dx * 0.18, 48);
+      let oy = clamp(dy * 0.18, 34);
+      if (Math.hypot(ox, oy) < 8) oy = 10;
+      return { ox, oy };
     }
 
     function openBlobSetup(gameId) {
       const game = catalog.find(g => g.id === gameId);
       if (!game) return;
       setModeDrawerOpen(false);
+
+      // If catching a previous setup sheet mid-close, cleanly clear it before updating contents
+      if (!openSetupGameId && hubSetupSheet.classList.contains('is-open')) {
+        hubSetupSheet.classList.remove('is-open');
+        hubSetupSheet.setAttribute('aria-hidden', 'true');
+        hubSetupSheet.inert = true;
+        cancelSetupAnims();
+      }
+
       setupAnimGen += 1;
       const gen = setupAnimGen;
       openSetupGameId = gameId;
@@ -2025,6 +2115,7 @@ window.EskariUI = (() => {
 
       hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
+      hubSetupSheet.style.setProperty('--sheet-tint-under', `var(--crayon-${game.tint}-riso)`);
       setupThumb.style.background = game.bgVar;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
@@ -2037,7 +2128,7 @@ window.EskariUI = (() => {
         isKidPrep ? `${ICON_CHECK}<span>OK</span>` : `${ICON_PLAY}<span>Aloita</span>`
       );
 
-      // Build/sync setup controls while sheet is still hidden so getBoundingClientRect() returns final size
+      // Build/sync setup controls while sheet is still hidden so offsetWidth/offsetHeight reflect final size
       renderSetupGroups(gameId);
 
       clearTimeout(setupOpenTimer);
@@ -2057,12 +2148,11 @@ window.EskariUI = (() => {
           if (openSetupGameId !== gameId || setupAnimGen !== gen) return;
 
           cancelSetupAnims();
-          if (setupSourceBtn && setupSourceBtn !== nextSource) {
-            setupSourceBtn.classList.remove('is-setup-source');
-          }
           setupSourceBtn = nextSource;
 
-          const fromTransform = tk.motion !== 0 ? computeSetupFlipTransform(setupSourceBtn) : null;
+          syncSetupTileMask();
+          const origin = computeSetupOriginOffset(setupSourceBtn);
+          setupOrigin = origin;
 
           hubScreen.classList.add('is-setup-open');
           hubSetupSheet.classList.add('is-open');
@@ -2070,13 +2160,18 @@ window.EskariUI = (() => {
           hubSetupSheet.inert = false;
           hubGridWrap.inert = true;
           hubPrepFooter.inert = true;
-          if (setupSourceBtn) setupSourceBtn.classList.add('is-setup-source');
 
-          if (fromTransform && typeof hubSetupSheet.animate === 'function') {
+          if (tk.motion !== 0 && typeof hubSetupSheet.animate === 'function') {
             setupSheetAnim = hubSetupSheet.animate(
               [
-                { transform: fromTransform, opacity: 0.85 },
-                { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+                {
+                  transform: `translate3d(${origin.ox.toFixed(1)}px, ${origin.oy.toFixed(1)}px, 0) scale(0.92)`,
+                  opacity: 0
+                },
+                {
+                  transform: 'translate3d(0, 0, 0) scale(1)',
+                  opacity: 1
+                }
               ],
               { duration: tk.quick, easing: tk.easeOut }
             );
@@ -2085,22 +2180,6 @@ window.EskariUI = (() => {
             }, () => {
               if (setupAnimGen === gen) setupSheetAnim = null;
             });
-
-            if (hubSetupInner && typeof hubSetupInner.animate === 'function') {
-              setupInnerAnim = hubSetupInner.animate(
-                [
-                  { opacity: 0, offset: 0 },
-                  { opacity: 0, offset: 0.32 },
-                  { opacity: 1, offset: 1 }
-                ],
-                { duration: tk.quick, easing: tk.easeOut }
-              );
-              setupInnerAnim.finished.then(() => {
-                if (setupAnimGen === gen) setupInnerAnim = null;
-              }, () => {
-                if (setupAnimGen === gen) setupInnerAnim = null;
-              });
-            }
           }
         });
       };
@@ -2132,29 +2211,43 @@ window.EskariUI = (() => {
       setupAnimGen += 1;
       const gen = setupAnimGen;
       const prevSource = setupSourceBtn;
+      const prevOrigin = setupOrigin;
       const wasOpen = hubSetupSheet.classList.contains('is-open');
       openSetupGameId = null;
 
-      cancelSetupAnims();
+      // Capture live mid-flight transform/opacity if closing while open animation is still running
+      let startTransform = 'translate3d(0, 0, 0) scale(1)';
+      let startOpacity = 1;
+      if (!immediate && wasOpen && setupSheetAnim) {
+        const cs = getComputedStyle(hubSetupSheet);
+        if (cs.transform && cs.transform !== 'none') startTransform = cs.transform;
+        const op = parseFloat(cs.opacity);
+        if (Number.isFinite(op)) startOpacity = op;
+      }
 
-      const finalizeClose = () => {
+      const hideSheetAndCleanup = () => {
         if (setupAnimGen !== gen) return;
-        hubScreen.classList.remove('is-setup-open');
+        // Hide sheet BEFORE canceling WAAPI fill:forwards so opacity never flashes back to 1
         hubSetupSheet.classList.remove('is-open');
         hubSetupSheet.setAttribute('aria-hidden', 'true');
         hubSetupSheet.inert = true;
+        cancelSetupAnims();
+        hubScreen.classList.remove('is-setup-open');
+        clearSetupTileMask();
         hubGridWrap.inert = false;
         const cfg = loadConfig();
         const isKidPrep = !cfg.kidLocked && hubMode === 'kid-prep';
         hubPrepFooter.inert = !isKidPrep;
-        if (prevSource) prevSource.classList.remove('is-setup-source');
-        if (setupSourceBtn === prevSource) setupSourceBtn = null;
+        if (setupSourceBtn === prevSource) {
+          setupSourceBtn = null;
+          setupOrigin = null;
+        }
       };
 
       const tk = motionTokens();
       if (immediate || !wasOpen || tk.motion === 0 || typeof hubSetupSheet.animate !== 'function') {
         if (immediate) hubScreen.classList.add('is-instant-snap');
-        finalizeClose();
+        hideSheetAndCleanup();
         if (immediate) {
           void hubScreen.offsetWidth;
           hubScreen.classList.remove('is-instant-snap');
@@ -2162,44 +2255,31 @@ window.EskariUI = (() => {
         return;
       }
 
-      const toTransform = computeSetupFlipTransform(prevSource);
-      if (!toTransform) {
-        finalizeClose();
-        return;
-      }
+      cancelSetupAnims();
 
+      const origin = (prevSource ? computeSetupOriginOffset(prevSource) : null) || prevOrigin || { ox: 0, oy: 10 };
+
+      // Release grid & clear tile masks immediately so background tiles bloom back in lockstep with sheet glide
       hubScreen.classList.remove('is-setup-open');
+      clearSetupTileMask();
       hubSetupSheet.inert = true;
+      hubGridWrap.inert = false;
+      const cfgNow = loadConfig();
+      hubPrepFooter.inert = !(!cfgNow.kidLocked && hubMode === 'kid-prep');
 
       const sheetAnim = hubSetupSheet.animate(
         [
-          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-          { transform: toTransform, opacity: 0 }
+          { transform: startTransform, opacity: startOpacity },
+          {
+            transform: `translate3d(${(origin.ox * 0.85).toFixed(1)}px, ${(origin.oy * 0.85).toFixed(1)}px, 0) scale(0.93)`,
+            opacity: 0
+          }
         ],
         { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
       );
       setupSheetAnim = sheetAnim;
 
-      if (hubSetupInner && typeof hubSetupInner.animate === 'function') {
-        setupInnerAnim = hubSetupInner.animate(
-          [
-            { opacity: 1, offset: 0 },
-            { opacity: 0, offset: 0.55 },
-            { opacity: 0, offset: 1 }
-          ],
-          { duration: tk.fast, easing: tk.easeIn, fill: 'forwards' }
-        );
-      }
-
-      sheetAnim.finished.then(() => {
-        if (setupAnimGen !== gen) return;
-        cancelSetupAnims();
-        finalizeClose();
-      }, () => {
-        if (setupAnimGen !== gen) return;
-        cancelSetupAnims();
-        finalizeClose();
-      });
+      sheetAnim.finished.then(hideSheetAndCleanup, hideSheetAndCleanup);
     }
 
     /* Seamless Isolated-Iframe Game Stage Host (Zero-Flash Hub <-> Game Transitions) */
@@ -2557,10 +2637,13 @@ window.EskariUI = (() => {
         hubScreen.classList.toggle('is-kid-prep', isKidPrep);
         hubScreen.classList.toggle('is-taulu-mode', isTaulu);
 
-        hubGrid.style.setProperty('--cols-l', String(layout.colsL));
-        hubGrid.style.setProperty('--rows-l', String(layout.rowsL));
-        hubGrid.style.setProperty('--cols-p', String(layout.colsP));
-        hubGrid.style.setProperty('--rows-p', String(layout.rowsP));
+        hubStage.style.setProperty('--cols-l', String(layout.colsL));
+        hubStage.style.setProperty('--rows-l', String(layout.rowsL));
+        hubStage.style.setProperty('--cols-p', String(layout.colsP));
+        hubStage.style.setProperty('--rows-p', String(layout.rowsP));
+        hubStage.style.setProperty('--setup-cols-l', String(layout.setupColsL));
+        hubStage.style.setProperty('--setup-cols-p', String(layout.setupColsP));
+        hubStage.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
         hubGrid.dataset.count = String(shownCount);
         hubGrid.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
 
@@ -2886,6 +2969,12 @@ window.EskariUI = (() => {
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) bootHubState({ fromBfcache: true });
     });
+
+    window.addEventListener('resize', () => {
+      if (openSetupGameId && hubSetupSheet.classList.contains('is-open')) {
+        scheduleSetupTileMask();
+      }
+    }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

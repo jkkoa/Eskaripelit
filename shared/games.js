@@ -185,6 +185,8 @@
           key: 'step',
           label: 'Askel',
           type: 'seg',
+          pair: 'step-dir',
+          pairFlex: 3,
           visibleWhen: (cfg) => cfg.task === 'askeleet',
           disabledWhen: (cfg, optVal) => {
             if (cfg.range === '0-10' || cfg.range === '0-20') return optVal !== '2';
@@ -201,6 +203,8 @@
           key: 'dir',
           label: 'Suunta',
           type: 'seg',
+          pair: 'step-dir',
+          pairFlex: 2,
           opts: [
             { v: 'eteen',  l: 'Eteen' },
             { v: 'taakse', l: 'Taakse' }
@@ -279,6 +283,8 @@
           key: 'range',
           label: 'Luvut',
           type: 'seg',
+          pair: 'range-op',
+          pairFlex: 2,
           visibleWhen: (cfg) => cfg.mode !== 'tens',
           opts: [
             { v: '1-5',  l: '1–5' },
@@ -289,6 +295,8 @@
           key: 'op',
           label: 'Lasku',
           type: 'seg',
+          pair: 'range-op',
+          pairFlex: 3,
           visibleWhen: (cfg) => cfg.mode !== 'tens',
           opts: [
             { v: 'add', l: '+',   ariaLabel: 'Yhteenlasku' },
