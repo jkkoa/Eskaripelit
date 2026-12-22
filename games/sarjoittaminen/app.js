@@ -761,16 +761,17 @@
         updateProgress();
 
         disableChoicePad();
-        EskariUI.markChosen(btn);
-        el.choicePad.classList.add('hidden');
-        el.nextBar.classList.remove('hidden');
+        EskariUI.showChosenThen(btn, () => {
+          el.choicePad.classList.add('hidden');
+          el.nextBar.classList.remove('hidden');
+        });
         advanceGate.arm();
       }
     } else {
       turnState.hadMistake = true;
       btn.disabled = true;
       btn.classList.add('wrong');
-      el.stageCard.classList.add('state-retry');
+      EskariUI.showRetry(el.stageCard);
       el.unitBar.classList.remove('is-concealed');
     }
   }
@@ -844,15 +845,16 @@
       updateProgress();
 
       disableChoicePad();
-      EskariUI.markChosen(btn);
-      el.choicePad.classList.add('hidden');
-      el.nextBar.classList.remove('hidden');
+      EskariUI.showChosenThen(btn, () => {
+        el.choicePad.classList.add('hidden');
+        el.nextBar.classList.remove('hidden');
+      });
       advanceGate.arm();
     } else {
       turnState.hadMistake = true;
       btn.disabled = true;
       btn.classList.add('wrong');
-      el.stageCard.classList.add('state-retry');
+      EskariUI.showRetry(el.stageCard);
     }
   }
 

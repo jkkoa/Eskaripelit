@@ -870,14 +870,14 @@
     phase = 'checking';
     el.btnCheck.disabled = true;
     el.btnCheck.classList.remove('is-ready');
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
     EskariAudio.playSoftTap();
     syncBoardState(misplaced);
 
     if (attempts >= 3) {
       scheduleTimer(() => {
         completeAssistedCard();
-      }, EskariUI.motionMs(MISPLACED_FLASH_MS));
+      }, MISPLACED_FLASH_MS);
       return;
     }
 
@@ -904,7 +904,7 @@
         // Reset retry state calmly while keeping pulse cue
       }
       syncBoardState();
-    }, EskariUI.motionMs(MISPLACED_FLASH_MS));
+    }, MISPLACED_FLASH_MS);
   }
 
   function completePlayerCard(wasFirstTryCorrect) {

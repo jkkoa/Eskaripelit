@@ -1,6 +1,7 @@
 /* Eskaripelit — Shared Deterministic Service Worker Cache Hash Helper
  * Computes a short SHA-256 content hash over all precached CORE_ASSETS + MEDIA_ASSETS
- * so sw.js CACHE_NAME stays atomically in sync with every shipped file.
+ * so sw.js CACHE_NAME stays atomically in sync with every shipped file, plus one hash per file
+ * (ASSET_HASHES) so an update only downloads the files that really changed.
  */
 
 import crypto from 'node:crypto';
@@ -62,11 +63,25 @@ export function computeSwCacheHash(rootDir, swText) {
     hash.update('\n');
   }
 
+  const assetHashes = {};
+  for (const rel of [...fileMap.keys()].sort()) {
+    const bytes = fs.readFileSync(fileMap.get(rel));
+    assetHashes[`./${rel}`] = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  }
+
   const digest = hash.digest('hex').slice(0, 10);
   return {
     hash: digest,
     cacheName: `${CACHE_PREFIX}${digest}`,
     missing,
-    parsed
+    parsed,
+    assetHashes
   };
+}
+
+export const ASSET_HASHES_RE = /const\s+ASSET_HASHES\s*=\s*\{[\s\S]*?\};/;
+
+export function formatAssetHashes(assetHashes) {
+  const lines = Object.entries(assetHashes).map(([url, h]) => `  '${url}': '${h}'`);
+  return `const ASSET_HASHES = {\n${lines.join(',\n')}\n};`;
 }

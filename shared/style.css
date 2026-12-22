@@ -489,6 +489,15 @@ button {
               transform var(--dur-stage-out) var(--ease-stage-out);
 }
 
+/* Slow connection: the Hub stays put but rests calmly while the tapped game finishes loading */
+.hub-screen {
+  transition: opacity var(--dur-stage-in) var(--ease-out);
+}
+
+.hub-screen.is-launching {
+  opacity: 0.5;
+}
+
 /* Instant transition-free reset when closing setup while Hub is offscreen */
 .hub-screen.is-instant-snap .hub-grid-wrap,
 .hub-screen.is-instant-snap .hub-prep-footer,

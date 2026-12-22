@@ -717,11 +717,13 @@
     for (let i = 0; i < SORT_COUNT; i++) {
       const btn = slotBtns[i];
       const entry = sortSlots[i];
-      btn.classList.remove('is-filled', 'is-next-target', 'is-locked', 'is-misplaced', 'is-verified', 'is-teacher-verified');
+      btn.classList.remove('is-filled', 'is-next-target', 'is-locked', 'is-misplaced', 'is-verified', 'is-teacher-verified', 'is-assisted');
 
       if (verifiedMode) {
         btn.textContent = String(currentTurn.expected[i]);
-        btn.classList.add(verifiedMode === 'teacher' ? 'is-teacher-verified' : 'is-verified');
+        if (verifiedMode === 'teacher') btn.classList.add('is-teacher-verified');
+        else if (verifiedMode === 'assisted') btn.classList.add(entry && entry.locked ? 'is-locked' : 'is-assisted');
+        else btn.classList.add('is-verified');
         btn.disabled = true;
       } else if (entry) {
         btn.textContent = String(entry.val);
@@ -1136,15 +1138,31 @@
 
     if (currentTurn.kind === 'sort') {
       renderJarjestaState('correct');
-      EskariUI.markChosen(el.btnCheck);
     } else {
       renderSeqTiles('correct');
       setKeypadDisabled(true);
-      EskariUI.markChosen(chosenBtn);
     }
 
+    EskariUI.showChosenThen(currentTurn.kind === 'sort' ? el.btnCheck : chosenBtn, () => {
+      el.confirmBar.classList.add('hidden');
+      el.keypad.classList.add('hidden');
+      el.nextBar.classList.remove('hidden');
+    });
+    advanceGate.arm();
+  }
+
+  /* Miss 3 in Järjestä: calm ochre assisted reveal so children never stall; the scheduler brings the row back later */
+  function completeAssistedSortTurn() {
+    clearRetryTimer();
+    cancelDrag(false);
+    phase = 'verified';
+
+    session.record({ correct: false, assisted: true });
+    renderProgress();
+
+    renderJarjestaState('assisted');
+
     el.confirmBar.classList.add('hidden');
-    el.keypad.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
     advanceGate.arm();
   }
@@ -1176,7 +1194,7 @@
     hadMissThisTurn = true;
     missCountThisTurn += 1;
     phase = 'retry';
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
 
     misplacedMask = Array(SORT_COUNT).fill(false);
     for (const idx of wrongIndices) misplacedMask[idx] = true;
@@ -1186,6 +1204,12 @@
     retryClearTimer = setTimeout(() => {
       retryClearTimer = 0;
       if (phase !== 'retry') return;
+
+      if (missCountThisTurn >= 3) {
+        misplacedMask = Array(SORT_COUNT).fill(false);
+        completeAssistedSortTurn();
+        return;
+      }
 
       for (const idx of wrongIndices) sortSlots[idx] = null;
       misplacedMask = Array(SORT_COUNT).fill(false);
@@ -1218,7 +1242,7 @@
 
     btn.classList.add('wrong');
     btn.disabled = true;
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
 
     renderSeqTiles('retry');
   }

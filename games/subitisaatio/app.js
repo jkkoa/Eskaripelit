@@ -322,7 +322,10 @@
       renderProgress();
 
       setKeypadEnabled(false);
-      EskariUI.markChosen(btn);
+      EskariUI.showChosenThen(btn, () => {
+        el.keypad.classList.add('hidden');
+        el.nextBar.classList.remove('hidden');
+      });
       el.btnPeek.disabled = true;
 
       el.curtain.classList.add('open');
@@ -331,9 +334,6 @@
 
       el.revealBadge.textContent = String(currentValue);
       el.revealBadge.classList.remove('hidden', 'assisted');
-
-      el.keypad.classList.add('hidden');
-      el.nextBar.classList.remove('hidden');
       advanceGate.arm();
     } else {
       hadMissThisTurn = true;
@@ -344,7 +344,7 @@
       el.btnPeek.disabled = true;
 
       el.curtain.classList.add('open');
-      el.stageCard.classList.add('state-retry');
+      EskariUI.showRetry(el.stageCard);
 
       const isLargeRange = getRange().max > 5;
       if (isLargeRange && missCountThisTurn >= 3) {

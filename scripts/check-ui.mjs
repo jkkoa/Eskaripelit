@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { computeSwCacheHash } from './sw-hash.mjs';
+import { computeSwCacheHash, formatAssetHashes, ASSET_HASHES_RE } from './sw-hash.mjs';
 import { runFairnessAndCvdChecks } from './check-fairness.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -231,9 +231,13 @@ if (!fs.existsSync(swPath)) {
       }
     }
 
-    const { cacheName: expectedCacheName, missing } = computeSwCacheHash(ROOT, swText);
+    const { cacheName: expectedCacheName, missing, assetHashes } = computeSwCacheHash(ROOT, swText);
     for (const m of missing) {
       fail(`sw.js lists non-existent asset ${m.url} (${m.rel})`);
+    }
+    const hashesMatch = swText.match(ASSET_HASHES_RE);
+    if (!hashesMatch || hashesMatch[0] !== formatAssetHashes(assetHashes)) {
+      fail('sw.js ASSET_HASHES is missing or stale; run "node scripts/sync-sw-cache.mjs"');
     }
     const cacheNameMatch = swText.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"];/);
     if (!cacheNameMatch) {

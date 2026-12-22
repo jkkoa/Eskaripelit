@@ -420,12 +420,12 @@
     renderProgress();
 
     for (const btn of el.symbolBtns) btn.disabled = true;
-    EskariUI.markChosen(chosenBtn);
-
     revealComparison(false);
 
-    el.symbolBar.classList.add('hidden');
-    el.nextBar.classList.remove('hidden');
+    EskariUI.showChosenThen(chosenBtn, () => {
+      el.symbolBar.classList.add('hidden');
+      el.nextBar.classList.remove('hidden');
+    });
     advanceGate.arm();
   }
 
@@ -443,8 +443,8 @@
       }
     }
 
-    if (!el.cardLeft.classList.contains('state-wrong')) el.cardLeft.classList.add('state-retry');
-    if (!el.cardRight.classList.contains('state-wrong')) el.cardRight.classList.add('state-retry');
+    if (!el.cardLeft.classList.contains('state-wrong')) EskariUI.showRetry(el.cardLeft);
+    if (!el.cardRight.classList.contains('state-wrong')) EskariUI.showRetry(el.cardRight);
 
     // §6 fix: show ThinkMath 1-to-1 aligned dot scaffold on miss in Enemmän / Vähemmän AND > = <
     showAlignScaffold();

@@ -93,6 +93,8 @@ window.EskariUI = (() => {
     document.documentElement.classList.add('is-stage-live');
   }
 
+  let gameStarted = false;
+
   function signalEmbeddedGameReady() {
     if (!IS_EMBEDDED_GAME || stageReadySent) return;
     stageReadySent = true;
@@ -122,6 +124,7 @@ window.EskariUI = (() => {
         settleInitialDock();
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
+            gameStarted = true;
             try {
               window.parent.postMessage({ type: 'eskari:game-ready' }, window.location.origin);
             } catch (_) {}
@@ -134,8 +137,11 @@ window.EskariUI = (() => {
 
   if (IS_EMBEDDED_GAME) {
     let gameErrorSent = false;
+    // Only a failed START is fatal. Once a round is running, a stray error must never close a child's game
+    // (⌂ always works), and browser notices such as ResizeObserver loops or aborted promises are never fatal.
     const reportGameError = (reason) => {
-      if (gameErrorSent || exitingToHub) return;
+      if (gameStarted || gameErrorSent || exitingToHub) return;
+      if (/^ResizeObserver loop/.test(String(reason || ''))) return;
       gameErrorSent = true;
       try {
         window.parent.postMessage({
@@ -147,8 +153,13 @@ window.EskariUI = (() => {
     window.addEventListener('error', (e) => {
       reportGameError(e.message || (e.error && e.error.message) || 'error');
     });
+    // A script that failed to download does not bubble: catch it here so a dead game is never revealed
+    window.addEventListener('error', (e) => {
+      if (e.target instanceof HTMLScriptElement) reportGameError(`Script failed to load: ${e.target.src}`);
+    }, true);
     window.addEventListener('unhandledrejection', (e) => {
       const r = e.reason;
+      if (r && r.name === 'AbortError') return;
       reportGameError((r && r.message) ? r.message : r);
     });
 
@@ -730,27 +741,55 @@ window.EskariUI = (() => {
   let pendingReloadOnHubReturn = false;
   let reloadingForSWUpdate = false;
 
+  const HUB_QUIET_MS = 20 * 1000;
+  const HUB_QUIET_RECHECK_MS = 5 * 1000;
+  const SW_UPDATE_CHECK_MS = 60 * 60 * 1000;
+  let hubIsResting = () => true;
+  let lastHubActivityAt = -Infinity;
+  let quietCheckTimer = 0;
+  let pendingSWRegister = null;
+
+  const noteHubActivity = () => { lastHubActivityAt = performance.now(); };
+
+  // Quiet = no game, no open setup sheet / drawer / Lapsitila prep, and nobody touching the Hub right now
+  function isHubQuiet() {
+    if (hubStageActive || !hubIsResting()) return false;
+    return document.hidden || performance.now() - lastHubActivityAt >= HUB_QUIET_MS;
+  }
+
   function maybeActivateWaitingSW() {
-    if (hubStageActive) return;
-    if (pendingReloadOnHubReturn && !reloadingForSWUpdate) {
+    clearTimeout(quietCheckTimer);
+    quietCheckTimer = 0;
+    if (reloadingForSWUpdate || (!pendingReloadOnHubReturn && !waitingSW)) return;
+    if (!isHubQuiet()) {
+      quietCheckTimer = setTimeout(maybeActivateWaitingSW, HUB_QUIET_RECHECK_MS);
+      return;
+    }
+    if (pendingReloadOnHubReturn) {
       reloadingForSWUpdate = true;
       window.location.reload();
       return;
     }
-    if (waitingSW) {
-      const worker = waitingSW;
-      waitingSW = null;
-      try {
-        worker.postMessage({ type: 'SKIP_WAITING' });
-      } catch (_) {}
-    }
+    const worker = waitingSW;
+    waitingSW = null;
+    try {
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    } catch (_) {}
   }
 
   function setHubStageActive(active) {
     hubStageActive = Boolean(active);
     if (!hubStageActive) {
+      noteHubActivity();
+      flushPendingSWRegister();
       maybeActivateWaitingSW();
     }
+  }
+
+  function flushPendingSWRegister() {
+    const register = pendingSWRegister;
+    pendingSWRegister = null;
+    if (register) register();
   }
 
   function registerSW(swPath = './sw.js') {
@@ -785,19 +824,44 @@ window.EskariUI = (() => {
         hadController = true;
         return;
       }
-      if (reloadingForSWUpdate) return;
-      if (hubStageActive) {
-        pendingReloadOnHubReturn = true;
-      } else {
-        reloadingForSWUpdate = true;
-        window.location.reload();
+      pendingReloadOnHubReturn = true;
+      maybeActivateWaitingSW();
+    });
+
+    window.addEventListener('pointerdown', noteHubActivity, { capture: true, passive: true });
+    window.addEventListener('keydown', noteHubActivity, { capture: true, passive: true });
+
+    // Classroom iPads keep the app open for days: look for a new version when it returns to the foreground
+    let registration = null;
+    let lastUpdateCheckAt = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        maybeActivateWaitingSW();
+        return;
+      }
+      if (registration && Date.now() - lastUpdateCheckAt >= SW_UPDATE_CHECK_MS) {
+        lastUpdateCheckAt = Date.now();
+        registration.update().catch(() => {});
       }
     });
 
-    window.addEventListener('load', () => {
+    const register = () => {
       navigator.serviceWorker.register(swPath).then((reg) => {
+        registration = reg;
         watchRegistration(reg);
       }).catch(() => {});
+    };
+
+    window.addEventListener('load', () => {
+      if (navigator.serviceWorker.controller) {
+        register();
+      } else {
+        // First visit: a game tapped right away gets the whole connection before offline precaching starts
+        pendingSWRegister = register;
+        setTimeout(() => {
+          if (!hubStageActive) flushPendingSWRegister();
+        }, 1500);
+      }
       if (navigator.storage && typeof navigator.storage.persist === 'function') {
         navigator.storage.persist().catch(() => {});
       }
@@ -1030,6 +1094,34 @@ window.EskariUI = (() => {
     if (!btn) return;
     btn.classList.add('is-chosen');
     btn.disabled = true;
+  }
+
+  const CHOSEN_HOLD_MS = 240;
+
+  /* Let the Sage "chosen" pop be seen before the dock swaps to → (shorter than every 450 ms advance gate) */
+  function showChosenThen(btn, swapDock) {
+    markChosen(btn);
+    const hold = btn && motionTokens().motion !== 0 ? CHOSEN_HOLD_MS : 0;
+    if (hold === 0) {
+      swapDock();
+      return;
+    }
+    setTimeout(() => {
+      // A new turn has already reset the dock: never swap it back
+      if (btn.isConnected && btn.classList.contains('is-chosen')) swapDock();
+    }, hold);
+  }
+
+  /* Calm ochre retry state whose nudge replays on every miss, not only the first */
+  function showRetry(card) {
+    if (!card) return;
+    if (!card.classList.contains('state-retry')) {
+      card.classList.add('state-retry');
+      return;
+    }
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.removeProperty('animation');
   }
 
   /* ========================================================================
@@ -1582,10 +1674,15 @@ window.EskariUI = (() => {
     let modeToggleUnlockAt = 0;
     let kidPrepIdleTimer = 0;
     const pebbleAnims = new WeakMap();
+    hubIsResting = () => !activeStage && !openSetupGameId && !modeDrawerOpen && (hubMode !== 'kid-prep' || loadConfig().kidLocked);
 
     const HOLD_DURATION_MS = 2000;
     const LOCK_SLOP_PX = 32;
-    const STAGE_READY_TIMEOUT_MS = 2500;
+    const STAGE_READY_TIMEOUT_MS = 2500; // after the game document has loaded
+    const STAGE_LOAD_TIMEOUT_MS = 20 * 1000; // slow network ceiling
+    const STAGE_SLOW_CUE_MS = 450;
+    const STAGE_LIVE_LEAD_MS = 120;
+    const STAGE_DOUBLE_TAP_GUARD_MS = 350; // the second tap of a double-tap must never land as an answer
     const HUB_PEBBLE_COOLDOWN_MS = 450;
     const MODE_TOGGLE_UNLOCK_GUARD_MS = 300;
     const KID_PREP_IDLE_MS = 60 * 1000;
@@ -2287,6 +2384,7 @@ window.EskariUI = (() => {
       if (!stage) return;
       clearTimeout(stage.hubExitTimer);
       clearTimeout(stage.setupSnapTimer);
+      clearTimeout(stage.slowCueTimer);
       clearTimeout(stage.revealTimer);
       clearTimeout(stage.fallbackTimer);
       clearTimeout(stage.liveTimer);
@@ -2319,6 +2417,7 @@ window.EskariUI = (() => {
       stage.errored = true;
       clearTimeout(stage.hubExitTimer);
       clearTimeout(stage.setupSnapTimer);
+      clearTimeout(stage.slowCueTimer);
       clearTimeout(stage.revealTimer);
       clearTimeout(stage.fallbackTimer);
       clearTimeout(stage.liveTimer);
@@ -2332,6 +2431,7 @@ window.EskariUI = (() => {
       stage.frame = null;
 
       closeBlobSetup({ immediate: true });
+      hubScreen.classList.remove('is-launching');
       hubScreen.classList.add('is-game-active');
       hubScreen.inert = true;
 
@@ -2364,15 +2464,25 @@ window.EskariUI = (() => {
     function revealActiveStage(stage) {
       if (!stage || stage !== activeStage || stage.revealed || stage.closing || stage.errored) return;
       const tk = motionTokens();
-      const minElapsed = tk.motion === 0 ? 0 : stage.pressBeat + tk.stageOut;
+      const minElapsed = tk.motion === 0 ? 0 : stage.pressBeat;
       const remaining = Math.max(0, minElapsed - (performance.now() - stage.launchedAt));
       clearTimeout(stage.revealTimer);
+      clearTimeout(stage.slowCueTimer);
       stage.revealTimer = setTimeout(() => {
         if (!stage || stage !== activeStage || stage.revealed || stage.closing || stage.errored) return;
         stage.revealed = true;
         clearTimeout(stage.fallbackTimer);
         requestAnimationFrame(() => {
           if (!stage || stage !== activeStage || stage.closing || stage.errored) return;
+          // Hub glides out and the game glides in together, only once the game is really there
+          hubScreen.inert = true;
+          hubScreen.classList.remove('is-launching');
+          hubScreen.classList.add('is-game-active');
+          stage.setupSnapTimer = setTimeout(() => {
+            if (activeStage === stage && !stage.closing) {
+              closeBlobSetup({ immediate: true });
+            }
+          }, tk.motion === 0 ? 0 : tk.stageOut + 40);
           stageHost.classList.add('is-visible');
           stageHost.setAttribute('aria-hidden', 'false');
           stageHost.inert = false;
@@ -2381,7 +2491,10 @@ window.EskariUI = (() => {
               stage.frame.contentWindow.focus();
             }
           } catch (_) {}
-          const inMs = motionTokens().stageIn;
+          const inMs = Math.max(
+            STAGE_LIVE_LEAD_MS,
+            STAGE_DOUBLE_TAP_GUARD_MS - (performance.now() - stage.launchedAt)
+          );
           stage.liveTimer = setTimeout(() => {
             if (!stage || stage !== activeStage || stage.closing || stage.errored) return;
             try {
@@ -2442,6 +2555,7 @@ window.EskariUI = (() => {
         closing: false,
         hubExitTimer: 0,
         setupSnapTimer: 0,
+        slowCueTimer: 0,
         revealTimer: 0,
         fallbackTimer: 0,
         liveTimer: 0,
@@ -2459,33 +2573,33 @@ window.EskariUI = (() => {
         } catch (_) {}
       }
 
-      // Let the tactile press land cleanly before Hub glides out on the GPU
+      // Let the tactile press land, then ignore further Hub taps while the game loads behind it
       stage.hubExitTimer = setTimeout(() => {
-        if (activeStage === stage && !stage.closing) {
-          hubScreen.classList.add('is-game-active');
-          hubScreen.inert = true;
-        }
+        if (activeStage === stage && !stage.closing) hubScreen.inert = true;
       }, pressBeat);
 
-      // Once Hub is completely invisible behind the game, snap any open setup card closed cleanly
-      stage.setupSnapTimer = setTimeout(() => {
-        if (activeStage === stage && !stage.closing) {
-          closeBlobSetup({ immediate: true });
+      // Slow connection: dim the Hub calmly so the tap visibly registered, instead of showing an empty ground
+      stage.slowCueTimer = setTimeout(() => {
+        if (activeStage === stage && !stage.ready && !stage.closing && !stage.errored) {
+          hubScreen.classList.add('is-launching');
         }
-      }, pressBeat + (tk.motion === 0 ? 0 : tk.stageOut + 40));
+      }, STAGE_SLOW_CUE_MS);
 
-      frame.addEventListener('error', () => {
-        if (activeStage === stage && !stage.closing) {
-          showStageFallback(stage);
-        }
-      }, { once: true });
-
-      // Never blindly reveal an unready iframe; show friendly T-Rex fallback on readiness timeout
-      stage.fallbackTimer = setTimeout(() => {
+      const failIfNotReady = () => {
         if (activeStage === stage && !stage.ready && !stage.closing) {
           showStageFallback(stage);
         }
-      }, STAGE_READY_TIMEOUT_MS);
+      };
+
+      frame.addEventListener('error', failIfNotReady, { once: true });
+
+      // Still downloading is not a failure: the short readiness limit starts once the document has loaded
+      frame.addEventListener('load', () => {
+        if (activeStage !== stage || stage.ready || stage.closing || stage.errored) return;
+        clearTimeout(stage.fallbackTimer);
+        stage.fallbackTimer = setTimeout(failIfNotReady, STAGE_READY_TIMEOUT_MS);
+      }, { once: true });
+      stage.fallbackTimer = setTimeout(failIfNotReady, STAGE_LOAD_TIMEOUT_MS);
     }
 
     function closeGameStage({ fromPopstate = false, immediate = false } = {}) {
@@ -2495,6 +2609,7 @@ window.EskariUI = (() => {
       hubPebbleUnlockAt = performance.now() + HUB_PEBBLE_COOLDOWN_MS;
       clearTimeout(stage.hubExitTimer);
       clearTimeout(stage.setupSnapTimer);
+      clearTimeout(stage.slowCueTimer);
       clearTimeout(stage.revealTimer);
       clearTimeout(stage.fallbackTimer);
       clearTimeout(stage.liveTimer);
@@ -2519,7 +2634,7 @@ window.EskariUI = (() => {
         const teardownDelay = (reduced || !stage.revealed) ? 0 : tk.stageOut + 120;
 
         stage.hubInTimer = setTimeout(() => {
-          hubScreen.classList.remove('is-game-active');
+          hubScreen.classList.remove('is-game-active', 'is-launching');
           hubScreen.inert = false;
           hubPebbleUnlockAt = Math.max(hubPebbleUnlockAt, performance.now() + HUB_PEBBLE_COOLDOWN_MS);
         }, hubInDelay);
@@ -2563,8 +2678,10 @@ window.EskariUI = (() => {
         if (activeStage.errored) return;
         clearTimeout(activeStage.fallbackTimer);
         activeStage.ready = true;
+        flushPendingSWRegister();
         revealActiveStage(activeStage);
       } else if (msg.type === 'eskari:game-error') {
+        if (activeStage.ready) return;
         showStageFallback(activeStage);
       } else if (msg.type === 'eskari:exit-to-hub') {
         closeGameStage({ fromPopstate: false, immediate: Boolean(msg.immediate) });
@@ -2722,6 +2839,7 @@ window.EskariUI = (() => {
             toggle.classList.toggle('is-on', isIncluded);
             toggle.classList.toggle('is-locked-on', disableOff);
             toggle.setAttribute('aria-checked', String(isIncluded));
+            toggle.tabIndex = isKidPrep ? 0 : -1;
             if (game) toggle.setAttribute('aria-label', `${game.title}: ${isIncluded ? 'mukana' : 'piilotettu'}`);
           }
         }
@@ -2807,12 +2925,7 @@ window.EskariUI = (() => {
 
     // Corner toggle badges on pebbles (Lapsitila prep)
     screenRoot.querySelectorAll('[data-hub-toggle]').forEach((badge) => {
-      badge.addEventListener('pointerdown', (e) => {
-        if (!isValidPointerDown(e)) return;
-        if (hubMode !== 'kid-prep' || loadConfig().kidLocked) return;
-        e.preventDefault();
-        e.stopPropagation();
-        lastTouchTime = performance.now();
+      const toggleIncluded = () => {
         const gid = badge.dataset.hubToggle;
         const cfg = loadConfig();
         const set = new Set(cfg.hiddenIds);
@@ -2826,7 +2939,30 @@ window.EskariUI = (() => {
         cfg.hiddenIds = Array.from(set);
         saveConfig(cfg, { deferStorage: true });
         syncHubState();
+      };
+      const isPrep = () => hubMode === 'kid-prep' && !loadConfig().kidLocked;
+
+      badge.addEventListener('pointerdown', (e) => {
+        if (!isValidPointerDown(e) || !isPrep()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        lastTouchTime = performance.now();
+        toggleIncluded();
       });
+
+      // Space / Enter toggle the badge without also pressing the tile it sits on
+      const onBadgeKey = (e) => {
+        if ((e.code !== 'Space' && e.key !== 'Enter') || !isPrep()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === 'keydown' && !e.repeat) {
+          noteHubActivity();
+          syncKidPrepIdleTimer();
+          toggleIncluded();
+        }
+      };
+      badge.addEventListener('keydown', onBadgeKey);
+      badge.addEventListener('keyup', onBadgeKey);
     });
 
     // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), tile-to-sheet setup otherwise
@@ -3037,6 +3173,8 @@ window.EskariUI = (() => {
     clearSwap,
     isSwapping,
     markChosen,
+    showChosenThen,
+    showRetry,
     bindFastTap,
     renderProgressDots,
     decorateTopbarTool,

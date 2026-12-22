@@ -569,6 +569,7 @@
       syncRetrySyllables();
     } else if (attempts === 2) {
       // Miss 2: replay calm ochre count-up model, then give one guided retry
+      EskariUI.showRetry(el.stageCard);
       playCalmOchreModel();
     } else {
       // Miss 3+: calm ochre assisted reveal so the child moves on and retries the word later
@@ -594,9 +595,10 @@
     renderProgressDots();
 
     el.btnTaputa.disabled = true;
-    EskariUI.markChosen(el.btnValmis);
-    el.tapDock.classList.add('hidden');
-    el.nextBar.classList.remove('hidden');
+    EskariUI.showChosenThen(el.btnValmis, () => {
+      el.tapDock.classList.add('hidden');
+      el.nextBar.classList.remove('hidden');
+    });
     advanceGate.arm();
   }
 

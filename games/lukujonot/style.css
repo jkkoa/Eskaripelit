@@ -179,6 +179,16 @@
   cursor: default;
 }
 
+.sort-slot.is-assisted {
+  border-style: solid;
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+  cursor: default;
+  animation: slotLand var(--dur-quick) var(--ease-out) backwards;
+}
+
 .sort-slot.is-teacher-verified {
   border-style: solid;
   border-color: var(--ink-line);

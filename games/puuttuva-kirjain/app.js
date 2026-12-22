@@ -588,11 +588,11 @@
 
     if (attempts === 1) {
       // Miss 1: calmly highlight only the target syllable in ochre (no hyphens, zero layout shift)
-      el.stageCard.classList.add('state-retry');
+      EskariUI.showRetry(el.stageCard);
       el.wordSlots.classList.add('show-target-syl');
     } else if (attempts === 2) {
       // Miss 2: 2 choices remain + calm ochre focus ring on the empty slot
-      el.stageCard.classList.add('state-retry');
+      EskariUI.showRetry(el.stageCard);
       el.wordSlots.classList.add('show-target-syl', 'focus-blank');
     } else {
       // Miss 3: calm ochre assisted reveal + scheduler expanding-lag return
@@ -619,20 +619,16 @@
     EskariAudio.playSyllable(3, 0.11);
 
     choiceButtons.forEach(b => { b.disabled = true; });
-    if (chosenBtn) EskariUI.markChosen(chosenBtn);
 
     recordSolvedTurn(currentTurn);
     session.record({ correct: wasFirstTryCorrect });
     renderProgressDots();
 
-    const dockDelay = EskariUI.motionMs(240);
-    const t = setTimeout(() => {
-      if (phase !== 'solved') return;
+    EskariUI.showChosenThen(chosenBtn, () => {
       el.choiceBar.classList.add('hidden');
       el.nextBar.classList.remove('hidden');
-      advanceGate.arm();
-    }, dockDelay);
-    playbackTimers.push(t);
+    });
+    advanceGate.arm();
   }
 
   function completeAssistedCard() {

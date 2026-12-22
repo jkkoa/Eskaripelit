@@ -21,7 +21,8 @@
   ];
   const SOLUTIONS_PER_GRID = 4;
   const ROUND_LENGTH = 4;
-  const HIT_RADIUS_FACTOR = 0.44;
+  const HIT_HALF_BOX = 0.46; // nearly the whole tile, minus a sliver so a clean diagonal never grabs a corner
+  const DRAG_SAMPLE_PX = 8;
   const MAX_PAIR_MATCH_RATIO = 0.60;
   const WRONG_CLEAR_MS = 900;
   const DRAG_CUE_MS = 850;
@@ -733,6 +734,8 @@
   let singleTapStreak = 0;
   let gridComplete = false;
   let teacherRecordedThisGrid = false;
+  let boardRectCache = null;
+  let lastDragPoint = null;
   let dragPointerId = null;
   let kbFocusIdx = 0;
   let wrongClearTimer = null;
@@ -787,6 +790,7 @@
       cachedCells = [];
       return;
     }
+    boardRectCache = boardRect;
     el.loopSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
     el.hintSvg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
 
@@ -1086,7 +1090,7 @@
   }
 
   /* ==========================================================================
-     DRAG INTERACTION (CACHED INNER HIT RADIUS 0.44 * tileSize)
+     DRAG INTERACTION (CACHED TILE BOXES + INTERPOLATED FINGER PATH)
      ========================================================================== */
   function canInteract() {
     if (!currentPuzzle || !EskariUI.isStageLive()) return false;
@@ -1112,21 +1116,13 @@
     return null;
   }
 
-  function hitTestInnerRadius(x, y) {
-    let closest = null;
-    let bestD2 = Infinity;
+  function hitTestDragCell(x, y) {
     for (const cell of cachedCells) {
       if (!isCellSelectable(cell)) continue;
-      const r = cell.size * HIT_RADIUS_FACTOR;
-      const dx = x - cell.cx;
-      const dy = y - cell.cy;
-      const d2 = dx * dx + dy * dy;
-      if (d2 <= r * r && d2 < bestD2) {
-        bestD2 = d2;
-        closest = cell;
-      }
+      const half = cell.size * HIT_HALF_BOX;
+      if (Math.abs(x - cell.cx) <= half && Math.abs(y - cell.cy) <= half) return cell;
     }
-    return closest;
+    return null;
   }
 
   function clearWrongFeedbackNow() {
@@ -1307,7 +1303,7 @@
 
     missCountForCurrent += 1;
     totalMissesThisGrid += 1;
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
 
     if (
       !activeHintPath
@@ -1386,14 +1382,15 @@
     }
 
     cacheGeometry();
-    const boardRect = el.matoBoard.getBoundingClientRect();
-    const x = e.clientX - boardRect.left;
-    const y = e.clientY - boardRect.top;
+    if (!boardRectCache) return;
+    const x = e.clientX - boardRectCache.left;
+    const y = e.clientY - boardRectCache.top;
     const hit = hitTestInitialCell(x, y);
     if (!hit) return;
 
     e.preventDefault();
     dragPointerId = e.pointerId;
+    lastDragPoint = { x, y };
     try {
       el.matoBoard.setPointerCapture(e.pointerId);
     } catch (_) {
@@ -1409,39 +1406,55 @@
     renderLoops();
   }
 
-  function handlePointerMove(e) {
-    if (dragPointerId === null || e.pointerId !== dragPointerId) return;
-    e.preventDefault();
-
-    const boardRect = el.matoBoard.getBoundingClientRect();
-    const x = e.clientX - boardRect.left;
-    const y = e.clientY - boardRect.top;
-    const hit = hitTestInnerRadius(x, y);
-    if (!hit) return;
-
+  /* Extend (or drag-back undo) the chain for one point on the finger path; true when the chain changed */
+  function extendChainAt(x, y) {
+    const hit = hitTestDragCell(x, y);
     const len = activeChain.length;
-    if (len === 0) return;
+    if (!hit || len === 0) return false;
     const last = activeChain[len - 1];
-    if (hit.idx === last.idx) return;
+    if (hit.idx === last.idx) return false;
 
     // Natural drag-back undo onto the previous tile
     if (len >= 2 && hit.idx === activeChain[len - 2].idx) {
       activeChain.pop();
-      renderSolutionsStrip();
-      renderLoops();
-      return;
+      return true;
     }
 
     // Disallow self-crossing
-    if (activeChain.some(cell => cell.idx === hit.idx)) return;
+    if (activeChain.some(cell => cell.idx === hit.idx)) return false;
 
     // Strictly 4-way orthogonal adjacency (|dr| + |dc| === 1)
-    if (Math.abs(hit.r - last.r) + Math.abs(hit.c - last.c) !== 1) return;
+    if (Math.abs(hit.r - last.r) + Math.abs(hit.c - last.c) !== 1) return false;
 
     activeChain.push({ idx: hit.idx, r: hit.r, c: hit.c, val: hit.val });
     kbFocusIdx = hit.idx;
-    renderSolutionsStrip();
-    renderLoops();
+    return true;
+  }
+
+  function handlePointerMove(e) {
+    if (dragPointerId === null || e.pointerId !== dragPointerId) return;
+    e.preventDefault();
+    if (!boardRectCache || !lastDragPoint) return;
+
+    // Walk the whole finger path (coalesced samples, filled in every few px) so a fast swipe never skips a tile
+    const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+    const samples = [...coalesced, e];
+    let changed = false;
+    for (const sample of samples) {
+      const from = lastDragPoint;
+      const to = { x: sample.clientX - boardRectCache.left, y: sample.clientY - boardRectCache.top };
+      const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / DRAG_SAMPLE_PX));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        if (extendChainAt(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)) changed = true;
+      }
+      lastDragPoint = to;
+    }
+
+    if (changed) {
+      renderSolutionsStrip();
+      renderLoops();
+    }
   }
 
   function handlePointerEnd(e, canceled) {

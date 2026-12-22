@@ -776,7 +776,10 @@
       renderProgress();
 
       setChoicesEnabled(false);
-      EskariUI.markChosen(btn);
+      EskariUI.showChosenThen(btn, () => {
+        el.keypad.classList.add('hidden');
+        el.nextBar.classList.remove('hidden');
+      });
 
       el.stageCard.classList.remove('state-retry');
       el.stageCard.classList.add('state-correct');
@@ -789,8 +792,6 @@
         syncVisualStage();
       }
 
-      el.keypad.classList.add('hidden');
-      el.nextBar.classList.remove('hidden');
       advanceGate.arm();
       return;
     }
@@ -800,7 +801,7 @@
     missCountThisTurn += 1;
     btn.classList.add('wrong');
     btn.disabled = true;
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
 
     if (missCountThisTurn === 1) {
       phase = 'retry';

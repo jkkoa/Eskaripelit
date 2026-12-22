@@ -842,10 +842,11 @@
     renderVerifiedTarget(range, 'correct');
 
     setKeypadDisabled(true);
-    EskariUI.markChosen(chosenBtn || el.btnCheck);
-    el.confirmBar.classList.add('hidden');
-    el.keypad.classList.add('hidden');
-    el.nextBar.classList.remove('hidden');
+    EskariUI.showChosenThen(chosenBtn || el.btnCheck, () => {
+      el.confirmBar.classList.add('hidden');
+      el.keypad.classList.add('hidden');
+      el.nextBar.classList.remove('hidden');
+    });
     advanceGate.arm();
   }
 
@@ -897,7 +898,7 @@
     placedVal = null;
     el.btnCheck.disabled = true;
 
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
     clearDraftArc();
     clearActivePin();
     renderRulerLayer(range, missCountThisTurn >= 2 ? 'retry2' : 'retry1');
@@ -920,7 +921,7 @@
 
     btn.classList.add('wrong');
     btn.disabled = true;
-    el.stageCard.classList.add('state-retry');
+    EskariUI.showRetry(el.stageCard);
 
     const range = getRange();
     renderRulerLayer(range, missCountThisTurn >= 2 ? 'retry2' : 'retry1');
