@@ -1670,6 +1670,7 @@ window.EskariUI = (() => {
       attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
       inner: `
         <div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
+        <span class="hub-stamp-name" aria-hidden="true">${g.title}</span>
         <span class="played-stamp hidden" data-stamp-for="${g.id}" aria-hidden="true">${ICON_CHECK}</span>
         <span class="kid-toggle-badge" data-hub-toggle="${g.id}" role="checkbox" aria-checked="true" aria-label="${g.title}: mukana">${ICON_CHECK}</span>`
     })).join('');

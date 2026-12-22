@@ -708,8 +708,8 @@ button {
   width: var(--pebble-size);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
-  --riso-fill: var(--tile-mist);
-  --riso-under: var(--tile-mist-under);
+  --riso-fill: var(--surface);
+  --riso-under: var(--edge);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   flex: 0 0 auto;
@@ -759,14 +759,40 @@ button {
 }
 
 .hub-stamp > .riso-face > .riso-content {
-  padding: 12%;
+  padding: 9% 4% 6%;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4%;
+}
+
+/* Game names show in every Hub mode, the locked child view included */
+.hub-stamp-name {
+  flex: 0 0 auto;
+  font-size: calc(var(--pebble-size) * 0.092);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.hub-stamp.is-rested .hub-stamp-name,
+.hub-stamp.is-excluded .hub-stamp-name {
+  opacity: 0.55;
+}
+
+/* Phone-sized tiles are too small for a readable name */
+@media (max-width: 599px) {
+  .hub-stamp-name {
+    display: none;
+  }
 }
 
 .hub-stamp-art {
   width: 100%;
-  height: 100%;
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1032,8 +1058,8 @@ button {
   width: var(--setup-head-btn);
   height: var(--setup-head-btn);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w-soft) solid var(--tile-mist-under);
-  background: var(--tile-mist);
+  border: var(--stroke-w-soft) solid var(--edge);
+  background: var(--surface);
   box-shadow: none;
   display: flex;
   align-items: center;
