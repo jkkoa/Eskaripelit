@@ -330,7 +330,7 @@
       }
     }
 
-    // Fallback (should never be reached with 60-word deck)
+    // Fallback (should never be reached with 84-word deck)
     const fallbackSlot = mode === 'loppu' ? 'final' : 'initial';
     return getEligibleWords(fallbackSlot, wordsFilter)
       .slice(0, ROUND_LENGTH)

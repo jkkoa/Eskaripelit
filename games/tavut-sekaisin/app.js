@@ -213,10 +213,10 @@
       return shuffle(eligible).slice(0, ROUND_LENGTH);
     }
 
-    // 3+ mode: warm up on a 3-syllable word, then balance 3 (×4), 4 (×2–3), 5 (×1–2) = 8 words
+    // 3+ mode: warm up on a 3-syllable word, then balance 3 (×4), 4 (×2), 5+ (×2) = 8 words
     const b3 = shuffle(eligible.filter(w => w.syllables.length === 3));
     const b4 = shuffle(eligible.filter(w => w.syllables.length === 4));
-    const b5 = shuffle(eligible.filter(w => w.syllables.length === 5));
+    const b5 = shuffle(eligible.filter(w => w.syllables.length >= 5));
 
     const warmup = b3.pop();
     const rest = shuffle([
@@ -411,7 +411,7 @@
      ======================================================================== */
   function buildBoardDOM() {
     const sylCount = currentWord.syllables.length;
-    el.slotRow.classList.remove('len-2', 'len-3', 'len-4', 'len-5');
+    el.slotRow.classList.remove('len-2', 'len-3', 'len-4', 'len-5', 'len-6');
     el.slotRow.classList.add(`len-${sylCount}`);
 
     slotBtns = [];
@@ -427,7 +427,7 @@
     }
     el.slotRow.replaceChildren(slotFrag);
 
-    el.bankRow.classList.remove('count-2', 'count-3', 'count-4', 'count-5', 'count-6');
+    el.bankRow.classList.remove('count-2', 'count-3', 'count-4', 'count-5', 'count-6', 'count-7');
     el.bankRow.classList.add(`count-${bankTiles.length}`);
 
     bankBtns = [];

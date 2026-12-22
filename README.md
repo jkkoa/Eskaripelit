@@ -14,9 +14,9 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Laskumato** — Kosketusvedolla koottavat tavoitesummat 6×6-ruudukolla, jossa tavoitesumma on keskellä isossa 2×2-ruudussa (`Luvut`: `1–5` / `1–10` / `1–20`; 4 erillistä ratkaisua ruudukkoa kohti, 4 ruudukkoa kierroksessa). Ei juoksevaa summaa vedon aikana — vapaasti 2–5 yhteenlaskettavaa, selkeät värikynämäiset silmukat (salvia, taivas, laventeli, marja) ja rehellinen loppusumma vapautettaessa.
 
 ### Kirjaimet
-- **Tavutus** — Taputa sanan tavut rytmissä 60 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` tai vapaa yhteistuokio).
-- **Puuttuva kirjain** — Yhdistetty äänne- ja kirjainpeli (`Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio) 60 kuvitetun sanan pakalla.
-- **Tavut sekaisin** — Rakenna sana sekaisin olevista tavuista (`Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` vain `3+`-tilassa; `Kierros`: `8` tai vapaa yhteistuokio) 60 kuvitetun sanan pakalla, lyhyellä tavuviivasillalla ja koko sanan häivytyksellä.
+- **Tavutus** — Taputa sanan tavut rytmissä 84 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–6`; `Kierros`: `8` tai vapaa yhteistuokio).
+- **Puuttuva kirjain** — Yhdistetty äänne- ja kirjainpeli (`Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio) 84 kuvitetun sanan pakalla.
+- **Tavut sekaisin** — Rakenna sana sekaisin olevista tavuista (`Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` vain `3+`-tilassa; `Kierros`: `8` tai vapaa yhteistuokio) 84 kuvitetun sanan pakalla, lyhyellä tavuviivasillalla ja koko sanan häivytyksellä.
 
 Katso tarkempi tiekartta ja suunnitteluperiaatteet tiedostosta [`ROADMAP.md`](./ROADMAP.md).
 

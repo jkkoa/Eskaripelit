@@ -1,5 +1,5 @@
 /* Tavutus — Rhythmic Syllable Counting Game Engine
- * Direct launch from Hub config, Tavut (1–3 / 1–4 / 1–5) filter, Finite 8 or ∞ circle time,
+ * Direct launch from Hub config, Tavut (1–3 / 1–4 / 1–6) filter, Finite 8 or ∞ circle time,
  * session-only topbar mute, uncapped 8-beat drum input with lit-chip & overflow undo,
  * 3-step retry scaffolding (miss 1 hyphenated syllables, miss 2 calm ochre count-up model,
  * miss 3 assisted ochre reveal with zero false-green celebration), stratified round builder,
@@ -15,7 +15,7 @@
   const MAX_BEATS = 8;
   const TAP_DEBOUNCE_MS = 85;
   const ROUND_LENGTH = 8;
-  const SYLLABLES_MAX = { '1-3': 3, '1-4': 4, '1-5': 5 };
+  const SYLLABLES_MAX = { '1-3': 3, '1-4': 4, '1-6': 6 };
 
   const REVEAL_START_DELAY_MS = 240;
   const SYLLABLE_BEAT_MS = 620;
@@ -24,7 +24,7 @@
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
-    syllablesId: Object.prototype.hasOwnProperty.call(SYLLABLES_MAX, saved.syllables) ? saved.syllables : '1-5',
+    syllablesId: Object.prototype.hasOwnProperty.call(SYLLABLES_MAX, saved.syllables) ? saved.syllables : '1-6',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
     modeId: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
@@ -115,15 +115,15 @@
   }
 
   function buildStratifiedWordPool(openEnded, syllablesOpt = config.syllablesId) {
-    const maxLen = SYLLABLES_MAX[syllablesOpt] || 5;
-    const byLen = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    const maxLen = SYLLABLES_MAX[syllablesOpt] || 6;
+    const byLen = { 1: [], 2: [], 3: [], 4: [], 5: [] }; // 5 = five or more syllables
     for (const w of ALL_WORDS) {
       const len = w.syllables.length;
       if (len >= 1 && len <= maxLen) {
-        byLen[len].push(w.id);
+        byLen[Math.min(len, 5)].push(w.id);
       }
     }
-    for (let k = 1; k <= maxLen; k++) byLen[k] = shuffle(byLen[k]);
+    for (let k = 1; k <= 5; k++) byLen[k] = shuffle(byLen[k]);
 
     const take = (len, n) => byLen[len].splice(0, n);
     // Warm-up: 2-syllable then 3-syllable friendly opening
@@ -388,6 +388,7 @@
 
     currentSyllableChips = chips;
     el.syllableStrip.replaceChildren(frag);
+    el.syllableStrip.classList.toggle('is-long', chips.length >= 6);
     el.syllableStrip.classList.remove('hidden');
   }
 
