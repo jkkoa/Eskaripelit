@@ -3058,6 +3058,7 @@ window.EskariUI = (() => {
     // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), tile-to-sheet setup otherwise
     pebbleNodes.forEach((btn) => {
       const gameId = btn.dataset.game;
+      // Only for direct launches: when the setup sheet opens it covers the tile at once
       const playTapPop = () => {
         btn.classList.remove('is-tapped');
         void btn.offsetWidth;
@@ -3084,7 +3085,6 @@ window.EskariUI = (() => {
           playTapPop();
           goToGame(gameId);
         } else {
-          playTapPop();
           openBlobSetup(gameId);
         }
       }, { guard: () => !activeStage && performance.now() >= hubPebbleUnlockAt });
