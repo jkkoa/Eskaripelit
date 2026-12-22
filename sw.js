@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-362bdb69db)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-1869bd264f)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-362bdb69db';
+const CACHE_NAME = 'eskaripelit-cache-1869bd264f';
 
 const CORE_ASSETS = [
   './',
@@ -138,34 +138,34 @@ const ASSET_HASHES = {
   './fonts/andika-bold.woff2': '3a04a1f525e932aa',
   './fonts/andika-regular.woff2': '9477bb13a3e7de3b',
   './games/laskumato/app.js': '9537fafce95c0b27',
-  './games/laskumato/index.html': '055a13ab9399f216',
+  './games/laskumato/index.html': 'b1ed2df8e26ef24f',
   './games/laskumato/style.css': 'b18f78099002e978',
   './games/lukujonot/app.js': '3f9985bb76e42371',
-  './games/lukujonot/index.html': '518f3365801725e7',
+  './games/lukujonot/index.html': '205705ccde8e5620',
   './games/lukujonot/style.css': 'afa1511b32635039',
   './games/lukumaarien-vertailu/app.js': 'ddac193ed21f9b55',
-  './games/lukumaarien-vertailu/index.html': '75dd8d79807b6662',
+  './games/lukumaarien-vertailu/index.html': 'b66f31b86c5e3946',
   './games/lukumaarien-vertailu/style.css': '8a90312617a6cc8a',
   './games/lukusuora/app.js': '6a8084f43a92dd44',
-  './games/lukusuora/index.html': '1cc5ff12c95de014',
+  './games/lukusuora/index.html': '0f547aa5ad348e0c',
   './games/lukusuora/style.css': 'bb35f6373f0d6568',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
-  './games/puuttuva-kirjain/index.html': '3012591937b315a8',
+  './games/puuttuva-kirjain/index.html': '763bbb482074f808',
   './games/puuttuva-kirjain/style.css': '5768c68108593d81',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
-  './games/sarjoittaminen/index.html': '2fe799f9c13e7e92',
+  './games/sarjoittaminen/index.html': '71d5e2bf432fb0b5',
   './games/sarjoittaminen/style.css': 'f687a27fd3db9691',
   './games/subitisaatio/app.js': 'ff7ffaba689a0b08',
-  './games/subitisaatio/index.html': '55cfc34ac7e6c08a',
+  './games/subitisaatio/index.html': '183cabdc54af78a0',
   './games/subitisaatio/style.css': '11ed57008d1a8631',
   './games/tavut-sekaisin/app.js': '031becd349175920',
-  './games/tavut-sekaisin/index.html': 'bd45304610655671',
+  './games/tavut-sekaisin/index.html': 'fdd9881379ed5f41',
   './games/tavut-sekaisin/style.css': 'b869484178a2c317',
   './games/tavutus/app.js': 'd9f16421feb4a93d',
-  './games/tavutus/index.html': '7ebd86e5c9093b88',
+  './games/tavutus/index.html': 'daa17cf49c57a538',
   './games/tavutus/style.css': '0f158fbd4dc6941b',
   './games/yhteen-ja-vahennyslasku/app.js': 'b1c0705bcc52c13c',
-  './games/yhteen-ja-vahennyslasku/index.html': '40ed08893a0eca07',
+  './games/yhteen-ja-vahennyslasku/index.html': 'e4c9fe901c218ab9',
   './games/yhteen-ja-vahennyslasku/style.css': 'c5133eeae9c8f886',
   './icons/icon-180.png': 'a82da58af0628f2f',
   './icons/icon-192.png': '9c5232b038dbe4db',
@@ -233,17 +233,17 @@ const ASSET_HASHES = {
   './img/words/vene.webp': '5053d33a936f0e9f',
   './img/words/vyo.webp': 'a8a01b5d46f9db1e',
   './img/words/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': 'dd7730db0e819d0c',
-  './manifest.json': '71227a759afc38a6',
+  './index.html': '13588affa3843673',
+  './manifest.json': '0e2672ef14f764af',
   './shared/art.js': 'aa8e8939406b20d9',
   './shared/audio.js': 'ea72328ee4a206ac',
   './shared/games.js': '52f3341dbd7b15f5',
   './shared/hub-icons.js': '47e4f9b3c60a5d82',
   './shared/math.css': 'cd845ee5231b3a65',
-  './shared/palette.css': 'f1d88e5d4827d34f',
+  './shared/palette.css': '4e24c252e1e546ef',
   './shared/quantities.js': 'bce89e37c4d6ba22',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '4f5a7982c6d7f801',
+  './shared/style.css': '406c0f0955968b25',
   './shared/ui.js': '7687fa956b08e574',
   './shared/words.js': '20fcf71acd4e6441'
 };

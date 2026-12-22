@@ -415,7 +415,7 @@ button {
 }
 
 /* ==========================================================================
-   6. FRAMELESS ESKARIPELIT HUB (CLEAN WHITE CANVAS + BIGGER MODE DRAWER)
+   6. FRAMELESS ESKARIPELIT HUB (PALE CANVAS + BIGGER MODE DRAWER)
    ========================================================================== */
 .hub-screen {
   --hub-corner-size: clamp(52px, min(5.2vw, 6.6vh), 66px);
@@ -961,7 +961,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Centered White Setup Sheet on the white page (tap outside or Escape closes it) */
+/* Centered White Setup Sheet on the pale page (tap outside or Escape closes it) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;

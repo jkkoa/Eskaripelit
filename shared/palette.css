@@ -2,7 +2,7 @@
  * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
  *
  * Visual language:
- * - Clean white everywhere, zero paper tint or texture, so the pictures stay vivid.
+ * - Faint cool page, pure white cards, zero paper tint or texture, so the pictures stay vivid.
  * - What you tap is soft blue (--tap) with a darker edge (--edge); tiles that hold colour shapes or pictures stay white.
  *   Hub icons use only Petrol, Yellow and white pieces.
  * - Exact Nanobanana illustration colors: Petrol (#215A60), Yellow (#FFC928),
@@ -19,10 +19,10 @@
  */
 
 :root {
-  /* Clean White Page */
-  --bg-page: #FFFFFF;
-  --bg-game: #FFFFFF;
-  --bg-page-veil: rgba(255, 255, 255, 0.94);
+  /* Faint Cool Page */
+  --bg-page: #F1F6F7;
+  --bg-game: #F1F6F7;
+  --bg-page-veil: rgba(241, 246, 247, 0.94);
 
   --surface: #FFFFFF;
   --tap: var(--tile-mist);
@@ -89,7 +89,7 @@
 
   /* Soft Cardstock Tints + Darker Tonal Borders (loops & rewards) */
   --tile-mist: #CFDFE3;
-  --tile-mist-under: #8AA7B0;
+  --tile-mist-under: #6C8C96;
   --tile-butter: #FAEBBA;
   --tile-butter-under: #CFAF4D;
   --tile-sage: #D5ECD9;
