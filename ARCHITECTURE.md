@@ -20,13 +20,13 @@
 ## Visual System: Flat Paper Cutout
 
 - **Faint Cool Page, White Cards**: A barely blue page (`--bg-page`, #F1F6F7) with pure white cards and no paper tint or texture, so the cards lift and the pictures stay vivid. Edges (`--edge`) keep at least 3:1 contrast against both. It is shared across Hub, Setup, Gameplay, Exit and End, `<meta name="theme-color">` and `manifest.json`. Game cards have a thin blue-grey outline (`--edge`), replaced by a thick green or yellow frame after an answer. What you tap is soft blue (`--tap`) with a darker edge (`--edge`); tiles that hold colour shapes or pictures stay white.
-- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the pale page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
+- **Self-Hosted Typography & Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character-free, placing the square paper game tiles directly on the pale page; each tile shows the game's name under its icon for the teacher, and the locked child view (and phone-sized screens) shows icons only. The grid uses an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand`)
   - Teacher `Taulu`: **Chalkboard Slate** (`--accent`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Yellow** (`--ochre`), also the chosen setup option
-  - Hub: every tile is the same soft blue (`--tile-mist`), matching the setup options, and icons use petrol, yellow and white only. Active mode tints the top-right trigger button and setup sheet border.
+  - Hub: every tile is white with the shared `--edge`. Each icon is one big shape taken from what the child sees in that game, in at most two strong illustration colours, so every tile has its own outline; a dashed soft-blue slot means something is missing. Active mode tints the top-right trigger button and setup sheet border.
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
