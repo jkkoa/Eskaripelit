@@ -1495,6 +1495,7 @@ button {
 }
 
 .stage-card {
+  --riso-shadow: inset 0 0 0 var(--stroke-w) var(--edge);
   position: relative;
   width: min(100%, var(--stage-max, var(--stage-lg)));
   height: 100%;
@@ -1903,7 +1904,7 @@ button {
 /* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
-  --riso-shadow: none;
+  --riso-shadow: inset 0 0 0 var(--stroke-w) var(--edge);
 }
 
 .stage-card.is-end-open > :not(.in-card-overlay) {

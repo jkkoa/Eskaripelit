@@ -19,7 +19,7 @@
 
 ## Visual System: Flat Paper Cutout
 
-- **Clean White Page**: White (`--bg-page`) everywhere, with no paper tint or texture, so the pictures stay vivid. It is shared across Hub, Setup, Gameplay, Exit and End, `<meta name="theme-color">` and `manifest.json`. What you tap is soft blue (`--tap`) with a darker edge (`--edge`); tiles that hold colour shapes or pictures stay white.
+- **Clean White Page**: White (`--bg-page`) everywhere, with no paper tint or texture, so the pictures stay vivid. It is shared across Hub, Setup, Gameplay, Exit and End, `<meta name="theme-color">` and `manifest.json`. Game cards have a thin blue-grey outline (`--edge`), replaced by a thick green or yellow frame after an answer. What you tap is soft blue (`--tap`) with a darker edge (`--edge`); tiles that hold colour shapes or pictures stay white.
 - **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the white page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand`)
