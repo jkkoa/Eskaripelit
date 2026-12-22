@@ -299,17 +299,11 @@ button {
   }
 }
 
-/* Hub Crayon Pastel Tints (10 Unique Per-Game Identities) */
-.tint-butter     { --riso-fill: var(--crayon-butter);     --riso-under: var(--crayon-butter-riso);     --grain-op: 0.34; }
-.tint-sky        { --riso-fill: var(--crayon-sky);        --riso-under: var(--crayon-sky-riso);        --grain-op: 0.36; }
-.tint-sage       { --riso-fill: var(--crayon-sage);       --riso-under: var(--crayon-sage-riso);       --grain-op: 0.36; }
-.tint-apricot    { --riso-fill: var(--crayon-apricot);    --riso-under: var(--crayon-apricot-riso);    --grain-op: 0.34; }
-.tint-berry      { --riso-fill: var(--crayon-berry);      --riso-under: var(--crayon-berry-riso);      --grain-op: 0.36; }
-.tint-coral      { --riso-fill: var(--crayon-coral);      --riso-under: var(--crayon-coral-riso);      --grain-op: 0.34; }
-.tint-lavender   { --riso-fill: var(--crayon-lavender);   --riso-under: var(--crayon-lavender-riso);   --grain-op: 0.36; }
-.tint-sand       { --riso-fill: var(--crayon-sand);       --riso-under: var(--crayon-sand-riso);       --grain-op: 0.34; }
-.tint-periwinkle { --riso-fill: var(--crayon-periwinkle); --riso-under: var(--crayon-periwinkle-riso); --grain-op: 0.36; }
-.tint-pistachio  { --riso-fill: var(--crayon-pistachio);  --riso-under: var(--crayon-pistachio-riso);  --grain-op: 0.34; }
+/* Hub Tile Colours */
+.tile-blue   { --riso-fill: var(--tile-blue); }
+.tile-yellow { --riso-fill: var(--tile-yellow); }
+.tile-red    { --riso-fill: var(--tile-red); }
+.tile-pink   { --riso-fill: var(--tile-pink); }
 
 /* Standard Stroke & Fill UI Icons */
 .ui-ico {
@@ -1018,7 +1012,7 @@ button {
   display: flex;
   flex-direction: column;
   --setup-head-btn: clamp(44px, 5.8vmin, 52px);
-  --sheet-under: var(--sheet-tint-under, var(--surface-riso));
+  --sheet-under: var(--surface-riso);
   border-radius: var(--radius-art);
   background: var(--surface);
   border: var(--stroke-w) solid var(--ink-line);
@@ -1095,7 +1089,7 @@ button {
   height: var(--setup-head-btn);
   border-radius: var(--radius-control);
   border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sheet-tint-under, var(--surface-riso));
+  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1114,17 +1108,6 @@ button {
   font-size: clamp(1.24rem, 2.3vmin, 1.54rem);
   font-weight: 700;
   color: var(--ink-deep);
-}
-
-.setup-close-btn {
-  width: var(--setup-head-btn);
-  height: var(--setup-head-btn);
-  --radius-riso: var(--radius-control);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
-  color: var(--ink);
-  flex-shrink: 0;
 }
 
 .setup-groups {
@@ -1851,7 +1834,7 @@ button {
 }
 
 .num-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.55;
   cursor: default;
   box-shadow: none;
 }
@@ -2041,11 +2024,11 @@ button {
   display: none;
 }
 
-.game-screen.is-round-ended .play-cluster {
+:root:not([data-ground]) .game-screen.is-round-ended .play-cluster {
   gap: 0;
 }
 
-.game-screen.is-round-ended .stage-zone {
+:root:not([data-ground]) .game-screen.is-round-ended .stage-zone {
   max-height: clamp(460px, 78vh, 660px);
 }
 
@@ -2270,5 +2253,401 @@ button {
   .num-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
     border-color: var(--brand);
     background: var(--bg-page);
+  }
+}
+
+/* ==========================================================================
+   13. FLAT RISO SURFACES (pages with <html data-ground="paper|calm">)
+   Colour alone makes the shape: no outlines, no offset shadows, no grain on letters.
+   Setting the stroke and offset tokens to zero flattens every shared component at once.
+   ========================================================================== */
+:root[data-ground] {
+  --stroke-w: 0px;
+  --stroke-w-soft: 0px;
+  --offset-sm-x: 0px;
+  --offset-sm-y: 0px;
+  --offset-md-x: 0px;
+  --offset-md-y: 0px;
+  --offset-lg-x: 0px;
+  --offset-lg-y: 0px;
+  --ink: var(--ink-teal);
+  --ink-deep: var(--ink-teal);
+  --ink-soft: var(--ink-teal);
+  --surface-soft: var(--role-rest);
+  --muted-fill: var(--role-rest);
+  --muted-ink: var(--ink-teal);
+  --btn-disabled-bg: var(--role-rest);
+  --btn-disabled-ink: var(--ink-teal);
+  --sage: var(--role-go);
+  --sage-deep: var(--role-go);
+  --ochre: var(--role-retry);
+  --ochre-deep: var(--role-retry);
+  --ochre-soft: var(--ink-amber-tint);
+  --ochre-ink: var(--ink-teal);
+  --brand-soft: var(--role-rest);
+  --brand-ink: var(--ink-teal);
+  --brand-riso: var(--ink-pink);
+  --accent: var(--ink-teal);
+  --accent-soft: var(--surface);
+  --accent-ink: var(--ink-teal);
+  --accent-deep: var(--ink-teal);
+  --brand-deep: var(--brand);
+  --ink-line: var(--ink-teal);
+  /* Cut with scissors: corners are close to equal, never exactly */
+  --radius-card: 30px 24px 32px 25px / 25px 31px 24px 29px;
+  --radius-art: 25px 20px 26px 21px / 21px 26px 20px 25px;
+  --radius-tile: 21px 16px 20px 15px / 16px 21px 15px 20px;
+  --radius-btn: 17px 13px 16px 12px / 13px 17px 12px 16px;
+  --radius-control: 15px 11px 14px 11px / 11px 15px 11px 14px;
+  --press-scale: calc(1 - var(--motion) * 0.05);
+}
+
+:root[data-ground="calm"] { --ground: var(--ground-calm); }
+
+[data-ground] .game-screen {
+  background: var(--ground);
+}
+
+/* Dots, ten-frames and dice keep their tested charcoal */
+[data-ground] .qty-svg {
+  --ink: var(--count-ink);
+  /* flat on the card: no plate, rim or shadow behind the dots */
+  --bg-page: var(--surface);
+  --border: transparent;
+}
+
+[data-ground] .riso-btn::before,
+[data-ground] .riso-face::before,
+[data-ground] .riso-card-surface::after,
+[data-ground] .hub-setup-sheet::after,
+[data-ground] .num-btn::after {
+  content: none;
+}
+
+[data-ground] .riso-btn:active:not(:disabled) > .riso-face,
+[data-ground] .riso-btn.pressed:not(:disabled) > .riso-face,
+[data-ground] .num-btn:active:not(:disabled),
+[data-ground] .num-btn.pressed:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+/* Hub: the art fills the whole tile */
+[data-ground] .hub-stamp {
+  --radius-riso: var(--radius-card);
+}
+
+[data-ground] .hub-stamp > .riso-face > .riso-content {
+  padding: 0;
+}
+
+[data-ground] .hub-stamp-art > svg {
+  border-radius: var(--radius-card);
+}
+
+[data-ground] .setup-thumb {
+  padding: 0;
+  overflow: hidden;
+}
+
+[data-ground] .played-stamp,
+[data-ground] .kid-toggle-badge {
+  box-shadow: none;
+}
+
+[data-ground] .hub-mode-ico,
+[data-ground] .hub-mode-bar.is-expanded .hub-mode-trigger,
+[data-ground] .hub-lock-btn {
+  --riso-fill: var(--role-exit);
+  color: var(--ink-teal);
+}
+
+/* Setup: the same calm page as the games behind the white sheet */
+[data-ground] .hub-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ground-calm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-stage-in) var(--ease-out);
+}
+
+[data-ground] .hub-screen.is-setup-open::before {
+  opacity: 1;
+}
+
+/* Taulu and Lapsitila are chosen modes, so they are yellow until the setup page opens behind them */
+[data-ground] .hub-screen:is(.is-taulu-mode, .is-kid-prep) .hub-mode-trigger {
+  --riso-fill: var(--role-pick);
+  color: var(--ink-teal);
+}
+
+[data-ground] .hub-screen.is-setup-open .hub-mode-bar .hub-mode-ico {
+  --riso-fill: var(--role-exit);
+}
+
+[data-ground] .setup-head,
+[data-ground] .setup-footer {
+  padding: 0;
+  border: none;
+}
+
+[data-ground] .hub-setup-inner {
+  gap: clamp(18px, 2.8vmin, 28px);
+}
+
+[data-ground] .setup-head {
+  align-items: flex-start;
+}
+
+[data-ground] .setup-title-wrap {
+  gap: 20px;
+}
+
+[data-ground] .setup-thumb {
+  width: clamp(84px, 12vmin, 112px);
+  height: clamp(84px, 12vmin, 112px);
+  border-radius: var(--radius-art);
+}
+
+[data-ground] .setup-title {
+  font-size: clamp(1.7rem, 3.8vmin, 2.4rem);
+  line-height: 1.1;
+}
+
+[data-ground] .setup-group-label {
+  font-size: clamp(0.98rem, 1.9vmin, 1.15rem);
+}
+
+[data-ground] .seg-pill {
+  height: clamp(48px, 6.6vmin, 60px);
+  font-size: clamp(1.05rem, 2.1vmin, 1.28rem);
+}
+
+[data-ground] :is(.seg-pill, .kuva-tile) {
+  --riso-fill: var(--role-rest);
+  color: var(--ink-teal);
+}
+
+[data-ground] :is(.seg-pill, .kuva-tile).is-active {
+  --riso-fill: var(--role-pick);
+}
+
+[data-ground] .kuva-tile {
+  height: clamp(66px, 9vmin, 82px);
+}
+
+[data-ground] .kuva-tile > .riso-face > .riso-content > svg {
+  width: 28px;
+  height: 28px;
+}
+
+[data-ground] .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
+  font-size: clamp(0.84rem, 1.65vmin, 1rem);
+}
+
+[data-ground] .setup-launch-btn {
+  height: clamp(60px, 8.4vmin, 76px);
+  font-size: clamp(1.4rem, 3vmin, 1.75rem);
+}
+
+[data-ground] .setup-launch-btn > .riso-face > .riso-content > svg {
+  width: 28px;
+  height: 28px;
+}
+
+[data-ground] .hub-valmis-btn,
+[data-ground] .hub-nollaa-btn {
+  height: clamp(50px, 6.6vmin, 60px);
+  font-size: 1.25rem;
+}
+
+[data-ground] .hub-nollaa-btn {
+  --riso-fill: var(--role-rest);
+  color: var(--ink-teal);
+}
+
+/* Not ready yet: the same faded white as answers that wait */
+[data-ground] :is(.btn-primary, .btn-brand, .btn-next):disabled {
+  --riso-fill: var(--surface);
+  color: var(--ink-teal);
+  opacity: 0.55;
+}
+
+/* Progress: green for done, like every other "ready" sign, pale for the turns ahead */
+[data-ground] .prog-bead .bead-under,
+[data-ground] .prog-bead .bead-grain,
+[data-ground] .prog-bead .bead-stroke {
+  display: none;
+}
+
+[data-ground] .prog-bead .bead-top {
+  fill: var(--role-rest);
+}
+
+[data-ground] .prog-bead.done .bead-top {
+  fill: var(--role-go);
+}
+
+/* Corner tools, home and close look the same everywhere, in the hub too */
+[data-ground] .icon-pebble,
+[data-ground] :is(.exit-icon-btn, .end-icon-btn).is-home {
+  --riso-fill: var(--role-exit);
+  color: var(--ink-teal);
+}
+
+/* Continue and play again are "go", like start and next */
+[data-ground] .exit-icon-btn.is-continue,
+[data-ground] .end-icon-btn.is-replay {
+  --riso-fill: var(--role-go);
+  color: #FFFFFF;
+}
+
+/* The end screen points to the suggested button by size, so the colours never swap */
+[data-ground] .end-icon-btn.is-neutral {
+  scale: 0.84;
+}
+
+/* Feedback: the card's frame has the same colour as the answer button that caused it */
+[data-ground] :is(.stage-card, .compare-card).state-correct {
+  --riso-fill: var(--surface);
+  box-shadow: inset 0 0 0 var(--feedback-frame) var(--sage);
+}
+
+[data-ground] .stage-card.state-retry {
+  --riso-fill: var(--surface);
+  box-shadow: inset 0 0 0 var(--feedback-frame) var(--ochre);
+}
+
+[data-ground] :is(.stage-card, .compare-card).state-teacher-focus {
+  --riso-fill: var(--surface);
+  box-shadow: inset 0 0 0 var(--feedback-frame) var(--accent);
+}
+
+[data-ground] .stage-card.is-end-open {
+  box-shadow: none;
+}
+
+/* The star has the card to itself, unless the round's words are shown too */
+[data-ground] .end-reward:not(.end-reward--compact) {
+  height: min(82%, 420px);
+}
+
+/* Word gallery: the picture keeps the white card behind it, so yellow and grey pictures
+   stay clear while the tile around it is pale, or yellow when tapped */
+[data-ground] .gallery-card {
+  padding: 6px 6px clamp(6px, 0.9vh, 10px);
+}
+
+[data-ground] .gallery-card .gallery-img {
+  width: 100%;
+  height: clamp(64px, 12.4vh, 136px);
+  padding: 5px;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+@media (orientation: portrait) {
+  [data-ground] .gallery-card {
+    padding: 6px;
+  }
+  [data-ground] .gallery-card .gallery-img {
+    width: clamp(60px, 8.6vh, 100px);
+    height: clamp(52px, 7.6vh, 88px);
+  }
+  [data-ground] .gallery-card .gallery-word {
+    font-size: clamp(0.96rem, 2.2vw, 1.4rem);
+  }
+}
+
+[data-ground] .in-card-end.has-gallery .end-reward--compact {
+  height: clamp(96px, 17vh, 180px);
+}
+
+[data-ground] .reveal-badge.assisted {
+  color: var(--ink-teal);
+}
+
+/* Exit and end: two buttons on the page, exactly where the answers were.
+   The topbar home button leaves meanwhile, so there is one home button on the screen. */
+[data-ground] .answer-dock > .dock-actions {
+  z-index: 2;
+  animation: none;
+  gap: clamp(18px, 2.6vw, 28px);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              transform var(--dur-fast) var(--ease-stage-out);
+}
+
+[data-ground] .is-exit-active .in-card-exit-actions,
+[data-ground] .is-round-ended .end-actions {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              transform var(--dur-settle) var(--ease-out) var(--dur-cross-delay);
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .answer-dock {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The answers come back late, so a double tap on continue never lands on one */
+[data-ground] .answer-dock > :not(.dock-actions) {
+  transition: opacity var(--dur-quick) var(--ease-out) var(--dur-cross-delay),
+              visibility var(--dur-zero) linear calc(var(--dur-cross-delay) + var(--dur-quick));
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .answer-dock > :not(.dock-actions) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-stage-out),
+              visibility var(--dur-zero) linear var(--dur-fast);
+}
+
+[data-ground] :is(.exit-icon-btn, .end-icon-btn) {
+  width: min(var(--dock-h), 112px);
+  height: min(var(--dock-h), 112px);
+}
+
+[data-ground] .topbar-tools > #btn-exit {
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+[data-ground] .game-screen:is(.is-exit-active, .is-round-ended) .topbar-tools > #btn-exit {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Answers: plain white cards with big teal letters and numbers */
+[data-ground] .num-btn {
+  min-height: clamp(76px, 12.8vh, 104px);
+  font-size: clamp(2.4rem, min(5.4vw, 7.2vh), 3.7rem);
+}
+
+[data-ground] .num-btn.wrong {
+  background: var(--role-retry);
+  color: var(--ink-teal);
+}
+
+[data-ground] .keypad {
+  max-width: 100%;
+  gap: clamp(10px, 1.85vw, 24px);
+}
+
+@media (hover: hover) {
+  [data-ground] .num-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
+    background: var(--role-rest);
+  }
+}
+
+@media (min-width: 1400px) {
+  [data-ground] .game-screen:not(.mode-teacher) .num-btn {
+    min-height: clamp(96px, 12.8vh, 138px);
+    font-size: clamp(3.2rem, 6.6vh, 4.8rem);
   }
 }

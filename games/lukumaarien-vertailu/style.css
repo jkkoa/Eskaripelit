@@ -4,13 +4,11 @@
 .task-pill {
   grid-column: 2;
   justify-self: center;
-  padding: 6px 18px 6px 12px;
+  padding: 6px 20px 6px 14px;
   border-radius: var(--radius-pill);
-  background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+  background: var(--surface);
   color: var(--brand-ink);
-  font-size: clamp(1rem, 1.75vw, 1.24rem);
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -19,15 +17,19 @@
   gap: 10px;
 }
 
+.is-round-ended .task-pill {
+  visibility: hidden;
+}
+
 .mag-icon {
-  width: clamp(42px, 4.4vw, 54px);
-  height: clamp(24px, 2.5vw, 30px);
+  width: clamp(48px, 5.2vw, 64px);
+  height: clamp(27px, 3vw, 36px);
   display: block;
   flex-shrink: 0;
 }
 
 .compare-screen .stage-zone {
-  --stage-max-h: clamp(310px, 52vh, 420px);
+  --stage-max-h: clamp(320px, 60vh, 490px);
 }
 
 .compare-stage {
@@ -49,9 +51,7 @@
   justify-content: center;
   padding: clamp(16px, 2.4vh, 26px);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
+              background-color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -63,57 +63,25 @@
 .compare-card.tappable.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0);
-  --riso-fill: var(--brand-soft);
-  --riso-stroke: var(--brand);
-  box-shadow: 0 0 0 0 transparent;
+  transform: scale(var(--press-scale));
 }
 
 .compare-card.state-correct {
-  --riso-fill: var(--sage-soft);
-  --riso-under: var(--sage-riso);
-  --riso-stroke: var(--sage);
-  --grain-op: 0.22;
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
-.compare-card.state-teacher-focus {
-  --riso-fill: var(--accent-soft);
-  --riso-under: var(--accent-riso);
-  --riso-stroke: var(--accent);
-  --grain-op: 0.2;
-}
-
 .compare-card.state-retry {
-  --riso-fill: var(--ochre-soft);
-  --riso-under: var(--ochre-riso);
-  --riso-stroke: var(--ochre-deep);
-  --grain-op: 0.22;
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
-@keyframes compareWrongNudge {
-  0%   { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
-  24%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -4px), var(--offset-lg-y), 0); }
-  54%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * 3.5px), var(--offset-lg-y), 0); }
-  80%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -1.5px), var(--offset-lg-y), 0); }
-  100% { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
-}
-
 .compare-card.state-wrong {
-  --riso-fill: var(--muted-fill);
-  --riso-stroke: var(--muted-ink);
-  --riso-under: transparent;
-  --grain-op: 0;
-  transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0);
-  box-shadow: 0 0 0 0 transparent;
+  box-shadow: inset 0 0 0 var(--feedback-frame) var(--role-retry);
   cursor: default;
-  animation: compareWrongNudge var(--dur-nudge) var(--ease-out);
+  animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
 .compare-card.state-wrong .stimulus-layer {
   opacity: 0.45;
-  filter: grayscale(0.8);
 }
 
 .stimulus-layer {
@@ -128,8 +96,8 @@
 .compare-card .qty-svg {
   width: 100%;
   height: 100%;
-  max-width: 340px;
-  max-height: 270px;
+  max-width: 420px;
+  max-height: 340px;
   display: block;
 }
 
@@ -139,25 +107,24 @@
 
 .compare-card .qty-hand {
   height: 80%;
-  max-height: 210px;
+  max-height: 280px;
   max-width: 46%;
 }
 
 .compare-card .qty-hands.single .qty-hand {
   height: 86%;
-  max-height: 240px;
+  max-height: 320px;
   max-width: 70%;
 }
 
 .compare-card .reveal-badge {
   top: clamp(10px, 1.5vh, 14px);
   right: clamp(10px, 1.5vw, 14px);
-  min-width: clamp(48px, 5.2vw, 64px);
-  height: clamp(48px, 5.2vw, 64px);
+  min-width: clamp(60px, 6.6vw, 84px);
+  height: clamp(60px, 6.6vw, 84px);
   padding: 0 10px;
   border-radius: var(--radius-btn);
-  border-width: 2px;
-  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+  font-size: clamp(2rem, 3.8vw, 3rem);
   animation: softReveal var(--dur-quick) var(--ease-out) backwards;
 }
 
@@ -175,13 +142,12 @@
 /* THINKMATH 1-TO-1 ALIGNED DOT SCAFFOLD (ALL MODES ON MISS — §6) */
 .align-strip {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
+  left: calc(var(--feedback-frame) + 8px);
+  right: calc(var(--feedback-frame) + 8px);
+  bottom: calc(var(--feedback-frame) + 8px);
   padding: 5px 8px;
   border-radius: var(--radius-control);
-  background: var(--bg-page-veil);
-  border: 1.5px solid var(--border-strong);
+  background: var(--role-rest);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,13 +172,13 @@
   aspect-ratio: 1 / 1;
   max-height: 176px;
   border-radius: var(--radius-card);
-  border: var(--stroke-w) dashed var(--brand);
-  background: var(--brand-soft);
+  border: 4px dashed var(--brand);
+  background: var(--role-rest);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px;
-  transition: border-color var(--dur-quick) ease, background-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease, opacity var(--dur-quick) ease;
+  transition: background-color var(--dur-quick) ease, opacity var(--dur-quick) ease;
 }
 
 .compare-slot.quiet {
@@ -223,22 +189,18 @@
 
 .compare-slot.filled {
   opacity: 1;
-  border-style: solid;
-  border-color: var(--sage);
-  background: var(--sage-soft);
-  color: var(--sage);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-riso);
+  border: 0;
+  background: var(--role-go);
+  color: #FFFFFF;
 }
 
 .compare-slot.filled.teacher {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-riso);
+  background: var(--accent);
+  color: #FFFFFF;
 }
 
 .slot-placeholder {
-  font-size: clamp(2.6rem, 5.2vw, 3.8rem);
+  font-size: clamp(3.4rem, 7vw, 5.4rem);
   font-weight: 700;
   color: var(--brand-ink);
   line-height: 1;
@@ -269,6 +231,20 @@
   stroke-linejoin: round;
 }
 
+/* Leaving mid-game: both cards stay and only the task fades, like in the one-card games */
+.compare-screen.is-exit-active .compare-stage {
+  opacity: 1;
+  transform: none;
+}
+
+.compare-screen.is-exit-active :is(.compare-card > *, .compare-slot:not(.quiet)) {
+  opacity: 0.1;
+}
+
+.compare-screen .compare-overlay-card.is-exit-open:not(.is-end-open) {
+  visibility: hidden;
+}
+
 /* INKED SIGN BUTTONS */
 .symbol-bar {
   display: flex;
@@ -278,17 +254,11 @@
 }
 
 .sym-btn {
-  width: clamp(86px, 12.2vh, 108px);
-  height: clamp(86px, 12.2vh, 108px);
+  width: clamp(92px, 14vh, 116px);
+  height: clamp(92px, 14vh, 116px);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
   --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
-  --riso-stroke: var(--ink-line);
-  --riso-dx: var(--offset-md-x);
-  --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.14;
   color: var(--ink);
 }
 
@@ -302,26 +272,18 @@
 }
 
 .sym-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.55;
   cursor: default;
 }
 
 .sym-btn.wrong {
-  --riso-fill: var(--muted-fill);
-  --riso-stroke: var(--muted-ink);
-  --riso-under: transparent;
-  --grain-op: 0;
-  color: var(--muted-ink);
+  --riso-fill: var(--role-retry);
   opacity: 1;
 }
 
 @media (hover: hover) {
   .sym-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    --riso-stroke: var(--brand);
-    --riso-fill: var(--bg-page);
-  }
-  .compare-card.tappable:not(.state-wrong):hover {
-    --riso-stroke: var(--brand);
+    --riso-fill: var(--role-rest);
   }
 }
 
@@ -355,6 +317,10 @@
 }
 
 @media (min-width: 1400px) {
+  .compare-screen .stage-zone,
+  .compare-screen.mode-teacher .stage-zone {
+    --stage-max-h: 62vh;
+  }
   .compare-screen:not(.mode-teacher) .compare-stage {
     width: min(92vw, 1320px);
     grid-template-columns: minmax(0, 1fr) clamp(150px, 14vw, 204px) minmax(0, 1fr);

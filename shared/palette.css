@@ -2,7 +2,7 @@
  * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
  *
  * Semantic rules:
- * - Neutral Cotton Ground (#F4F5F3) across Hub, Setup, Gameplay, Modals, End screen, and PWA.
+ * - Neutral Cotton Ground (#F8F6F0) across Hub, Setup, Gameplay, Modals, End screen, and PWA.
  * - Lead highlight: Fjord Petrol (--brand).
  * - Teacher Taulu controls & reveals: Chalkboard Slate (--accent).
  * - Correct / Next / Completed ✓: Sage (--sage).
@@ -12,9 +12,9 @@
 
 :root {
   /* Unified Neutral Cotton Ground & Paper Surfaces */
-  --bg-page: #F4F5F3;
-  --bg-game: #F4F5F3;
-  --bg-page-veil: rgba(244, 245, 243, 0.94);
+  --bg-page: #F8F6F0;
+  --bg-game: #F8F6F0;
+  --bg-page-veil: rgba(248, 246, 240, 0.94);
 
   --surface: #FFFFFF;
   --surface-riso: #CFD5D2;
@@ -70,42 +70,66 @@
   --ochre-riso: #E39B29;
   --ochre-ink: #724508;
 
-  /* Hub Crayon Pastels (10 Unique Per-Game Identities) */
-  --crayon-butter: #FCF0BA;
-  --crayon-butter-riso: #E0C05D;
+  /* Riso Inks */
+  --ink-red: #F15448;
+  --ink-yellow: #FFCD28;
+  --ink-teal: #215D63;
+  --ink-green: #3AA868;
+  --ink-orange: #F1440B;
+  --ink-pale: #C8D7D9;
+
+  /* Teal printed over another ink (hub tiles) */
+  --ink-teal-on-yellow: #214B10;
+  --ink-teal-on-red: #1F1F1C;
+  --ink-teal-on-green: #083D28;
+
+  /* Red printed at 40 %: over paper it is the pink tile, over yellow it is amber */
+  --ink-pink: #FABBB6;
+  --ink-amber: #FA961D;
+  --ink-amber-tint: #FEE0BB;
+
+  /* Hub Tile Colours. Strong colour stays in the hub tiles and in the task itself. Every setup and
+     game page is the same calm paper, a step darker than the hub so white cards and buttons stand out. */
+  --tile-blue: var(--ink-pale);
+  --tile-yellow: var(--ink-yellow);
+  --tile-red: var(--ink-red);
+  --tile-pink: var(--ink-pink);
+  --ground-paper: var(--bg-page);
+  --ground-calm: #EBE9E1;
+
+  /* One Job per Ink (used on every page with data-ground)
+   * go:   finished turns (progress dots), start, OK, ready, continue, next, play again, check, correct answer
+   * exit: every top right button (hub and games), home and close: white with a teal icon.
+   *       They always sit on the page, never on a white card
+   * pick: the chosen option in the setup sheet
+   * rest: options not chosen, empty slots, disabled buttons
+   * try again is always --ink-amber and nothing else is amber. Red is a tile and picture colour only. */
+  --role-go: var(--ink-green);
+  --role-exit: var(--surface);
+  --role-pick: var(--ink-yellow);
+  --role-rest: var(--ink-pale);
+  --role-retry: var(--ink-amber);
+
+  /* Dots, ten-frames and dice */
+  --count-ink: #2F2924;
+
+  /* Laskumato Loop Colours (four tested, clearly different hues) */
   --crayon-sky: #CDE7FA;
   --crayon-sky-riso: #87B9DF;
   --crayon-sage: #CCEBD7;
-  --crayon-sage-riso: #88C19E;
-  --crayon-apricot: #FDE0C2;
-  --crayon-apricot-riso: #E2AA74;
   --crayon-berry: #F9D5E4;
   --crayon-berry-riso: #DA97B3;
-  --crayon-coral: #FAD5CB;
-  --crayon-coral-riso: #DC9886;
   --crayon-lavender: #E7D9F7;
   --crayon-lavender-riso: #B69CD8;
-  --crayon-sand: #EDE2D0;
-  --crayon-sand-riso: #C6B497;
-  --crayon-periwinkle: #D6DDF8;
-  --crayon-periwinkle-riso: #97A5D9;
-  --crayon-pistachio: #E2F0BE;
-  --crayon-pistachio-riso: #AEC872;
-
-  /* Hand-Drawn Hub Icon Ink Accents */
-  --art-coral: #DC8465;
   --art-sky: #6BA0BF;
-  --art-sage: #5E9973;
   --art-berry: #C5788A;
-  --art-ochre: #E3A746;
-  --art-fjord: #3B7E84;
   --art-lavender: #7C6BA8;
   --lavender-ink: #3B2F5E;
 
   /* Layer 1 Static Atmosphere */
   --mist-slip-back: #D8EAE8;
   --mist-slip-front: #E6ECE9;
-  --excluded-veil: rgba(244, 245, 243, 0.62);
+  --excluded-veil: rgba(248, 246, 240, 0.62);
 
   /* Sheet & Rail Structural Dividers */
   --sheet-divider: #D3DAD7;
@@ -145,6 +169,9 @@
   --lip-sm: 2px;
   --lip-md: 3px;
   --lip-lg: 4px;
+
+  /* Correct / retry frame inside the white card */
+  --feedback-frame: clamp(8px, 1.3vmin, 14px);
 
   /* Stage Width Presets (iPad + 65" Clevertouch Taulu) */
   --stage-sm: 660px;

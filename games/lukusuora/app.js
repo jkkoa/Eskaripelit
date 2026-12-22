@@ -546,7 +546,7 @@
       <g class="reveal-fade">
         <rect x="${(midX - 28).toFixed(1)}" y="${(ly - 15).toFixed(1)}" width="56" height="30" rx="10"
               fill="${pillBg}" stroke="${color}" stroke-width="2" />
-        <text class="svg-arc-label" x="${midX.toFixed(1)}" y="${ly.toFixed(1)}" fill="${color}">${signStr}</text>
+        <text class="svg-arc-label" x="${midX.toFixed(1)}" y="${ly.toFixed(1)}" fill="${COLORS.ink}">${signStr}</text>
       </g>`;
 
     el.layerArc.innerHTML = `
@@ -557,13 +557,13 @@
       </g>`;
   }
 
-  function renderPinSvg(x, { fill, stroke, label, isDot = false, isDraggingPin = false, extraClass = '' }) {
+  function renderPinSvg(x, { fill, stroke, label, labelFill = '#FFFFFF', isDot = false, isDraggingPin = false, extraClass = '' }) {
     const headW = 58;
     const headH = 44;
     const headRx = 14;
     const inner = isDot
       ? `<circle cx="0" cy="0" r="7.5" fill="#FFFFFF" />`
-      : `<text class="svg-pin-label" x="0" y="0">${label}</text>`;
+      : `<text class="svg-pin-label" x="0" y="0" fill="${labelFill}">${label}</text>`;
 
     return `
       <g class="pin-group${isDraggingPin ? ' dragging' : ''}${extraClass ? ' ' + extraClass : ''}" transform="translate(${x.toFixed(1)} 0)">
@@ -672,7 +672,7 @@
     el.layerTarget.innerHTML = `
       <g class="reveal-fade">
         ${calibrationMarkup}
-        ${renderPinSvg(tx, { fill, stroke, label: String(targetVal) })}
+        ${renderPinSvg(tx, { fill, stroke, label: String(targetVal), labelFill: mode === 'assisted' ? COLORS.ochreInk : '#FFFFFF' })}
       </g>`;
 
     if (config.taskId === 'hypyt') {

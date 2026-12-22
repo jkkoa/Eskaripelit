@@ -1,5 +1,9 @@
 /* Lukujonot — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
+.seq-screen {
+  --stage-max-h: clamp(320px, 60vh, 490px);
+}
+
 .sort-workspace {
   --sort-max: 840px;
   --sort-gap: clamp(10px, 1.6vw, 18px);
@@ -25,50 +29,21 @@
   display: contents;
 }
 
-/* Full-size anchor bookend cards matching slot height & typography */
+/* Given numbers are plain, like the numbers of an equation */
 .sort-bookend {
   width: 100%;
-  height: clamp(82px, 14vh, 118px);
-  border-radius: var(--radius-tile);
-  background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--brand);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
-  font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+  height: clamp(88px, 15vh, 128px);
+  font-size: clamp(2.4rem, min(5.4vw, 7.4vh), 4rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--brand-ink);
+  color: var(--ink-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
-  transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
-}
-
-.stage-card.state-retry .sort-bookend,
-.swap-ghost.from-retry .sort-bookend {
-  background: var(--surface);
-  border-color: var(--ochre-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
-  color: var(--ochre-ink);
-}
-
-.stage-card.state-correct .sort-bookend,
-.swap-ghost.from-correct .sort-bookend {
-  background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-riso);
-  color: var(--sage-deep);
-}
-
-.stage-card.state-teacher-focus .sort-bookend,
-.swap-ghost.from-teacher-focus .sort-bookend {
-  background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--accent-riso);
-  color: var(--accent-deep);
 }
 
 /* Bank tiles sit on the exact same 6-column grid, aligned flush under slots 2..5 */
@@ -100,13 +75,13 @@
 
 .sort-slot {
   width: 100%;
-  height: clamp(82px, 14vh, 118px);
+  height: clamp(88px, 15vh, 128px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) dashed var(--border-strong);
-  background: var(--bg-page);
+  border: 4px dashed var(--role-rest);
+  background: transparent;
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.4rem, min(5.4vw, 7.4vh), 4rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -117,31 +92,24 @@
   cursor: default;
   touch-action: none;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
-              color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
 .sort-slot.is-next-target {
   border-color: var(--brand);
-  background: var(--brand-soft);
+  background: var(--role-rest);
 }
 
 .sort-slot.is-drag-over {
-  border-style: solid;
   border-color: var(--brand);
-  background: var(--brand-soft);
+  background: var(--role-pick);
   transform: scale(calc(1 + var(--motion) * 0.05));
 }
 
 .sort-slot.is-filled {
-  border-style: solid;
-  border-color: var(--ink-line);
-  background: var(--surface);
-  color: var(--brand-ink);
-  box-shadow: 3px 4px 0 0 var(--brand-riso);
+  border: 0;
+  background: var(--role-pick);
   cursor: grab;
 }
 
@@ -149,52 +117,39 @@
 .sort-slot.is-filled.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(3px, 4px, 0);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  transform: scale(var(--press-scale));
 }
 
 .sort-slot.is-locked {
-  border-style: solid;
-  border-color: var(--sage);
-  background: var(--sage-soft);
-  color: var(--sage-deep);
-  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  border: 0;
+  background: var(--role-go);
+  color: #FFFFFF;
   cursor: default;
 }
 
 .sort-slot.is-misplaced {
-  border-style: solid;
-  border-color: var(--ochre-deep);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+  border: 0;
+  background: var(--role-retry);
 }
 
 .sort-slot.is-verified {
-  border-style: solid;
-  border-color: var(--ink-line);
-  background: var(--sage);
+  border: 0;
+  background: var(--role-go);
   color: #FFFFFF;
-  box-shadow: 3px 4px 0 0 var(--sage-deep);
   cursor: default;
 }
 
 .sort-slot.is-assisted {
-  border-style: solid;
-  border-color: var(--ochre);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+  border: 0;
+  background: var(--role-retry);
   cursor: default;
   animation: slotLand var(--dur-quick) var(--ease-out) backwards;
 }
 
 .sort-slot.is-teacher-verified {
-  border-style: solid;
-  border-color: var(--ink-line);
+  border: 0;
   background: var(--accent);
   color: #FFFFFF;
-  box-shadow: 3px 4px 0 0 var(--accent-deep);
   cursor: default;
 }
 
@@ -204,13 +159,13 @@
 
 .bank-tile {
   width: 100%;
-  height: clamp(78px, 13.2vh, 110px);
+  height: clamp(84px, 14.4vh, 122px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
-  background: var(--surface);
+  border: 0;
+  background: var(--role-rest);
   color: var(--ink-deep);
   font-family: inherit;
-  font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+  font-size: clamp(2.4rem, min(5.4vw, 7.4vh), 4rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -220,11 +175,8 @@
   padding: 0;
   cursor: grab;
   touch-action: none;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -232,16 +184,12 @@
 .bank-tile.pressed:not(:disabled) {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
-  box-shadow: 0 0 0 0 var(--brand-riso);
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  transform: scale(var(--press-scale));
 }
 
 .bank-tile.is-placed {
   opacity: 0;
   pointer-events: none;
-  box-shadow: none;
 }
 
 .bank-tile.is-dragging-source {
@@ -262,10 +210,8 @@
 }
 
 @media (hover: hover) {
-  .bank-tile:not(:disabled):not(.is-placed):hover,
-  .sort-slot.is-filled:not(:disabled):hover {
-    border-color: var(--brand);
-    background: var(--bg-page);
+  .bank-tile:not(:disabled):not(.is-placed):hover {
+    background: var(--role-pick);
   }
 }
 
@@ -276,11 +222,11 @@
   z-index: 80;
   pointer-events: none;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--brand);
-  background: var(--surface);
+  border: 0;
+  background: var(--role-pick);
   color: var(--brand-ink);
   font-family: var(--font-main);
-  font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+  font-size: clamp(2.4rem, min(5.4vw, 7.4vh), 4rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -301,7 +247,7 @@
 }
 
 .seq-row {
-  width: min(100%, 800px);
+  width: min(100%, 860px);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(10px, 1.8vw, 20px);
@@ -310,49 +256,41 @@
 
 .seq-tile {
   aspect-ratio: 1 / 0.92;
-  max-height: clamp(92px, 18vh, 142px);
+  max-height: clamp(100px, 21vh, 180px);
   width: 100%;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
-  background: var(--surface);
+  border: 0;
+  background: transparent;
   color: var(--ink-deep);
-  font-size: clamp(1.95rem, 4.3vw, 3.25rem);
+  font-size: clamp(3rem, min(9vw, 14vh), 6.6rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
-  transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+  transition: background-color var(--dur-quick) ease, color var(--dur-quick) ease;
 }
 
 .seq-tile.is-missing {
-  background: var(--brand-soft);
-  border: var(--stroke-w) dashed var(--brand);
-  color: var(--brand-ink);
-  box-shadow: none;
+  border: 4px dashed var(--brand);
+  background: var(--role-rest);
 }
 
 .seq-tile.is-neighbor-hint {
-  border-color: var(--ochre-deep);
-  background: var(--surface);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--ochre-riso);
+  background: var(--ink-amber-tint);
 }
 
 .seq-tile.is-verified {
-  background: var(--sage);
-  border-color: var(--ink-line);
+  border: 0;
+  background: var(--role-go);
   color: #FFFFFF;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-deep);
 }
 
 .seq-tile.is-teacher-verified {
+  border: 0;
   background: var(--accent);
-  border-color: var(--ink-line);
   color: #FFFFFF;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-deep);
 }
 
 .reveal-fade {
@@ -372,8 +310,8 @@
 .seq-screen.mode-teacher .sort-bookend,
 .seq-screen.mode-teacher .sort-slot,
 .seq-screen.mode-teacher .bank-tile {
-  height: clamp(104px, 16vh, 148px);
-  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+  height: clamp(104px, 16vh, 172px);
+  font-size: clamp(3rem, 8.4vh, 5.6rem);
 }
 
 .seq-screen.mode-teacher .seq-row {
@@ -381,8 +319,32 @@
 }
 
 .seq-screen.mode-teacher .seq-tile {
-  max-height: clamp(118px, 20vh, 178px);
-  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+  max-height: clamp(118px, 24vh, 260px);
+  font-size: clamp(4rem, 15vh, 9rem);
+}
+
+/* 65" board, both modes */
+@media (min-width: 1400px) {
+  .seq-screen,
+  .seq-screen.mode-teacher {
+    --stage-max-h: 62vh;
+  }
+  .seq-screen:not(.mode-teacher) .sort-workspace {
+    --sort-max: 1220px;
+  }
+  .seq-screen:not(.mode-teacher) .sort-bookend,
+  .seq-screen:not(.mode-teacher) .sort-slot,
+  .seq-screen:not(.mode-teacher) .bank-tile {
+    height: clamp(104px, 16vh, 172px);
+    font-size: clamp(3rem, 8.4vh, 5.6rem);
+  }
+  .seq-screen:not(.mode-teacher) .seq-row {
+    width: min(100%, 1180px);
+  }
+  .seq-screen:not(.mode-teacher) .seq-tile {
+    max-height: clamp(118px, 24vh, 260px);
+    font-size: clamp(4rem, 15vh, 9rem);
+  }
 }
 
 @media (max-width: 720px) {
@@ -398,7 +360,7 @@
   }
   .seq-tile {
     border-radius: var(--radius-btn);
-    font-size: 1.55rem;
+    font-size: 2.1rem;
   }
 }
 

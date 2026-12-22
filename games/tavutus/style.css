@@ -1,6 +1,11 @@
 /* Tavutus — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
+.tavutus-screen {
+  --stage-max-h: clamp(320px, 60vh, 490px);
+}
+
 .tavutus-screen .stage-card {
+  padding-bottom: clamp(24px, 4vh, 46px);
   isolation: isolate;
   gap: clamp(10px, 1.8vh, 18px);
 }
@@ -15,8 +20,8 @@
 }
 
 .word-img {
-  max-width: clamp(180px, 31vh, 275px);
-  max-height: clamp(180px, 31vh, 275px);
+  max-width: clamp(190px, 38vh, 320px);
+  max-height: clamp(190px, 38vh, 320px);
   width: auto;
   height: 100%;
   object-fit: contain;
@@ -25,7 +30,7 @@
 }
 
 .stage-strip-slot {
-  min-height: clamp(60px, 7.8vh, 74px);
+  min-height: clamp(66px, 10vh, 96px);
   width: 100%;
   flex-shrink: 0;
   display: flex;
@@ -60,19 +65,17 @@
 }
 
 .beat-dot {
+  border: 0;
   position: relative;
   flex-shrink: 0;
-  width: clamp(36px, 5vh, 48px);
-  height: clamp(36px, 5vh, 48px);
+  width: clamp(40px, 6vh, 56px);
+  height: clamp(40px, 6vh, 56px);
   border-radius: 50%;
-  border: 2px solid var(--ink-line);
   background: var(--brand);
   cursor: pointer;
   padding: 0;
-  box-shadow: 2.5px 3.5px 0 0 var(--brand-riso);
   animation: beatPop var(--dur-settle) var(--ease-out) backwards;
-  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
 }
 
 .beat-row.is-many .beat-dot {
@@ -84,8 +87,7 @@
 .beat-dot.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(2px, 3px, 0) scale(0.92);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  transform: scale(0.92);
 }
 
 .beat-dot::after {
@@ -99,27 +101,24 @@
 }
 
 .extra-beat-dot {
+  border: 0;
   flex-shrink: 0;
-  width: clamp(26px, 3.6vh, 34px);
-  height: clamp(26px, 3.6vh, 34px);
+  width: clamp(30px, 4.4vh, 42px);
+  height: clamp(30px, 4.4vh, 42px);
   margin-left: 2px;
   border-radius: 50%;
-  border: 2px solid var(--brand);
-  background: var(--brand-soft);
-  box-shadow: 2px 2.5px 0 0 var(--brand-riso);
+  background: var(--role-rest);
   cursor: pointer;
   padding: 0;
   animation: beatPop var(--dur-settle) var(--ease-out) backwards;
-  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press));
 }
 
 .extra-beat-dot:active,
 .extra-beat-dot.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(1.5px, 2px, 0) scale(0.92);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  transform: scale(0.92);
 }
 
 @keyframes beatRipple {
@@ -160,7 +159,7 @@
 }
 
 .syl-hyphen {
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   font-weight: 700;
   color: var(--muted-ink);
   line-height: 1;
@@ -168,26 +167,23 @@
 }
 
 .syl-chip {
-  min-height: clamp(46px, 6.2vh, 58px);
+  border: 0;
+  min-height: clamp(56px, 8.4vh, 80px);
   min-width: clamp(50px, 6vw, 68px);
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: var(--radius-btn);
-  border: 2px solid var(--ink-line);
-  background: var(--surface);
+  background: var(--role-rest);
   color: var(--ink);
   font-family: inherit;
-  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+  font-size: clamp(1.8rem, min(4.4vw, 5.6vh), 3rem);
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 2.5px 3px 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
-              box-shadow var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
               background-color var(--dur-settle) ease,
-              border-color var(--dur-settle) ease,
               color var(--dur-settle) ease,
               opacity var(--dur-settle) ease;
 }
@@ -205,38 +201,25 @@
 
 .stage-card.state-retry .syl-chip:not(.lit):not(.model-lit),
 .swap-ghost.from-retry .syl-chip:not(.lit):not(.model-lit) {
-  background: var(--surface);
-  border-color: var(--ochre-deep);
-  box-shadow: 2.5px 3px 0 0 var(--ochre-riso);
-  color: var(--ochre-ink);
+  background: var(--ink-amber-tint);
 }
 
 .syl-chip.lit {
-  background: var(--brand-soft);
-  border-color: var(--brand);
-  box-shadow: 2.5px 3px 0 0 var(--brand-riso);
-  color: var(--brand-ink);
+  background: var(--role-pick);
 }
 
 .syl-chip.model-lit {
-  background: var(--ochre);
-  border-color: var(--ochre-deep);
-  box-shadow: 2.5px 3px 0 0 var(--ochre-deep);
-  color: #FFFFFF;
+  background: var(--role-retry);
 }
 
 .syl-chip.solved {
-  background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: 2.5px 3px 0 0 var(--sage-riso);
-  color: var(--sage);
+  background: var(--role-go);
+  color: #FFFFFF;
 }
 
 .syl-chip.teacher-lit {
-  background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: 2.5px 3px 0 0 var(--accent-riso);
-  color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
 }
 
 .syl-chip.pulse {
@@ -271,11 +254,6 @@
   min-height: clamp(96px, 13.5vh, 126px);
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--brand);
-  --riso-under: var(--brand-deep);
-  --riso-dx: var(--offset-lg-x);
-  --riso-dy: var(--offset-lg-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
@@ -321,9 +299,25 @@
 }
 
 .tavutus-screen.mode-teacher .syl-chip {
-  min-height: clamp(56px, 7.6vh, 72px);
-  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+  min-height: clamp(70px, 9.4vh, 104px);
+  font-size: clamp(2.4rem, 6vh, 4rem);
   padding: 0 clamp(18px, 2.2vw, 26px);
+}
+
+/* 65" board, both modes */
+@media (min-width: 1400px) {
+  .tavutus-screen,
+  .tavutus-screen.mode-teacher {
+    --stage-max-h: 62vh;
+  }
+  .tavutus-screen:not(.mode-teacher) .word-img {
+    max-width: 40vh;
+    max-height: 40vh;
+  }
+  .tavutus-screen:not(.mode-teacher) .syl-chip {
+    min-height: clamp(70px, 9.4vh, 104px);
+    font-size: clamp(2.4rem, 6vh, 4rem);
+  }
 }
 
 /* END-OF-ROUND T-REX + 8-WORD MINI-GALLERY (Zero-scroll at 1024x700 & 768x1024) */
@@ -350,9 +344,8 @@
 
 .gallery-card {
   position: relative;
-  background: var(--bg-page);
-  border: 1.65px solid var(--ink-line);
-  box-shadow: 2.5px 3.5px 0 0 var(--surface-riso);
+  background: var(--role-rest);
+  border: 0;
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;
@@ -366,33 +359,24 @@
   isolation: isolate;
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              border-color var(--dur-quick) ease,
-              background-color var(--dur-quick) ease;
+  background-color var(--dur-quick) ease;
 }
 
 .gallery-card:active,
 .gallery-card.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(2.5px, 3.5px, 0);
-  box-shadow: 0 0 0 0 var(--surface-riso);
+  transform: scale(var(--press-scale));
 }
 
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
-    border-color: var(--brand);
-    background: var(--surface);
-  }
-  .syl-chip:hover {
-    border-color: var(--brand);
+    background: var(--ink-yellow);
   }
 }
 
 .gallery-card.playing {
-  border-color: var(--sage);
-  background: var(--sage-soft);
-  box-shadow: 2.5px 3.5px 0 0 var(--sage-riso);
+  background: var(--role-pick);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
 
@@ -424,7 +408,7 @@
 }
 
 .gallery-syl.lit {
-  background: var(--sage);
+  background: var(--brand);
   color: #FFFFFF;
 }
 
@@ -436,20 +420,13 @@
   height: 22px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  color: var(--ink-soft);
+  background: var(--role-rest);
+  color: var(--ink);
   font-size: 0.78rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.gallery-card.playing .gallery-count {
-  background: var(--sage);
-  border-color: var(--sage-deep);
-  color: #FFFFFF;
 }
 
 @media (orientation: portrait) {
@@ -488,5 +465,12 @@
   .gallery-img {
     width: clamp(46px, 8vh, 68px);
     height: clamp(46px, 8vh, 68px);
+  }
+}
+
+/* Phone: the syllable count keeps its own column beside the word */
+@media (max-width: 720px) and (orientation: portrait) {
+  .gallery-card .gallery-word {
+    padding-right: 20px;
   }
 }

@@ -862,12 +862,6 @@
 
     group.appendChild(svgEl('path', {
       d,
-      class: 'loop-shadow',
-      'stroke-width': outerW.toFixed(1),
-      transform: 'translate(2 3)'
-    }));
-    group.appendChild(svgEl('path', {
-      d,
       class: 'loop-outline',
       'stroke-width': outerW.toFixed(1)
     }));

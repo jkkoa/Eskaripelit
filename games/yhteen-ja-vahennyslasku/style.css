@@ -1,7 +1,12 @@
 /* Laskut — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
 .laskut-screen {
-  --stage-max-h: clamp(320px, 58vh, 490px);
+  --stage-max-h: clamp(320px, 60vh, 490px);
+  --eq-size: clamp(3.6rem, min(14vw, 19vh), 9.75rem);
+}
+
+.laskut-screen .play-cluster {
+  --stage-max: min(92vw, 860px);
 }
 
 .laskut-screen .stage-card {
@@ -16,6 +21,12 @@
   align-items: center;
   justify-content: center;
   gap: clamp(12px, 2.4vh, 26px);
+  --eq-scale: 0.58;
+}
+
+/* The numbers fill the card while the 2×5 grid is hidden (Tuki: Ei before reveal/Kuva) */
+.laskut-turn.is-symbolic {
+  --eq-scale: 1;
 }
 
 /* Equation strip */
@@ -29,81 +40,58 @@
   -webkit-user-select: none;
 }
 
-.eq-num {
-  font-size: clamp(2.6rem, 6.2vw, 4.3rem);
+.eq-num,
+.eq-op,
+.eq-slot {
+  font-size: calc(var(--eq-size) * var(--eq-scale) * var(--eq-part, 1));
   font-weight: 700;
-  color: var(--ink-deep);
   line-height: 1;
-  min-width: 1ch;
   text-align: center;
+  color: var(--ink-deep);
   font-variant-numeric: tabular-nums;
-  transition: font-size var(--dur-quick) var(--ease-out);
+  transition: font-size var(--dur-quick) var(--ease-out),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
+              color var(--dur-quick) ease;
+}
+
+.eq-num {
+  min-width: 1ch;
+  letter-spacing: -0.03em;
 }
 
 .eq-op {
-  font-size: clamp(2.2rem, 5vw, 3.5rem);
-  font-weight: 700;
-  color: var(--ink-soft);
-  line-height: 1;
-  text-align: center;
+  --eq-part: 0.64;
 }
 
-/* Canonical flat dashed Fjord Petrol ? slot (commit a2e47ac) */
 .eq-slot {
-  min-width: clamp(68px, 8.8vw, 96px);
-  height: clamp(68px, 8.8vw, 96px);
-  padding: 0 12px;
-  border-radius: var(--radius-tile);
-  background: var(--brand-soft);
-  border: var(--stroke-w) dashed var(--brand);
-  color: var(--brand-ink);
-  box-shadow: none;
-  font-size: clamp(2.3rem, 5.2vw, 3.6rem);
-  font-weight: 700;
-  line-height: 1;
+  --eq-part: 0.67;
+  min-width: 1.6em;
+  height: 1.72em;
+  padding: 0 0.1em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-variant-numeric: tabular-nums;
-  transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
-              color var(--dur-quick) ease,
-              box-shadow var(--dur-quick) ease,
-              transform var(--dur-quick) var(--ease-out);
+  border: 5px dashed var(--brand);
+  border-radius: var(--radius-card);
+  background: var(--role-rest);
 }
 
 .eq-slot.is-retry-focus {
-  border-color: var(--ochre-deep);
-  color: var(--ochre-ink);
-  box-shadow: 0 0 0 4px var(--ochre-soft);
-}
-
-.eq-slot.is-correct {
-  border-style: solid;
-  border-color: var(--sage);
-  background: var(--sage-soft);
-  color: var(--sage-deep);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-riso);
-  animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
-}
-
-.eq-slot.is-teacher {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-riso);
-  animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
-}
-
-.eq-slot.is-assisted {
-  border-style: solid;
   border-color: var(--ochre);
-  background: var(--ochre-soft);
+  background: var(--surface);
   color: var(--ochre-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--ochre-riso);
+}
+
+.eq-slot:is(.is-correct, .is-teacher, .is-assisted) {
+  border-style: solid;
+  color: #FFFFFF;
   animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
 }
+
+.eq-slot.is-correct  { border-color: var(--sage);   background: var(--sage); }
+.eq-slot.is-teacher  { border-color: var(--accent); background: var(--accent); }
+.eq-slot.is-assisted { border-color: var(--ochre);  background: var(--ochre); color: var(--ochre-ink); }
 
 @keyframes eqSlotPop {
   from {
@@ -155,21 +143,6 @@
   max-width: 520px;
   max-height: 260px;
   display: block;
-}
-
-/* Larger centered equation when 2×5 grid is hidden (Tuki: Ei before reveal/Kuva) */
-.laskut-turn.is-symbolic .eq-num {
-  font-size: clamp(3.4rem, 8vw, 5.6rem);
-}
-
-.laskut-turn.is-symbolic .eq-op {
-  font-size: clamp(2.8rem, 6.2vw, 4.4rem);
-}
-
-.laskut-turn.is-symbolic .eq-slot {
-  min-width: clamp(86px, 11vw, 122px);
-  height: clamp(86px, 11vw, 122px);
-  font-size: clamp(3rem, 6.8vw, 4.6rem);
 }
 
 /* ThinkMath SVG calm ochre cues (CSS tokens only, zero red) */
@@ -257,15 +230,13 @@
 }
 
 .btn-gm-visual.is-active {
-  --riso-fill: var(--brand-soft);
-  --riso-under: var(--brand-riso);
-  --riso-stroke: var(--brand);
-  color: var(--brand-ink);
+  --riso-fill: var(--role-pick);
+  color: var(--ink-teal);
 }
 
 /* Compact answer dock fits 5 pebbles cleanly on every viewport */
 .laskut-screen .answer-dock {
-  --dock-h: clamp(82px, 12vh, 102px);
+  --dock-h: clamp(84px, 14vh, 112px);
 }
 
 .laskut-screen .keypad.keypad-choices-5 {
@@ -281,34 +252,6 @@
   gap: clamp(18px, 3vh, 36px);
 }
 
-.laskut-screen.mode-teacher .eq-num {
-  font-size: clamp(3.6rem, 6.2vw, 5.8rem);
-}
-
-.laskut-screen.mode-teacher .eq-op {
-  font-size: clamp(3rem, 5vw, 4.6rem);
-}
-
-.laskut-screen.mode-teacher .eq-slot {
-  min-width: clamp(92px, 9.2vw, 134px);
-  height: clamp(92px, 9.2vw, 134px);
-  font-size: clamp(3.2rem, 5.4vw, 4.8rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-num {
-  font-size: clamp(4.8rem, 8.2vw, 7.6rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-op {
-  font-size: clamp(3.8rem, 6.4vw, 5.8rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-slot {
-  min-width: clamp(114px, 11vw, 164px);
-  height: clamp(114px, 11vw, 164px);
-  font-size: clamp(4.2rem, 6.8vw, 6.2rem);
-}
-
 .laskut-screen.mode-teacher .visual-stage {
   max-height: clamp(240px, 38vh, 380px);
 }
@@ -322,29 +265,19 @@
   --dock-h: clamp(98px, 13vh, 124px);
 }
 
-/* 65" Pelaaja scaling */
+/* 65" board, both modes */
 @media (min-width: 1400px) {
-  .laskut-screen:not(.mode-teacher) .eq-num {
-    font-size: clamp(3.4rem, 5.4vw, 5.2rem);
+  .laskut-screen,
+  .laskut-screen.mode-teacher {
+    --stage-max-h: 62vh;
+    --eq-size: clamp(9rem, 20vh, 17rem);
   }
-  .laskut-screen:not(.mode-teacher) .eq-op {
-    font-size: clamp(2.8rem, 4.4vw, 4.2rem);
+  .laskut-screen .play-cluster {
+    --stage-max: 1200px;
+    --stage-taulu-max: 1280px;
   }
-  .laskut-screen:not(.mode-teacher) .eq-slot {
-    min-width: clamp(86px, 8.2vw, 118px);
-    height: clamp(86px, 8.2vw, 118px);
-    font-size: clamp(3rem, 4.6vw, 4.4rem);
-  }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-num {
-    font-size: clamp(4.4rem, 7.2vw, 6.8rem);
-  }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-op {
-    font-size: clamp(3.5rem, 5.6vw, 5.2rem);
-  }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-slot {
-    min-width: clamp(106px, 10vw, 148px);
-    height: clamp(106px, 10vw, 148px);
-    font-size: clamp(3.8rem, 6vw, 5.6rem);
+  .laskut-screen:not(.mode-teacher) .keypad.keypad-choices-5 {
+    max-width: 100%;
   }
   .laskut-screen:not(.mode-teacher) .visual-stage {
     max-height: clamp(220px, 36vh, 340px);
@@ -354,7 +287,7 @@
     max-height: 340px;
   }
   .laskut-screen:not(.mode-teacher) .answer-dock {
-    --dock-h: clamp(96px, 13vh, 120px);
+    --dock-h: clamp(112px, 14vh, 150px);
   }
 }
 
@@ -365,17 +298,6 @@
   }
   .laskut-screen .visual-stage {
     max-height: clamp(190px, 28vh, 260px);
-  }
-  .laskut-screen .eq-num {
-    font-size: clamp(2.8rem, 8.2vw, 4rem);
-  }
-  .laskut-screen .eq-op {
-    font-size: clamp(2.3rem, 6.6vw, 3.2rem);
-  }
-  .laskut-screen .eq-slot {
-    min-width: clamp(72px, 13vw, 94px);
-    height: clamp(72px, 13vw, 94px);
-    font-size: clamp(2.4rem, 6.8vw, 3.4rem);
   }
 }
 

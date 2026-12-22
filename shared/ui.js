@@ -1373,6 +1373,19 @@ window.EskariUI = (() => {
     overlayCloseCleanups.set(host, cleanup);
   }
 
+  /* Pages with data-ground: the exit and end buttons take the answers' place below the card,
+     so the card holds only the task or the reward. Other pages keep them in the card. */
+  function moveActionsToDock(actions, label) {
+    const dock = document.documentElement.dataset.ground ? document.querySelector('.answer-dock') : null;
+    if (!dock) return null;
+    actions.classList.add('dock-actions');
+    actions.setAttribute('role', 'group');
+    actions.setAttribute('aria-label', label);
+    actions.inert = true;
+    dock.appendChild(actions);
+    return actions;
+  }
+
   function wireExitModal({ triggerBtn, modal, onConfirm }) {
     if (!triggerBtn) return null;
     decorateTopbarTool(triggerBtn, ICON_HOME, 'pebble-3');
@@ -1408,6 +1421,7 @@ window.EskariUI = (() => {
 
     const cancelBtn = exitLayer.querySelector('[data-exit-act="cancel"]');
     const confirmBtn = exitLayer.querySelector('[data-exit-act="confirm"]');
+    const dockActions = moveActionsToDock(exitLayer.querySelector('.in-card-exit-actions'), 'Päävalikko');
     let isOpen = false;
 
     const confirmExit = () => {
@@ -1437,6 +1451,7 @@ window.EskariUI = (() => {
       if (modal) modal.classList.remove('hidden');
       exitLayer.setAttribute('aria-hidden', 'false');
       exitLayer.inert = false;
+      if (dockActions) dockActions.inert = false;
     };
 
     const close = ({ immediate = false } = {}) => {
@@ -1452,6 +1467,7 @@ window.EskariUI = (() => {
       if (modal) modal.classList.add('hidden');
       exitLayer.setAttribute('aria-hidden', 'true');
       exitLayer.inert = true;
+      if (dockActions) dockActions.inert = true;
     };
 
     bindFastTap(triggerBtn, open);
@@ -1472,24 +1488,23 @@ window.EskariUI = (() => {
     const starPath = 'M110,43 C112.5,43 118.4,62.4 121.6,65.2 C124.8,68 145.6,69.8 147.6,72.8 C149.4,75.8 134.8,89.4 133.6,93.6 C132.4,97.8 136.4,117.4 133.4,120.2 C130.4,122.8 114.4,112.2 110,112.2 C105.6,112.2 89.6,122.8 86.6,120.2 C83.6,117.4 87.6,97.8 86.4,93.6 C85.2,89.4 70.6,75.8 72.4,72.8 C74.4,69.8 95.2,68 98.4,65.2 C101.6,62.4 107.5,43 110,43 Z';
     return `<svg class="end-reward-svg" viewBox="0 0 220 176" aria-hidden="true">
       <g class="reward-halo">
-        <circle cx="110" cy="86" r="52" fill="var(--sage-soft)" opacity="0.62" />
-        <circle cx="110" cy="86" r="52" fill="url(#riso-grain-pat)" opacity="0.45" />
+        <circle cx="110" cy="86" r="52" fill="var(--tile-pink)" />
       </g>
       <g class="reward-sunburst">
         <g class="sunburst-ray" style="--rx:8px;--ry:-11px;--ri:0">
-          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:13px;--ry:4px;--ri:1">
-          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:14px;--ri:2">
-          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-13px;--ry:4px;--ri:3">
-          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-8px;--ry:-11px;--ri:4">
-          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:-12px;--ri:1">
           <line x1="110" y1="34" x2="110" y2="22" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
@@ -1508,11 +1523,8 @@ window.EskariUI = (() => {
         </g>
       </g>
       <g class="reward-star">
-        <path d="${starPath}" fill="var(--ochre-riso)" transform="translate(3.5 4.2)" />
-        <path d="${starPath}" fill="var(--art-ochre)" />
-        <path d="${starPath}" fill="url(#riso-grain-pat)" opacity="0.65" />
-        <path d="${starPath}" fill="none" stroke="var(--ink-line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M97,76 Q106,66 111,56" fill="none" stroke="var(--crayon-butter)" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+        <path d="${starPath}" fill="var(--surface)" transform="translate(-1.6 -1.8)" />
+        <path d="${starPath}" fill="var(--ink-yellow)" />
       </g>
     </svg>`;
   }
@@ -1555,7 +1567,9 @@ window.EskariUI = (() => {
     const rewardEl = endLayer.querySelector('.end-reward');
     const btnReplay = endLayer.querySelector('[data-end-act="replay"]');
     const btnHome = endLayer.querySelector('[data-end-act="home"]');
-    const endGate = createAdvanceGate(450);
+    const dockActions = moveActionsToDock(endLayer.querySelector('.end-actions'), 'Kierros valmis');
+    // Below the card, play again lands under the finger that just tapped Next, so it waits longer
+    const endGate = createAdvanceGate(dockActions ? 900 : 450);
 
     bindFastTap(btnReplay, () => {
       if (!endGate.ready()) return;
@@ -1608,6 +1622,7 @@ window.EskariUI = (() => {
       if (container) container.classList.remove('hidden');
       endLayer.setAttribute('aria-hidden', 'false');
       endLayer.inert = false;
+      if (dockActions) dockActions.inert = false;
       if (rewardEl) {
         rewardEl.classList.remove('is-burst');
         void rewardEl.offsetWidth;
@@ -1631,6 +1646,7 @@ window.EskariUI = (() => {
       if (container) container.classList.add('hidden');
       endLayer.setAttribute('aria-hidden', 'true');
       endLayer.inert = true;
+      if (dockActions) dockActions.inert = true;
     }
 
     function canReplay() {
@@ -1702,7 +1718,7 @@ window.EskariUI = (() => {
       </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
-      cls: `hub-stamp tint-${g.tint}`,
+      cls: `hub-stamp tile-${g.tile}`,
       attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
       inner: `
         <div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
@@ -1751,18 +1767,13 @@ window.EskariUI = (() => {
             </nav>
           </div>
 
-          <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-hidden="true">
+          <div id="hub-setup-sheet" class="hub-setup-sheet" role="dialog" aria-labelledby="setup-title" aria-hidden="true">
             <div class="hub-setup-inner">
               <div class="setup-head">
                 <div class="setup-title-wrap">
                   <div id="setup-thumb" class="setup-thumb" aria-hidden="true"></div>
                   <h2 id="setup-title" class="setup-title"></h2>
                 </div>
-                ${RisoShapes.btn({
-                  cls: 'setup-close-btn',
-                  attrs: 'id="btn-setup-close" aria-label="Sulje"',
-                  inner: ICON_CLOSE
-                })}
               </div>
               <div id="setup-groups" class="setup-groups"></div>
               <div class="setup-footer">
@@ -1805,7 +1816,6 @@ window.EskariUI = (() => {
     const setupThumb = document.getElementById('setup-thumb');
     const setupTitle = document.getElementById('setup-title');
     const setupGroups = document.getElementById('setup-groups');
-    const btnSetupClose = document.getElementById('btn-setup-close');
     const btnSetupPrimary = document.getElementById('btn-setup-primary');
 
     hubModeDrawer.inert = true;
@@ -2163,8 +2173,7 @@ window.EskariUI = (() => {
 
       hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
-      hubSetupSheet.style.setProperty('--sheet-tint-under', `var(--crayon-${game.tint}-riso)`);
-      setupThumb.style.background = game.bgVar;
+      setupThumb.style.background = `var(--tile-${game.tile})`;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
 
@@ -2387,7 +2396,7 @@ window.EskariUI = (() => {
       overlay.innerHTML = `
         <div class="stage-fallback-card riso-card-surface">
           ${RisoShapes.btn({
-            cls: 'end-icon-btn is-primary',
+            cls: 'end-icon-btn is-primary is-home',
             attrs: 'data-fallback-act="home" aria-label="Päävalikko"',
             inner: ICON_HOME
           })}
@@ -2722,10 +2731,10 @@ window.EskariUI = (() => {
         syncKidPrepIdleTimer();
 
         // Active mode trigger: toggle pre-mounted stacked icons (zero innerHTML rewrite)
-        const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
         for (const ico of triggerIcoNodes) {
           ico.classList.toggle('is-shown', ico.dataset.triggerIco === hubMode);
         }
+        const activeMeta = MODE_META[hubMode] || MODE_META.teacher;
         btnModeToggle.setAttribute('aria-label', `${activeMeta.label} (vaihda tilaa)`);
         btnModeToggle.setAttribute('title', `${activeMeta.label} – vaihda tilaa`);
 
@@ -2801,7 +2810,6 @@ window.EskariUI = (() => {
     hubScreen.addEventListener('pointerdown', touchKidPrepActivity, { capture: true, passive: true });
     window.addEventListener('keydown', touchKidPrepActivity, { passive: true });
 
-    bindFastTap(btnSetupClose, () => closeBlobSetup());
     bindFastTap(btnSetupPrimary, () => {
       if (!openSetupGameId) return;
       if (hubMode === 'kid-prep') closeBlobSetup();

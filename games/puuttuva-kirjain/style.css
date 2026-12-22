@@ -14,16 +14,6 @@
   justify-content: center;
 }
 
-.word-img {
-  max-width: clamp(176px, 30vh, 270px);
-  max-height: clamp(176px, 30vh, 270px);
-  width: auto;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
 .word-slots-wrap {
   width: 100%;
   min-height: clamp(66px, 9.2vh, 92px);
@@ -35,10 +25,8 @@
 }
 
 .word-slots {
-  --word-fs: clamp(2.55rem, 4.8vw, 3.35rem);
-  --ch-gap: clamp(5px, 0.7vw, 9px);
-  --syl-pad-x: clamp(4px, 0.55vw, 7px);
-  --syl-pad-y: clamp(3px, 0.45vh, 5px);
+  --word-fs: clamp(3rem, min(9vw, 9.9vh), 5rem);
+  --ch-gap: 0.16em;
   width: 100%;
   max-width: 100%;
   display: flex;
@@ -53,19 +41,6 @@
   color: var(--ink);
 }
 
-.word-slots.len-med {
-  --word-fs: clamp(2.1rem, 3.8vw, 2.85rem);
-  --ch-gap: clamp(4px, 0.55vw, 7px);
-  --syl-pad-x: clamp(3px, 0.42vw, 6px);
-}
-
-.word-slots.len-long {
-  --word-fs: clamp(1.75rem, 3.2vw, 2.4rem);
-  --ch-gap: clamp(2px, 0.32vw, 5px);
-  --syl-pad-x: 3px;
-  --syl-pad-y: 2px;
-}
-
 .slot-syl {
   position: relative;
   z-index: 0;
@@ -76,16 +51,15 @@
   min-width: 0;
 }
 
-/* Miss 1+ calm paper pill + ochre underline behind the target syllable only (zero layout shift, high contrast on ochre retry card) */
+/* Miss 1+: calm ochre underline below the target syllable only (zero layout shift) */
 .slot-syl.is-target-syl::before {
   content: '';
   position: absolute;
-  inset: calc(var(--syl-pad-y) * -1) calc(var(--syl-pad-x) * -1);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  border-bottom: 3px solid var(--ochre-deep);
+  inset: auto 0 -0.14em;
+  height: max(5px, 0.09em);
+  border-radius: var(--radius-pill);
+  background: var(--ochre);
   opacity: 0;
-  z-index: -1;
   pointer-events: none;
   transition: opacity var(--dur-quick) ease;
 }
@@ -109,36 +83,6 @@
   transition: background-color var(--dur-quick) ease,
               color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease;
-}
-
-/* Single flat recessed empty slot — clearly non-tappable vs. raised 3D choice pebbles */
-.letter-ch.is-blank {
-  width: 0.96em;
-  border-radius: var(--radius-control);
-  background: var(--brand-soft);
-  box-shadow: inset 0 2px 0 0 var(--brand-dot);
-}
-
-.letter-ch.is-blank::after {
-  content: '';
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: 0.08em;
-  height: max(3.5px, 0.085em);
-  border-radius: var(--radius-pill);
-  background: var(--brand);
-  transition: background-color var(--dur-quick) ease;
-}
-
-/* Miss 2: calm ochre focus ring directly around the empty slot */
-.word-slots.focus-blank .letter-ch.is-blank {
-  background: var(--ochre-soft);
-  box-shadow: 0 0 0 2.5px var(--ochre);
-}
-
-.word-slots.focus-blank .letter-ch.is-blank::after {
-  background: var(--ochre-deep);
 }
 
 /* Solved & Assisted: pure unbroken word with uniform letter spacing and a quiet baseline accent on the filled letter */
@@ -186,83 +130,88 @@
   }
 }
 
-/* Answer dock & 4 uppercase tactile Risograph letter pebbles */
-.letter-screen .answer-dock {
-  --dock-h: clamp(106px, 14.5vh, 134px);
+.word-img {
+  max-width: clamp(170px, 35vh, 290px);
+  max-height: clamp(170px, 35vh, 290px);
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 
-.letter-screen .answer-dock.compact {
-  --dock-h: clamp(92px, 13vh, 118px);
+.word-slots.len-med {
+  --word-fs: clamp(2.5rem, min(7.4vw, 8.4vh), 4.1rem);
+  --ch-gap: 0.12em;
+}
+
+.word-slots.len-long {
+  --word-fs: clamp(1.8rem, min(5.4vw, 7vh), 3.1rem);
+  --ch-gap: 0.07em;
+}
+
+/* Flat dashed slot: clearly a gap to fill, not a button */
+.letter-ch.is-blank {
+  width: 1.02em;
+  height: 1.2em;
+  border: max(3px, 0.06em) dashed var(--brand);
+  border-radius: var(--radius-tile);
+  background: var(--role-rest);
+}
+
+/* Miss 2: the empty slot turns ochre */
+.word-slots.focus-blank .letter-ch.is-blank {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+}
+
+.letter-screen {
+  --stage-max-h: clamp(320px, 60vh, 490px);
+}
+
+.letter-screen .play-cluster {
+  --stage-max: min(92vw, 720px);
+}
+
+.letter-screen .stage-card {
+  padding-bottom: clamp(26px, 4.6vh, 50px);
+}
+
+.letter-screen .answer-dock {
+  --dock-h: clamp(84px, 14vh, 112px);
 }
 
 .letter-choices.keypad-choices-4 {
-  max-width: 600px;
+  max-width: 660px;
 }
 
-.letter-btn {
-  min-height: clamp(82px, 11.4vh, 98px);
-  font-size: clamp(1.95rem, 3.6vw, 2.65rem);
-  letter-spacing: 0.01em;
-}
-
-/* Taulu (65" Clevertouch 1920x1080) scaling */
-.letter-screen.mode-teacher .word-img {
-  max-width: clamp(250px, 38vh, 390px);
-  max-height: clamp(250px, 38vh, 390px);
-}
-
-.letter-screen.mode-teacher .word-slots {
-  --word-fs: clamp(3.4rem, 4.4vw, 4.6rem);
-  --ch-gap: clamp(7px, 0.8vw, 13px);
-  --syl-pad-x: clamp(5px, 0.6vw, 9px);
-}
-
-.letter-screen.mode-teacher .word-slots.len-med {
-  --word-fs: clamp(2.8rem, 3.6vw, 3.85rem);
-  --ch-gap: clamp(5px, 0.6vw, 10px);
-}
-
-.letter-screen.mode-teacher .word-slots.len-long {
-  --word-fs: clamp(2.25rem, 2.9vw, 3.1rem);
-  --ch-gap: clamp(3px, 0.4vw, 6px);
-}
-
-/* 65" Board Pelaaja scaling */
+/* 65" board, both modes */
 @media (min-width: 1400px) {
-  .letter-screen:not(.mode-teacher) .word-img {
-    max-width: clamp(220px, 32vh, 320px);
-    max-height: clamp(220px, 32vh, 320px);
+  .letter-screen {
+    --stage-max-h: 62vh;
   }
-  .letter-screen:not(.mode-teacher) .word-slots {
-    --word-fs: clamp(3.1rem, 3.6vw, 4rem);
-    --ch-gap: clamp(6px, 0.65vw, 11px);
+  .letter-screen .play-cluster {
+    --stage-max: 1000px;
+    --stage-taulu-max: 1080px;
   }
-  .letter-screen:not(.mode-teacher) .word-slots.len-med {
-    --word-fs: clamp(2.6rem, 3vw, 3.35rem);
-    --ch-gap: clamp(5px, 0.5vw, 8px);
+  .word-img {
+    max-width: 38vh;
+    max-height: 38vh;
   }
-  .letter-screen:not(.mode-teacher) .word-slots.len-long {
-    --word-fs: clamp(2.1rem, 2.5vw, 2.75rem);
-    --ch-gap: clamp(3px, 0.35vw, 6px);
+  .word-slots {
+    --word-fs: clamp(5rem, 11vh, 9rem);
+  }
+  .word-slots.len-med {
+    --word-fs: clamp(4rem, 9vh, 7rem);
+  }
+  .word-slots.len-long {
+    --word-fs: clamp(3rem, 6.4vh, 5rem);
   }
   .letter-screen:not(.mode-teacher) .letter-choices.keypad-choices-4 {
-    max-width: 760px;
+    max-width: 900px;
   }
-  .letter-screen:not(.mode-teacher) .letter-btn {
-    min-height: clamp(88px, 11vh, 108px);
-    font-size: clamp(2.3rem, 3vw, 3rem);
-  }
-}
-
-/* Portrait iPad adjustments (768x1024): ensure 13-letter words fit cleanly without clipping */
-@media (orientation: portrait) {
-  .word-slots.len-long {
-    --word-fs: clamp(1.7rem, 4.2vw, 2.25rem);
-    --ch-gap: 2px;
-    --syl-pad-x: 2px;
-  }
-  .letter-btn {
-    min-height: clamp(88px, 10.2vh, 104px);
+  .letter-screen .answer-dock {
+    --dock-h: clamp(112px, 14vh, 150px);
   }
 }
 
@@ -289,9 +238,8 @@
 
 .gallery-card {
   position: relative;
-  background: var(--bg-page);
-  border: 1.65px solid var(--ink-line);
-  box-shadow: 2.5px 3.5px 0 0 var(--surface-riso);
+  background: var(--role-rest);
+  border: 0;
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;
@@ -305,8 +253,6 @@
   isolation: isolate;
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              border-color var(--dur-quick) ease,
               background-color var(--dur-quick) ease;
 }
 
@@ -314,21 +260,17 @@
 .gallery-card.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(2.5px, 3.5px, 0);
-  box-shadow: 0 0 0 0 var(--surface-riso);
+  transform: scale(var(--press-scale));
 }
 
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
-    border-color: var(--brand);
-    background: var(--surface);
+    background: var(--ink-yellow);
   }
 }
 
 .gallery-card.playing {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  box-shadow: 2.5px 3.5px 0 0 var(--brand-riso);
+  background: var(--role-pick);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
 
@@ -357,17 +299,10 @@
 }
 
 .gallery-ch.is-practiced {
-  color: var(--brand);
-  background: var(--brand-soft);
-  border-radius: var(--radius-control);
-  padding: 0 3px;
-  margin: 0 1px;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
-}
-
-.gallery-card.playing .gallery-ch.is-practiced {
-  background: var(--brand);
-  color: #FFFFFF;
+  text-decoration: underline;
+  text-decoration-color: var(--role-go);
+  text-decoration-thickness: 0.2em;
+  text-underline-offset: 0.14em;
 }
 
 @media (orientation: portrait) {
@@ -396,12 +331,6 @@
 }
 
 @media (max-height: 710px) {
-  .letter-screen .answer-dock {
-    --dock-h: clamp(92px, 13.5vh, 112px);
-  }
-  .letter-btn {
-    min-height: clamp(72px, 10.5vh, 86px);
-  }
   .in-card-end.has-gallery .end-reward--compact {
     height: clamp(62px, 9.2vh, 80px);
   }
