@@ -360,13 +360,13 @@
   color: var(--brand);
   background: var(--surface);
   border-radius: var(--radius-control);
-  padding: 0 3px;
-  margin: 0 1px;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  /* The highlight spreads as a shadow so the word keeps its normal letter spacing */
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .gallery-card.playing .gallery-ch.is-practiced {
   background: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand);
   color: #FFFFFF;
 }
 

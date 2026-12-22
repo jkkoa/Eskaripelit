@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-5425c0762a)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-e3b3c24dc0)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-5425c0762a';
+const CACHE_NAME = 'eskaripelit-cache-e3b3c24dc0';
 
 const CORE_ASSETS = [
   './',
@@ -146,24 +146,24 @@ const ASSET_HASHES = {
   './games/lukumaarien-vertailu/app.js': 'ddac193ed21f9b55',
   './games/lukumaarien-vertailu/index.html': 'b66f31b86c5e3946',
   './games/lukumaarien-vertailu/style.css': '8a90312617a6cc8a',
-  './games/lukusuora/app.js': '6a8084f43a92dd44',
+  './games/lukusuora/app.js': '67d0026953e5b5a1',
   './games/lukusuora/index.html': '0f547aa5ad348e0c',
-  './games/lukusuora/style.css': 'bb35f6373f0d6568',
+  './games/lukusuora/style.css': 'e41f669d008eb68a',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
-  './games/puuttuva-kirjain/index.html': '763bbb482074f808',
-  './games/puuttuva-kirjain/style.css': '5768c68108593d81',
+  './games/puuttuva-kirjain/index.html': 'dfd50a7de4a482b4',
+  './games/puuttuva-kirjain/style.css': 'edb97fd8e9d77249',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '71d5e2bf432fb0b5',
   './games/sarjoittaminen/style.css': 'f687a27fd3db9691',
-  './games/subitisaatio/app.js': 'ff7ffaba689a0b08',
+  './games/subitisaatio/app.js': '071ba48aa1ec3a0c',
   './games/subitisaatio/index.html': '183cabdc54af78a0',
   './games/subitisaatio/style.css': '11ed57008d1a8631',
   './games/tavut-sekaisin/app.js': '031becd349175920',
-  './games/tavut-sekaisin/index.html': 'fdd9881379ed5f41',
+  './games/tavut-sekaisin/index.html': 'ef6ae433daf0d0bd',
   './games/tavut-sekaisin/style.css': 'b869484178a2c317',
   './games/tavutus/app.js': 'd9f16421feb4a93d',
-  './games/tavutus/index.html': 'daa17cf49c57a538',
-  './games/tavutus/style.css': '0f158fbd4dc6941b',
+  './games/tavutus/index.html': '8930ebd97f89ee7c',
+  './games/tavutus/style.css': '85d89b354b7f1abb',
   './games/yhteen-ja-vahennyslasku/app.js': 'b1c0705bcc52c13c',
   './games/yhteen-ja-vahennyslasku/index.html': 'e4c9fe901c218ab9',
   './games/yhteen-ja-vahennyslasku/style.css': 'c5133eeae9c8f886',
@@ -236,15 +236,15 @@ const ASSET_HASHES = {
   './index.html': '13588affa3843673',
   './manifest.json': '0e2672ef14f764af',
   './shared/art.js': 'aa8e8939406b20d9',
-  './shared/audio.js': 'ea72328ee4a206ac',
+  './shared/audio.js': '05666b8d0344aa21',
   './shared/games.js': '52f3341dbd7b15f5',
   './shared/hub-icons.js': '316e23a2fe9499dd',
   './shared/math.css': 'cd845ee5231b3a65',
-  './shared/palette.css': '7db941ca04d3e852',
+  './shared/palette.css': '8a30902264871508',
   './shared/quantities.js': 'bce89e37c4d6ba22',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': 'd865a2721e6a6cc4',
-  './shared/ui.js': '83e9bea3481b3557',
+  './shared/style.css': '5f64093d6970eb4e',
+  './shared/ui.js': 'a1b845f59ad3506d',
   './shared/words.js': '20fcf71acd4e6441'
 };
 

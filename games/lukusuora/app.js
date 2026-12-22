@@ -751,6 +751,26 @@
     prepareTurn(false);
   }
 
+  /* Fade a copy of the finished turn's marks (labels, arc, pins); the number line itself stays put */
+  function fadeOutLineMarks() {
+    if (EskariUI.prefersReducedMotion() || typeof el.lineSvg.animate !== 'function') return;
+    const copy = document.createElementNS(SVG_NS, 'g');
+    copy.setAttribute('class', 'swap-ghost');
+    copy.setAttribute('aria-hidden', 'true');
+    for (const layer of [el.layerRuler, el.layerAnchor, el.layerArc, el.layerGhost, el.layerTarget, el.layerPin]) {
+      const layerCopy = layer.cloneNode(true);
+      layerCopy.removeAttribute('id');
+      copy.appendChild(layerCopy);
+    }
+    el.layerPin.after(copy);
+    const remove = () => copy.remove();
+    copy.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: EskariUI.motionMs('--dur-swap-out'),
+      easing: 'ease-in',
+      fill: 'forwards'
+    }).finished.then(remove, remove);
+  }
+
   function prepareTurn(animate = false) {
     const item = session.current();
     if (!item) {
@@ -787,6 +807,7 @@
     el.lineSvg.classList.toggle('interactive', isLineInteractive());
     el.lineSvg.classList.remove('dragging');
 
+    if (animate) fadeOutLineMarks();
     clearDraftArc();
     el.layerGhost.textContent = '';
     el.layerTarget.textContent = '';
@@ -796,9 +817,12 @@
     renderRulerLayer(range, 'initial');
     renderAnchorLayer(range);
     if (animate && el.layerAnchor.firstElementChild) {
-      el.layerAnchor.firstElementChild.classList.add('reveal-fade');
+      el.layerAnchor.firstElementChild.classList.add('reveal-fade', 'is-after-swap');
     }
     renderActivePin(range, animate);
+    if (animate && el.layerPin.firstElementChild) {
+      el.layerPin.firstElementChild.classList.add('is-after-swap');
+    }
 
     EskariUI.swapContent(el.promptRow, () => renderPrompt(false), { animate });
 

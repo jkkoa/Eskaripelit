@@ -471,8 +471,35 @@
     flex-shrink: 0;
   }
   .gallery-word {
+    flex: 1;
+    min-width: 0;
     justify-content: flex-start;
     font-size: 0.96rem;
+    /* Keep clear of the syllable count in the corner */
+    padding-right: 20px;
+  }
+}
+
+/* Phones: the word goes under the picture, where long words get the full card width and miss the count badge */
+@media (orientation: portrait) and (max-width: 520px) {
+  .gallery-card {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 4px;
+    gap: 3px;
+  }
+  .gallery-img {
+    width: clamp(38px, 6vh, 50px);
+    height: clamp(38px, 6vh, 50px);
+  }
+  .gallery-word {
+    flex: none;
+    justify-content: center;
+    padding-right: 0;
+    font-size: 0.86rem;
+  }
+  .gallery-syl {
+    padding: 1px 2px;
   }
 }
 

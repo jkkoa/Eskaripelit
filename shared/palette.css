@@ -206,7 +206,7 @@
   --dur-tap-pop: 360ms;
   --dur-settle: 410ms;
   --dur-emphasis: 500ms;
-  --dur-stage-out: 250ms;
+  --dur-stage-out: 180ms;
   --dur-stage-in: 360ms;
   --dur-celebrate: 720ms;
   --dur-sunburst: 880ms;
@@ -215,7 +215,9 @@
   --dur-wiggle: 560ms;
   --dur-hold: 2000ms;
   --dur-hop: 780ms;
-  --dur-cross-delay: 210ms;
+  --dur-swap-out: 150ms; /* old content is fully gone before new content starts, so the two never show at once */
+  --dur-cross-delay: 150ms;
+  --dur-morph: 240ms; /* stage card growing into / out of the End screen */
   --stagger-step: 60ms;
 
   /* Motion Scale: 1 = full movement, 0 under prefers-reduced-motion */
@@ -236,5 +238,6 @@
   :root {
     --motion: 0;
     --dur-cross-delay: 0ms;
+    --dur-morph: 0ms;
   }
 }

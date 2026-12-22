@@ -233,8 +233,10 @@
     el.stimulusLayer.classList.add('is-swapping');
     el.stimulusLayer.classList.remove('is-five-cue');
     el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
-    el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher', 'assisted');
+    EskariUI.swapContent(el.revealBadge, () => {
+      el.revealBadge.classList.add('hidden');
+      el.revealBadge.classList.remove('teacher', 'assisted');
+    });
 
     el.curtain.classList.remove('open');
     el.btnCurtainLook.classList.remove('hidden');
