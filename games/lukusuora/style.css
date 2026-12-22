@@ -1,5 +1,9 @@
 /* Lukusuora — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
+.line-screen {
+  --stage-max-h: clamp(320px, 60vh, 490px);
+}
+
 .line-screen .stage-card {
   justify-content: space-between;
   padding: clamp(18px, 2.8vh, 30px) clamp(14px, 2.4vw, 32px) clamp(12px, 2vh, 22px);
@@ -23,15 +27,10 @@
 }
 
 .target-chip {
-  min-width: clamp(86px, 10vw, 118px);
-  height: clamp(64px, 9.2vh, 84px);
-  padding: 0 clamp(18px, 2.4vw, 28px);
-  border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
-  background: var(--brand-soft);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-riso);
-  color: var(--brand-ink);
-  font-size: clamp(2.15rem, 4.2vw, 3.05rem);
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  color: var(--ink-deep);
+  font-size: clamp(3.6rem, min(9vw, 13vh), 6.4rem);
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -71,7 +70,7 @@
 
 .svg-endpoint-label {
   font-family: var(--font-main);
-  font-size: 32px;
+  font-size: 44px;
   font-weight: 700;
   fill: var(--ink);
   text-anchor: middle;
@@ -80,7 +79,7 @@
 
 .svg-mid-label {
   font-family: var(--font-main);
-  font-size: 23px;
+  font-size: 34px;
   font-weight: 700;
   fill: var(--ink-soft);
   text-anchor: middle;
@@ -89,7 +88,7 @@
 
 .svg-sub-label {
   font-family: var(--font-main);
-  font-size: 19px;
+  font-size: 26px;
   font-weight: 700;
   fill: var(--ink-soft);
   text-anchor: middle;
@@ -98,9 +97,8 @@
 
 .svg-pin-label {
   font-family: var(--font-main);
-  font-size: 23px;
+  font-size: 28px;
   font-weight: 700;
-  fill: #FFFFFF;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -108,7 +106,7 @@
 
 .svg-anchor-label {
   font-family: var(--font-main);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   fill: #FFFFFF;
   text-anchor: middle;
@@ -118,7 +116,7 @@
 
 .svg-arc-label {
   font-family: var(--font-main);
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -168,10 +166,7 @@
 }
 
 .line-screen.mode-teacher .target-chip {
-  min-width: clamp(120px, 13vw, 178px);
-  height: clamp(90px, 12.6vh, 128px);
-  padding: 0 clamp(26px, 3vw, 40px);
-  font-size: clamp(3rem, 5.2vw, 4.35rem);
+  font-size: clamp(5rem, 15vh, 9rem);
 }
 
 .line-screen.mode-teacher .line-wrap {
@@ -183,32 +178,13 @@
   max-height: min(56vh, 500px);
 }
 
-.line-screen.mode-teacher .svg-endpoint-label {
-  font-size: 38px;
-}
-
-.line-screen.mode-teacher .svg-mid-label {
-  font-size: 28px;
-}
-
-.line-screen.mode-teacher .svg-sub-label {
-  font-size: 22px;
-}
-
-.line-screen.mode-teacher .svg-pin-label {
-  font-size: 26px;
-}
-
-.line-screen.mode-teacher .svg-anchor-label,
-.line-screen.mode-teacher .svg-arc-label {
-  font-size: 24px;
-}
-
 @media (min-width: 1400px) {
+  .line-screen,
+  .line-screen.mode-teacher {
+    --stage-max-h: 62vh;
+  }
   .line-screen:not(.mode-teacher) .target-chip {
-    min-width: clamp(108px, 11vw, 152px);
-    height: clamp(80px, 11vh, 110px);
-    font-size: clamp(2.6rem, 4.4vw, 3.7rem);
+    font-size: clamp(5rem, 14vh, 9rem);
   }
   .line-screen:not(.mode-teacher) .line-svg {
     max-height: min(46vh, 420px);

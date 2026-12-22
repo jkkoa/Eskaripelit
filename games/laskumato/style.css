@@ -46,41 +46,33 @@
   width: clamp(18px, 2.3vh, 22px);
   height: clamp(18px, 2.3vh, 22px);
   border-radius: 50%;
-  background: var(--surface-soft);
-  border: var(--stroke-w) solid var(--border-strong);
+  background: var(--role-rest);
   transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-spring);
 }
 
 .sol-dot.is-crayon-sage {
   background: var(--sage);
-  border-color: var(--sage-deep);
 }
 
 .sol-dot.is-crayon-sky {
   background: var(--art-sky);
-  border-color: var(--brand);
 }
 
 .sol-dot.is-crayon-lavender {
   background: var(--art-lavender);
-  border-color: var(--lavender-ink);
 }
 
 .sol-dot.is-crayon-berry {
   background: var(--art-berry);
-  border-color: var(--ink-line);
 }
 
 .sol-dot.is-assisted {
-  background: var(--ochre);
-  border-color: var(--ochre-deep);
+  background: var(--role-retry);
 }
 
 .sol-dot.is-teacher {
   background: var(--accent);
-  border-color: var(--accent-deep);
 }
 
 .sol-dot.is-just-found {
@@ -94,14 +86,12 @@
 }
 
 .sol-readout {
-  height: clamp(38px, 5vh, 46px);
+  height: clamp(40px, 5.4vh, 48px);
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: var(--radius-control);
   background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--brand);
   color: var(--brand-ink);
-  box-shadow: none;
-  font-size: clamp(1.05rem, 1.8vw, 1.38rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -110,9 +100,6 @@
   justify-content: center;
   font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
-              color var(--dur-quick) ease,
-              box-shadow var(--dur-quick) ease,
               opacity var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-out);
 }
@@ -120,79 +107,42 @@
 .sol-readout.is-empty {
   opacity: 0;
   pointer-events: none;
-  border-color: transparent;
   background: transparent;
-  box-shadow: none;
-}
-
-.sol-readout.is-dragging {
-  border-style: solid;
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-  box-shadow: none;
 }
 
 .sol-readout.is-wrong {
-  border-style: solid;
-  border-color: var(--ochre-deep);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+  background: var(--role-retry);
   animation: matoChipPop var(--dur-quick) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-sage {
-  border-style: solid;
-  border-color: var(--sage);
   background: var(--crayon-sage);
-  color: var(--sage-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-riso);
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-sky {
-  border-style: solid;
-  border-color: var(--art-sky);
   background: var(--crayon-sky);
-  color: var(--brand-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-sky-riso);
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-lavender {
-  border-style: solid;
-  border-color: var(--art-lavender);
   background: var(--crayon-lavender);
-  color: var(--lavender-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-lavender-riso);
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-berry {
-  border-style: solid;
-  border-color: var(--art-berry);
   background: var(--crayon-berry);
-  color: var(--ink-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-berry-riso);
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-assisted {
-  border-style: solid;
-  border-color: var(--ochre-deep);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+  background: var(--role-retry);
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-teacher {
-  border-style: solid;
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--accent-riso);
+  background: var(--accent);
+  color: #FFFFFF;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
@@ -267,31 +217,17 @@
   height: 100%;
   border-radius: var(--radius-card);
   background: var(--brand);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-deep);
   color: #FFFFFF;
   overflow: hidden;
   isolation: isolate;
   font-family: var(--font-main);
-  font-size: clamp(2.8rem, 6vw, 4.3rem);
+  font-size: clamp(4rem, 9vw, 6.2rem);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.grid-target-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-  background-image: url('../../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: 0.28;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .grid-target-num {
@@ -305,12 +241,10 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--border-strong);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  background: transparent;
   color: var(--ink-deep);
   font-family: var(--font-main);
-  font-size: clamp(1.35rem, 2.7vw, 2rem);
+  font-size: clamp(1.8rem, min(4.2vw, 5.4vh), 2.9rem);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -320,9 +254,6 @@
   pointer-events: none;
   outline: none;
   transition: background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
-              color var(--dur-fast) ease,
-              box-shadow var(--dur-fast) ease,
               transform var(--dur-press-in) var(--ease-press);
 }
 
@@ -334,57 +265,19 @@
 /* Tiles inside a clean colored-pencil loop reveal the continuous rounded SVG loop beneath */
 .grid-cell.is-in-loop {
   background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.grid-cell.is-dragging {
-  color: var(--brand-ink);
-}
-
-.grid-cell.is-wrong,
-.grid-cell.is-assisted {
-  color: var(--ochre-ink);
-}
-
-.grid-cell.is-crayon-sage {
-  color: var(--sage-deep);
-}
-
-.grid-cell.is-crayon-sky {
-  color: var(--brand-ink);
-}
-
-.grid-cell.is-crayon-lavender {
-  color: var(--lavender-ink);
-}
-
-.grid-cell.is-crayon-berry {
-  color: var(--ink-deep);
-}
-
-.grid-cell.is-teacher {
-  color: var(--accent-ink);
 }
 
 .grid-cell.is-hint-start:not(.is-in-loop) {
-  background: var(--ochre-soft);
-  border-color: var(--ochre-deep);
-  box-shadow: 0 0 0 4px var(--ochre-soft), var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
-  color: var(--ochre-ink);
+  background: var(--role-retry);
   animation: matoHintPulse var(--dur-emphasis) var(--ease-out) backwards;
 }
 
 .grid-cell.is-hint-step:not(.is-in-loop) {
-  border-color: var(--ochre-deep);
-  border-style: dashed;
-  box-shadow: 0 0 0 3px var(--ochre-soft);
+  background: var(--ink-amber-tint);
 }
 
 .grid-cell.is-drag-cue:not(.is-in-loop) {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand-ink);
+  background: var(--role-rest);
   animation: matoDragCue var(--dur-celebrate) var(--ease-out) backwards;
 }
 
@@ -407,45 +300,32 @@
 
 /* Clean rounded colored-pencil SVG loop classes (CSS palette tokens only) */
 .loop-outline,
-.loop-fill,
-.loop-shadow {
+.loop-fill {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.loop-shadow {
-  opacity: 0.6;
-}
-
-.loop-state--brand .loop-shadow { stroke: var(--brand-riso); }
 .loop-state--brand .loop-outline { stroke: var(--brand); }
 .loop-state--brand .loop-fill { stroke: var(--brand-soft); }
 
-.loop-state--wrong .loop-shadow,
-.loop-state--assisted .loop-shadow { stroke: var(--ochre-riso); }
 .loop-state--wrong .loop-outline,
 .loop-state--assisted .loop-outline { stroke: var(--ochre-deep); }
 .loop-state--wrong .loop-fill,
 .loop-state--assisted .loop-fill { stroke: var(--ochre-soft); }
 
-.loop-state--crayon-sage .loop-shadow { stroke: var(--sage-riso); }
 .loop-state--crayon-sage .loop-outline { stroke: var(--sage); }
 .loop-state--crayon-sage .loop-fill { stroke: var(--crayon-sage); }
 
-.loop-state--crayon-sky .loop-shadow { stroke: var(--crayon-sky-riso); }
 .loop-state--crayon-sky .loop-outline { stroke: var(--art-sky); }
 .loop-state--crayon-sky .loop-fill { stroke: var(--crayon-sky); }
 
-.loop-state--crayon-lavender .loop-shadow { stroke: var(--crayon-lavender-riso); }
 .loop-state--crayon-lavender .loop-outline { stroke: var(--art-lavender); }
 .loop-state--crayon-lavender .loop-fill { stroke: var(--crayon-lavender); }
 
-.loop-state--crayon-berry .loop-shadow { stroke: var(--crayon-berry-riso); }
 .loop-state--crayon-berry .loop-outline { stroke: var(--art-berry); }
 .loop-state--crayon-berry .loop-fill { stroke: var(--crayon-berry); }
 
-.loop-state--teacher .loop-shadow { stroke: var(--accent-riso); }
 .loop-state--teacher .loop-outline { stroke: var(--accent); }
 .loop-state--teacher .loop-fill { stroke: var(--accent-soft); }
 
@@ -493,11 +373,11 @@
 }
 
 .laskumato-screen.mode-teacher .grid-target-box {
-  font-size: clamp(3.6rem, 5.2vw, 5rem);
+  font-size: clamp(5rem, 13vh, 8rem);
 }
 
 .laskumato-screen.mode-teacher .grid-cell {
-  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+  font-size: clamp(2.2rem, 5.6vh, 3.6rem);
 }
 
 .laskumato-screen.mode-teacher .sol-dot {
@@ -527,10 +407,10 @@
     --board-size: min(620px, calc(100vw - 120px), calc(100dvh - 290px));
   }
   .laskumato-screen:not(.mode-teacher) .grid-target-box {
-    font-size: clamp(3.5rem, 5vw, 4.8rem);
+    font-size: clamp(5rem, 13vh, 8rem);
   }
   .laskumato-screen:not(.mode-teacher) .grid-cell {
-    font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+    font-size: clamp(2.2rem, 5.6vh, 3.6rem);
   }
   .laskumato-screen:not(.mode-teacher) .sol-dot {
     width: clamp(21px, 2.4vh, 26px);
@@ -562,8 +442,8 @@
     padding: 10px 18px;
   }
   .laskumato-screen .mato-turn {
-    --board-size: min(452px, calc(100vw - 84px), calc(100vh - 208px));
-    --board-size: min(452px, calc(100vw - 84px), calc(100dvh - 208px));
+    --board-size: min(452px, calc(100vw - 84px), calc(100vh - 228px));
+    --board-size: min(452px, calc(100vw - 84px), calc(100dvh - 228px));
     gap: 8px;
   }
   .laskumato-screen .solutions-strip {
@@ -576,7 +456,7 @@
   }
   .laskumato-screen .sol-readout {
     height: 38px;
-    font-size: 1.06rem;
+    font-size: 1.4rem;
     padding: 0 12px;
   }
   .laskumato-screen .mato-board {
@@ -584,10 +464,10 @@
     padding: 6px;
   }
   .laskumato-screen .grid-target-box {
-    font-size: 3rem;
+    font-size: 4.6rem;
   }
   .laskumato-screen .grid-cell {
-    font-size: 1.45rem;
+    font-size: 2.1rem;
   }
   .laskumato-screen .answer-dock.compact {
     --dock-h: 70px;

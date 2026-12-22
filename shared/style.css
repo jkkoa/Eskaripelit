@@ -2290,6 +2290,9 @@ button {
   --accent: var(--ink-teal);
   --accent-soft: var(--surface);
   --accent-ink: var(--ink-teal);
+  --accent-deep: var(--ink-teal);
+  --brand-deep: var(--brand);
+  --ink-line: var(--ink-teal);
   /* Cut with scissors: corners are close to equal, never exactly */
   --radius-card: 30px 24px 32px 25px / 25px 31px 24px 29px;
   --radius-art: 25px 20px 26px 21px / 21px 26px 20px 25px;
@@ -2311,6 +2314,9 @@ button {
 /* Dots, ten-frames and dice keep their tested charcoal */
 [data-ground] .qty-svg {
   --ink: var(--count-ink);
+  /* flat on the card: no plate, rim or shadow behind the dots */
+  --bg-page: var(--surface);
+  --border: transparent;
 }
 
 [data-ground] .riso-btn::before,
@@ -2464,6 +2470,13 @@ button {
   color: var(--ink-teal);
 }
 
+/* Not ready yet: the same faded white as answers that wait */
+[data-ground] :is(.btn-primary, .btn-brand, .btn-next):disabled {
+  --riso-fill: var(--surface);
+  color: var(--ink-teal);
+  opacity: 0.42;
+}
+
 /* Progress: green for done, like every other "ready" sign, white for the turns ahead */
 [data-ground] .prog-bead .bead-under,
 [data-ground] .prog-bead .bead-grain,
@@ -2477,6 +2490,13 @@ button {
 
 [data-ground] .prog-bead.done .bead-top {
   fill: var(--role-go);
+}
+
+/* Green on red is hard to see for colour-blind eyes, so the dot keeps a white rim there */
+[data-ground="red"] .prog-bead.done .bead-top {
+  stroke: var(--surface);
+  stroke-width: 4px;
+  paint-order: stroke;
 }
 
 /* Corner tools, home and close look the same everywhere, in the hub too */
@@ -2499,7 +2519,7 @@ button {
 }
 
 /* Feedback: the card's frame has the same colour as the answer button that caused it */
-[data-ground] .stage-card.state-correct {
+[data-ground] :is(.stage-card, .compare-card).state-correct {
   --riso-fill: var(--surface);
   box-shadow: inset 0 0 0 var(--feedback-frame) var(--sage);
 }
@@ -2509,7 +2529,7 @@ button {
   box-shadow: inset 0 0 0 var(--feedback-frame) var(--ochre);
 }
 
-[data-ground] .stage-card.state-teacher-focus {
+[data-ground] :is(.stage-card, .compare-card).state-teacher-focus {
   --riso-fill: var(--surface);
   box-shadow: inset 0 0 0 var(--feedback-frame) var(--accent);
 }
@@ -2525,6 +2545,10 @@ button {
 
 [data-ground] .in-card-end.has-gallery .end-reward--compact {
   height: clamp(96px, 17vh, 180px);
+}
+
+[data-ground] .reveal-badge.assisted {
+  color: var(--ink-teal);
 }
 
 /* Exit and end: two buttons on the coloured page, exactly where the answers were.

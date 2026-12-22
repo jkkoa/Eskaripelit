@@ -54,6 +54,7 @@ const gameIds = fs.existsSync(gamesDir)
   : [];
 
 const gamesJsPath = path.join(ROOT, 'shared/games.js');
+let registeredGames = [];
 if (!fs.existsSync(gamesJsPath)) {
   fail('Missing shared/games.js');
 } else {
@@ -66,6 +67,7 @@ if (!fs.existsSync(gamesJsPath)) {
   if (!Array.isArray(registry) || registry.length === 0) {
     fail('shared/games.js must define a non-empty window.ESKARI_GAMES array');
   } else {
+    registeredGames = Array.from(registry);
     const byId = new Map(registry.map(g => [g.id, g]));
     for (const id of gameIds) {
       const entry = byId.get(id);
@@ -168,6 +170,28 @@ for (const { abs, rel } of allFiles) {
       fail(`Hardcoded border-radius "${rawVal}" in ${rel}:${i + 1} (use var(--radius-*), 50%, 999px, or 0)`);
     }
   }
+}
+
+/* 3b. Riso look: a game's page has its Hub tile's colour, and nothing has an outline or an offset shadow */
+for (const { id, tile } of registeredGames) {
+  const htmlRel = `games/${id}/index.html`;
+  const abs = path.join(ROOT, htmlRel);
+  if (!fs.existsSync(abs)) continue;
+  const ground = (/<html[^>]*\bdata-ground="([a-z]+)"/i.exec(fs.readFileSync(abs, 'utf8')) || [])[1];
+  if (ground !== tile) {
+    fail(`${htmlRel} needs <html data-ground="${tile}"> to match its Hub tile in shared/games.js (found "${ground || 'none'}")`);
+  }
+}
+
+const OUTLINE_RE = /\bborder(?:-color)?\s*:[^;]*var\(--ink-line\)/;
+const OFFSET_SHADOW_RE = /\bbox-shadow\s*:\s*(?!inset\b)(?:var\(--offset-[a-z-]+\)|[1-9][\d.]*px)\s+(?:var\(--offset-[a-z-]+\)|[1-9][\d.]*px)\s+0\s+0\b/;
+for (const { abs, rel } of allFiles) {
+  if (!/^games\/[^/]+\/style\.css$/.test(rel.split(path.sep).join('/'))) continue;
+  const lines = stripCssComments(fs.readFileSync(abs, 'utf8')).split(/\r?\n/);
+  lines.forEach((line, i) => {
+    if (OUTLINE_RE.test(line)) fail(`Ink outline in ${rel}:${i + 1} (riso shapes have no outline)`);
+    if (OFFSET_SHADOW_RE.test(line)) fail(`Offset shadow in ${rel}:${i + 1} (riso shapes are flat)`);
+  });
 }
 
 /* 4. Assert ICON_CHECK is not redefined inside any games/<id>/app.js */
