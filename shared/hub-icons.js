@@ -40,11 +40,12 @@ window.EskariHubIcons = (() => {
           ${[[36, 36], [84, 36], [60, 60], [36, 84], [84, 84]].map(([x, y]) => dot(x, y, 10.5, 'var(--surface)')).join('')}
         </g>`),
 
-    /* 2. Vertailu: two amounts and the sign between them */
+    /* 2. Vertailu: two dot cards, one with more */
     'lukumaarien-vertailu': () => svg(`
-        ${dot(15, 60, 12)}
-        <path d="M76,24 L42,60 L76,96" fill="none" stroke="var(--cutout-yellow)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
-        ${[24, 60, 96].map(y => dot(105, y, 12)).join('')}`),
+        ${card(3, 15, 54, 90, 14, 'var(--cutout-yellow)')}
+        ${[41, 79].map(y => dot(30, y, 8)).join('')}
+        ${card(63, 15, 54, 90, 14, 'var(--cutout-petrol)')}
+        ${[[78, 41], [102, 41], [78, 79], [102, 79]].map(([x, y]) => dot(x, y, 8, 'var(--surface)')).join('')}`),
 
     /* 3. Lukusuora: the number marker standing on its line */
     lukusuora: () => svg(`
