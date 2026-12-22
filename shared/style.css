@@ -288,21 +288,6 @@ button {
   }
 }
 
-/* 5 Calm Limited Cardstock Hub Tile Tints (harmonized to illustration palette) */
-.tint-mist       { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
-.tint-butter     { --riso-fill: var(--tile-butter); --riso-under: var(--tile-butter-under); }
-.tint-sage       { --riso-fill: var(--tile-sage);   --riso-under: var(--tile-sage-under); }
-.tint-blush      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
-.tint-sand       { --riso-fill: var(--tile-sand);   --riso-under: var(--tile-sand-under); }
-/* Legacy tint aliases mapped cleanly onto the 5 calm cardstock tones */
-.tint-sky        { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
-.tint-apricot    { --riso-fill: var(--tile-sand);   --riso-under: var(--tile-sand-under); }
-.tint-berry      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
-.tint-coral      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
-.tint-lavender   { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
-.tint-periwinkle { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
-.tint-pistachio  { --riso-fill: var(--tile-sage);   --riso-under: var(--tile-sage-under); }
-
 /* Standard Stroke & Fill UI Icons */
 .ui-ico {
   width: 50%;
@@ -690,7 +675,7 @@ button {
     calc((var(--hub-stage-h) - (var(--grid-rows) - 1) * var(--hub-gap)) / var(--grid-rows))
   );
   /* Consistent orientation-independent setup sheet footprint across Landscape & Portrait */
-  --setup-w: min(var(--hub-stage-w), 560px);
+  --setup-w: min(var(--hub-stage-w), 620px);
   --setup-min-h: clamp(440px, 58vmin, 492px);
   position: relative;
   width: 100%;
@@ -740,6 +725,8 @@ button {
   width: var(--pebble-size);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
+  --riso-fill: var(--tile-mist);
+  --riso-under: var(--tile-mist-under);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   flex: 0 0 auto;
@@ -865,7 +852,7 @@ button {
   height: clamp(28px, 3vw, 36px);
   border-radius: var(--radius-dot);
   background: var(--surface);
-  box-shadow: 0 0 0 3px var(--bg-page), var(--shadow-btn);
+  box-shadow: inset 0 0 0 var(--stroke-w) var(--tile-mist-under), 0 0 0 3px var(--bg-page);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -991,7 +978,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Centered Borderless Paper-Cutout Setup Sheet (inspired by clean white-on-linen cutout) */
+/* Centered White Setup Sheet on the paper page (tap outside or Escape closes it) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;
@@ -1062,7 +1049,8 @@ button {
   width: var(--setup-head-btn);
   height: var(--setup-head-btn);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w-soft) solid var(--sheet-tint-under, var(--surface-riso));
+  border: var(--stroke-w-soft) solid var(--tile-mist-under);
+  background: var(--tile-mist);
   box-shadow: none;
   display: flex;
   align-items: center;
@@ -1079,27 +1067,9 @@ button {
 
 .setup-title {
   margin: 0;
-  font-size: clamp(1.32rem, 2.5vmin, 1.66rem);
+  font-size: clamp(1.5rem, 3vmin, 1.9rem);
   font-weight: 700;
   color: var(--ink);
-}
-
-.setup-close-btn {
-  width: clamp(42px, 5.4vmin, 48px);
-  height: clamp(42px, 5.4vmin, 48px);
-  --radius-riso: var(--radius-control);
-  --riso-fill: var(--surface-paper);
-  --riso-under: transparent;
-  --riso-sw: 0px;
-  --riso-dx: 0px;
-  --riso-dy: 0px;
-  color: var(--ink-soft);
-  flex-shrink: 0;
-}
-
-.setup-close-btn:active:not(:disabled) > .riso-face,
-.setup-close-btn.pressed:not(:disabled) > .riso-face {
-  transform: scale(0.94);
 }
 
 .setup-groups {
@@ -1132,7 +1102,7 @@ button {
 }
 
 .setup-group-label {
-  font-size: clamp(0.88rem, 1.5vmin, 1rem);
+  font-size: clamp(1.06rem, 2.1vmin, 1.4rem);
   font-weight: 700;
   color: var(--ink);
   padding-left: 2px;
@@ -1145,16 +1115,17 @@ button {
 }
 
 .seg-pill {
-  height: clamp(44px, 5.7vmin, 52px);
+  height: clamp(48px, 6.4vmin, 66px);
   min-width: clamp(72px, 9.5vmin, 112px);
   flex: 1 1 0;
   --radius-riso: var(--radius-btn);
   --riso-dx: 0px;
   --riso-dy: 0px;
-  --riso-sw: 0px;
-  --riso-fill: var(--surface-soft);
+  --riso-sw: var(--stroke-w-soft);
+  --riso-fill: var(--brand-soft);
   --riso-under: transparent;
-  font-size: clamp(0.94rem, 1.58vmin, 1.06rem);
+  --riso-stroke: var(--tile-mist-under);
+  font-size: clamp(1.12rem, 2.3vmin, 1.55rem);
   font-weight: 700;
   color: var(--ink);
   transition: opacity var(--dur-quick) ease;
@@ -1178,7 +1149,8 @@ button {
 
 .seg-pill.is-active {
   --riso-fill: var(--ochre);
-  color: var(--ink);
+  --riso-stroke: var(--ochre-deep);
+  color: var(--ink-deep);
 }
 
 .seg-pill:disabled {
@@ -1199,14 +1171,15 @@ button {
 }
 
 .kuva-tile {
-  height: clamp(60px, 7.8vmin, 70px);
+  height: clamp(64px, 9vmin, 92px);
   --radius-riso: var(--radius-btn);
   --riso-dx: 0px;
   --riso-dy: 0px;
-  --riso-sw: 0px;
-  --riso-fill: var(--surface-paper);
+  --riso-sw: var(--stroke-w-soft);
+  --riso-fill: var(--brand-soft);
   --riso-under: transparent;
-  color: var(--ink-soft);
+  --riso-stroke: var(--tile-mist-under);
+  color: var(--ink);
   transition: opacity var(--dur-quick) ease;
 }
 
@@ -1217,7 +1190,8 @@ button {
 
 .kuva-tile.is-active {
   --riso-fill: var(--ochre);
-  color: var(--ink);
+  --riso-stroke: var(--ochre-deep);
+  color: var(--ink-deep);
 }
 
 .kuva-tile.is-locked {
@@ -1240,7 +1214,7 @@ button {
 }
 
 .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
-  font-size: clamp(0.76rem, 1.25vmin, 0.86rem);
+  font-size: clamp(0.9rem, 1.85vmin, 1.2rem);
   font-weight: 700;
 }
 
@@ -1284,14 +1258,14 @@ button {
 
 .setup-launch-btn {
   width: 100%;
-  height: clamp(50px, 6.6vmin, 58px);
+  height: clamp(54px, 7.2vmin, 74px);
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
   color: #FFFFFF;
-  font-size: clamp(1.04rem, 1.75vmin, 1.18rem);
+  font-size: clamp(1.2rem, 2.4vmin, 1.6rem);
   font-weight: 700;
 }
 
@@ -1334,7 +1308,7 @@ button {
   .hub-stage {
     --hub-stage-w: min(calc(100vw - 2 * var(--hub-pad-x)), 1360px);
     --pebble-max: 224px;
-    --setup-w: min(var(--hub-stage-w), 660px);
+    --setup-w: min(var(--hub-stage-w), 820px);
     --setup-min-h: clamp(512px, 57vmin, 544px);
   }
 
@@ -1410,7 +1384,7 @@ button {
 }
 
 .prog-bead .bead-top {
-  fill: var(--surface-soft);
+  fill: var(--border-strong);
   transition: fill var(--dur-quick) ease;
 }
 
@@ -1548,17 +1522,18 @@ button {
   padding: clamp(18px, 2.6vh, 30px) clamp(20px, 2.8vw, 36px);
 }
 
+/* Answer feedback: the card stays white and gets a thick frame, so every picture keeps its contrast */
 .stage-card.state-correct {
-  --riso-fill: var(--sage-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green), var(--shadow-sheet);
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .stage-card.state-teacher-focus {
-  --riso-fill: var(--accent-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent), var(--shadow-sheet);
 }
 
 .stage-card.state-retry {
-  --riso-fill: var(--ochre-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre), var(--shadow-sheet);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
@@ -1942,9 +1917,10 @@ button {
               transform var(--dur-fast) var(--ease-stage-out);
 }
 
-/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white paper */
+/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
+  --riso-shadow: var(--shadow-sheet);
 }
 
 .stage-card.is-end-open > :not(.in-card-overlay) {
@@ -1966,6 +1942,12 @@ button {
 
 .game-screen.is-round-ended .answer-dock {
   display: none;
+}
+
+/* The card shows its own home button on Exit & End, so the corner one steps aside */
+.game-screen.is-exit-active #btn-exit,
+.game-screen.is-round-ended #btn-exit {
+  visibility: hidden;
 }
 
 .game-screen.is-round-ended .play-cluster {
@@ -2191,6 +2173,6 @@ button {
 
 @media (hover: hover) {
   .num-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    background: var(--surface-paper);
+    background: var(--brand-soft);
   }
 }

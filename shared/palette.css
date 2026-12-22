@@ -2,21 +2,23 @@
  * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
  *
  * Visual language:
- * - Warm Linen Paper ground (#EFECE5) + crisp borderless White paper sheets (#FFFFFF).
+ * - Warm paper page (#EFECE5) + white cards (#FFFFFF) in Setup and games.
+ * - Hub tiles and setup options are soft blue; Hub icons use only Petrol, Yellow and white pieces.
  * - Exact Nanobanana illustration colors: Petrol (#215A60), Yellow (#FFC928),
  *   Coral (#F15346), Green (#3CA366), Mist (#C7D6D8).
  * - Selective darker tonal borders on interactive tiles & Hub stamps (never harsh charcoal),
  *   while keeping static Setup & Stage sheets calm and borderless.
  * - Zero risograph sideways offsets, zero soy-ink grain.
  * - Semantic rules:
+ *   - Answer feedback: the card stays white and gets a thick frame (green right, yellow try again).
  *   - Correct / Aloita / Next / Completed ✓: Leaf Green (--sage).
- *   - Active setup pills & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
+ *   - Chosen setup option & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
  *   - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
  *   - Teacher Taulu controls & reveals: Soft Slate-Petrol (--accent).
  */
 
 :root {
-  /* Warm Linen Paper Ground & Crisp Cutout Surfaces */
+  /* Warm Paper Page & White Card Surfaces */
   --bg-page: #EFECE5;
   --bg-game: #EFECE5;
   --bg-page-veil: rgba(239, 236, 229, 0.94);
@@ -24,7 +26,7 @@
   --surface: #FFFFFF;
   --surface-riso: #AEBDBB;
   --surface-paper: #F4F1EB;
-  --surface-paper-under: #BFB9AC;
+  --surface-paper-under: #A79F8E;
   --surface-soft: #C7D6D8;
   --surface-soft-riso: #9EB5B9;
 
@@ -65,12 +67,12 @@
   --accent-ink: #29414A;
 
   /* Correct / Aloita / Next / Completed ✓: Leaf Green (matched to illustrations) */
-  --sage: #389B60;
-  --sage-deep: #267446;
+  --sage: #2E8450;
+  --sage-deep: #216340;
   --sage-soft: #D9EFE0;
   --sage-riso: #7FB693;
 
-  /* Active Setup Pills & Gentle Kid Retry (sole retry cue — NEVER red): Sunny Yellow */
+  /* Chosen Setup Option & Gentle Kid Retry (sole retry cue — NEVER red): Sunny Yellow */
   --ochre: #FFC928;
   --ochre-deep: #CFA014;
   --ochre-soft: #FBF0C4;
@@ -85,8 +87,8 @@
   --cutout-mist: #C7D6D8;
   --cutout-caramel: #AD6B15;
 
-  /* 5 Calm Cardstock Hub Tile Tints + Darker Tonal Borders/Lips */
-  --tile-mist: #D3E1E4;
+  /* Soft Cardstock Tints + Darker Tonal Borders (loops & rewards) */
+  --tile-mist: #CFDFE3;
   --tile-mist-under: #8AA7B0;
   --tile-butter: #FAEBBA;
   --tile-butter-under: #CFAF4D;
@@ -153,6 +155,7 @@
   --stroke-w: 2px;
   --stroke-w-soft: 1.75px;
   --slot-stroke: 2px;
+  --frame-w: 9px;
   --offset-sm-x: 0px;
   --offset-sm-y: 2px;
   --offset-md-x: 0px;

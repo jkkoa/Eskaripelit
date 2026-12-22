@@ -17,16 +17,16 @@
 - **Quiet-moment activation:** Only the Hub registers `sw.js` (embedded game iframes skip registration). New service workers wait until the Hub is quiet (no active game, open setup sheet, mode drawer or Lapsitila prep, and either untouched for 20 s or in the background), then receive `{ type: 'SKIP_WAITING' }` and reload cleanly on `controllerchange`—never interrupting a child mid-game or a teacher mid-setup. Returning to the foreground checks for a new version at most once an hour.
 - **Storage persistence:** The Hub requests `navigator.storage.persist()` best-effort so cached assets survive classroom iPad storage pressure.
 
-## Visual System: Unified Nordic Risograph
+## Visual System: Flat Paper Cutout
 
-- **Unified Neutral Cotton Ground (`#F4F5F3`)**: Shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, `manifest.json`, and raster PNG Home Screen icons (`icons/icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`), paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
-- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square Risograph game tiles directly on the neutral cotton ground with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
+- **Warm Paper Page + White Cards**: The page is warm paper (`--bg-page`) with white cards (`--surface`) in Setup and games. The page colour is shared across Hub, Setup, Gameplay, Modals, End screen, `<meta name="theme-color">`, and `manifest.json`, paired with a 2× cotton-paper tile (`img/textures/cotton-paper-2x.webp`, zero live `feTurbulence`).
+- **Self-Hosted Typography & Text-Free Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character- and text-free, placing the square paper game tiles directly on the paper page with an orientation-aware grid layout scaled for up to 15+ games (and size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
-  - Lead highlight: **Fjord Petrol** (`--brand: #215D63`)
-  - Teacher `Taulu`: **Chalkboard Slate** (`--accent: #4A5560`)
-  - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage: #3B7B54`)
-  - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Marigold Ochre** (`--ochre: #DF9726`)
-  - Domain-Scoped Hub Crayon Pastels (10 curated tokens split into two families so 15+ tiles stay visually organized without labels): cool/fresh family for *Matikka* (`periwinkle`, `sky`, `sage`, `lavender`, `pistachio`) and warm family for *Kirjaimet* (`coral`, `berry`, `apricot`, plus `butter` & `sand` reserved for upcoming literacy games). Active mode tints the top-right trigger button and setup sheet border/shadow (Fjord Petrol in *Lapsitila* prep, Chalkboard Slate in *Taulu*).
+  - Lead highlight: **Fjord Petrol** (`--brand`)
+  - Teacher `Taulu`: **Chalkboard Slate** (`--accent`)
+  - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage`)
+  - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Yellow** (`--ochre`), also the chosen setup option
+  - Hub: every tile is the same soft blue (`--tile-mist`), matching the setup options, and icons use petrol, yellow and white only. Active mode tints the top-right trigger button and setup sheet border.
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
@@ -40,7 +40,7 @@
 ## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
 - **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
-  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the clean cotton-paper ground in both Landscape and Portrait while opening a consistently sized white Risograph setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode).
+  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the paper page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
   - **`Taulu`:** Mode trigger and setup sheet border/shadow use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
   - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
@@ -76,7 +76,7 @@
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`), `Lukusuora` (`buildArvioiChoices`), and `Laskut` (`buildChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Laskut` enforces stratified 8-turn rounds (warm-up, exact 4/4 operator mix with max 2 identical ops in a row, max 1 zero-result per round, zero back-to-back duplicate answers or commutative pairs) and ThinkMath always-2×5 ten-frame dot/slash visuals (`renderEquationFrame`). `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
 - **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Laskut` (default `Tuki: Ei` keeps the grid hidden on first-try correct, then uses 2-tier ochre hints — Miss 1 reveals `a` dots only, Miss 2 adds white-outlined dots or diagonal slashes; `Ruudukko` uses ochre cues), `Laskumato` (honest no-live-sum 4 progress dots + single dynamic equation readout showing addends only during drag, true sum on release in calm ochre on miss, dynamic DFS-backed Miss 1 start halo → Miss 2 directional ochre cue → Miss 3 locks just that single solution in ochre with fresh-grid expanding retrieval), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), `Lukujonot` `Järjestä` (correct tiles lock in Sage, first tile given after miss 2 if none are locked), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` and `Puuttuva kirjain` sessions stay light on school iPad RAM.
-- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated Risograph star stamp + fading sunburst rays + `↻` / `⌂`) overlays are 100% text-free.
+- **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated star stamp + fading sunburst rays + `↻` / `⌂`) overlays are 100% text-free.
 
 ## Directory Layout
 

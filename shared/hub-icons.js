@@ -1,7 +1,6 @@
 /* Eskaripelit — Unified Lineless Paper-Cutout Hub Icons
- * Uses ONLY the exact Nanobanana illustration colors from shared/palette.css:
- * Petrol (--cutout-petrol), Yellow (--cutout-yellow), Coral (--cutout-coral), Green (--cutout-green), White.
- * Color use is evenly balanced across both Hub rows (~4 Green, ~4 Coral, ~4 Yellow, ~5 Petrol).
+ * Two colours only: Petrol (--cutout-petrol) and Yellow (--cutout-yellow), plus white paper pieces.
+ * Yellow usually marks the piece that matters: the bigger number, the missing letter, the gap.
  */
 window.EskariHubIcons = (() => {
   const GLYPHS = {
@@ -23,7 +22,7 @@ window.EskariHubIcons = (() => {
   }
 
   const ICONS = {
-    /* 1. Subitisaatio (mist tile) — clean single white die with 5 petrol pips */
+    /* 1. Subitisaatio */
     subitisaatio: () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(4 60 60)">
@@ -36,7 +35,7 @@ window.EskariHubIcons = (() => {
         </g>
       </svg>`,
 
-    /* 2. Vertailu (blush tile) — numbers only: white 1 < green 3 */
+    /* 2. Vertailu */
     'lukumaarien-vertailu': () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-4 25 60)">
@@ -45,12 +44,12 @@ window.EskariHubIcons = (() => {
         </g>
         <path d="M66,48 L53,60 L66,72" fill="none" stroke="var(--cutout-petrol)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
         <g transform="rotate(4 95 60)">
-          <rect x="77" y="34" width="35" height="52" rx="11" fill="var(--cutout-green)" />
-          ${glyph('3', 94.5, 60.5, 27, 'var(--surface)')}
+          <rect x="77" y="34" width="35" height="52" rx="11" fill="var(--cutout-yellow)" />
+          ${glyph('3', 94.5, 60.5, 27)}
         </g>
       </svg>`,
 
-    /* 3. Lukusuora (sage tile) — petrol track with white 1, yellow 2, coral 3 */
+    /* 3. Lukusuora */
     lukusuora: () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <line x1="12" y1="81" x2="108" y2="81" stroke="var(--cutout-petrol)" stroke-width="5.5" stroke-linecap="round" />
@@ -59,13 +58,13 @@ window.EskariHubIcons = (() => {
         <line x1="95" y1="72" x2="95" y2="90" stroke="var(--cutout-petrol)" stroke-width="4.5" stroke-linecap="round" />
         <circle cx="25" cy="45" r="15.5" fill="var(--surface)" />
         <circle cx="60" cy="40" r="16.5" fill="var(--cutout-yellow)" />
-        <circle cx="95" cy="45" r="15.5" fill="var(--cutout-coral)" />
+        <circle cx="95" cy="45" r="15.5" fill="var(--surface)" />
         ${glyph('1', 25, 45.5, 16.5)}
         ${glyph('2', 60, 40.5, 17.5)}
-        ${glyph('3', 95, 45.5, 16.5, 'var(--surface)')}
+        ${glyph('3', 95, 45.5, 16.5)}
       </svg>`,
 
-    /* 4. Lukujonot (butter tile) — ascending white 1, white 2, coral ? */
+    /* 4. Lukujonot */
     lukujonot: () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-3.5 25 76)">
@@ -77,37 +76,37 @@ window.EskariHubIcons = (() => {
           ${glyph('2', 60, 60.5, 19.5)}
         </g>
         <g transform="rotate(4 95 44)">
-          <rect x="79" y="25" width="32" height="38" rx="9" fill="var(--cutout-coral)" />
-          ${glyph('?', 95, 44.5, 20.5, 'var(--surface)')}
+          <rect x="79" y="25" width="32" height="38" rx="9" fill="var(--cutout-yellow)" />
+          ${glyph('?', 95, 44.5, 20.5)}
         </g>
       </svg>`,
 
-    /* 5. Sarjoittaminen (sand tile) — 4 shapes using all 4 illustration colors */
+    /* 5. Sarjoittaminen */
     sarjoittaminen: () => {
       const heart = 'M36,52 C34.8,52 18.5,41.8 18.5,30 C18.5,23.6 23.2,19.2 28.8,19.2 C32.2,19.2 34.7,21 36,23.2 C37.3,21 39.8,19.2 43.2,19.2 C48.8,19.2 53.5,23.6 53.5,30 C53.5,41.8 37.2,52 36,52 Z';
       const star = 'M36,66 C37.5,66 40.4,74.4 41.8,75.8 C43.2,77 52.2,77.9 53.2,79.4 C54.1,80.8 47.3,86.7 46.8,88.6 C46.3,90.5 48.1,99.2 46.8,100.5 C45.4,101.6 37.9,96.9 36,96.9 C34.1,96.9 26.6,101.6 25.2,100.5 C23.9,99.2 25.7,90.5 25.2,88.6 C24.7,86.7 17.9,80.8 18.8,79.4 C19.8,77.9 28.8,77 30.2,75.8 C31.6,74.4 34.5,66 36,66 Z';
       const tri = 'M84,66.8 C85.8,66.8 87.3,68 88.2,69.6 C93,78 98.5,88 101.4,95 C102.5,97.5 100.8,100.2 98,100.2 L70,100.2 C67.2,100.2 65.5,97.5 66.6,95 C70,87 75.5,77.5 79.8,69.6 C80.7,68 82.2,66.8 84,66.8 Z';
       return `<svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-2 60 60)">
-          <path d="${heart}" fill="var(--cutout-coral)" />
+          <path d="${heart}" fill="var(--cutout-petrol)" />
           <rect x="69.5" y="21" width="29" height="29" rx="6" fill="var(--cutout-yellow)" transform="rotate(45 84 35.5)" />
           <path d="${star}" fill="var(--cutout-petrol)" />
-          <path d="${tri}" fill="var(--cutout-green)" />
+          <path d="${tri}" fill="var(--cutout-yellow)" />
         </g>
       </svg>`;
     },
 
-    /* 6. Laskut (butter tile) — overlapping green '+' and petrol '−' discs */
+    /* 6. Laskut */
     'yhteen-ja-vahennyslasku': () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="44" cy="44" r="28" fill="var(--cutout-green)" />
-        <path d="M44,31 L44,57 M31,44 L57,44" fill="none" stroke="var(--surface)" stroke-width="7.4" stroke-linecap="round" />
-        <circle cx="76" cy="76" r="30.5" fill="var(--tile-butter)" />
+        <circle cx="44" cy="44" r="28" fill="var(--cutout-yellow)" />
+        <path d="M44,31 L44,57 M31,44 L57,44" fill="none" stroke="var(--cutout-petrol)" stroke-width="7.4" stroke-linecap="round" />
+        <circle cx="76" cy="76" r="30.5" fill="var(--tile-mist)" />
         <circle cx="76" cy="76" r="28" fill="var(--cutout-petrol)" />
         <path d="M63,76 L89,76" fill="none" stroke="var(--surface)" stroke-width="7.4" stroke-linecap="round" />
       </svg>`,
 
-    /* 7. Laskumato (mist tile) — simple 2-shape gameplay icon: yellow '2 3' loop + petrol '5' target */
+    /* 7. Laskumato */
     laskumato: () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <rect x="13" y="15" width="94" height="38" rx="19" fill="var(--cutout-yellow)" />
@@ -117,7 +116,7 @@ window.EskariHubIcons = (() => {
         ${glyph('5', 60, 84.5, 27, 'var(--surface)')}
       </svg>`,
 
-    /* 8. Tavutus (sand tile) — petrol TA - green VU blocks */
+    /* 8. Tavutus */
     tavutus: () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-4 29 60)">
@@ -127,13 +126,13 @@ window.EskariHubIcons = (() => {
         </g>
         <line x1="55.5" y1="60" x2="64.5" y2="60" stroke="var(--cutout-petrol)" stroke-width="5" stroke-linecap="round" />
         <g transform="rotate(3.5 91 58)">
-          <rect x="70" y="36" width="41" height="44" rx="12" fill="var(--cutout-green)" />
-          ${glyph('V', 82.2, 58.5, 18, 'var(--surface)')}
-          ${glyph('U', 99.5, 58.5, 18, 'var(--surface)')}
+          <rect x="70" y="36" width="41" height="44" rx="12" fill="var(--cutout-yellow)" />
+          ${glyph('V', 82.2, 58.5, 18)}
+          ${glyph('U', 99.5, 58.5, 18)}
         </g>
       </svg>`,
 
-    /* 9. Puuttuva kirjain (blush tile) — K ? L A (4 crisp letter tiles) */
+    /* 9. Puuttuva kirjain */
     'puuttuva-kirjain': () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-3 18.5 62)">
@@ -154,7 +153,7 @@ window.EskariHubIcons = (() => {
         </g>
       </svg>`,
 
-    /* 10. Tavut sekaisin (sage tile) — coral LA & petrol KA blocks with petrol swap arrows */
+    /* 10. Tavut sekaisin */
     'tavut-sekaisin': () => `
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <path d="M43,31 Q60,15 77,27" fill="none" stroke="var(--cutout-petrol)" stroke-width="4.4" stroke-linecap="round" />
@@ -162,9 +161,9 @@ window.EskariHubIcons = (() => {
         <path d="M77,89 Q60,104 43,92" fill="none" stroke="var(--cutout-petrol)" stroke-width="4.4" stroke-linecap="round" />
         <path d="M50.5,99.5 L42,91.5 L52.2,88.8" fill="none" stroke="var(--cutout-petrol)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
         <g transform="rotate(-5.5 29 63)">
-          <rect x="9" y="41" width="40" height="44" rx="12" fill="var(--cutout-coral)" />
-          ${glyph('L', 21.5, 63.5, 17.5, 'var(--surface)')}
-          ${glyph('A', 36.8, 63.5, 17.5, 'var(--surface)')}
+          <rect x="9" y="41" width="40" height="44" rx="12" fill="var(--cutout-yellow)" />
+          ${glyph('L', 21.5, 63.5, 17.5)}
+          ${glyph('A', 36.8, 63.5, 17.5)}
         </g>
         <g transform="rotate(5.5 91 56)">
           <rect x="71" y="34" width="40" height="44" rx="12" fill="var(--cutout-petrol)" />
