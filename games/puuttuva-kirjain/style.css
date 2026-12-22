@@ -76,13 +76,13 @@
   min-width: 0;
 }
 
-/* Miss 1+ calm paper pill + ochre underline behind the target syllable only (zero layout shift, high contrast on ochre retry card) */
+/* Miss 1+ calm paper pill + ochre underline behind the target syllable only (zero layout shift, on the white card) */
 .slot-syl.is-target-syl::before {
   content: '';
   position: absolute;
   inset: calc(var(--syl-pad-y) * -1) calc(var(--syl-pad-x) * -1);
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: var(--ochre-soft);
   border-bottom: 3px solid var(--ochre-deep);
   opacity: 0;
   z-index: -1;

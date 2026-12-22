@@ -10,6 +10,7 @@
  *   while keeping static Setup & Stage sheets calm and borderless.
  * - Zero risograph sideways offsets, zero soy-ink grain.
  * - Semantic rules:
+ *   - Answer feedback: the card stays white and gets a thick frame (green right, yellow try again).
  *   - Correct / Aloita / Next / Completed ✓: Leaf Green (--sage).
  *   - Chosen setup option & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
  *   - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
@@ -154,6 +155,7 @@
   --stroke-w: 2px;
   --stroke-w-soft: 1.75px;
   --slot-stroke: 2px;
+  --frame-w: 9px;
   --offset-sm-x: 0px;
   --offset-sm-y: 2px;
   --offset-md-x: 0px;

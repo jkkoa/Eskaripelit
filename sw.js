@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-468cc250b2)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-92b554eaed)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-468cc250b2';
+const CACHE_NAME = 'eskaripelit-cache-92b554eaed';
 
 const CORE_ASSETS = [
   './',
@@ -151,13 +151,13 @@ const ASSET_HASHES = {
   './games/lukujonot/style.css': '06b785b293239cf2',
   './games/lukumaarien-vertailu/app.js': 'd4a32040984ee827',
   './games/lukumaarien-vertailu/index.html': '3d9d479a16ce421d',
-  './games/lukumaarien-vertailu/style.css': 'b67ae8431f73d3fd',
+  './games/lukumaarien-vertailu/style.css': '2fb75c511a0ff8fd',
   './games/lukusuora/app.js': '6a8084f43a92dd44',
   './games/lukusuora/index.html': 'd4e5cbbe41a39d6f',
   './games/lukusuora/style.css': 'bb35f6373f0d6568',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
   './games/puuttuva-kirjain/index.html': 'b1a3321f6fb56ea4',
-  './games/puuttuva-kirjain/style.css': '0d5fbba826c39004',
+  './games/puuttuva-kirjain/style.css': '11a92a944e082ac2',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '87fe82a1e604e5d6',
   './games/sarjoittaminen/style.css': 'a3e609430ebd146e',
@@ -252,10 +252,10 @@ const ASSET_HASHES = {
   './shared/games.js': '8150f79401dc6649',
   './shared/hub-icons.js': '47e4f9b3c60a5d82',
   './shared/math.css': '411a4f913c4a3a07',
-  './shared/palette.css': '417d1e3594682a93',
+  './shared/palette.css': 'c1ee33e473c54f3b',
   './shared/quantities.js': '44e6368160d5b5b8',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '94113063b5216762',
+  './shared/style.css': 'af14ebe5c9eea3ce',
   './shared/ui.js': '96b364d34774d9df',
   './shared/words.js': '99a1fc1f7cdfd99e'
 };

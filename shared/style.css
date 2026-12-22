@@ -1522,17 +1522,18 @@ button {
   padding: clamp(18px, 2.6vh, 30px) clamp(20px, 2.8vw, 36px);
 }
 
+/* Answer feedback: the card stays white and gets a thick frame, so every picture keeps its contrast */
 .stage-card.state-correct {
-  --riso-fill: var(--sage-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green), var(--shadow-sheet);
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .stage-card.state-teacher-focus {
-  --riso-fill: var(--accent-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent), var(--shadow-sheet);
 }
 
 .stage-card.state-retry {
-  --riso-fill: var(--ochre-soft);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre), var(--shadow-sheet);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
@@ -1919,6 +1920,7 @@ button {
 /* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
+  --riso-shadow: var(--shadow-sheet);
 }
 
 .stage-card.is-end-open > :not(.in-card-overlay) {
