@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-e4081d4fbb)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-0341aa0b78)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-e4081d4fbb';
+const CACHE_NAME = 'eskaripelit-cache-0341aa0b78';
 
 const CORE_ASSETS = [
   './',
@@ -72,11 +72,6 @@ const MEDIA_ASSETS = [
   './fonts/andika-bold.woff2',
   './img/textures/cotton-paper-2x.webp',
   './img/textures/soy-ink-grain-2x.webp',
-  './img/hands/hand-1.webp',
-  './img/hands/hand-2.webp',
-  './img/hands/hand-3.webp',
-  './img/hands/hand-4.webp',
-  './img/hands/hand-5.webp',
   './img/words/ampari.webp',
   './img/words/ananas.webp',
   './img/words/aurinko.webp',
@@ -149,9 +144,9 @@ const ASSET_HASHES = {
   './games/lukujonot/app.js': '3f9985bb76e42371',
   './games/lukujonot/index.html': '2c4c9d107d1144e0',
   './games/lukujonot/style.css': '06b785b293239cf2',
-  './games/lukumaarien-vertailu/app.js': 'd4a32040984ee827',
+  './games/lukumaarien-vertailu/app.js': 'ddac193ed21f9b55',
   './games/lukumaarien-vertailu/index.html': '3d9d479a16ce421d',
-  './games/lukumaarien-vertailu/style.css': '2fb75c511a0ff8fd',
+  './games/lukumaarien-vertailu/style.css': '82ce7357cc8aa1c0',
   './games/lukusuora/app.js': '6a8084f43a92dd44',
   './games/lukusuora/index.html': 'd4e5cbbe41a39d6f',
   './games/lukusuora/style.css': 'bb35f6373f0d6568',
@@ -161,9 +156,9 @@ const ASSET_HASHES = {
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '87fe82a1e604e5d6',
   './games/sarjoittaminen/style.css': 'a3e609430ebd146e',
-  './games/subitisaatio/app.js': '7f8ec1161c63c09d',
+  './games/subitisaatio/app.js': 'ff7ffaba689a0b08',
   './games/subitisaatio/index.html': 'a626d4a201fee188',
-  './games/subitisaatio/style.css': 'a1133799fb1c62e3',
+  './games/subitisaatio/style.css': '11ed57008d1a8631',
   './games/tavut-sekaisin/app.js': '031becd349175920',
   './games/tavut-sekaisin/index.html': '2c18324a178adedf',
   './games/tavut-sekaisin/style.css': '29cbc118d8e44266',
@@ -178,11 +173,6 @@ const ASSET_HASHES = {
   './icons/icon-192.svg': '04aebf9d436b5172',
   './icons/icon-512-maskable.png': '32718e201d431701',
   './icons/icon-512.png': 'bab702a4ae836964',
-  './img/hands/hand-1.webp': '3c64476b407d5cbf',
-  './img/hands/hand-2.webp': 'bf4991ed3c4001bc',
-  './img/hands/hand-3.webp': '4992e661f279f866',
-  './img/hands/hand-4.webp': '8a8c7143396c3b76',
-  './img/hands/hand-5.webp': '5a0b4d0af8dadd87',
   './img/textures/cotton-paper-2x.webp': '1bf651a48da95c6e',
   './img/textures/soy-ink-grain-2x.webp': '3acce1cd84ab43de',
   './img/words/ampari.webp': 'ddf9dd3637e63065',
@@ -249,14 +239,14 @@ const ASSET_HASHES = {
   './manifest.json': '361a0b12180af71d',
   './shared/art.js': 'aa8e8939406b20d9',
   './shared/audio.js': 'ea72328ee4a206ac',
-  './shared/games.js': '8150f79401dc6649',
+  './shared/games.js': '52f3341dbd7b15f5',
   './shared/hub-icons.js': '47e4f9b3c60a5d82',
-  './shared/math.css': '411a4f913c4a3a07',
+  './shared/math.css': 'cd845ee5231b3a65',
   './shared/palette.css': 'c1ee33e473c54f3b',
-  './shared/quantities.js': '44e6368160d5b5b8',
+  './shared/quantities.js': '145d21674d090d16',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': 'af14ebe5c9eea3ce',
-  './shared/ui.js': '96b364d34774d9df',
+  './shared/style.css': 'd53cb84353f889d3',
+  './shared/ui.js': '7687fa956b08e574',
   './shared/words.js': '20fcf71acd4e6441'
 };
 
