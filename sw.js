@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-417bb25156)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-a37f681bf7)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-417bb25156';
+const CACHE_NAME = 'eskaripelit-cache-a37f681bf7';
 
 const CORE_ASSETS = [
   './',
@@ -157,7 +157,7 @@ const ASSET_HASHES = {
   './games/lukusuora/style.css': '2a040b25d4a6887a',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
   './games/puuttuva-kirjain/index.html': '55042ee152f37ef8',
-  './games/puuttuva-kirjain/style.css': '00fa6cf78a6d4454',
+  './games/puuttuva-kirjain/style.css': '5dbcc686db2d4637',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '91798eb9a7213aa3',
   './games/sarjoittaminen/style.css': '4476bc841d7a2f9e',
@@ -172,7 +172,7 @@ const ASSET_HASHES = {
   './games/tavutus/style.css': 'ee9af2edd692fecd',
   './games/yhteen-ja-vahennyslasku/app.js': 'b1c0705bcc52c13c',
   './games/yhteen-ja-vahennyslasku/index.html': '43f7f8d435c05364',
-  './games/yhteen-ja-vahennyslasku/style.css': '631ea602b571fe7d',
+  './games/yhteen-ja-vahennyslasku/style.css': '569e86fb7dc57491',
   './icons/icon-180.png': 'a82da58af0628f2f',
   './icons/icon-192.png': '9c5232b038dbe4db',
   './icons/icon-192.svg': '9ed99d64813d4a50',
@@ -252,11 +252,11 @@ const ASSET_HASHES = {
   './shared/games.js': '9f1990643e9fd5b7',
   './shared/hub-icons.js': 'b810749bbffa5d37',
   './shared/math.css': '411a4f913c4a3a07',
-  './shared/palette.css': 'df6bd6368f668268',
+  './shared/palette.css': '91375e89bd822821',
   './shared/quantities.js': '959418e01b37775f',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '53572c9ca02eea82',
-  './shared/ui.js': '07788e6a5fb1403f',
+  './shared/style.css': 'd8111c1f42da3eff',
+  './shared/ui.js': '30da676748ce7f42',
   './shared/words.js': '99a1fc1f7cdfd99e'
 };
 

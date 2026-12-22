@@ -74,7 +74,7 @@
   justify-content: center;
   border: 5px dashed var(--brand);
   border-radius: var(--radius-card);
-  background: var(--slot-fill);
+  background: var(--role-rest);
 }
 
 .eq-slot.is-retry-focus {
@@ -91,7 +91,7 @@
 
 .eq-slot.is-correct  { border-color: var(--sage);   background: var(--sage); }
 .eq-slot.is-teacher  { border-color: var(--accent); background: var(--accent); }
-.eq-slot.is-assisted { border-color: var(--ochre);  background: var(--ochre-soft); color: var(--ochre-ink); }
+.eq-slot.is-assisted { border-color: var(--ochre);  background: var(--ochre); color: var(--ochre-ink); }
 
 @keyframes eqSlotPop {
   from {
@@ -230,10 +230,8 @@
 }
 
 .btn-gm-visual.is-active {
-  --riso-fill: var(--brand-soft);
-  --riso-under: var(--brand-riso);
-  --riso-stroke: var(--brand);
-  color: var(--brand-ink);
+  --riso-fill: var(--role-pick);
+  color: var(--ink-teal);
 }
 
 /* Compact answer dock fits 5 pebbles cleanly on every viewport */

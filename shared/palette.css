@@ -83,20 +83,35 @@
   --ink-teal-on-red: #1F1F1C;
   --ink-teal-on-green: #083D28;
 
-  /* Hub Tile Colours, and the Flat Page Tint Each One Gives Its Game */
+  /* Red printed at 40 %: over paper it is the pink tile, over yellow it is amber */
+  --ink-pink: #FABBB6;
+  --ink-amber: #FA961D;
+  --ink-amber-tint: #FEE0BB;
+
+  /* Hub Tile Colours. A game's page has exactly the colour of its tile. */
   --tile-blue: var(--ink-pale);
   --tile-yellow: var(--ink-yellow);
   --tile-red: var(--ink-red);
-  --tile-pink: #FABBB6;
+  --tile-pink: var(--ink-pink);
   --ground-paper: var(--bg-page);
-  --ground-blue: #D3DFDF;
-  --ground-yellow: #FFDB63;
-  --ground-red: #F7A79F;
-  --ground-pink: #F9C4BD;
+  --ground-blue: var(--tile-blue);
+  --ground-yellow: var(--tile-yellow);
+  --ground-red: var(--tile-red);
+  --ground-pink: var(--tile-pink);
 
-  /* Riso chrome on a page tint */
-  --chrome-fill: #D3DFDF;
-  --slot-fill: #E3EAE9;
+  /* One Job per Ink (used on every page with data-ground)
+   * go:   start, OK, ready, continue, next, play again, check, correct answer
+   * exit: home, close, and the other corner tools
+   * pick: the chosen option in the setup sheet
+   * rest: options not chosen, empty slots, disabled buttons
+   * try again is always --ink-amber and nothing else is amber. Red is a page and picture colour only. */
+  --role-go: var(--ink-green);
+  --role-exit: var(--ink-teal);
+  --role-pick: var(--ink-yellow);
+  --role-rest: var(--ink-pale);
+  --role-retry: var(--ink-amber);
+
+  /* Dots, ten-frames and dice */
   --count-ink: #2F2924;
 
   /* Laskumato Loop Colours (four tested, clearly different hues) */
@@ -216,7 +231,7 @@
 /* 65" board: a full yellow wall is tiring, so the page tint is paler there */
 @media (min-width: 1400px) {
   :root {
-    --ground-yellow: #FFE896;
+    --ground-yellow: #FFE07A;
   }
 }
 

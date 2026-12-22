@@ -2284,7 +2284,29 @@ button {
   --ink: var(--ink-teal);
   --ink-deep: var(--ink-teal);
   --ink-soft: var(--ink-teal);
-  --surface-soft: var(--slot-fill);
+  --surface-soft: var(--role-rest);
+  --muted-fill: var(--role-rest);
+  --muted-ink: var(--ink-teal);
+  --btn-disabled-bg: var(--role-rest);
+  --btn-disabled-ink: var(--ink-teal);
+  --sage: var(--role-go);
+  --sage-deep: var(--role-go);
+  --ochre: var(--role-retry);
+  --ochre-deep: var(--role-retry);
+  --ochre-soft: var(--ink-amber-tint);
+  --ochre-ink: var(--ink-teal);
+  --brand-soft: var(--role-rest);
+  --brand-ink: var(--ink-teal);
+  --brand-riso: var(--ink-pink);
+  --accent: var(--ink-teal);
+  --accent-soft: var(--surface);
+  --accent-ink: var(--ink-teal);
+  /* Cut with scissors: corners are close to equal, never exactly */
+  --radius-card: 30px 24px 32px 25px / 25px 31px 24px 29px;
+  --radius-art: 25px 20px 26px 21px / 21px 26px 20px 25px;
+  --radius-tile: 21px 16px 20px 15px / 16px 21px 15px 20px;
+  --radius-btn: 17px 13px 16px 12px / 13px 17px 12px 16px;
+  --radius-control: 15px 11px 14px 11px / 11px 15px 11px 14px;
   --press-scale: calc(1 - var(--motion) * 0.05);
 }
 
@@ -2342,10 +2364,10 @@ button {
 
 [data-ground] .hub-mode-ico,
 [data-ground] .hub-lock-btn {
-  --riso-fill: var(--chrome-fill);
+  --riso-fill: var(--role-rest);
 }
 
-/* Setup: the page takes the tapped game's tint behind the white sheet */
+/* Setup: the page takes the tapped tile's colour behind the white sheet */
 [data-ground] .hub-screen::before {
   content: '';
   position: absolute;
@@ -2360,8 +2382,99 @@ button {
   opacity: 1;
 }
 
-[data-ground] .hub-screen.is-setup-open:not(.is-taulu-mode):not(.is-kid-prep) .hub-mode-ico {
+[data-ground] .hub-screen.is-kid-prep .hub-mode-trigger {
+  --riso-fill: var(--role-pick);
+  color: var(--ink-teal);
+}
+
+[data-ground] .hub-screen.is-setup-open:not(.is-taulu-mode) .hub-mode-ico {
   --riso-fill: var(--surface);
+}
+
+[data-ground] .setup-head,
+[data-ground] .setup-footer {
+  padding: 0;
+  border: none;
+}
+
+[data-ground] .hub-setup-inner {
+  gap: clamp(18px, 2.8vmin, 28px);
+}
+
+[data-ground] .setup-head {
+  align-items: flex-start;
+}
+
+[data-ground] .setup-title-wrap {
+  gap: 20px;
+}
+
+[data-ground] .setup-thumb {
+  width: clamp(84px, 12vmin, 112px);
+  height: clamp(84px, 12vmin, 112px);
+  border-radius: var(--radius-art);
+}
+
+[data-ground] .setup-title {
+  font-size: clamp(1.7rem, 3.8vmin, 2.4rem);
+  line-height: 1.1;
+}
+
+[data-ground] .setup-close-btn {
+  --riso-fill: var(--role-exit);
+  color: #FFFFFF;
+}
+
+[data-ground] .setup-group-label {
+  font-size: clamp(0.98rem, 1.9vmin, 1.15rem);
+}
+
+[data-ground] .seg-pill {
+  height: clamp(48px, 6.6vmin, 60px);
+  font-size: clamp(1.05rem, 2.1vmin, 1.28rem);
+}
+
+[data-ground] :is(.seg-pill, .kuva-tile) {
+  --riso-fill: var(--role-rest);
+  color: var(--ink-teal);
+}
+
+[data-ground] :is(.seg-pill, .kuva-tile).is-active {
+  --riso-fill: var(--role-pick);
+}
+
+[data-ground] .kuva-tile {
+  height: clamp(66px, 9vmin, 82px);
+}
+
+[data-ground] .kuva-tile > .riso-face > .riso-content > svg {
+  width: 28px;
+  height: 28px;
+}
+
+[data-ground] .kuva-tile > .riso-face > .riso-content > span:not(.kuva-check) {
+  font-size: clamp(0.84rem, 1.65vmin, 1rem);
+}
+
+[data-ground] .setup-launch-btn {
+  height: clamp(60px, 8.4vmin, 76px);
+  font-size: clamp(1.4rem, 3vmin, 1.75rem);
+}
+
+[data-ground] .setup-launch-btn > .riso-face > .riso-content > svg {
+  width: 28px;
+  height: 28px;
+}
+
+[data-ground] .hub-valmis-btn,
+[data-ground] .hub-nollaa-btn {
+  height: clamp(50px, 6.6vmin, 60px);
+  font-size: 1.25rem;
+}
+
+[data-ground] .hub-nollaa-btn {
+  --riso-fill: var(--role-rest);
+  color: var(--ink-teal);
 }
 
 /* Progress: filled teal for done, white for the turns ahead */
@@ -2379,15 +2492,31 @@ button {
   fill: var(--brand);
 }
 
-[data-ground] .icon-pebble {
-  --riso-fill: var(--surface);
+/* Corner tools, home and close look the same everywhere: teal with a white icon */
+[data-ground] .icon-pebble,
+[data-ground] :is(.exit-icon-btn, .end-icon-btn).is-home {
+  --riso-fill: var(--role-exit);
+  color: #FFFFFF;
 }
 
 [data-ground] .icon-pebble.muted {
-  color: var(--muted-ink);
+  --riso-fill: var(--surface);
+  color: var(--ink-teal);
 }
 
-/* Feedback stays off the page tint: a thick frame inside the white card, so amber never sits on yellow */
+/* Continue and play again are "go", like start and next */
+[data-ground] .exit-icon-btn.is-continue,
+[data-ground] .end-icon-btn.is-replay {
+  --riso-fill: var(--role-go);
+  color: #FFFFFF;
+}
+
+/* The end screen points to the suggested button by size, so the colours never swap */
+[data-ground] .end-icon-btn.is-neutral {
+  scale: 0.84;
+}
+
+/* Feedback: the card's frame has the same colour as the answer button that caused it */
 [data-ground] .stage-card.state-correct {
   --riso-fill: var(--surface);
   box-shadow: inset 0 0 0 var(--feedback-frame) var(--sage);
@@ -2419,8 +2548,8 @@ button {
 }
 
 [data-ground] .num-btn.wrong {
-  background: color-mix(in srgb, var(--surface) 45%, var(--ground));
-  color: color-mix(in srgb, var(--ink-teal) 45%, var(--ground));
+  background: var(--role-retry);
+  color: var(--ink-teal);
 }
 
 [data-ground] .keypad {
@@ -2430,7 +2559,7 @@ button {
 
 @media (hover: hover) {
   [data-ground] .num-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    background: var(--slot-fill);
+    background: var(--role-rest);
   }
 }
 

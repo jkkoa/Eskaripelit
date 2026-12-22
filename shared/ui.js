@@ -2383,7 +2383,7 @@ window.EskariUI = (() => {
       overlay.innerHTML = `
         <div class="stage-fallback-card riso-card-surface">
           ${RisoShapes.btn({
-            cls: 'end-icon-btn is-primary',
+            cls: 'end-icon-btn is-primary is-home',
             attrs: 'data-fallback-act="home" aria-label="Päävalikko"',
             inner: ICON_HOME
           })}

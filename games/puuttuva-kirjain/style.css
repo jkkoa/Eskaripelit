@@ -156,7 +156,7 @@
   height: 1.2em;
   border: max(3px, 0.06em) dashed var(--brand);
   border-radius: var(--radius-tile);
-  background: var(--slot-fill);
+  background: var(--role-rest);
 }
 
 /* Miss 2: the empty slot turns ochre */
@@ -238,7 +238,7 @@
 
 .gallery-card {
   position: relative;
-  background: var(--slot-fill);
+  background: var(--role-rest);
   border: 0;
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
@@ -265,12 +265,12 @@
 
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
-    background: var(--chrome-fill);
+    background: var(--ink-yellow);
   }
 }
 
 .gallery-card.playing {
-  background: var(--brand-soft);
+  background: var(--role-pick);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
 
@@ -299,9 +299,9 @@
 }
 
 .gallery-ch.is-practiced {
-  color: var(--sage);
   text-decoration: underline;
-  text-decoration-thickness: 0.12em;
+  text-decoration-color: var(--role-go);
+  text-decoration-thickness: 0.2em;
   text-underline-offset: 0.14em;
 }
 
