@@ -30,7 +30,7 @@
   width: 100%;
   height: clamp(82px, 14vh, 118px);
   border-radius: var(--radius-tile);
-  background: var(--brand-soft);
+  background: var(--surface);
   border: var(--stroke-w) solid var(--brand-riso);
   box-shadow: none;
   font-size: clamp(1.9rem, 3.8vw, 2.85rem);
@@ -103,7 +103,7 @@
   height: clamp(82px, 14vh, 118px);
   border-radius: var(--radius-tile);
   border: var(--slot-stroke) dashed var(--border-strong);
-  background: var(--surface-paper);
+  background: var(--surface);
   color: var(--ink);
   font-family: inherit;
   font-size: clamp(2rem, 4vw, 3rem);
@@ -139,7 +139,7 @@
 .sort-slot.is-filled {
   border-style: solid;
   border-color: var(--brand-riso);
-  background: var(--surface-paper);
+  background: var(--tap);
   color: var(--ink-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-riso);
   cursor: grab;
@@ -206,8 +206,8 @@
   width: 100%;
   height: clamp(78px, 13.2vh, 110px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--tap);
   color: var(--ink-deep);
   font-family: inherit;
   font-size: clamp(1.9rem, 3.8vw, 2.85rem);
@@ -220,7 +220,7 @@
   padding: 0;
   cursor: grab;
   touch-action: none;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -313,8 +313,8 @@
   max-height: clamp(92px, 18vh, 142px);
   width: 100%;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--surface);
   color: var(--ink-deep);
   font-size: clamp(1.95rem, 4.3vw, 3.25rem);
   font-weight: 700;
@@ -323,7 +323,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 

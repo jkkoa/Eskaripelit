@@ -172,8 +172,8 @@
   min-width: clamp(50px, 6vw, 68px);
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: var(--radius-btn);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  background: var(--surface-paper);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--surface);
   color: var(--ink);
   font-family: inherit;
   font-size: clamp(1.3rem, 2.3vw, 1.85rem);
@@ -183,7 +183,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   transition: transform var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
               box-shadow var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
               background-color var(--dur-settle) ease,
@@ -348,9 +348,9 @@
 
 .gallery-card {
   position: relative;
-  background: var(--surface-paper);
-  border: var(--stroke-w-soft) solid var(--surface-paper-under);
-  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
+  background: var(--surface);
+  border: var(--stroke-w-soft) solid var(--edge);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--edge);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;
@@ -436,7 +436,7 @@
   padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--surface);
-  border: 1.5px solid var(--surface-paper-under);
+  border: 1.5px solid var(--edge);
   color: var(--ink-soft);
   font-size: 0.78rem;
   font-weight: 700;

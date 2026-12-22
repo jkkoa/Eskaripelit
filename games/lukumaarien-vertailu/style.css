@@ -7,7 +7,7 @@
   padding: 7px 18px 7px 13px;
   border-radius: var(--radius-pill);
   background: var(--surface);
-  border: var(--stroke-w-soft) solid var(--surface-riso);
+  border: var(--stroke-w-soft) solid var(--edge);
   box-shadow: var(--shadow-btn);
   color: var(--ink);
   font-size: clamp(1rem, 1.75vw, 1.24rem);
@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 2.4vh, 26px);
-  border: var(--stroke-w) solid var(--surface-riso);
+  border: var(--stroke-w) solid var(--edge);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
@@ -70,18 +70,18 @@
 }
 
 .compare-card.state-correct {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green);
   border-color: var(--cutout-green);
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .compare-card.state-teacher-focus {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent);
   border-color: var(--accent);
 }
 
 .compare-card.state-retry {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
   border-color: var(--ochre);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
@@ -170,8 +170,8 @@
   bottom: 16px;
   padding: 6px 10px;
   border-radius: var(--radius-control);
-  background: var(--surface-paper);
-  border: var(--stroke-w-soft) solid var(--surface-paper-under);
+  background: var(--surface);
+  border: var(--stroke-w-soft) solid var(--edge);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -273,8 +273,8 @@
   height: clamp(86px, 12.2vh, 108px);
   aspect-ratio: 1 / 1;
   --radius-riso: var(--radius-art);
-  --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-fill: var(--tap);
+  --riso-under: var(--edge);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
   color: var(--ink);
@@ -303,10 +303,10 @@
 
 @media (hover: hover) {
   .sym-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    --riso-fill: var(--surface-paper);
+    --riso-fill: var(--brand-soft);
   }
   .compare-card.tappable:not(.state-wrong):hover {
-    --riso-fill: var(--surface-paper);
+    --riso-fill: var(--brand-soft);
   }
 }
 

@@ -47,7 +47,7 @@
   height: clamp(18px, 2.3vh, 22px);
   border-radius: 50%;
   background: var(--surface-soft);
-  border: var(--stroke-w-soft) solid var(--surface-paper-under);
+  border: var(--stroke-w-soft) solid var(--edge);
   transition: background-color var(--dur-quick) ease,
               border-color var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-spring);
@@ -275,9 +275,9 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
-  background: var(--surface-paper);
-  border: var(--stroke-w) solid var(--surface-paper-under);
-  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
+  background: var(--tap);
+  border: var(--stroke-w) solid var(--edge);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--edge);
   color: var(--ink-deep);
   font-family: var(--font-main);
   font-size: clamp(1.35rem, 2.7vw, 2rem);

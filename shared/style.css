@@ -23,7 +23,7 @@
 }
 
 /* ==========================================================================
-   2. BASE CANVAS, 2X COTTON PAPER GRAIN & VIEW TRANSITIONS (PATH A)
+   2. BASE CANVAS & VIEW TRANSITIONS (PATH A)
    ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -51,27 +51,10 @@ body {
   position: relative;
 }
 
-/* Subtle 2x Cotton-Paper Overlay (zero live feTurbulence) */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  background-image: url('../img/textures/cotton-paper-2x.webp');
-  background-size: 100px 100px;
-  background-repeat: repeat;
-  opacity: 0.55;
-}
-
 /* Seamless Embedded Game Stage (inherits parent index.html's single paper ground) */
 html.is-embedded,
 html.is-embedded body {
   background: transparent;
-}
-
-html.is-embedded body::before {
-  display: none;
 }
 
 html.is-embedded:not(.is-stage-live) .game-screen {
@@ -208,7 +191,7 @@ button {
   --riso-dy: var(--offset-md-y);
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-under: var(--edge);
   --riso-sw: var(--stroke-w);
   --riso-shadow: none;
 }
@@ -432,7 +415,7 @@ button {
 }
 
 /* ==========================================================================
-   6. FRAMELESS ESKARIPELIT HUB (FULL COTTON CANVAS + BIGGER MODE DRAWER)
+   6. FRAMELESS ESKARIPELIT HUB (CLEAN WHITE CANVAS + BIGGER MODE DRAWER)
    ========================================================================== */
 .hub-screen {
   --hub-corner-size: clamp(52px, min(5.2vw, 6.6vh), 66px);
@@ -545,7 +528,7 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-riso);
+  --riso-stroke: var(--edge);
   --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
@@ -628,7 +611,7 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-riso);
+  --riso-stroke: var(--edge);
   --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
@@ -958,7 +941,7 @@ button {
   min-width: clamp(96px, 10vw, 124px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-under: var(--edge);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
   font-size: clamp(0.82rem, 1.02vw, 0.94rem);
@@ -978,7 +961,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Centered White Setup Sheet on the paper page (tap outside or Escape closes it) */
+/* Centered White Setup Sheet on the white page (tap outside or Escape closes it) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;
@@ -992,7 +975,7 @@ button {
   --setup-head-btn: clamp(50px, 6.6vmin, 62px);
   border-radius: var(--radius-card);
   background: var(--surface);
-  border: none;
+  border: var(--stroke-w) solid var(--edge);
   box-shadow: var(--shadow-sheet);
   overflow-y: auto;
   isolation: isolate;
@@ -1435,7 +1418,7 @@ button {
   height: clamp(44px, min(4.4vw, 5.6vh), 58px);
   --riso-fill: var(--surface);
   --riso-under: transparent;
-  --riso-stroke: var(--surface-riso);
+  --riso-stroke: var(--edge);
   --riso-sw: var(--stroke-w-soft);
   --riso-shadow: var(--shadow-btn);
   --radius-riso: var(--radius-btn);
@@ -1494,7 +1477,7 @@ button {
   --riso-stroke: transparent;
   --riso-dx: 0px;
   --riso-dy: 0px;
-  --riso-shadow: var(--shadow-sheet);
+  --riso-shadow: none;
   border-radius: var(--radius-card);
   background: var(--riso-fill);
   border: none;
@@ -1524,16 +1507,16 @@ button {
 
 /* Answer feedback: the card stays white and gets a thick frame, so every picture keeps its contrast */
 .stage-card.state-correct {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green);
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .stage-card.state-teacher-focus {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent);
 }
 
 .stage-card.state-retry {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre), var(--shadow-sheet);
+  --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
@@ -1567,9 +1550,9 @@ button {
 }
 
 .reveal-badge.neutral {
-  background: var(--surface-paper);
-  border-color: var(--surface-paper-under);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
+  background: var(--surface);
+  border-color: var(--edge);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--edge);
   color: var(--ink);
 }
 
@@ -1676,8 +1659,8 @@ button {
 }
 
 .btn-secondary {
-  --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-fill: var(--tap);
+  --riso-under: var(--edge);
   color: var(--ink);
 }
 
@@ -1732,15 +1715,15 @@ button {
   min-height: clamp(62px, 9.2vh, 80px);
   padding: 0 6px;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--surface-riso);
-  background: var(--surface);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--tap);
   color: var(--ink-deep);
   font-family: inherit;
   font-size: clamp(1.55rem, 2.9vw, 2.2rem);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
+  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--edge);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
@@ -1920,7 +1903,7 @@ button {
 /* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
-  --riso-shadow: var(--shadow-sheet);
+  --riso-shadow: none;
 }
 
 .stage-card.is-end-open > :not(.in-card-overlay) {
@@ -2044,8 +2027,8 @@ button {
 }
 
 .exit-icon-btn.is-home {
-  --riso-fill: var(--surface-paper);
-  --riso-under: var(--surface-paper-under);
+  --riso-fill: var(--tap);
+  --riso-under: var(--edge);
   color: var(--ink);
 }
 
@@ -2123,8 +2106,8 @@ button {
 }
 
 .end-icon-btn.is-neutral {
-  --riso-fill: var(--surface-paper);
-  --riso-under: var(--surface-paper-under);
+  --riso-fill: var(--tap);
+  --riso-under: var(--edge);
   color: var(--ink);
 }
 
