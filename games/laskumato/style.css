@@ -47,33 +47,40 @@
   height: clamp(18px, 2.3vh, 22px);
   border-radius: 50%;
   background: var(--surface-soft);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-paper-under);
   transition: background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-spring);
 }
 
 .sol-dot.is-crayon-sage {
   background: var(--sage);
+  border-color: var(--sage-deep);
 }
 
 .sol-dot.is-crayon-sky {
   background: var(--art-sky);
+  border-color: var(--crayon-sky-riso);
 }
 
 .sol-dot.is-crayon-lavender {
   background: var(--art-lavender);
+  border-color: var(--crayon-lavender-riso);
 }
 
 .sol-dot.is-crayon-berry {
   background: var(--art-berry);
+  border-color: var(--crayon-berry-riso);
 }
 
 .sol-dot.is-assisted {
   background: var(--ochre);
+  border-color: var(--ochre-deep);
 }
 
 .sol-dot.is-teacher {
   background: var(--accent);
+  border-color: var(--accent-deep);
 }
 
 .sol-dot.is-just-found {
@@ -242,7 +249,7 @@
   height: 100%;
   border-radius: var(--radius-card);
   background: var(--brand);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-deep);
   color: #FFFFFF;
   overflow: hidden;
@@ -262,14 +269,14 @@
   z-index: 1;
 }
 
-/* Borderless warm-paper number tiles */
+/* Warm-paper number tiles with tonal paper borders */
 .grid-cell {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
   background: var(--surface-paper);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-paper-under);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   color: var(--ink-deep);
   font-family: var(--font-main);
@@ -283,6 +290,7 @@
   pointer-events: none;
   outline: none;
   transition: background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease,
               box-shadow var(--dur-fast) ease,
               transform var(--dur-press-in) var(--ease-press);
@@ -296,6 +304,7 @@
 /* Tiles inside a clean colored loop reveal the continuous rounded SVG loop beneath */
 .grid-cell.is-in-loop {
   background: transparent;
+  border-color: transparent;
   box-shadow: none;
 }
 
@@ -330,6 +339,7 @@
 
 .grid-cell.is-hint-start:not(.is-in-loop) {
   background: var(--ochre);
+  border-color: var(--ochre-deep);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--ochre-deep);
   color: var(--ink);
   animation: matoHintPulse var(--dur-emphasis) var(--ease-out) backwards;
@@ -337,11 +347,13 @@
 
 .grid-cell.is-hint-step:not(.is-in-loop) {
   background: var(--ochre-soft);
-  box-shadow: inset 0 0 0 2px var(--ochre-deep);
+  border-color: var(--ochre-deep);
+  box-shadow: none;
 }
 
 .grid-cell.is-drag-cue:not(.is-in-loop) {
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
   color: var(--brand-ink);
   animation: matoDragCue var(--dur-celebrate) var(--ease-out) backwards;
 }

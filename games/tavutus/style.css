@@ -65,7 +65,7 @@
   width: clamp(36px, 5vh, 48px);
   height: clamp(36px, 5vh, 48px);
   border-radius: 50%;
-  border: none;
+  border: var(--stroke-w) solid var(--brand-deep);
   background: var(--brand);
   cursor: pointer;
   padding: 0;
@@ -104,7 +104,7 @@
   height: clamp(26px, 3.6vh, 34px);
   margin-left: 2px;
   border-radius: 50%;
-  border: none;
+  border: var(--stroke-w-soft) solid var(--brand-riso);
   background: var(--brand-soft);
   box-shadow: 0 2px 0 0 var(--brand-riso);
   cursor: pointer;
@@ -172,7 +172,7 @@
   min-width: clamp(50px, 6vw, 68px);
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: var(--radius-btn);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-paper-under);
   background: var(--surface-paper);
   color: var(--ink);
   font-family: inherit;
@@ -187,6 +187,7 @@
   transition: transform var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
               box-shadow var(--press-t, var(--dur-emphasis)) var(--press-e, var(--ease-out)),
               background-color var(--dur-settle) ease,
+              border-color var(--dur-settle) ease,
               color var(--dur-settle) ease,
               opacity var(--dur-settle) ease;
 }
@@ -206,30 +207,35 @@
 .stage-card.state-retry .syl-chip:not(.lit):not(.model-lit),
 .swap-ghost.from-retry .syl-chip:not(.lit):not(.model-lit) {
   background: var(--surface);
+  border-color: var(--ochre-riso);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-riso);
   color: var(--ochre-ink);
 }
 
 .syl-chip.lit {
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-riso);
   color: var(--brand-ink);
 }
 
 .syl-chip.model-lit {
   background: var(--ochre);
+  border-color: var(--ochre-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
   color: var(--ink);
 }
 
 .syl-chip.solved {
   background: var(--surface);
+  border-color: var(--sage-riso);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
   color: var(--sage);
 }
 
 .syl-chip.teacher-lit {
   background: var(--surface);
+  border-color: var(--accent-riso);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
   color: var(--accent);
 }
@@ -343,7 +349,7 @@
 .gallery-card {
   position: relative;
   background: var(--surface-paper);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-paper-under);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
@@ -359,7 +365,8 @@
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              background-color var(--dur-quick) ease;
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
 }
 
 .gallery-card:active,
@@ -373,14 +380,17 @@
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
     background: var(--brand-soft);
+    border-color: var(--brand-riso);
   }
   .syl-chip:hover {
     background: var(--brand-soft);
+    border-color: var(--brand-riso);
   }
 }
 
 .gallery-card.playing {
   background: var(--sage-soft);
+  border-color: var(--sage-riso);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--sage-riso);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
@@ -426,7 +436,7 @@
   padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--surface);
-  border: none;
+  border: 1.5px solid var(--surface-paper-under);
   color: var(--ink-soft);
   font-size: 0.78rem;
   font-weight: 700;
@@ -437,6 +447,7 @@
 
 .gallery-card.playing .gallery-count {
   background: var(--sage);
+  border-color: var(--sage-deep);
   color: #FFFFFF;
 }
 

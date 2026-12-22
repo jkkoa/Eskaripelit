@@ -133,7 +133,8 @@
 }
 
 .tavu-slot.is-filled {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--brand-riso);
   background: var(--surface-paper);
   color: var(--ink-deep);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
@@ -149,7 +150,8 @@
 }
 
 .tavu-slot.is-locked {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--sage-riso);
   background: var(--sage-soft);
   color: var(--sage-deep);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--sage-riso);
@@ -157,7 +159,8 @@
 }
 
 .tavu-slot.is-misplaced {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--ochre-deep);
   background: var(--ochre);
   color: var(--ink);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--ochre-deep);
@@ -313,7 +316,7 @@
   width: 100%;
   height: var(--bank-h);
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-paper-under);
   background: var(--surface-paper);
   color: var(--ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
@@ -334,6 +337,7 @@
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               opacity var(--dur-fast) ease,
               background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease;
 }
 
@@ -344,6 +348,7 @@
   transform: translate3d(0, var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
 }
 
 .tavu-tile.is-used {
@@ -358,6 +363,8 @@
 /* Miss 1: gentle dim on a tried distractor */
 .tavu-tile.is-distractor-dim {
   background: var(--muted-fill);
+  border-style: dashed;
+  border-color: var(--muted-under);
   color: var(--muted-ink);
   opacity: 0.56;
   box-shadow: none;
@@ -367,6 +374,7 @@
 .tavu-tile.is-eliminated {
   opacity: 0.16;
   background: var(--muted-fill);
+  border-color: var(--muted-under);
   color: var(--muted-ink);
   box-shadow: none;
   cursor: default;
@@ -381,7 +389,7 @@
   z-index: 900;
   pointer-events: none;
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-riso);
   background: var(--surface);
   color: var(--brand-ink);
   box-shadow: var(--shadow-modal);
@@ -402,7 +410,7 @@
   min-width: clamp(118px, 18vw, 152px);
   height: clamp(64px, 8.8vh, 76px);
   border-radius: var(--radius-btn);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-deep);
   background: var(--brand);
   color: #FFFFFF;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-deep);
@@ -413,6 +421,7 @@
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -423,6 +432,7 @@
 
 .btn-check:disabled {
   background: var(--btn-disabled-bg);
+  border-color: var(--muted-under);
   color: var(--btn-disabled-ink);
   box-shadow: none;
   cursor: default;
@@ -438,6 +448,7 @@
 
 .btn-check.is-ready {
   background: var(--sage);
+  border-color: var(--sage-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
   animation: checkReadyPop var(--dur-emphasis) var(--ease-spring) backwards;
 }
@@ -589,7 +600,7 @@
 .gallery-card {
   position: relative;
   background: var(--surface-paper);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-paper-under);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
@@ -605,7 +616,8 @@
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              background-color var(--dur-quick) ease;
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
 }
 
 .gallery-card:active,
@@ -619,11 +631,13 @@
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
     background: var(--brand-soft);
+    border-color: var(--brand-riso);
   }
 }
 
 .gallery-card.playing {
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
 }
 

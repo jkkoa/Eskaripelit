@@ -7,7 +7,7 @@
   padding: 7px 18px 7px 13px;
   border-radius: var(--radius-pill);
   background: var(--surface);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-riso);
   box-shadow: var(--shadow-btn);
   color: var(--ink);
   font-size: clamp(1rem, 1.75vw, 1.24rem);
@@ -48,9 +48,11 @@
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 2.4vh, 26px);
+  border: var(--stroke-w) solid var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -64,19 +66,23 @@
   --press-e: var(--ease-press);
   transform: scale(0.98);
   --riso-fill: var(--brand-soft);
+  border-color: var(--brand-riso);
 }
 
 .compare-card.state-correct {
   --riso-fill: var(--sage-soft);
+  border-color: var(--sage-riso);
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .compare-card.state-teacher-focus {
   --riso-fill: var(--accent-soft);
+  border-color: var(--accent-riso);
 }
 
 .compare-card.state-retry {
   --riso-fill: var(--ochre-soft);
+  border-color: var(--ochre-riso);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
@@ -91,6 +97,7 @@
 .compare-card.state-wrong {
   --riso-fill: var(--muted-fill);
   --riso-shadow: none;
+  border-color: var(--muted-under);
   cursor: default;
   animation: compareWrongNudge var(--dur-nudge) var(--ease-out);
 }
@@ -164,7 +171,7 @@
   padding: 6px 10px;
   border-radius: var(--radius-control);
   background: var(--surface-paper);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-paper-under);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,14 +213,16 @@
 
 .compare-slot.filled {
   opacity: 1;
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--sage-riso);
   background: var(--sage-soft);
   color: var(--sage);
   box-shadow: none;
 }
 
 .compare-slot.filled.teacher {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--accent-riso);
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: none;

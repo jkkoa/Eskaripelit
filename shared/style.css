@@ -209,8 +209,7 @@ button {
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --riso-stroke: transparent;
-  --riso-sw: 0px;
+  --riso-sw: var(--stroke-w);
   --riso-shadow: none;
 }
 
@@ -251,10 +250,12 @@ button {
   justify-content: center;
   border-radius: var(--radius-riso);
   background: var(--riso-fill);
+  border: var(--riso-sw) solid var(--riso-stroke, var(--riso-under));
   box-shadow: var(--riso-shadow);
   transform: translate3d(0, 0, 0);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease,
               color var(--dur-quick) ease;
 }
@@ -559,6 +560,8 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: transparent;
+  --riso-stroke: var(--surface-riso);
+  --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
   --riso-shadow: var(--shadow-btn);
@@ -612,17 +615,20 @@ button {
 /* Gentle warm lift while drawer is open in default Opettaja mode */
 .hub-mode-bar.is-expanded .hub-mode-trigger {
   --riso-fill: var(--surface-soft);
+  --riso-stroke: var(--surface-soft-riso);
   color: var(--ink);
 }
 
 /* Active mode cues on trigger button */
 .hub-screen.is-taulu-mode .hub-mode-trigger {
   --riso-fill: var(--accent);
+  --riso-stroke: var(--accent-deep);
   color: #FFFFFF;
 }
 
 .hub-screen.is-kid-prep .hub-mode-trigger {
   --riso-fill: var(--brand);
+  --riso-stroke: var(--brand-deep);
   color: #FFFFFF;
 }
 
@@ -637,6 +643,8 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: transparent;
+  --riso-stroke: var(--surface-riso);
+  --riso-sw: var(--stroke-w-soft);
   --riso-dx: 0px;
   --riso-dy: 0px;
   --riso-shadow: var(--shadow-btn);
@@ -1054,7 +1062,7 @@ button {
   width: var(--setup-head-btn);
   height: var(--setup-head-btn);
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--sheet-tint-under, var(--surface-riso));
   box-shadow: none;
   display: flex;
   align-items: center;
@@ -1082,6 +1090,7 @@ button {
   --radius-riso: var(--radius-control);
   --riso-fill: var(--surface-paper);
   --riso-under: transparent;
+  --riso-sw: 0px;
   --riso-dx: 0px;
   --riso-dy: 0px;
   color: var(--ink-soft);
@@ -1142,6 +1151,7 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-dx: 0px;
   --riso-dy: 0px;
+  --riso-sw: 0px;
   --riso-fill: var(--surface-soft);
   --riso-under: transparent;
   font-size: clamp(0.94rem, 1.58vmin, 1.06rem);
@@ -1193,6 +1203,7 @@ button {
   --radius-riso: var(--radius-btn);
   --riso-dx: 0px;
   --riso-dy: 0px;
+  --riso-sw: 0px;
   --riso-fill: var(--surface-paper);
   --riso-under: transparent;
   color: var(--ink-soft);
@@ -1450,6 +1461,8 @@ button {
   height: clamp(44px, min(4.4vw, 5.6vh), 58px);
   --riso-fill: var(--surface);
   --riso-under: transparent;
+  --riso-stroke: var(--surface-riso);
+  --riso-sw: var(--stroke-w-soft);
   --riso-shadow: var(--shadow-btn);
   --radius-riso: var(--radius-btn);
   --riso-dx: 0px;
@@ -1500,7 +1513,7 @@ button {
   justify-content: center;
 }
 
-/* Borderless Paper-Cutout Card Surface (.stage-card & .compare-card) */
+/* Calm Paper-Cutout Card Surface (.stage-card & .compare-card) */
 .riso-card-surface {
   --riso-fill: var(--surface);
   --riso-under: transparent;
@@ -1515,6 +1528,7 @@ button {
   overflow: hidden;
   isolation: isolate;
   transition: background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease;
 }
 
@@ -1548,7 +1562,7 @@ button {
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
-/* Shared Borderless Reveal Numeral Badge */
+/* Shared Reveal Numeral Badge (tonal border matching lip) */
 .reveal-badge {
   position: absolute;
   top: clamp(14px, 2vh, 22px);
@@ -1559,7 +1573,7 @@ button {
   padding: 0 12px;
   border-radius: var(--radius-tile);
   background: var(--sage);
-  border: none;
+  border: var(--stroke-w) solid var(--sage-deep);
   color: #FFFFFF;
   font-size: clamp(1.9rem, 3.8vw, 2.9rem);
   font-weight: 700;
@@ -1572,24 +1586,27 @@ button {
 
 .reveal-badge.teacher {
   background: var(--accent);
+  border-color: var(--accent-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
   color: #FFFFFF;
 }
 
 .reveal-badge.neutral {
   background: var(--surface-paper);
+  border-color: var(--surface-paper-under);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
   color: var(--ink);
 }
 
 .reveal-badge.assisted {
   background: var(--ochre);
+  border-color: var(--ochre-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
   color: var(--ink);
 }
 
 /* ==========================================================================
-   9. CONSTANT-HEIGHT ANSWER DOCK & BORDERLESS PAPER-CUTOUT ACTION BUTTONS
+   9. CONSTANT-HEIGHT ANSWER DOCK & TONAL PAPER-CUTOUT ACTION BUTTONS
    Zero awkward pauses: crisp, immediate GPU-composited dock transitions.
    ========================================================================== */
 .answer-dock {
@@ -1694,8 +1711,9 @@ button {
 .btn-next:disabled {
   --riso-fill: var(--btn-disabled-bg);
   --riso-under: transparent;
+  --riso-stroke: var(--muted-under);
   color: var(--btn-disabled-ink);
-  opacity: 0.72;
+  opacity: 0.78;
   cursor: not-allowed;
 }
 
@@ -1715,7 +1733,7 @@ button {
   stroke-linejoin: round;
 }
 
-/* Shared Numeral Keypad & Borderless Cutout Keycaps */
+/* Shared Numeral Keypad & Tonal Paper-Cutout Keycaps */
 .keypad {
   display: grid;
   gap: clamp(10px, 1.5vw, 16px);
@@ -1739,7 +1757,7 @@ button {
   min-height: clamp(62px, 9.2vh, 80px);
   padding: 0 6px;
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-riso);
   background: var(--surface);
   color: var(--ink-deep);
   font-family: inherit;
@@ -1751,6 +1769,7 @@ button {
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
@@ -1762,6 +1781,7 @@ button {
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
 }
 
 .num-btn:disabled {
@@ -1773,6 +1793,7 @@ button {
 /* No red on kid answers: tried option nudges calmly and sinks into muted neutral */
 .num-btn.wrong {
   background: var(--muted-fill);
+  border-color: var(--muted-under);
   color: var(--muted-ink);
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
@@ -1791,6 +1812,7 @@ button {
 .is-chosen:is(.num-btn, .choice-btn),
 .is-chosen:is(.num-btn, .choice-btn):disabled {
   background: var(--sage);
+  border-color: var(--sage-deep);
   color: #FFFFFF;
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);

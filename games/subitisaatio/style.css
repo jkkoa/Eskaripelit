@@ -105,7 +105,7 @@
   width: clamp(112px, 14vh, 138px);
   height: clamp(112px, 14vh, 138px);
   border-radius: var(--radius-art);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-deep);
   background: var(--brand);
   color: #FFFFFF;
   cursor: pointer;

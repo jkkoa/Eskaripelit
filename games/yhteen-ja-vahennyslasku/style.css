@@ -78,7 +78,8 @@
 }
 
 .eq-slot.is-correct {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--sage-riso);
   background: var(--sage-soft);
   color: var(--sage-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
@@ -86,7 +87,8 @@
 }
 
 .eq-slot.is-teacher {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--accent-riso);
   background: var(--accent-soft);
   color: var(--accent-ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
@@ -94,7 +96,8 @@
 }
 
 .eq-slot.is-assisted {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--ochre-deep);
   background: var(--ochre);
   color: var(--ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);

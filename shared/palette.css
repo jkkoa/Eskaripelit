@@ -3,13 +3,14 @@
  *
  * Visual language:
  * - Warm Linen Paper ground (#EFECE5) + crisp borderless White paper sheets (#FFFFFF).
- * - Deep Petrol Teal (--ink / --brand) replaces heavy charcoal/black everywhere.
- * - Tight, illustration-matched limited palette: Petrol, Mist Blue-Grey, Marigold Yellow,
- *   Meadow Green, Warm Coral (art & hub icons only — NEVER on wrong answers).
- * - Zero risograph offsets, zero heavy dark outlines, zero soy-ink grain.
+ * - Exact Nanobanana illustration colors: Petrol (#215A60), Yellow (#FFC928),
+ *   Coral (#F15346), Green (#3CA366), Mist (#C7D6D8).
+ * - Selective darker tonal borders on interactive tiles & Hub stamps (never harsh charcoal),
+ *   while keeping static Setup & Stage sheets calm and borderless.
+ * - Zero risograph sideways offsets, zero soy-ink grain.
  * - Semantic rules:
- *   - Correct / Aloita / Next / Completed ✓: Meadow Green (--sage).
- *   - Active setup pills & gentle Kid Retry cue (NEVER red): Sunny Marigold (--ochre).
+ *   - Correct / Aloita / Next / Completed ✓: Leaf Green (--sage).
+ *   - Active setup pills & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
  *   - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
  *   - Teacher Taulu controls & reveals: Soft Slate-Petrol (--accent).
  */
@@ -21,97 +22,96 @@
   --bg-page-veil: rgba(239, 236, 229, 0.94);
 
   --surface: #FFFFFF;
-  --surface-riso: #DDD8CE;
-  --surface-paper: #F3F0EA;
-  --surface-paper-under: #DFDAD0;
-  --surface-soft: #CFDCE0;
-  --surface-soft-riso: #B6C7CC;
+  --surface-riso: #AEBDBB;
+  --surface-paper: #F4F1EB;
+  --surface-paper-under: #BFB9AC;
+  --surface-soft: #C7D6D8;
+  --surface-soft-riso: #9EB5B9;
 
   /* Muted Neutral Chrome (Disabled & tried states) */
-  --muted-fill: #E4E8E7;
-  --muted-under: #CFD7D6;
-  --muted-ink: #7F9A9E;
+  --muted-fill: #E3E7E6;
+  --muted-under: #C3CECE;
+  --muted-ink: #7A9599;
 
-  --border: #D9E1E2;
-  --border-strong: #B6C6C9;
-  --outline: #1F545C;
-  --outline-soft: #4D747A;
+  --border: #C4D0CF;
+  --border-strong: #9DB1B5;
+  --outline: #215A60;
+  --outline-soft: #4F767B;
 
   --btn-disabled-bg: #E2E7E6;
-  --btn-disabled-ink: #8BA2A6;
+  --btn-disabled-ink: #869EA2;
 
-  /* Deep Petrol Teal Ink (warmer & calmer than charcoal/black) */
-  --ink: #1F545C;
-  --ink-deep: #174249;
-  --ink-line: #1F545C;
-  --ink-soft: #4D747A;
-  --ink-faded: #829DA2;
+  /* Deep Petrol Teal Ink (exact illustration dark tone) */
+  --ink: #215A60;
+  --ink-deep: #174348;
+  --ink-line: #215A60;
+  --ink-soft: #4E757A;
+  --ink-faded: #809BA0;
 
-  /* Lead Highlight: Deep Petrol */
-  --brand: #1F545C;
-  --brand-deep: #153B41;
-  --brand-soft: #DCE9EC;
-  --brand-riso: #B5CED4;
-  --brand-ink: #174249;
-  --brand-border: rgba(31, 84, 92, 0.34);
-  --brand-dot: rgba(31, 84, 92, 0.13);
+  /* Lead Highlight: Petrol Teal */
+  --brand: #215A60;
+  --brand-deep: #163E42;
+  --brand-soft: #DCE8EA;
+  --brand-riso: #8AAAB0;
+  --brand-ink: #174348;
+  --brand-border: rgba(33, 90, 96, 0.36);
+  --brand-dot: rgba(33, 90, 96, 0.14);
 
   /* Teacher Taulu: Soft Slate-Petrol */
-  --accent: #466874;
-  --accent-deep: #314C56;
-  --accent-soft: #E2ECEF;
-  --accent-riso: #B8CCD2;
+  --accent: #466974;
+  --accent-deep: #2E4952;
+  --accent-soft: #E0EBEE;
+  --accent-riso: #93B0B9;
   --accent-ink: #29414A;
 
-  /* Correct / Aloita / Next / Completed ✓: Meadow Green */
-  --sage: #34965C;
-  --sage-deep: #257345;
-  --sage-soft: #DCF1E4;
-  --sage-riso: #A8D7BA;
+  /* Correct / Aloita / Next / Completed ✓: Leaf Green (matched to illustrations) */
+  --sage: #389B60;
+  --sage-deep: #267446;
+  --sage-soft: #D9EFE0;
+  --sage-riso: #7FB693;
 
-  /* Active Setup Pills & Gentle Kid Retry (sole retry cue — NEVER red): Sunny Marigold */
-  --ochre: #FACC28;
-  --ochre-deep: #D49E12;
-  --ochre-soft: #FBF1C8;
-  --ochre-riso: #E8C55C;
+  /* Active Setup Pills & Gentle Kid Retry (sole retry cue — NEVER red): Sunny Yellow */
+  --ochre: #FFC928;
+  --ochre-deep: #CFA014;
+  --ochre-soft: #FBF0C4;
+  --ochre-riso: #D7B44C;
   --ochre-ink: #5A4106;
 
-  /* Limited Illustration-Matched Paper-Cutout Art Palette */
-  --cutout-petrol: #1F545C;
-  --cutout-yellow: #FACC28;
-  --cutout-coral: #EE5844;
-  --cutout-green: #34965C;
-  --cutout-mist: #C8D6DA;
-  --cutout-caramel: #BA7422;
-  --cutout-peach: #F0B684;
+  /* Exact Illustration-Matched Paper-Cutout Art Palette */
+  --cutout-petrol: #215A60;
+  --cutout-yellow: #FFC928;
+  --cutout-coral: #F15346;
+  --cutout-green: #3CA366;
+  --cutout-mist: #C7D6D8;
+  --cutout-caramel: #AD6B15;
 
-  /* 5 Calm Limited Cardstock Hub Tile Tints (derived directly from illustration palette) */
-  --tile-mist: #DCE6E9;
-  --tile-mist-under: #C3D3D8;
-  --tile-butter: #FBF0C9;
-  --tile-butter-under: #E8D596;
-  --tile-sage: #DCF0E3;
-  --tile-sage-under: #B8DCC5;
-  --tile-blush: #FADFD8;
-  --tile-blush-under: #E7BEB4;
-  --tile-sand: #F5E1C8;
-  --tile-sand-under: #DEC29F;
+  /* 5 Calm Cardstock Hub Tile Tints + Darker Tonal Borders/Lips */
+  --tile-mist: #D3E1E4;
+  --tile-mist-under: #8AA7B0;
+  --tile-butter: #FAEBBA;
+  --tile-butter-under: #CFAF4D;
+  --tile-sage: #D5ECD9;
+  --tile-sage-under: #82B391;
+  --tile-blush: #F7D7CE;
+  --tile-blush-under: #CE8E7F;
+  --tile-sand: #F2DFC6;
+  --tile-sand-under: #C8A275;
 
   /* Crayon Loop / Legacy Token Mappings (harmonized to Paper-Cutout palette) */
   --crayon-butter: var(--tile-butter);
   --crayon-butter-riso: var(--tile-butter-under);
   --crayon-sky: #D8EBF0;
-  --crayon-sky-riso: #AED2DC;
+  --crayon-sky-riso: #94BFC9;
   --crayon-sage: var(--tile-sage);
   --crayon-sage-riso: var(--tile-sage-under);
   --crayon-apricot: #FBE6D1;
-  --crayon-apricot-riso: #E4C19E;
+  --crayon-apricot-riso: #D7AE86;
   --crayon-berry: #F6DCE2;
-  --crayon-berry-riso: #DFB3BE;
+  --crayon-berry-riso: #D09BA8;
   --crayon-coral: var(--tile-blush);
   --crayon-coral-riso: var(--tile-blush-under);
   --crayon-lavender: #E5E0F3;
-  --crayon-lavender-riso: #C4BBE0;
+  --crayon-lavender-riso: #AFA4D3;
   --crayon-sand: var(--tile-sand);
   --crayon-sand-riso: var(--tile-sand-under);
   --crayon-periwinkle: var(--tile-mist);
@@ -120,17 +120,17 @@
   --crayon-pistachio-riso: var(--tile-sage-under);
 
   /* Accent Tokens for Hub Icons & Multi-Loop Highlights */
-  --art-coral: #EE5844;
+  --art-coral: #F15346;
   --art-sky: #3B8FA3;
-  --art-sage: #34965C;
+  --art-sage: #3CA366;
   --art-berry: #C96D82;
-  --art-ochre: #FACC28;
-  --art-fjord: #1F545C;
+  --art-ochre: #FFC928;
+  --art-fjord: #215A60;
   --art-lavender: #7C73B4;
   --lavender-ink: #3E3768;
 
   /* Layer 1 Atmosphere & Veils */
-  --mist-slip-back: #DCE9EC;
+  --mist-slip-back: #DCE8EA;
   --mist-slip-front: #E8EEEF;
   --excluded-veil: rgba(239, 236, 229, 0.66);
 
@@ -149,9 +149,9 @@
   --radius-dot: 50%;
   --radius-pill: 999px;
 
-  /* Borderless Paper-Cutout Depth Scale (zero outlines, straight-down cardstock lip) */
-  --stroke-w: 0px;
-  --stroke-w-soft: 0px;
+  /* Selective Tonal Border & Straight-Down Cardstock Depth Scale */
+  --stroke-w: 2px;
+  --stroke-w-soft: 1.75px;
   --slot-stroke: 2px;
   --offset-sm-x: 0px;
   --offset-sm-y: 2px;
@@ -161,14 +161,14 @@
   --offset-lg-y: 4px;
 
   /* Soft Paper-on-Paper Elevation & Backdrops */
-  --shadow-sheet: 0 2px 12px rgba(31, 84, 92, 0.05), 0 1px 2px rgba(31, 84, 92, 0.04);
-  --shadow-tile: 0 3px 10px rgba(31, 84, 92, 0.06);
-  --shadow-btn: 0 2px 6px rgba(31, 84, 92, 0.06);
-  --shadow-badge: 0 4px 12px rgba(31, 84, 92, 0.1);
-  --shadow-card: 0 4px 16px rgba(31, 84, 92, 0.06), 0 1px 3px rgba(31, 84, 92, 0.04);
-  --shadow-modal: 0 14px 36px rgba(23, 66, 73, 0.14);
-  --shadow-end: 0 16px 40px rgba(23, 66, 73, 0.14);
-  --backdrop: rgba(23, 66, 73, 0.24);
+  --shadow-sheet: 0 2px 12px rgba(33, 90, 96, 0.05), 0 1px 2px rgba(33, 90, 96, 0.04);
+  --shadow-tile: 0 3px 10px rgba(33, 90, 96, 0.06);
+  --shadow-btn: 0 2px 6px rgba(33, 90, 96, 0.06);
+  --shadow-badge: 0 4px 12px rgba(33, 90, 96, 0.1);
+  --shadow-card: 0 4px 16px rgba(33, 90, 96, 0.06), 0 1px 3px rgba(33, 90, 96, 0.04);
+  --shadow-modal: 0 14px 36px rgba(23, 67, 72, 0.14);
+  --shadow-end: 0 16px 40px rgba(23, 67, 72, 0.14);
+  --backdrop: rgba(23, 67, 72, 0.24);
 
   /* Tactile 3D Lip Depths */
   --lip-sm: 2px;

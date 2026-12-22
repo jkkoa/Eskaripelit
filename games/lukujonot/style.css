@@ -31,7 +31,7 @@
   height: clamp(82px, 14vh, 118px);
   border-radius: var(--radius-tile);
   background: var(--brand-soft);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-riso);
   box-shadow: none;
   font-size: clamp(1.9rem, 3.8vw, 2.85rem);
   font-weight: 700;
@@ -44,12 +44,13 @@
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
-  transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+  transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
 .stage-card.state-retry .sort-bookend,
 .swap-ghost.from-retry .sort-bookend {
   background: var(--surface);
+  border-color: var(--ochre-riso);
   box-shadow: none;
   color: var(--ochre-ink);
 }
@@ -57,6 +58,7 @@
 .stage-card.state-correct .sort-bookend,
 .swap-ghost.from-correct .sort-bookend {
   background: var(--surface);
+  border-color: var(--sage-riso);
   box-shadow: none;
   color: var(--sage-deep);
 }
@@ -64,6 +66,7 @@
 .stage-card.state-teacher-focus .sort-bookend,
 .swap-ghost.from-teacher-focus .sort-bookend {
   background: var(--surface);
+  border-color: var(--accent-riso);
   box-shadow: none;
   color: var(--accent-deep);
 }
@@ -134,7 +137,8 @@
 }
 
 .sort-slot.is-filled {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--brand-riso);
   background: var(--surface-paper);
   color: var(--ink-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-riso);
@@ -150,7 +154,8 @@
 }
 
 .sort-slot.is-locked {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--sage-riso);
   background: var(--sage-soft);
   color: var(--sage-deep);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
@@ -158,14 +163,16 @@
 }
 
 .sort-slot.is-misplaced {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--ochre-deep);
   background: var(--ochre);
   color: var(--ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
 }
 
 .sort-slot.is-verified {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--sage-deep);
   background: var(--sage);
   color: #FFFFFF;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
@@ -173,7 +180,8 @@
 }
 
 .sort-slot.is-assisted {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--ochre-deep);
   background: var(--ochre);
   color: var(--ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
@@ -182,7 +190,8 @@
 }
 
 .sort-slot.is-teacher-verified {
-  border-color: transparent;
+  border-style: solid;
+  border-color: var(--accent-deep);
   background: var(--accent);
   color: #FFFFFF;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
@@ -197,7 +206,7 @@
   width: 100%;
   height: clamp(78px, 13.2vh, 110px);
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-paper-under);
   background: var(--surface-paper);
   color: var(--ink-deep);
   font-family: inherit;
@@ -215,6 +224,7 @@
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
+              border-color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -225,6 +235,7 @@
   transform: translate3d(0, var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
 }
 
 .bank-tile.is-placed {
@@ -254,6 +265,7 @@
   .bank-tile:not(:disabled):not(.is-placed):hover,
   .sort-slot.is-filled:not(:disabled):hover {
     background: var(--brand-soft);
+    border-color: var(--brand-riso);
   }
 }
 
@@ -264,7 +276,7 @@
   z-index: 80;
   pointer-events: none;
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--brand-riso);
   background: var(--surface);
   color: var(--brand-ink);
   font-family: var(--font-main);
@@ -301,7 +313,7 @@
   max-height: clamp(92px, 18vh, 142px);
   width: 100%;
   border-radius: var(--radius-tile);
-  border: none;
+  border: var(--stroke-w) solid var(--surface-paper-under);
   background: var(--surface-paper);
   color: var(--ink-deep);
   font-size: clamp(1.95rem, 4.3vw, 3.25rem);
@@ -323,7 +335,7 @@
 }
 
 .seq-tile.is-neighbor-hint {
-  border: none;
+  border: var(--stroke-w) solid var(--ochre-riso);
   background: var(--surface);
   color: var(--ochre-ink);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-riso);
@@ -331,14 +343,14 @@
 
 .seq-tile.is-verified {
   background: var(--sage);
-  border: none;
+  border: var(--stroke-w) solid var(--sage-deep);
   color: #FFFFFF;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
 }
 
 .seq-tile.is-teacher-verified {
   background: var(--accent);
-  border: none;
+  border: var(--stroke-w) solid var(--accent-deep);
   color: #FFFFFF;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
 }

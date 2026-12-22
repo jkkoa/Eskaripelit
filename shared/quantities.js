@@ -199,7 +199,7 @@ window.EskariQuantities = (() => {
       ? `<rect class="five-cue-halo" x="${-half - 10}" y="${-half - 10}" width="${size + 20}" height="${size + 20}" rx="34" />`
       : '';
 
-    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">${halo}<rect x="${-half}" y="${-half + 6}" width="${size}" height="${size}" rx="30" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="30" fill="${DIE_FACE}" />${pips}</g>`;
+    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">${halo}<rect x="${-half}" y="${-half + 6}" width="${size}" height="${size}" rx="30" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="30" fill="${DIE_FACE}" stroke="${DIE_SHADOW}" stroke-width="3.5" />${pips}</g>`;
   }
 
   function renderDice(n) {

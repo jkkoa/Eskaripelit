@@ -290,7 +290,7 @@
 .gallery-card {
   position: relative;
   background: var(--surface-paper);
-  border: none;
+  border: var(--stroke-w-soft) solid var(--surface-paper-under);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
@@ -306,7 +306,8 @@
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              background-color var(--dur-quick) ease;
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
 }
 
 .gallery-card:active,
@@ -320,11 +321,13 @@
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
     background: var(--brand-soft);
+    border-color: var(--brand-riso);
   }
 }
 
 .gallery-card.playing {
   background: var(--brand-soft);
+  border-color: var(--brand-riso);
   box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
