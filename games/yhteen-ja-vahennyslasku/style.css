@@ -48,14 +48,13 @@
   text-align: center;
 }
 
-/* Canonical flat dashed Fjord Petrol ? slot (commit a2e47ac) */
 .eq-slot {
   min-width: clamp(68px, 8.8vw, 96px);
   height: clamp(68px, 8.8vw, 96px);
   padding: 0 12px;
   border-radius: var(--radius-tile);
   background: var(--brand-soft);
-  border: var(--stroke-w) dashed var(--brand);
+  border: var(--slot-stroke) dashed var(--brand);
   color: var(--brand-ink);
   box-shadow: none;
   font-size: clamp(2.3rem, 5.2vw, 3.6rem);
@@ -79,29 +78,26 @@
 }
 
 .eq-slot.is-correct {
-  border-style: solid;
-  border-color: var(--sage);
+  border-color: transparent;
   background: var(--sage-soft);
   color: var(--sage-deep);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
   animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .eq-slot.is-teacher {
-  border-style: solid;
-  border-color: var(--accent);
+  border-color: transparent;
   background: var(--accent-soft);
   color: var(--accent-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
   animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .eq-slot.is-assisted {
-  border-style: solid;
-  border-color: var(--ochre);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--ochre-riso);
+  border-color: transparent;
+  background: var(--ochre);
+  color: var(--ink);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
   animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
 }
 
@@ -257,10 +253,9 @@
 }
 
 .btn-gm-visual.is-active {
-  --riso-fill: var(--brand-soft);
-  --riso-under: var(--brand-riso);
-  --riso-stroke: var(--brand);
-  color: var(--brand-ink);
+  --riso-fill: var(--ochre);
+  --riso-under: var(--ochre-deep);
+  color: var(--ink);
 }
 
 /* Compact answer dock fits 5 pebbles cleanly on every viewport */

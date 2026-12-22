@@ -72,8 +72,8 @@
   min-width: 0;
   height: var(--tile-h);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) dashed var(--border-strong);
-  background: var(--bg-page);
+  border: var(--slot-stroke) dashed var(--border-strong);
+  background: var(--surface-paper);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--tile-fs);
@@ -133,11 +133,10 @@
 }
 
 .tavu-slot.is-filled {
-  border-style: solid;
-  border-color: var(--ink-line);
-  background: var(--surface);
-  color: var(--brand-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+  border-color: transparent;
+  background: var(--surface-paper);
+  color: var(--ink-deep);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
   cursor: grab;
 }
 
@@ -145,25 +144,23 @@
 .tavu-slot.is-filled.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  transform: translate3d(0, var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 .tavu-slot.is-locked {
-  border-style: solid;
-  border-color: var(--sage);
+  border-color: transparent;
   background: var(--sage-soft);
   color: var(--sage-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-riso);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--sage-riso);
   cursor: default;
 }
 
 .tavu-slot.is-misplaced {
-  border-style: solid;
-  border-color: var(--ochre-deep);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+  border-color: transparent;
+  background: var(--ochre);
+  color: var(--ink);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--ochre-deep);
 }
 
 .tavu-slot.is-dragging-source {
@@ -271,7 +268,7 @@
   opacity: 0;
 }
 
-/* Shuffled syllable bank (2–6 tactile Risograph tiles) */
+/* Shuffled syllable bank (2–6 borderless paper-cutout tiles) */
 .bank-row {
   --bank-h: clamp(64px, 9.6vh, 84px);
   --bank-fs: clamp(1.5rem, 2.8vw, 2.15rem);
@@ -316,10 +313,10 @@
   width: 100%;
   height: var(--bank-h);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
-  background: var(--surface);
+  border: none;
+  background: var(--surface-paper);
   color: var(--ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
   font-family: inherit;
   font-size: var(--bank-fs);
   font-weight: 700;
@@ -337,7 +334,6 @@
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               opacity var(--dur-fast) ease,
               background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease;
 }
 
@@ -345,8 +341,9 @@
 .tavu-tile.pressed:not(:disabled) {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
-  box-shadow: 0 0 0 0 var(--surface-riso);
+  transform: translate3d(0, var(--offset-md-y), 0);
+  box-shadow: 0 0 0 0 transparent;
+  background: var(--brand-soft);
 }
 
 .tavu-tile.is-used {
@@ -360,18 +357,15 @@
 
 /* Miss 1: gentle dim on a tried distractor */
 .tavu-tile.is-distractor-dim {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background: var(--surface-soft);
+  background: var(--muted-fill);
   color: var(--muted-ink);
-  opacity: 0.52;
+  opacity: 0.56;
   box-shadow: none;
 }
 
 /* Miss 2: distractor completely faded & disabled */
 .tavu-tile.is-eliminated {
-  opacity: 0.14;
-  border-color: var(--border);
+  opacity: 0.16;
   background: var(--muted-fill);
   color: var(--muted-ink);
   box-shadow: none;
@@ -387,10 +381,10 @@
   z-index: 900;
   pointer-events: none;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--brand);
+  border: none;
   background: var(--surface);
   color: var(--brand-ink);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-riso), var(--shadow-badge);
+  box-shadow: var(--shadow-modal);
   font-family: inherit;
   font-size: clamp(1.3rem, 2.4vw, 2rem);
   font-weight: 700;
@@ -403,15 +397,15 @@
   will-change: transform;
 }
 
-/* Tactile Check Button (calm Fjord Petrol ready state matching shared Next button size) */
+/* Tactile Check Button (calm Petrol ready state matching shared Next button size) */
 .btn-check {
   min-width: clamp(118px, 18vw, 152px);
   height: clamp(64px, 8.8vh, 76px);
   border-radius: var(--radius-btn);
-  border: var(--stroke-w) solid var(--ink-line);
+  border: none;
   background: var(--brand);
   color: #FFFFFF;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-deep);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -430,7 +424,6 @@
 .btn-check:disabled {
   background: var(--btn-disabled-bg);
   color: var(--btn-disabled-ink);
-  border-color: var(--border-strong);
   box-shadow: none;
   cursor: default;
 }
@@ -439,13 +432,13 @@
 .btn-check:not(:disabled).pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
-  box-shadow: 0 0 0 0 var(--brand-deep);
+  transform: translate3d(0, var(--offset-md-y), 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 .btn-check.is-ready {
   background: var(--sage);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-deep);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
   animation: checkReadyPop var(--dur-emphasis) var(--ease-spring) backwards;
 }
 
@@ -595,9 +588,9 @@
 
 .gallery-card {
   position: relative;
-  background: var(--bg-page);
-  border: 1.65px solid var(--ink-line);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  background: var(--surface-paper);
+  border: none;
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;
@@ -612,7 +605,6 @@
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              border-color var(--dur-quick) ease,
               background-color var(--dur-quick) ease;
 }
 
@@ -620,21 +612,19 @@
 .gallery-card.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-sm-x), var(--offset-sm-y), 0);
-  box-shadow: 0 0 0 0 var(--surface-riso);
+  transform: translate3d(0, var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
-    border-color: var(--brand);
-    background: var(--surface);
+    background: var(--brand-soft);
   }
 }
 
 .gallery-card.playing {
-  border-color: var(--brand);
   background: var(--brand-soft);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
 }
 
 .gallery-img {

@@ -6,10 +6,9 @@
  */
 window.EskariQuantities = (() => {
   const INK = 'var(--ink)';
-  const PLATE_BG = 'var(--bg-page)';
-  const PLATE_RIM = 'var(--border)';
-  const DIE_SHADOW = 'var(--border)';
-  const DIE_INNER_RIM = 'var(--bg-page)';
+  const PLATE_BG = 'var(--surface-paper)';
+  const DIE_FACE = 'var(--surface-paper)';
+  const DIE_SHADOW = 'var(--surface-paper-under)';
 
   // Resolve ../img/hands/ relative to shared/quantities.js regardless of page depth
   const HANDS_BASE = (() => {
@@ -93,13 +92,13 @@ window.EskariQuantities = (() => {
     const oy = (H - gridH) / 2;
 
     const fiveCue = n >= 5
-      ? `<rect class="five-cue-halo" x="${ox + 2}" y="${oy + 2}" width="${gridW - 4}" height="${cell - 4}" rx="8" />`
+      ? `<rect class="five-cue-halo" x="${ox + 2}" y="${oy + 2}" width="${gridW - 4}" height="${cell - 4}" rx="10" />`
       : '';
 
-    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="${INK}" stroke-width="2.6" />`;
+    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="var(--border-strong)" stroke-width="3" />`;
     for (let c = 1; c < cols; c++) {
       const x = ox + c * cell;
-      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="${INK}" stroke-width="2.6" />`;
+      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="var(--border-strong)" stroke-width="3" />`;
     }
 
     let dots = '';
@@ -112,7 +111,7 @@ window.EskariQuantities = (() => {
       dots += svgDot(cx, cy, dotR);
     }
 
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5" />${fiveCue}${lines}${dots}</svg>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä kymppiruudukossa"><rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface-paper)" stroke="var(--border-strong)" stroke-width="3.5" />${fiveCue}${lines}${dots}</svg>`;
     TENFRAME_CACHE.set(n, svg);
     return svg;
   }
@@ -167,10 +166,10 @@ window.EskariQuantities = (() => {
       inner += placeCluster(ordered[2], 422, y2, 46, rand(-10, 10), dotR);
     }
 
-    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä"><rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" stroke="${PLATE_RIM}" stroke-width="3" />${inner}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg" role="img" aria-label="${n} pistettä"><rect x="20" y="16" width="${W - 40}" height="${H - 32}" rx="32" fill="${PLATE_BG}" />${inner}</svg>`;
   }
 
-  /* 3. DICE (Nopat) — tight framing so dice remain large on portrait iPad */
+  /* 3. DICE (Nopat) — lineless paper-cutout dice */
   const DIE_PIPS = {
     1: [[0, 0]],
     2: [[-1, -1], [1, 1]],
@@ -190,7 +189,7 @@ window.EskariQuantities = (() => {
   function svgDie(val, cx, cy, size, tiltDeg, highlight = false) {
     const half = size / 2;
     const step = size * 0.27;
-    const pipR = size * 0.098;
+    const pipR = size * 0.102;
     const list = DIE_PIPS[val] || [];
     let pips = '';
     for (let i = 0; i < list.length; i++) {
@@ -200,7 +199,7 @@ window.EskariQuantities = (() => {
       ? `<rect class="five-cue-halo" x="${-half - 10}" y="${-half - 10}" width="${size + 20}" height="${size + 20}" rx="34" />`
       : '';
 
-    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">${halo}<rect x="${-half + 4}" y="${-half + 7}" width="${size}" height="${size}" rx="28" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="28" fill="#FFFFFF" stroke="${INK}" stroke-width="5.5" /><rect x="${-half + 8}" y="${-half + 8}" width="${size - 16}" height="${size - 16}" rx="21" fill="none" stroke="${DIE_INNER_RIM}" stroke-width="2" />${pips}</g>`;
+    return `<g transform="translate(${cx}, ${cy}) rotate(${tiltDeg.toFixed(1)})">${halo}<rect x="${-half}" y="${-half + 6}" width="${size}" height="${size}" rx="30" fill="${DIE_SHADOW}" /><rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="30" fill="${DIE_FACE}" />${pips}</g>`;
   }
 
   function renderDice(n) {
@@ -366,10 +365,10 @@ window.EskariQuantities = (() => {
       }
     }
 
-    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="${INK}" stroke-width="2.6" />`;
+    let lines = `<line x1="${ox}" y1="${oy + cell}" x2="${ox + gridW}" y2="${oy + cell}" stroke="var(--border-strong)" stroke-width="3" />`;
     for (let col = 1; col < cols; col++) {
       const x = ox + col * cell;
-      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="${INK}" stroke-width="2.6" />`;
+      lines += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridH}" stroke="var(--border-strong)" stroke-width="3" />`;
     }
 
     const label = isBaseOnly
@@ -386,9 +385,9 @@ window.EskariQuantities = (() => {
 
     const stateClass = `eq-frame--${state}`;
     return `<svg viewBox="0 0 ${W} ${H}" class="qty-svg eq-frame ${stateClass}" role="img" aria-label="${label}">`
-      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="#FFFFFF" />`
+      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="var(--surface-paper)" />`
       + `${cellCues}${fiveHalo}${lines}`
-      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="10" fill="none" stroke="${INK}" stroke-width="4.5" />`
+      + `<rect x="${ox}" y="${oy}" width="${gridW}" height="${gridH}" rx="14" fill="none" stroke="var(--border-strong)" stroke-width="3.5" />`
       + `${targetRings}${dots}${excessRings}${slashes}`
       + `</svg>`;
   }

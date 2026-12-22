@@ -30,14 +30,14 @@
   max-height: clamp(76px, 16.5vh, 134px);
   width: 100%;
   border-radius: var(--radius-tile);
-  border: 2px solid var(--ink-line);
-  background: var(--surface);
+  border: none;
+  background: var(--surface-paper);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(6px, 1vw, 10px);
-  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
   transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
@@ -57,36 +57,34 @@
 
 .pat-tile.is-active-slot {
   background: var(--brand-soft);
-  border-style: dashed;
-  border-color: var(--brand);
+  border: var(--slot-stroke) dashed var(--brand);
   color: var(--brand-ink);
   box-shadow: none;
 }
 
 .pat-tile.is-queued-slot {
-  background: var(--bg-page);
-  border-style: dashed;
-  border-color: var(--border-strong);
+  background: var(--surface-paper);
+  border: var(--slot-stroke) dashed var(--border-strong);
   color: var(--ink-faded);
   box-shadow: none;
 }
 
 .pat-tile.is-filled-slot {
-  background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  background: var(--sage-soft);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
 .pat-tile.is-verified {
   background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
 .pat-tile.is-teacher-verified {
   background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: 3px 4px 0 0 var(--accent-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
 }
 
 .reveal-pop {
@@ -177,14 +175,14 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
-  border: 2px solid var(--ink-line);
-  background: var(--surface);
+  border: none;
+  background: var(--surface-paper);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(8px, 1.2vh, 12px);
-  box-shadow: 3px 4px 0 0 var(--surface-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
   transition: background-color var(--dur-quick) ease, border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
 }
 
@@ -202,8 +200,7 @@
 
 .mat-tile.is-active-slot {
   background: var(--brand-soft);
-  border-style: dashed;
-  border-color: var(--brand);
+  border: var(--slot-stroke) dashed var(--brand);
   color: var(--brand-ink);
   box-shadow: none;
 }
@@ -211,34 +208,34 @@
 .stage-card.state-retry .mat-tile.is-axis-hint,
 .swap-ghost.from-retry .mat-tile.is-axis-hint {
   background: var(--surface);
-  border-color: var(--ochre-deep);
-  box-shadow: 3px 4px 0 0 var(--ochre-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-riso);
 }
 
 .stage-card.state-correct .mat-tile.is-axis-hint,
 .swap-ghost.from-correct .mat-tile.is-axis-hint {
   background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
 .stage-card.state-teacher-focus .mat-tile.is-axis-hint,
 .swap-ghost.from-teacher-focus .mat-tile.is-axis-hint {
   background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: 3px 4px 0 0 var(--accent-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
 }
 
 .mat-tile.is-verified {
   background: var(--surface);
-  border-color: var(--sage);
-  box-shadow: 3px 4px 0 0 var(--sage-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
 .mat-tile.is-teacher-verified {
   background: var(--surface);
-  border-color: var(--accent);
-  box-shadow: 3px 4px 0 0 var(--accent-riso);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
 }
 
 .choice-pad {
@@ -263,17 +260,16 @@
   height: clamp(76px, 11.4vh, 98px);
   padding: clamp(6px, 1vh, 10px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
+  border: none;
   background: var(--surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-riso);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-riso);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -288,10 +284,9 @@
 .choice-btn.pressed:not(:disabled) {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  transform: translate3d(0, var(--offset-md-y), 0);
+  box-shadow: 0 0 0 0 transparent;
   background: var(--brand-soft);
-  border-color: var(--brand);
 }
 
 .choice-btn:disabled {
@@ -302,16 +297,14 @@
 
 .choice-btn.wrong {
   background: var(--muted-fill);
-  border-color: var(--muted-ink);
-  opacity: 0.36;
-  transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
+  opacity: 0.42;
+  transform: translate3d(0, var(--offset-md-y), 0);
   box-shadow: 0 0 0 0 transparent;
 }
 
 @media (hover: hover) {
   .choice-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    border-color: var(--brand);
-    background: var(--bg-page);
+    background: var(--surface-paper);
   }
 }
 

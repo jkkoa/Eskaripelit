@@ -14,8 +14,6 @@ window.EskariUI = (() => {
     return src ? new URL('../', src).href : './';
   })();
 
-  const TEXTURE_SOY_URL = `${ROOT_BASE}img/textures/soy-ink-grain-2x.webp`;
-
   /* ========================================================================
      SEAMLESS EMBEDDED GAME STAGE BRIDGE & STANDALONE MPA FALLBACK
      ======================================================================== */
@@ -355,9 +353,7 @@ window.EskariUI = (() => {
     function bead(idx, cls = '') {
       const s = PATHS[`bead-${idx % 5}`];
       return `<span class="prog-bead ${cls}" aria-hidden="true"><svg viewBox="${s.vb}">
-        <path class="bead-under" d="${s.d}" />
         <path class="bead-top" d="${s.d}" />
-        <path class="bead-grain" d="${s.d}" />
         <path class="bead-stroke" d="${s.d}" />
       </svg></span>`;
     }
@@ -365,10 +361,7 @@ window.EskariUI = (() => {
     function beatBead(idx) {
       const s = PATHS[`bead-${idx % 5}`];
       return `<span class="beat-bead" aria-hidden="true"><svg viewBox="${s.vb}">
-        <path d="${s.d}" fill="var(--brand-riso)" transform="translate(2 2.4)" />
         <path d="${s.d}" fill="var(--brand)" />
-        <path d="${s.d}" fill="url(#riso-grain-pat)" opacity="0.92" />
-        <path d="${s.d}" fill="none" stroke="var(--ink-deep)" stroke-width="1.55" vector-effect="non-scaling-stroke" />
       </svg></span>`;
     }
 
@@ -396,24 +389,9 @@ window.EskariUI = (() => {
   })();
 
   /* ========================================================================
-     SHARED GRAIN DEFS & UNIFIED GAME RISO CHROME (NO CORNER PAPER CUTOUTS)
+     UNIFIED GAME PAPER-CUTOUT CHROME (NO SOY-INK GRAIN OR CORNER CUTOUTS)
      ======================================================================== */
-  function injectGrainDefs() {
-    if (document.getElementById('eskari-riso-defs')) return;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.id = 'eskari-riso-defs';
-    svg.setAttribute('width', '0');
-    svg.setAttribute('height', '0');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;';
-    svg.innerHTML = `
-      <defs>
-        <pattern id="riso-grain-pat" width="82" height="82" patternUnits="userSpaceOnUse">
-          <image href="${TEXTURE_SOY_URL}" width="82" height="82" preserveAspectRatio="none" />
-        </pattern>
-      </defs>`;
-    document.body.prepend(svg);
-  }
+  function injectGrainDefs() {}
 
   /* Kept as no-op export: bottom corner paper cutouts removed everywhere */
   function injectGroundAtmosphere() {}
@@ -1472,47 +1450,44 @@ window.EskariUI = (() => {
     const starPath = 'M110,43 C112.5,43 118.4,62.4 121.6,65.2 C124.8,68 145.6,69.8 147.6,72.8 C149.4,75.8 134.8,89.4 133.6,93.6 C132.4,97.8 136.4,117.4 133.4,120.2 C130.4,122.8 114.4,112.2 110,112.2 C105.6,112.2 89.6,122.8 86.6,120.2 C83.6,117.4 87.6,97.8 86.4,93.6 C85.2,89.4 70.6,75.8 72.4,72.8 C74.4,69.8 95.2,68 98.4,65.2 C101.6,62.4 107.5,43 110,43 Z';
     return `<svg class="end-reward-svg" viewBox="0 0 220 176" aria-hidden="true">
       <g class="reward-halo">
-        <circle cx="110" cy="86" r="52" fill="var(--sage-soft)" opacity="0.62" />
-        <circle cx="110" cy="86" r="52" fill="url(#riso-grain-pat)" opacity="0.45" />
+        <circle cx="110" cy="86" r="54" fill="var(--tile-sage)" />
       </g>
       <g class="reward-sunburst">
         <g class="sunburst-ray" style="--rx:8px;--ry:-11px;--ri:0">
-          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--cutout-coral)" stroke-width="4.5" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:13px;--ry:4px;--ri:1">
-          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--cutout-coral)" stroke-width="4.5" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:14px;--ri:2">
-          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--cutout-coral)" stroke-width="4.5" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-13px;--ry:4px;--ri:3">
-          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--cutout-coral)" stroke-width="4.5" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-8px;--ry:-11px;--ri:4">
-          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--cutout-coral)" stroke-width="4.5" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:-12px;--ri:1">
-          <line x1="110" y1="34" x2="110" y2="22" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="110" y1="34" x2="110" y2="22" stroke="var(--cutout-petrol)" stroke-width="3.4" stroke-linecap="round" opacity="0.65" />
         </g>
         <g class="sunburst-ray" style="--rx:11px;--ry:-4px;--ri:2">
-          <line x1="159.5" y1="69.9" x2="170.9" y2="66.2" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="159.5" y1="69.9" x2="170.9" y2="66.2" stroke="var(--cutout-petrol)" stroke-width="3.4" stroke-linecap="round" opacity="0.65" />
         </g>
         <g class="sunburst-ray" style="--rx:7px;--ry:10px;--ri:3">
-          <line x1="140.6" y1="128.1" x2="147.6" y2="137.8" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="140.6" y1="128.1" x2="147.6" y2="137.8" stroke="var(--cutout-petrol)" stroke-width="3.4" stroke-linecap="round" opacity="0.65" />
         </g>
         <g class="sunburst-ray" style="--rx:-7px;--ry:10px;--ri:4">
-          <line x1="79.4" y1="128.1" x2="72.4" y2="137.8" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="79.4" y1="128.1" x2="72.4" y2="137.8" stroke="var(--cutout-petrol)" stroke-width="3.4" stroke-linecap="round" opacity="0.65" />
         </g>
         <g class="sunburst-ray" style="--rx:-11px;--ry:-4px;--ri:0">
-          <line x1="60.5" y1="69.9" x2="49.1" y2="66.2" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="60.5" y1="69.9" x2="49.1" y2="66.2" stroke="var(--cutout-petrol)" stroke-width="3.4" stroke-linecap="round" opacity="0.65" />
         </g>
       </g>
       <g class="reward-star">
-        <path d="${starPath}" fill="var(--ochre-riso)" transform="translate(3.5 4.2)" />
-        <path d="${starPath}" fill="var(--art-ochre)" />
-        <path d="${starPath}" fill="url(#riso-grain-pat)" opacity="0.65" />
-        <path d="${starPath}" fill="none" stroke="var(--ink-line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M97,76 Q106,66 111,56" fill="none" stroke="var(--crayon-butter)" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+        <path d="${starPath}" fill="var(--ochre-deep)" transform="translate(0 4)" opacity="0.45" />
+        <path d="${starPath}" fill="var(--cutout-yellow)" />
+        <path d="M97,76 Q106,66 111,56" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />
       </g>
     </svg>`;
   }

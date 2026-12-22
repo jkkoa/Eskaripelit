@@ -4,12 +4,12 @@
 .task-pill {
   grid-column: 2;
   justify-self: center;
-  padding: 6px 18px 6px 12px;
+  padding: 7px 18px 7px 13px;
   border-radius: var(--radius-pill);
-  background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--brand-riso);
-  color: var(--brand-ink);
+  background: var(--surface);
+  border: none;
+  box-shadow: var(--shadow-btn);
+  color: var(--ink);
   font-size: clamp(1rem, 1.75vw, 1.24rem);
   font-weight: 700;
   line-height: 1.1;
@@ -51,7 +51,6 @@
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
               opacity var(--dur-fast) ease;
 }
 
@@ -63,50 +62,35 @@
 .compare-card.tappable.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0);
+  transform: scale(0.98);
   --riso-fill: var(--brand-soft);
-  --riso-stroke: var(--brand);
-  box-shadow: 0 0 0 0 transparent;
 }
 
 .compare-card.state-correct {
   --riso-fill: var(--sage-soft);
-  --riso-under: var(--sage-riso);
-  --riso-stroke: var(--sage);
-  --grain-op: 0.22;
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .compare-card.state-teacher-focus {
   --riso-fill: var(--accent-soft);
-  --riso-under: var(--accent-riso);
-  --riso-stroke: var(--accent);
-  --grain-op: 0.2;
 }
 
 .compare-card.state-retry {
   --riso-fill: var(--ochre-soft);
-  --riso-under: var(--ochre-riso);
-  --riso-stroke: var(--ochre-deep);
-  --grain-op: 0.22;
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
 @keyframes compareWrongNudge {
-  0%   { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
-  24%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -4px), var(--offset-lg-y), 0); }
-  54%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * 3.5px), var(--offset-lg-y), 0); }
-  80%  { transform: translate3d(calc(var(--offset-lg-x) + var(--motion) * -1.5px), var(--offset-lg-y), 0); }
-  100% { transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0); }
+  0%   { transform: translate3d(0, 0, 0); }
+  24%  { transform: translate3d(calc(var(--motion) * -4px), 0, 0); }
+  54%  { transform: translate3d(calc(var(--motion) * 3.5px), 0, 0); }
+  80%  { transform: translate3d(calc(var(--motion) * -1.5px), 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .compare-card.state-wrong {
   --riso-fill: var(--muted-fill);
-  --riso-stroke: var(--muted-ink);
-  --riso-under: transparent;
-  --grain-op: 0;
-  transform: translate3d(var(--offset-lg-x), var(--offset-lg-y), 0);
-  box-shadow: 0 0 0 0 transparent;
+  --riso-shadow: none;
   cursor: default;
   animation: compareWrongNudge var(--dur-nudge) var(--ease-out);
 }
@@ -156,7 +140,6 @@
   height: clamp(48px, 5.2vw, 64px);
   padding: 0 10px;
   border-radius: var(--radius-btn);
-  border-width: 2px;
   font-size: clamp(1.45rem, 2.6vw, 2.05rem);
   animation: softReveal var(--dur-quick) var(--ease-out) backwards;
 }
@@ -178,10 +161,10 @@
   left: 12px;
   right: 12px;
   bottom: 10px;
-  padding: 5px 8px;
+  padding: 6px 10px;
   border-radius: var(--radius-control);
-  background: var(--bg-page-veil);
-  border: 1.5px solid var(--border-strong);
+  background: var(--surface-paper);
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,7 +189,7 @@
   aspect-ratio: 1 / 1;
   max-height: 176px;
   border-radius: var(--radius-card);
-  border: var(--stroke-w) dashed var(--brand);
+  border: var(--slot-stroke) dashed var(--brand);
   background: var(--brand-soft);
   display: flex;
   align-items: center;
@@ -223,18 +206,17 @@
 
 .compare-slot.filled {
   opacity: 1;
-  border-style: solid;
-  border-color: var(--sage);
+  border-color: transparent;
   background: var(--sage-soft);
   color: var(--sage);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-riso);
+  box-shadow: none;
 }
 
 .compare-slot.filled.teacher {
-  border-color: var(--accent);
+  border-color: transparent;
   background: var(--accent-soft);
   color: var(--accent);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-riso);
+  box-shadow: none;
 }
 
 .slot-placeholder {
@@ -269,7 +251,7 @@
   stroke-linejoin: round;
 }
 
-/* INKED SIGN BUTTONS */
+/* PAPER-CUTOUT SIGN BUTTONS */
 .symbol-bar {
   display: flex;
   align-items: center;
@@ -284,11 +266,8 @@
   --radius-riso: var(--radius-art);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --riso-stroke: var(--ink-line);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.14;
   color: var(--ink);
 }
 
@@ -308,20 +287,17 @@
 
 .sym-btn.wrong {
   --riso-fill: var(--muted-fill);
-  --riso-stroke: var(--muted-ink);
   --riso-under: transparent;
-  --grain-op: 0;
   color: var(--muted-ink);
   opacity: 1;
 }
 
 @media (hover: hover) {
   .sym-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    --riso-stroke: var(--brand);
-    --riso-fill: var(--bg-page);
+    --riso-fill: var(--surface-paper);
   }
   .compare-card.tappable:not(.state-wrong):hover {
-    --riso-stroke: var(--brand);
+    --riso-fill: var(--surface-paper);
   }
 }
 

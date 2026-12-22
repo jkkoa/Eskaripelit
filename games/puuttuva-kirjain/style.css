@@ -289,9 +289,9 @@
 
 .gallery-card {
   position: relative;
-  background: var(--bg-page);
-  border: 1.65px solid var(--ink-line);
-  box-shadow: 2.5px 3.5px 0 0 var(--surface-riso);
+  background: var(--surface-paper);
+  border: none;
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
   display: flex;
@@ -306,7 +306,6 @@
   contain: layout style;
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
-              border-color var(--dur-quick) ease,
               background-color var(--dur-quick) ease;
 }
 
@@ -314,21 +313,19 @@
 .gallery-card.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: translate3d(2.5px, 3.5px, 0);
-  box-shadow: 0 0 0 0 var(--surface-riso);
+  transform: translate3d(0, var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 @media (hover: hover) {
   .gallery-card:not(.playing):hover {
-    border-color: var(--brand);
-    background: var(--surface);
+    background: var(--brand-soft);
   }
 }
 
 .gallery-card.playing {
-  border-color: var(--brand);
   background: var(--brand-soft);
-  box-shadow: 2.5px 3.5px 0 0 var(--brand-riso);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
 

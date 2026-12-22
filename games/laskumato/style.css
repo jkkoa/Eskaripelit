@@ -47,40 +47,33 @@
   height: clamp(18px, 2.3vh, 22px);
   border-radius: 50%;
   background: var(--surface-soft);
-  border: var(--stroke-w) solid var(--border-strong);
+  border: none;
   transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
               transform var(--dur-quick) var(--ease-spring);
 }
 
 .sol-dot.is-crayon-sage {
   background: var(--sage);
-  border-color: var(--sage-deep);
 }
 
 .sol-dot.is-crayon-sky {
   background: var(--art-sky);
-  border-color: var(--brand);
 }
 
 .sol-dot.is-crayon-lavender {
   background: var(--art-lavender);
-  border-color: var(--lavender-ink);
 }
 
 .sol-dot.is-crayon-berry {
   background: var(--art-berry);
-  border-color: var(--ink-line);
 }
 
 .sol-dot.is-assisted {
   background: var(--ochre);
-  border-color: var(--ochre-deep);
 }
 
 .sol-dot.is-teacher {
   background: var(--accent);
-  border-color: var(--accent-deep);
 }
 
 .sol-dot.is-just-found {
@@ -95,10 +88,10 @@
 
 .sol-readout {
   height: clamp(38px, 5vh, 46px);
-  padding: 0 clamp(12px, 1.5vw, 18px);
+  padding: 0 clamp(14px, 1.6vw, 20px);
   border-radius: var(--radius-control);
   background: var(--brand-soft);
-  border: var(--stroke-w) solid var(--brand);
+  border: none;
   color: var(--brand-ink);
   box-shadow: none;
   font-size: clamp(1.05rem, 1.8vw, 1.38rem);
@@ -110,7 +103,6 @@
   justify-content: center;
   font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
               color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease,
               opacity var(--dur-quick) ease,
@@ -120,79 +112,62 @@
 .sol-readout.is-empty {
   opacity: 0;
   pointer-events: none;
-  border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
 
 .sol-readout.is-dragging {
-  border-style: solid;
-  border-color: var(--brand);
   background: var(--brand-soft);
   color: var(--brand-ink);
   box-shadow: none;
 }
 
 .sol-readout.is-wrong {
-  border-style: solid;
-  border-color: var(--ochre-deep);
   background: var(--ochre-soft);
   color: var(--ochre-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-quick) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-sage {
-  border-style: solid;
-  border-color: var(--sage);
   background: var(--crayon-sage);
   color: var(--sage-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sage-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-sky {
-  border-style: solid;
-  border-color: var(--art-sky);
   background: var(--crayon-sky);
   color: var(--brand-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-sky-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-lavender {
-  border-style: solid;
-  border-color: var(--art-lavender);
   background: var(--crayon-lavender);
   color: var(--lavender-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-lavender-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-crayon-berry {
-  border-style: solid;
-  border-color: var(--art-berry);
   background: var(--crayon-berry);
   color: var(--ink-deep);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--crayon-berry-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-assisted {
-  border-style: solid;
-  border-color: var(--ochre-deep);
-  background: var(--ochre-soft);
-  color: var(--ochre-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
+  background: var(--ochre);
+  color: var(--ink);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
 .sol-readout.is-teacher {
-  border-style: solid;
-  border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--accent-riso);
+  box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
 
@@ -250,7 +225,7 @@
   z-index: 3;
 }
 
-/* Prominent 2×2 center target-sum square spanning cols 3–4, rows 3–4 (Solid Fjord Petrol) */
+/* Prominent 2×2 center target-sum square spanning cols 3–4, rows 3–4 (Borderless Petrol Cutout) */
 .grid-target-cell {
   grid-column: 3 / 5;
   grid-row: 3 / 5;
@@ -267,8 +242,8 @@
   height: 100%;
   border-radius: var(--radius-card);
   background: var(--brand);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-deep);
+  border: none;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--brand-deep);
   color: #FFFFFF;
   overflow: hidden;
   isolation: isolate;
@@ -282,32 +257,20 @@
   justify-content: center;
 }
 
-.grid-target-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-  background-image: url('../../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: 0.28;
-  pointer-events: none;
-  z-index: 0;
-}
-
 .grid-target-num {
   position: relative;
   z-index: 1;
 }
 
-/* Tactile number pebbles */
+/* Borderless warm-paper number tiles */
 .grid-cell {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: var(--radius-tile);
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--border-strong);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--surface-riso);
+  background: var(--surface-paper);
+  border: none;
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--surface-paper-under);
   color: var(--ink-deep);
   font-family: var(--font-main);
   font-size: clamp(1.35rem, 2.7vw, 2rem);
@@ -320,7 +283,6 @@
   pointer-events: none;
   outline: none;
   transition: background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease,
               box-shadow var(--dur-fast) ease,
               transform var(--dur-press-in) var(--ease-press);
@@ -331,10 +293,9 @@
   outline-offset: var(--focus-offset);
 }
 
-/* Tiles inside a clean colored-pencil loop reveal the continuous rounded SVG loop beneath */
+/* Tiles inside a clean colored loop reveal the continuous rounded SVG loop beneath */
 .grid-cell.is-in-loop {
   background: transparent;
-  border-color: transparent;
   box-shadow: none;
 }
 
@@ -368,21 +329,18 @@
 }
 
 .grid-cell.is-hint-start:not(.is-in-loop) {
-  background: var(--ochre-soft);
-  border-color: var(--ochre-deep);
-  box-shadow: 0 0 0 4px var(--ochre-soft), var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--ochre-riso);
-  color: var(--ochre-ink);
+  background: var(--ochre);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--ochre-deep);
+  color: var(--ink);
   animation: matoHintPulse var(--dur-emphasis) var(--ease-out) backwards;
 }
 
 .grid-cell.is-hint-step:not(.is-in-loop) {
-  border-color: var(--ochre-deep);
-  border-style: dashed;
-  box-shadow: 0 0 0 3px var(--ochre-soft);
+  background: var(--ochre-soft);
+  box-shadow: inset 0 0 0 2px var(--ochre-deep);
 }
 
 .grid-cell.is-drag-cue:not(.is-in-loop) {
-  border-color: var(--brand);
   background: var(--brand-soft);
   color: var(--brand-ink);
   animation: matoDragCue var(--dur-celebrate) var(--ease-out) backwards;

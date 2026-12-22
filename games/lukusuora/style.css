@@ -27,9 +27,9 @@
   height: clamp(64px, 9.2vh, 84px);
   padding: 0 clamp(18px, 2.4vw, 28px);
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
+  border: none;
   background: var(--brand-soft);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--brand-riso);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
   color: var(--brand-ink);
   font-size: clamp(2.15rem, 4.2vw, 3.05rem);
   font-weight: 700;

@@ -51,7 +51,7 @@ body {
   position: relative;
 }
 
-/* 2x Lossless Cotton-Paper Overlay (zero live feTurbulence) */
+/* Subtle 2x Cotton-Paper Overlay (zero live feTurbulence) */
 body::before {
   content: '';
   position: fixed;
@@ -61,9 +61,10 @@ body::before {
   background-image: url('../img/textures/cotton-paper-2x.webp');
   background-size: 100px 100px;
   background-repeat: repeat;
+  opacity: 0.55;
 }
 
-/* Seamless Embedded Game Stage (inherits parent index.html's single cotton paper ground) */
+/* Seamless Embedded Game Stage (inherits parent index.html's single paper ground) */
 html.is-embedded,
 html.is-embedded body {
   background: transparent;
@@ -127,7 +128,7 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   background: transparent;
 }
 
-/* Hub-owned friendly T-Rex recovery overlay when an embedded game fails or times out */
+/* Hub-owned friendly recovery overlay when an embedded game fails or times out */
 .stage-fallback-overlay {
   position: absolute;
   inset: 0;
@@ -190,9 +191,9 @@ button {
 }
 
 /* ==========================================================================
-   4. LAYER 2 — UNIFIED TACTILE RISOGRAPH SURFACE ENGINE (ZERO SVG WARPING)
-   Clean uniform radii, crisp 2px charcoal stroke, pinned tonal offset layer,
-   and subtle soy-ink grain — 100% GPU-composited press physics.
+   4. LAYER 2 — BORDERLESS PAPER-CUTOUT SURFACE ENGINE
+   Clean rounded cardstock shapes, zero dark outlines, zero grain,
+   and straight-down GPU-composited press physics.
    ========================================================================== */
 .riso-sheet,
 .riso-btn {
@@ -208,9 +209,9 @@ button {
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --riso-stroke: var(--ink-line);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.14;
+  --riso-stroke: transparent;
+  --riso-sw: 0px;
+  --riso-shadow: none;
 }
 
 .riso-btn {
@@ -224,7 +225,7 @@ button {
   cursor: default;
 }
 
-/* Pinned tonal Risograph offset layer behind face */
+/* Subtle straight-down cardstock thickness edge behind tappable cutout buttons */
 .riso-sheet::before,
 .riso-btn::before {
   content: '';
@@ -250,25 +251,12 @@ button {
   justify-content: center;
   border-radius: var(--radius-riso);
   background: var(--riso-fill);
-  border: var(--riso-sw) solid var(--riso-stroke);
+  box-shadow: var(--riso-shadow);
   transform: translate3d(0, 0, 0);
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
+              box-shadow var(--dur-quick) ease,
               color var(--dur-quick) ease;
-}
-
-/* Subtle soy-ink grain overlay clipped cleanly to border-radius */
-.riso-face::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-riso);
-  background-image: url('../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: var(--grain-op);
-  pointer-events: none;
-  z-index: 0;
 }
 
 .riso-content {
@@ -291,7 +279,7 @@ button {
 
 @media (hover: hover) {
   .riso-btn:not(:disabled):hover > .riso-face {
-    transform: translate3d(calc(var(--riso-dx) * 0.25), calc(var(--riso-dy) * 0.25), 0);
+    transform: translate3d(calc(var(--riso-dx) * 0.25), calc(var(--riso-dy) * 0.35), 0);
   }
   .riso-btn:not(:disabled):active > .riso-face,
   .riso-btn.pressed:not(:disabled) > .riso-face {
@@ -299,17 +287,20 @@ button {
   }
 }
 
-/* Hub Crayon Pastel Tints (10 Unique Per-Game Identities) */
-.tint-butter     { --riso-fill: var(--crayon-butter);     --riso-under: var(--crayon-butter-riso);     --grain-op: 0.34; }
-.tint-sky        { --riso-fill: var(--crayon-sky);        --riso-under: var(--crayon-sky-riso);        --grain-op: 0.36; }
-.tint-sage       { --riso-fill: var(--crayon-sage);       --riso-under: var(--crayon-sage-riso);       --grain-op: 0.36; }
-.tint-apricot    { --riso-fill: var(--crayon-apricot);    --riso-under: var(--crayon-apricot-riso);    --grain-op: 0.34; }
-.tint-berry      { --riso-fill: var(--crayon-berry);      --riso-under: var(--crayon-berry-riso);      --grain-op: 0.36; }
-.tint-coral      { --riso-fill: var(--crayon-coral);      --riso-under: var(--crayon-coral-riso);      --grain-op: 0.34; }
-.tint-lavender   { --riso-fill: var(--crayon-lavender);   --riso-under: var(--crayon-lavender-riso);   --grain-op: 0.36; }
-.tint-sand       { --riso-fill: var(--crayon-sand);       --riso-under: var(--crayon-sand-riso);       --grain-op: 0.34; }
-.tint-periwinkle { --riso-fill: var(--crayon-periwinkle); --riso-under: var(--crayon-periwinkle-riso); --grain-op: 0.36; }
-.tint-pistachio  { --riso-fill: var(--crayon-pistachio);  --riso-under: var(--crayon-pistachio-riso);  --grain-op: 0.34; }
+/* 5 Calm Limited Cardstock Hub Tile Tints (harmonized to illustration palette) */
+.tint-mist       { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
+.tint-butter     { --riso-fill: var(--tile-butter); --riso-under: var(--tile-butter-under); }
+.tint-sage       { --riso-fill: var(--tile-sage);   --riso-under: var(--tile-sage-under); }
+.tint-blush      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
+.tint-sand       { --riso-fill: var(--tile-sand);   --riso-under: var(--tile-sand-under); }
+/* Legacy tint aliases mapped cleanly onto the 5 calm cardstock tones */
+.tint-sky        { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
+.tint-apricot    { --riso-fill: var(--tile-sand);   --riso-under: var(--tile-sand-under); }
+.tint-berry      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
+.tint-coral      { --riso-fill: var(--tile-blush);  --riso-under: var(--tile-blush-under); }
+.tint-lavender   { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
+.tint-periwinkle { --riso-fill: var(--tile-mist);   --riso-under: var(--tile-mist-under); }
+.tint-pistachio  { --riso-fill: var(--tile-sage);   --riso-under: var(--tile-sage-under); }
 
 /* Standard Stroke & Fill UI Icons */
 .ui-ico {
@@ -566,14 +557,17 @@ button {
   width: var(--hub-corner-size);
   height: var(--hub-corner-size);
   --radius-riso: var(--radius-btn);
-  --riso-fill: var(--surface-soft);
-  --riso-under: var(--muted-under);
-  --riso-stroke: var(--muted-ink);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w-soft);
-  --grain-op: 0.2;
-  color: var(--ink-soft);
+  --riso-fill: var(--surface);
+  --riso-under: transparent;
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  --riso-shadow: var(--shadow-btn);
+  color: var(--ink);
+}
+
+.hub-mode-ico:active:not(:disabled) > .riso-face,
+.hub-mode-ico.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.95);
 }
 
 .hub-mode-ico > .riso-face > .riso-content > .ui-ico {
@@ -615,31 +609,20 @@ button {
   transform: scale(1);
 }
 
-/* Gentle light lift while drawer is open in default Opettaja mode */
+/* Gentle warm lift while drawer is open in default Opettaja mode */
 .hub-mode-bar.is-expanded .hub-mode-trigger {
-  --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
-  --riso-stroke: var(--outline-soft);
-  --grain-op: 0.14;
+  --riso-fill: var(--surface-soft);
   color: var(--ink);
 }
 
-/* Active mode cues on trigger button (replaces old tray border tint) */
+/* Active mode cues on trigger button */
 .hub-screen.is-taulu-mode .hub-mode-trigger {
   --riso-fill: var(--accent);
-  --riso-under: var(--accent-deep);
-  --riso-stroke: var(--ink-line);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
 .hub-screen.is-kid-prep .hub-mode-trigger {
   --riso-fill: var(--brand);
-  --riso-under: var(--brand-deep);
-  --riso-stroke: var(--ink-line);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
@@ -647,24 +630,27 @@ button {
   display: none;
 }
 
-/* Stealth Locked Kid Mode: Quiet muted 🔒 pebble (hold ~2000ms to unlock, zero ring) */
+/* Stealth Locked Kid Mode: Quiet white cutout 🔒 pebble (hold ~2000ms to unlock, zero ring) */
 .hub-lock-btn {
   width: var(--hub-corner-size);
   height: var(--hub-corner-size);
   --radius-riso: var(--radius-btn);
-  --riso-fill: var(--surface-soft);
-  --riso-under: var(--muted-under);
-  --riso-stroke: var(--muted-ink);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w-soft);
-  --grain-op: 0.2;
+  --riso-fill: var(--surface);
+  --riso-under: transparent;
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  --riso-shadow: var(--shadow-btn);
   color: var(--ink-soft);
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-stage-out),
               transform var(--dur-fast) var(--ease-stage-out);
+}
+
+.hub-lock-btn:active:not(:disabled) > .riso-face,
+.hub-lock-btn.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.95);
 }
 
 .hub-screen.is-kid-locked .hub-lock-btn {
@@ -696,8 +682,8 @@ button {
     calc((var(--hub-stage-h) - (var(--grid-rows) - 1) * var(--hub-gap)) / var(--grid-rows))
   );
   /* Consistent orientation-independent setup sheet footprint across Landscape & Portrait */
-  --setup-w: min(var(--hub-stage-w), 580px);
-  --setup-min-h: clamp(468px, 61vmin, 504px);
+  --setup-w: min(var(--hub-stage-w), 560px);
+  --setup-min-h: clamp(440px, 58vmin, 492px);
   position: relative;
   width: 100%;
   flex: 1 1 auto;
@@ -748,7 +734,6 @@ button {
   --radius-riso: var(--radius-art);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
   flex: 0 0 auto;
   opacity: 1;
   transition: opacity var(--dur-quick) var(--ease-out),
@@ -759,7 +744,7 @@ button {
   display: none;
 }
 
-/* Clean cotton canvas handoff in both orientations while setup is open */
+/* Clean paper canvas handoff in both orientations while setup is open */
 .hub-screen.is-setup-open .hub-stamp {
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out),
@@ -835,7 +820,7 @@ button {
   display: block;
 }
 
-/* Quiet Risograph Sage ✓ Played Stamp */
+/* Clean Cutout Meadow ✓ Played Stamp */
 .played-stamp {
   position: absolute;
   top: -7px;
@@ -844,8 +829,7 @@ button {
   height: clamp(26px, 2.8vw, 36px);
   border-radius: var(--radius-dot);
   background: var(--sage);
-  border: 2px solid var(--surface);
-  box-shadow: 0 2px 0 0 var(--sage-deep);
+  box-shadow: 0 0 0 3px var(--bg-page);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -873,8 +857,7 @@ button {
   height: clamp(28px, 3vw, 36px);
   border-radius: var(--radius-dot);
   background: var(--surface);
-  border: 2px solid var(--muted-ink);
-  box-shadow: 0 2px 0 0 var(--surface-riso);
+  box-shadow: 0 0 0 3px var(--bg-page), var(--shadow-btn);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -886,8 +869,7 @@ button {
   pointer-events: none;
   transition: opacity var(--dur-quick) var(--ease-out),
               transform var(--dur-quick) var(--ease-spring),
-              background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease;
+              background-color var(--dur-fast) ease;
 }
 
 .hub-screen.is-kid-prep .kid-toggle-badge {
@@ -906,8 +888,7 @@ button {
 
 .kid-toggle-badge.is-on {
   background: var(--sage);
-  border-color: var(--surface);
-  box-shadow: 0 2px 0 0 var(--sage-deep);
+  box-shadow: 0 0 0 3px var(--bg-page);
 }
 
 .kid-toggle-badge.is-locked-on {
@@ -954,15 +935,13 @@ button {
 }
 
 .hub-valmis-btn {
-  height: clamp(42px, 5vh, 50px);
+  height: clamp(44px, 5.2vh, 52px);
   min-width: clamp(114px, 12vw, 144px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.3;
   color: #FFFFFF;
   font-size: clamp(0.88rem, 1.12vw, 1.02rem);
   font-weight: 700;
@@ -980,15 +959,13 @@ button {
 }
 
 .hub-nollaa-btn {
-  height: clamp(40px, 4.7vh, 48px);
+  height: clamp(42px, 4.9vh, 50px);
   min-width: clamp(96px, 10vw, 124px);
   --radius-riso: var(--radius-btn);
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --riso-stroke: var(--sage);
   --riso-dx: var(--offset-sm-x);
   --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
   font-size: clamp(0.82rem, 1.02vw, 0.94rem);
   font-weight: 700;
   color: var(--sage-deep);
@@ -1006,7 +983,7 @@ button {
   stroke-width: 2.8;
 }
 
-/* Centered Risograph Setup Sheet (consistent vmin proportions across Landscape & Portrait) */
+/* Centered Borderless Paper-Cutout Setup Sheet (inspired by clean white-on-linen cutout) */
 .hub-setup-sheet {
   grid-area: stage;
   position: relative;
@@ -1017,12 +994,11 @@ button {
   max-height: calc(100dvh - 40px);
   display: flex;
   flex-direction: column;
-  --setup-head-btn: clamp(44px, 5.8vmin, 52px);
-  --sheet-under: var(--sheet-tint-under, var(--surface-riso));
-  border-radius: var(--radius-art);
+  --setup-head-btn: clamp(50px, 6.6vmin, 62px);
+  border-radius: var(--radius-card);
   background: var(--surface);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sheet-under);
+  border: none;
+  box-shadow: var(--shadow-sheet);
   overflow-y: auto;
   isolation: isolate;
   visibility: hidden;
@@ -1030,18 +1006,6 @@ button {
   pointer-events: none;
   transform-origin: center center;
   transition: none;
-}
-
-.hub-setup-sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-art);
-  background-image: url('../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: 0.1;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .hub-setup-sheet.is-open {
@@ -1052,13 +1016,11 @@ button {
 }
 
 .hub-setup-sheet.is-taulu {
-  border-color: var(--accent);
-  --sheet-under: var(--accent-riso);
+  box-shadow: inset 0 0 0 2.5px var(--accent-riso), var(--shadow-sheet);
 }
 
 .hub-setup-sheet.is-kid-prep {
-  border-color: var(--brand);
-  --sheet-under: var(--brand-riso);
+  box-shadow: inset 0 0 0 2.5px var(--brand-riso), var(--shadow-sheet);
 }
 
 .hub-setup-inner {
@@ -1066,11 +1028,11 @@ button {
   z-index: 1;
   width: 100%;
   flex: 1 1 auto;
-  padding: clamp(20px, 2.8vmin, 28px) clamp(24px, 3.4vmin, 34px);
+  padding: clamp(24px, 3.2vmin, 34px) clamp(26px, 3.6vmin, 38px);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(14px, 2vmin, 20px);
+  gap: clamp(18px, 2.4vmin, 24px);
 }
 
 .setup-head {
@@ -1078,24 +1040,22 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: clamp(14px, 1.9vmin, 18px);
-  border-bottom: 1.5px dashed var(--sheet-divider);
   flex-shrink: 0;
 }
 
 .setup-title-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
 .setup-thumb {
   width: var(--setup-head-btn);
   height: var(--setup-head-btn);
-  border-radius: var(--radius-control);
-  border: var(--stroke-w) solid var(--ink-line);
-  box-shadow: var(--offset-sm-x) var(--offset-sm-y) 0 0 var(--sheet-tint-under, var(--surface-riso));
+  border-radius: var(--radius-tile);
+  border: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1111,20 +1071,26 @@ button {
 
 .setup-title {
   margin: 0;
-  font-size: clamp(1.24rem, 2.3vmin, 1.54rem);
+  font-size: clamp(1.32rem, 2.5vmin, 1.66rem);
   font-weight: 700;
-  color: var(--ink-deep);
+  color: var(--ink);
 }
 
 .setup-close-btn {
-  width: var(--setup-head-btn);
-  height: var(--setup-head-btn);
+  width: clamp(42px, 5.4vmin, 48px);
+  height: clamp(42px, 5.4vmin, 48px);
   --radius-riso: var(--radius-control);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
-  color: var(--ink);
+  --riso-fill: var(--surface-paper);
+  --riso-under: transparent;
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  color: var(--ink-soft);
   flex-shrink: 0;
+}
+
+.setup-close-btn:active:not(:disabled) > .riso-face,
+.setup-close-btn.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.94);
 }
 
 .setup-groups {
@@ -1132,8 +1098,7 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(14px, 2vmin, 18px);
-  padding: 2px 4px 4px 2px;
+  gap: clamp(14px, 2.1vmin, 20px);
 }
 
 .setup-group-pair {
@@ -1154,13 +1119,13 @@ button {
 .setup-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .setup-group-label {
-  font-size: clamp(0.86rem, 1.45vmin, 0.98rem);
+  font-size: clamp(0.88rem, 1.5vmin, 1rem);
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--ink);
   padding-left: 2px;
 }
 
@@ -1171,19 +1136,23 @@ button {
 }
 
 .seg-pill {
-  height: clamp(42px, 5.5vmin, 50px);
+  height: clamp(44px, 5.7vmin, 52px);
   min-width: clamp(72px, 9.5vmin, 112px);
   flex: 1 1 0;
-  --radius-riso: var(--radius-control);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
+  --radius-riso: var(--radius-btn);
+  --riso-dx: 0px;
+  --riso-dy: 0px;
   --riso-fill: var(--surface-soft);
-  --riso-under: var(--surface-soft-riso);
-  font-size: clamp(0.92rem, 1.55vmin, 1.04rem);
+  --riso-under: transparent;
+  font-size: clamp(0.94rem, 1.58vmin, 1.06rem);
   font-weight: 700;
   color: var(--ink);
   transition: opacity var(--dur-quick) ease;
+}
+
+.seg-pill:active:not(:disabled) > .riso-face,
+.seg-pill.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.97);
 }
 
 .seg-pill > .riso-face > .riso-content {
@@ -1198,10 +1167,8 @@ button {
 }
 
 .seg-pill.is-active {
-  --riso-fill: var(--brand);
-  --riso-under: var(--brand-deep);
-  --grain-op: 0.3;
-  color: #FFFFFF;
+  --riso-fill: var(--ochre);
+  color: var(--ink);
 }
 
 .seg-pill:disabled {
@@ -1222,23 +1189,24 @@ button {
 }
 
 .kuva-tile {
-  height: clamp(58px, 7.6vmin, 68px);
+  height: clamp(60px, 7.8vmin, 70px);
   --radius-riso: var(--radius-btn);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w);
-  --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  --riso-fill: var(--surface-paper);
+  --riso-under: transparent;
   color: var(--ink-soft);
   transition: opacity var(--dur-quick) ease;
 }
 
+.kuva-tile:active:not(:disabled) > .riso-face,
+.kuva-tile.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.96);
+}
+
 .kuva-tile.is-active {
-  --riso-fill: var(--brand-soft);
-  --riso-under: var(--brand-riso);
-  --riso-stroke: var(--brand);
-  --grain-op: 0.24;
-  color: var(--brand-ink);
+  --riso-fill: var(--ochre);
+  color: var(--ink);
 }
 
 .kuva-tile.is-locked {
@@ -1256,7 +1224,7 @@ button {
   height: 22px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.85;
+  stroke-width: 1.9;
   flex-shrink: 0;
 }
 
@@ -1267,12 +1235,12 @@ button {
 
 .kuva-check {
   position: absolute;
-  top: 4px;
+  top: 5px;
   right: 5px;
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--ink);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -1297,8 +1265,7 @@ button {
 
 .setup-footer {
   flex-shrink: 0;
-  padding-top: clamp(14px, 1.9vmin, 18px);
-  border-top: 1.5px dashed var(--sheet-divider);
+  padding-top: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1306,16 +1273,14 @@ button {
 
 .setup-launch-btn {
   width: 100%;
-  height: clamp(48px, 6.4vmin, 56px);
+  height: clamp(50px, 6.6vmin, 58px);
   --radius-riso: var(--radius-tile);
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --riso-dx: var(--offset-md-x);
-  --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.32;
+  --riso-dx: var(--offset-sm-x);
+  --riso-dy: var(--offset-sm-y);
   color: #FFFFFF;
-  font-size: clamp(1rem, 1.7vmin, 1.16rem);
+  font-size: clamp(1.04rem, 1.75vmin, 1.18rem);
   font-weight: 700;
 }
 
@@ -1430,9 +1395,7 @@ button {
 }
 
 .prog-bead .bead-under {
-  fill: var(--muted-fill);
-  transform: translate(1.4px, 1.8px);
-  transition: fill var(--dur-quick) ease, transform var(--dur-quick) ease;
+  display: none;
 }
 
 .prog-bead .bead-top {
@@ -1441,35 +1404,26 @@ button {
 }
 
 .prog-bead .bead-grain {
-  fill: url(#riso-grain-pat);
-  opacity: 0;
+  display: none;
 }
 
 .prog-bead .bead-stroke {
   fill: none;
-  stroke: var(--muted-ink);
-  stroke-width: 1.45px;
+  stroke: transparent;
+  stroke-width: 0px;
   vector-effect: non-scaling-stroke;
   transition: stroke var(--dur-quick) ease, stroke-width var(--dur-quick) ease;
 }
 
-.prog-bead.done .bead-under  { fill: var(--brand-riso); }
 .prog-bead.done .bead-top    { fill: var(--brand); }
-.prog-bead.done .bead-grain  { opacity: 0.9; }
-.prog-bead.done .bead-stroke { stroke: var(--ink-line); stroke-width: 1.5px; }
+.prog-bead.done .bead-stroke { stroke: transparent; stroke-width: 0px; }
 
 .prog-bead.is-just-done {
   animation: beadDonePop var(--dur-settle) var(--ease-spring);
 }
 
 .prog-bead.current {
-  transform: scale(1.25);
-}
-
-.prog-bead.current .bead-under {
-  fill: var(--brand-soft);
-  transform: translate(0, 0) scale(1.22);
-  transform-origin: center;
+  transform: scale(1.22);
 }
 
 .prog-bead.current .bead-top {
@@ -1478,7 +1432,7 @@ button {
 
 .prog-bead.current .bead-stroke {
   stroke: var(--brand);
-  stroke-width: 2.75px;
+  stroke-width: 2.6px;
 }
 
 .topbar-tools {
@@ -1490,19 +1444,22 @@ button {
   flex-shrink: 0;
 }
 
-/* Muted-Slate Topbar Utility Pebbles (matches Hub ⚙) */
+/* Clean White Paper-Cutout Topbar Utility Pebbles (matches Hub corner button) */
 .icon-pebble {
   width: clamp(44px, min(4.4vw, 5.6vh), 58px);
   height: clamp(44px, min(4.4vw, 5.6vh), 58px);
-  --riso-fill: var(--surface-soft);
-  --riso-under: var(--muted-under);
-  --riso-stroke: var(--muted-ink);
+  --riso-fill: var(--surface);
+  --riso-under: transparent;
+  --riso-shadow: var(--shadow-btn);
   --radius-riso: var(--radius-btn);
-  --riso-dx: var(--offset-sm-x);
-  --riso-dy: var(--offset-sm-y);
-  --riso-sw: var(--stroke-w-soft);
-  --grain-op: 0.2;
-  color: var(--ink-soft);
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  color: var(--ink);
+}
+
+.icon-pebble:active:not(:disabled) > .riso-face,
+.icon-pebble.pressed:not(:disabled) > .riso-face {
+  transform: scale(0.94);
 }
 
 .icon-pebble:disabled {
@@ -1513,7 +1470,7 @@ button {
   color: var(--muted-ink);
 }
 
-/* Stage Cluster & Unified Tactile Risograph Stage Card */
+/* Stage Cluster & Borderless Paper-Cutout Stage Card */
 .play-cluster {
   position: relative;
   z-index: 1;
@@ -1543,36 +1500,22 @@ button {
   justify-content: center;
 }
 
-/* Unified Clean Risograph Card Surface (.stage-card & .compare-card) */
+/* Borderless Paper-Cutout Card Surface (.stage-card & .compare-card) */
 .riso-card-surface {
   --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
-  --riso-stroke: var(--ink-line);
-  --riso-dx: var(--offset-lg-x);
-  --riso-dy: var(--offset-lg-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.1;
+  --riso-under: transparent;
+  --riso-stroke: transparent;
+  --riso-dx: 0px;
+  --riso-dy: 0px;
+  --riso-shadow: var(--shadow-sheet);
   border-radius: var(--radius-card);
   background: var(--riso-fill);
-  border: var(--riso-sw) solid var(--riso-stroke);
-  box-shadow: var(--riso-dx) var(--riso-dy) 0 0 var(--riso-under);
+  border: none;
+  box-shadow: var(--riso-shadow);
   overflow: hidden;
   isolation: isolate;
   transition: background-color var(--dur-quick) ease,
-              border-color var(--dur-quick) ease,
               box-shadow var(--dur-quick) ease;
-}
-
-.riso-card-surface::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-  background-image: url('../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: var(--grain-op);
-  pointer-events: none;
-  z-index: 0;
 }
 
 .riso-card-surface > * {
@@ -1593,28 +1536,19 @@ button {
 
 .stage-card.state-correct {
   --riso-fill: var(--sage-soft);
-  --riso-under: var(--sage-riso);
-  --riso-stroke: var(--sage);
-  --grain-op: 0.22;
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
 .stage-card.state-teacher-focus {
   --riso-fill: var(--accent-soft);
-  --riso-under: var(--accent-riso);
-  --riso-stroke: var(--accent);
-  --grain-op: 0.2;
 }
 
 .stage-card.state-retry {
   --riso-fill: var(--ochre-soft);
-  --riso-under: var(--ochre-riso);
-  --riso-stroke: var(--ochre-deep);
-  --grain-op: 0.22;
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
 }
 
-/* Shared Reveal Numeral Badge */
+/* Shared Borderless Reveal Numeral Badge */
 .reveal-badge {
   position: absolute;
   top: clamp(14px, 2vh, 22px);
@@ -1625,7 +1559,7 @@ button {
   padding: 0 12px;
   border-radius: var(--radius-tile);
   background: var(--sage);
-  border: var(--stroke-w) solid var(--ink-line);
+  border: none;
   color: #FFFFFF;
   font-size: clamp(1.9rem, 3.8vw, 2.9rem);
   font-weight: 700;
@@ -1633,31 +1567,29 @@ button {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--sage-deep);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
 }
 
 .reveal-badge.teacher {
   background: var(--accent);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--accent-deep);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
   color: #FFFFFF;
 }
 
 .reveal-badge.neutral {
-  background: var(--surface-soft);
-  border-color: var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--surface-soft-riso);
+  background: var(--surface-paper);
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--surface-paper-under);
   color: var(--ink);
 }
 
 .reveal-badge.assisted {
   background: var(--ochre);
-  border-color: var(--ink-line);
-  box-shadow: var(--offset-md-x) var(--offset-md-y) 0 0 var(--ochre-deep);
-  color: #FFFFFF;
+  box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
+  color: var(--ink);
 }
 
 /* ==========================================================================
-   9. CONSTANT-HEIGHT ANSWER DOCK & UNIFIED RISOGRAPH ACTION BUTTONS
+   9. CONSTANT-HEIGHT ANSWER DOCK & BORDERLESS PAPER-CUTOUT ACTION BUTTONS
    Zero awkward pauses: crisp, immediate GPU-composited dock transitions.
    ========================================================================== */
 .answer-dock {
@@ -1714,8 +1646,6 @@ button {
   --radius-riso: var(--radius-tile);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
-  --grain-op: 0.3;
 }
 
 :is(.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary) > .riso-face > .riso-content {
@@ -1725,7 +1655,7 @@ button {
 
 .btn-primary {
   --riso-fill: var(--ink);
-  --riso-under: var(--surface-riso);
+  --riso-under: var(--brand-deep);
   color: #FFFFFF;
 }
 
@@ -1750,14 +1680,12 @@ button {
 .btn-teacher-soft {
   --riso-fill: var(--accent-soft);
   --riso-under: var(--accent-riso);
-  --grain-op: 0.2;
   color: var(--accent-ink);
 }
 
 .btn-secondary {
   --riso-fill: var(--surface);
   --riso-under: var(--surface-riso);
-  --grain-op: 0.12;
   color: var(--ink);
 }
 
@@ -1766,8 +1694,6 @@ button {
 .btn-next:disabled {
   --riso-fill: var(--btn-disabled-bg);
   --riso-under: transparent;
-  --riso-stroke: var(--muted-ink);
-  --grain-op: 0;
   color: var(--btn-disabled-ink);
   opacity: 0.72;
   cursor: not-allowed;
@@ -1789,7 +1715,7 @@ button {
   stroke-linejoin: round;
 }
 
-/* Shared Numeral Keypad & Unified Tactile Keycaps */
+/* Shared Numeral Keypad & Borderless Cutout Keycaps */
 .keypad {
   display: grid;
   gap: clamp(10px, 1.5vw, 16px);
@@ -1813,7 +1739,7 @@ button {
   min-height: clamp(62px, 9.2vh, 80px);
   padding: 0 6px;
   border-radius: var(--radius-tile);
-  border: var(--stroke-w) solid var(--ink-line);
+  border: none;
   background: var(--surface);
   color: var(--ink-deep);
   font-family: inherit;
@@ -1825,19 +1751,8 @@ button {
   transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
               background-color var(--dur-fast) ease,
-              border-color var(--dur-fast) ease,
               color var(--dur-fast) ease,
               opacity var(--dur-fast) ease;
-}
-
-.num-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url('../img/textures/soy-ink-grain-2x.webp');
-  background-size: 82px 82px;
-  opacity: 0.14;
-  pointer-events: none;
 }
 
 .num-btn:active:not(:disabled),
@@ -1845,9 +1760,8 @@ button {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
-  box-shadow: 0 0 0 0 var(--brand-riso);
+  box-shadow: 0 0 0 0 transparent;
   background: var(--brand-soft);
-  border-color: var(--brand);
 }
 
 .num-btn:disabled {
@@ -1859,7 +1773,6 @@ button {
 /* No red on kid answers: tried option nudges calmly and sinks into muted neutral */
 .num-btn.wrong {
   background: var(--muted-fill);
-  border-color: var(--muted-ink);
   color: var(--muted-ink);
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
@@ -1878,7 +1791,6 @@ button {
 .is-chosen:is(.num-btn, .choice-btn),
 .is-chosen:is(.num-btn, .choice-btn):disabled {
   background: var(--sage);
-  border-color: var(--ink-line);
   color: #FFFFFF;
   opacity: 1;
   transform: translate3d(var(--offset-md-x), var(--offset-md-y), 0);
@@ -1890,8 +1802,6 @@ button {
 .is-chosen.sym-btn:disabled {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.3;
   color: #FFFFFF;
   opacity: 1;
 }
@@ -1900,8 +1810,6 @@ button {
 .btn-primary.is-chosen:disabled {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.3;
   color: #FFFFFF;
   opacity: 1;
 }
@@ -2012,12 +1920,9 @@ button {
               transform var(--dur-fast) var(--ease-stage-out);
 }
 
-/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white cotton */
+/* End-of-Round (in-card): puzzle fades cleanly, card returns to crisp white paper */
 .stage-card.is-end-open {
   --riso-fill: var(--surface);
-  --riso-under: var(--surface-riso);
-  --riso-stroke: var(--ink-line);
-  --grain-op: 0.1;
 }
 
 .stage-card.is-end-open > :not(.in-card-overlay) {
@@ -2126,19 +2031,17 @@ button {
   --radius-riso: var(--radius-art);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
 }
 
 .exit-icon-btn.is-continue {
   --riso-fill: var(--brand);
   --riso-under: var(--brand-deep);
-  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
 .exit-icon-btn.is-home {
-  --riso-fill: var(--surface-soft);
-  --riso-under: var(--surface-soft-riso);
+  --riso-fill: var(--surface-paper);
+  --riso-under: var(--surface-paper-under);
   color: var(--ink);
 }
 
@@ -2207,19 +2110,17 @@ button {
   --radius-riso: var(--radius-art);
   --riso-dx: var(--offset-md-x);
   --riso-dy: var(--offset-md-y);
-  --riso-sw: var(--stroke-w);
 }
 
 .end-icon-btn.is-primary {
   --riso-fill: var(--sage);
   --riso-under: var(--sage-deep);
-  --grain-op: 0.3;
   color: #FFFFFF;
 }
 
 .end-icon-btn.is-neutral {
-  --riso-fill: var(--surface-soft);
-  --riso-under: var(--surface-soft-riso);
+  --riso-fill: var(--surface-paper);
+  --riso-under: var(--surface-paper-under);
   color: var(--ink);
 }
 
@@ -2268,7 +2169,6 @@ button {
 
 @media (hover: hover) {
   .num-btn:not(:disabled):not(.wrong):not(.is-chosen):hover {
-    border-color: var(--brand);
-    background: var(--bg-page);
+    background: var(--surface-paper);
   }
 }
