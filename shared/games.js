@@ -25,8 +25,7 @@
       id: 'subitisaatio',
       domain: 'math',
       title: 'Subitisaatio',
-      tint: 'periwinkle',
-      bgVar: 'var(--crayon-periwinkle)',
+      tile: 'blue',
       defaults: {
         range: '1-5',
         formats: ['subgroups', 'tenframe', 'fingers', 'dice'],
@@ -65,8 +64,7 @@
       id: 'lukumaarien-vertailu',
       domain: 'math',
       title: 'Vertailu',
-      tint: 'sky',
-      bgVar: 'var(--crayon-sky)',
+      tile: 'yellow',
       defaults: {
         range: '1-5',
         formats: ['subgroups', 'tenframe', 'fingers', 'dice'],
@@ -108,8 +106,7 @@
       id: 'lukusuora',
       domain: 'math',
       title: 'Lukusuora',
-      tint: 'sage',
-      bgVar: 'var(--crayon-sage)',
+      tile: 'blue',
       defaults: {
         range: '0-10',
         scale: 'viivat',
@@ -152,8 +149,7 @@
       id: 'lukujonot',
       domain: 'math',
       title: 'Lukujonot',
-      tint: 'lavender',
-      bgVar: 'var(--crayon-lavender)',
+      tile: 'yellow',
       defaults: {
         range: '0-10',
         task: 'jarjesta',
@@ -216,8 +212,7 @@
       id: 'sarjoittaminen',
       domain: 'math',
       title: 'Sarjoittaminen',
-      tint: 'pistachio',
-      bgVar: 'var(--crayon-pistachio)',
+      tile: 'blue',
       defaults: {
         task: 'jatka',
         tier: 'tri',
@@ -260,8 +255,7 @@
       id: 'yhteen-ja-vahennyslasku',
       domain: 'math',
       title: 'Laskut',
-      tint: 'lavender',
-      bgVar: 'var(--crayon-lavender)',
+      tile: 'yellow',
       defaults: {
         mode: 'calc',
         range: '1-5',
@@ -319,8 +313,7 @@
       id: 'laskumato',
       domain: 'math',
       title: 'Laskumato',
-      tint: 'periwinkle',
-      bgVar: 'var(--crayon-periwinkle)',
+      tile: 'blue',
       defaults: {
         range: '1-5'
       },
@@ -341,8 +334,7 @@
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',
-      tint: 'coral',
-      bgVar: 'var(--crayon-coral)',
+      tile: 'red',
       defaults: {
         syllables: '1-5',
         round: '8'
@@ -373,8 +365,7 @@
       id: 'puuttuva-kirjain',
       domain: 'literacy',
       title: 'Puuttuva kirjain',
-      tint: 'berry',
-      bgVar: 'var(--crayon-berry)',
+      tile: 'pink',
       defaults: {
         mode: 'alku',
         words: 'lyhyet',
@@ -415,8 +406,7 @@
       id: 'tavut-sekaisin',
       domain: 'literacy',
       title: 'Tavut sekaisin',
-      tint: 'apricot',
-      bgVar: 'var(--crayon-apricot)',
+      tile: 'red',
       defaults: {
         syllables: '2',
         distractor: 'off',

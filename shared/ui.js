@@ -1472,24 +1472,23 @@ window.EskariUI = (() => {
     const starPath = 'M110,43 C112.5,43 118.4,62.4 121.6,65.2 C124.8,68 145.6,69.8 147.6,72.8 C149.4,75.8 134.8,89.4 133.6,93.6 C132.4,97.8 136.4,117.4 133.4,120.2 C130.4,122.8 114.4,112.2 110,112.2 C105.6,112.2 89.6,122.8 86.6,120.2 C83.6,117.4 87.6,97.8 86.4,93.6 C85.2,89.4 70.6,75.8 72.4,72.8 C74.4,69.8 95.2,68 98.4,65.2 C101.6,62.4 107.5,43 110,43 Z';
     return `<svg class="end-reward-svg" viewBox="0 0 220 176" aria-hidden="true">
       <g class="reward-halo">
-        <circle cx="110" cy="86" r="52" fill="var(--sage-soft)" opacity="0.62" />
-        <circle cx="110" cy="86" r="52" fill="url(#riso-grain-pat)" opacity="0.45" />
+        <circle cx="110" cy="86" r="52" fill="var(--ground-pink)" />
       </g>
       <g class="reward-sunburst">
         <g class="sunburst-ray" style="--rx:8px;--ry:-11px;--ri:0">
-          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="137.0" y1="48.8" x2="148.8" y2="32.6" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:13px;--ry:4px;--ri:1">
-          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="153.7" y1="100.2" x2="172.8" y2="106.4" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:14px;--ri:2">
-          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="110" y1="132" x2="110" y2="152" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-13px;--ry:4px;--ri:3">
-          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="66.3" y1="100.2" x2="47.2" y2="106.4" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:-8px;--ry:-11px;--ri:4">
-          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--art-ochre)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="83.0" y1="48.8" x2="71.2" y2="32.6" stroke="var(--ink-red)" stroke-width="4.2" stroke-linecap="round" />
         </g>
         <g class="sunburst-ray" style="--rx:0px;--ry:-12px;--ri:1">
           <line x1="110" y1="34" x2="110" y2="22" stroke="var(--brand-riso)" stroke-width="3.2" stroke-linecap="round" />
@@ -1508,11 +1507,8 @@ window.EskariUI = (() => {
         </g>
       </g>
       <g class="reward-star">
-        <path d="${starPath}" fill="var(--ochre-riso)" transform="translate(3.5 4.2)" />
-        <path d="${starPath}" fill="var(--art-ochre)" />
-        <path d="${starPath}" fill="url(#riso-grain-pat)" opacity="0.65" />
-        <path d="${starPath}" fill="none" stroke="var(--ink-line)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M97,76 Q106,66 111,56" fill="none" stroke="var(--crayon-butter)" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+        <path d="${starPath}" fill="var(--surface)" transform="translate(-1.6 -1.8)" />
+        <path d="${starPath}" fill="var(--ink-yellow)" />
       </g>
     </svg>`;
   }
@@ -1702,7 +1698,7 @@ window.EskariUI = (() => {
       </span>`;
 
     const pebblesHtml = catalog.map((g, idx) => RisoShapes.btn({
-      cls: `hub-stamp tint-${g.tint}`,
+      cls: `hub-stamp tile-${g.tile}`,
       attrs: `data-hub-act="pebble" data-game="${g.id}" style="--stagger-i:${idx}" aria-label="${g.title}" title="${g.title}"`,
       inner: `
         <div class="hub-stamp-art" aria-hidden="true">${window.EskariHubIcons.render(g.id)}</div>
@@ -2163,8 +2159,8 @@ window.EskariUI = (() => {
 
       hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
-      hubSetupSheet.style.setProperty('--sheet-tint-under', `var(--crayon-${game.tint}-riso)`);
-      setupThumb.style.background = game.bgVar;
+      hubScreen.style.setProperty('--setup-ground', `var(--ground-${game.tile})`);
+      setupThumb.style.background = `var(--tile-${game.tile})`;
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
 
