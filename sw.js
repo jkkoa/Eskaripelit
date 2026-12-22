@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-3f761be252)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-a48cf767b5)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-3f761be252';
+const CACHE_NAME = 'eskaripelit-cache-a48cf767b5';
 
 const CORE_ASSETS = [
   './',
@@ -157,7 +157,7 @@ const ASSET_HASHES = {
   './games/lukusuora/style.css': '2a040b25d4a6887a',
   './games/puuttuva-kirjain/app.js': '924495b49931a2f5',
   './games/puuttuva-kirjain/index.html': '55042ee152f37ef8',
-  './games/puuttuva-kirjain/style.css': 'b3cc1181b6c44f58',
+  './games/puuttuva-kirjain/style.css': '5dbcc686db2d4637',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '91798eb9a7213aa3',
   './games/sarjoittaminen/style.css': '4476bc841d7a2f9e',
@@ -252,10 +252,10 @@ const ASSET_HASHES = {
   './shared/games.js': '9f1990643e9fd5b7',
   './shared/hub-icons.js': 'b810749bbffa5d37',
   './shared/math.css': '411a4f913c4a3a07',
-  './shared/palette.css': 'bd740a1530c389c6',
+  './shared/palette.css': '047e9a701c782a5a',
   './shared/quantities.js': '959418e01b37775f',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
-  './shared/style.css': '2d2ff72e5d23e71a',
+  './shared/style.css': '09c9deee8c0d4116',
   './shared/ui.js': '30da676748ce7f42',
   './shared/words.js': '99a1fc1f7cdfd99e'
 };

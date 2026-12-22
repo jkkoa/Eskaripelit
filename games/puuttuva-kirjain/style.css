@@ -238,7 +238,7 @@
 
 .gallery-card {
   position: relative;
-  background: var(--surface);
+  background: var(--role-rest);
   border: 0;
   border-radius: var(--radius-tile);
   padding: clamp(7px, 1.1vh, 12px) 8px;
