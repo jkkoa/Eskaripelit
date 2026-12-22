@@ -565,7 +565,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
     }
   }
 
-  /* 5. Tavutus MAX_BEATS=8 & 1,000-round Tavut (1-3 / 1-4 / 1-5) pool invariants */
+  /* 5. Tavutus MAX_BEATS=8 & 1,000-round Tavut (1-3 / 1-4 / 1-6) pool invariants */
   {
     const { ESKARI_WORDS, hooks } = loadGameHooks(rootDir, 'games/tavutus/app.js', ['shared/words.js']);
     const T = hooks.tavutus;
@@ -579,7 +579,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       const cases = [
         { id: '1-3', maxLen: 3 },
         { id: '1-4', maxLen: 4 },
-        { id: '1-5', maxLen: 5 }
+        { id: '1-6', maxLen: 6 }
       ];
       for (const c of cases) {
         const expectedOpenCount = (ESKARI_WORDS || []).filter(w => w.syllables.length >= 1 && w.syllables.length <= c.maxLen).length;
@@ -762,11 +762,11 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
     } else {
       const words2 = TS.getEligibleWords('2');
       const words3p = TS.getEligibleWords('3+');
-      if (words2.length !== 22) {
-        fail(`Tavut sekaisin 2-syllable pool expected 22 words (got ${words2.length})`);
+      if (words2.length !== 29) {
+        fail(`Tavut sekaisin 2-syllable pool expected 29 words (got ${words2.length})`);
       }
-      if (words3p.length !== 32) {
-        fail(`Tavut sekaisin 3+-syllable pool expected 32 words (got ${words3p.length})`);
+      if (words3p.length !== 48) {
+        fail(`Tavut sekaisin 3+-syllable pool expected 48 words (got ${words3p.length})`);
       }
 
       for (const sylMode of ['2', '3+']) {
@@ -794,7 +794,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             if (sylMode === '3+') {
               const c3 = round.filter(w => w.syllables.length === 3).length;
               const c4 = round.filter(w => w.syllables.length === 4).length;
-              const c5 = round.filter(w => w.syllables.length === 5).length;
+              const c5 = round.filter(w => w.syllables.length >= 5).length;
               if (round[0].syllables.length !== 3 || c3 !== 4 || c4 !== 2 || c5 !== 2) {
                 mixViolations += 1;
               }
@@ -819,8 +819,9 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
               }
 
               const tiles = TS.scrambleTilesNonTrivial(syls, dist);
+              // A word may repeat a syllable (KUU-MA-IL-MA-PAL-LO), so only the extra tile must be unique
               const expectedCount = syls.length + (dist ? 1 : 0);
-              if (tiles.length !== expectedCount || new Set(tiles.map(t => t.text)).size !== expectedCount) {
+              if (tiles.length !== expectedCount || new Set(tiles.map(t => t.text)).size !== new Set(syls).size + (dist ? 1 : 0)) {
                 dupTileViolations += 1;
               }
 

@@ -192,6 +192,16 @@
               opacity var(--dur-settle) ease;
 }
 
+/* 6 syllables (KUUMAILMAPALLO) stay on one row inside the card */
+.tavutus-screen .syllable-strip.is-long {
+  gap: clamp(3px, 0.45vw, 6px);
+}
+
+.tavutus-screen .syllable-strip.is-long .syl-chip {
+  min-width: clamp(44px, 4.6vw, 56px);
+  padding: 0 clamp(8px, 0.9vw, 12px);
+}
+
 .syl-chip:active,
 .syl-chip.pressed {
   --press-t: var(--dur-press-in);

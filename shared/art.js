@@ -1,7 +1,7 @@
 /* Eskaripelit — Pre-Decoded Word Illustration Loader (Zero Image Pop-In)
  * Decodes .webp bitmaps in memory ahead of card transitions so cards appear
  * crisply with zero decode flicker on iPad and 65" Clevertouch, with a bounded
- * LRU cap so long ∞ sessions never hold all 60 decoded bitmaps in RAM.
+ * LRU cap so long ∞ sessions never hold all 84 decoded bitmaps in RAM.
  */
 window.EskariArt = (() => {
   const MAX_DECODED_ENTRIES = 16;

@@ -16,12 +16,12 @@ Six 2×2 batches of new Finnish *esikoulu* words to add to [`shared/words.js`](.
 | TL | `tie` | Tie | `TIE` | 1 | Winding asphalt road with white dashed center line |
 | TR | `nena` | Nenä | `NE-NÄ` | 2 | Friendly cartoon nose (clear profile/front silhouette) |
 | BL | `rapu` | Rapu | `RA-PU` | 2 | Red crab with big claws |
-| BR | `ilves` | Ilves | `IL-VES` | 2 | Lynx with distinct tufted ears and short bobbed tail |
+| BR | `lammas` | Lammas | `LAM-MAS` | 2 | Woolly sheep with dark face and legs |
 
 ### Batch 2 — 2 syllables
 | Slot | ID | Word | Syllables | Count | Visual note |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| TL | `varis` | Varis | `VA-RIS` | 2 | Classic Finnish grey-and-black hooded crow |
+| TL | `sormus` | Sormus | `SOR-MUS` | 2 | Gold ring with one large red gemstone |
 | TR | `tyyny` | Tyyny | `TYY-NY` | 2 | Soft plump pillow |
 | BL | `poyta` | Pöytä | `PÖY-TÄ` | 2 | Simple wooden table (4 legs, slight 3/4 view) |
 | BR | `joutsen` | Joutsen | `JOUT-SEN` | 2 | White swan with curved neck |
@@ -30,7 +30,7 @@ Six 2×2 batches of new Finnish *esikoulu* words to add to [`shared/words.js`](.
 | Slot | ID | Word | Syllables | Count | Visual note |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | TL | `paaryna` | Päärynä | `PÄÄ-RY-NÄ` | 3 | Ripe green/yellow pear with stem and leaf |
-| TR | `nuotio` | Nuotio | `NUO-TI-O` | 3 | Campfire with crossed logs and warm flames |
+| TR | `kynttila` | Kynttilä | `KYNT-TI-LÄ` | 3 | Lit red candle in a yellow holder |
 | BL | `vasara` | Vasara | `VA-SA-RA` | 3 | Classic claw hammer |
 | BR | `hevonen` | Hevonen | `HE-VO-NEN` | 3 | Standing horse in clear side profile |
 
@@ -38,17 +38,17 @@ Six 2×2 batches of new Finnish *esikoulu* words to add to [`shared/words.js`](.
 | Slot | ID | Word | Syllables | Count | Visual note |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | TL | `raketti` | Raketti | `RA-KET-TI` | 3 | Toy space rocket pointing up with fins and window |
-| TR | `vadelma` | Vadelma | `VA-DEL-MA` | 3 | Plump pink-red raspberry with small green stem |
+| TR | `porkkana` | Porkkana | `PORK-KA-NA` | 3 | Orange carrot with bushy green leaves |
 | BL | `sammakko` | Sammakko | `SAM-MAK-KO` | 3 | Green sitting frog with big eyes |
 | BR | `uimalasit` | Uimalasit | `UI-MA-LA-SIT` | 4 | Swim goggles with curved strap (distinct from sunglasses `aurinkolasit`) |
 
 ### Batch 5 — 4 syllables
 | Slot | ID | Word | Syllables | Count | Visual note |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| TL | `tietokone` | Tietokone | `TIE-TO-KO-NE` | 4 | Open laptop computer in slight 3/4 view |
+| TL | `tietokone` | Tietokone | `TIE-TO-KO-NE` | 4 | Desktop computer with screen, keyboard and mouse |
 | TR | `hamahakki` | Hämähäkki | `HÄ-MÄ-HÄK-KI` | 4 | Friendly cartoon spider with 8 clear legs |
 | BL | `lentokone` | Lentokone | `LEN-TO-KO-NE` | 4 | Passenger airplane in clear silhouette |
-| BR | `mehilainen` | Mehiläinen | `ME-HI-LÄI-NEN` | 4 | Striped yellow-and-black bee with small wings |
+| BR | `kilpikonna` | Kilpikonna | `KIL-PI-KON-NA` | 4 | Green turtle with a big domed shell |
 
 ### Batch 6 — 5–6 syllables
 | Slot | ID | Word | Syllables | Count | Visual note |
@@ -60,8 +60,8 @@ Six 2×2 batches of new Finnish *esikoulu* words to add to [`shared/words.js`](.
 
 ## Deck Balance After Adding (60 → 84)
 - **Syllables:** `1`: 7 · `2`: 29 · `3`: 23 · `4`: 15 · `5`: 9 · `6`: 1
-- **Short words (`Lyhyet`, 3–6 letters):** 35 → 44
-- **Final letters:** `I`: 18 · `A`: 16 · `O`: 11 · `U`: 8 · `E`: 7 · `N`: 7 · `Ä`: 5 · `T`: 4 · `S`: 4 · `Ö`: 3 · `Y`: 1
+- **Short words (`Lyhyet`, 3–6 letters):** 35 → 43
+- **Final letters:** `I`: 18 · `A`: 17 · `O`: 10 · `U`: 8 · `E`: 7 · `N`: 6 · `Ä`: 6 · `T`: 4 · `S`: 4 · `Ö`: 3 · `Y`: 1
 - **Max word length:** 14 letters (`kuumailmapallo`, up from 13)
 
 ## Existing 60 Word IDs (avoid duplicates / keep visual distinction)

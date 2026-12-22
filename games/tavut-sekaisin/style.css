@@ -60,6 +60,11 @@
   --slot-gap: clamp(5px, 0.8vw, 10px);
 }
 
+.slot-row.len-6 {
+  --tile-fs: clamp(1rem, 1.75vw, 1.5rem);
+  --slot-gap: clamp(4px, 0.7vw, 9px);
+}
+
 .slot-row.is-hidden-for-reveal {
   opacity: 0;
   pointer-events: none;
@@ -271,7 +276,7 @@
   opacity: 0;
 }
 
-/* Shuffled syllable bank (2–6 borderless paper-cutout tiles) */
+/* Shuffled syllable bank (2–7 borderless paper-cutout tiles) */
 .bank-row {
   --bank-h: clamp(64px, 9.6vh, 84px);
   --bank-fs: clamp(1.5rem, 2.8vw, 2.15rem);
@@ -293,7 +298,8 @@
 }
 
 .bank-row.count-5,
-.bank-row.count-6 {
+.bank-row.count-6,
+.bank-row.count-7 {
   --bank-fs: clamp(1.18rem, 2.05vw, 1.7rem);
   --bank-gap: clamp(6px, 0.95vw, 11px);
 }
@@ -484,13 +490,18 @@
   --tile-fs: clamp(1.55rem, 2vw, 2.15rem);
 }
 
+.tavu-screen.mode-teacher .slot-row.len-6 {
+  --tile-fs: clamp(1.35rem, 1.8vw, 1.95rem);
+}
+
 .tavu-screen.mode-teacher .bank-row {
   --bank-h: clamp(80px, 11vh, 108px);
   --bank-fs: clamp(2rem, 2.7vw, 2.85rem);
 }
 
 .tavu-screen.mode-teacher .bank-row.count-5,
-.tavu-screen.mode-teacher .bank-row.count-6 {
+.tavu-screen.mode-teacher .bank-row.count-6,
+.tavu-screen.mode-teacher .bank-row.count-7 {
   --bank-fs: clamp(1.55rem, 2.1vw, 2.25rem);
 }
 
@@ -527,7 +538,7 @@
   }
 }
 
-/* Portrait iPad adjustments (768x1024): 5–6 bank tiles wrap cleanly into 2 balanced rows */
+/* Portrait iPad adjustments (768x1024): 5–7 bank tiles wrap cleanly into 2 balanced rows */
 @media (orientation: portrait) {
   .bank-row.count-5,
   .bank-row.count-6 {
@@ -535,14 +546,24 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-items: center;
   }
+  .bank-row.count-7 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+  }
   .bank-row.count-5 .bank-cell,
-  .bank-row.count-6 .bank-cell {
+  .bank-row.count-6 .bank-cell,
+  .bank-row.count-7 .bank-cell {
     width: 100%;
     max-width: 170px;
   }
   .slot-row.len-5 {
     --tile-fs: clamp(1.06rem, 2.8vw, 1.45rem);
     --slot-gap: 5px;
+  }
+  .slot-row.len-6 {
+    --tile-fs: clamp(0.95rem, 2.5vw, 1.3rem);
+    --slot-gap: 4px;
   }
   .word-reveal.len-long {
     font-size: clamp(1.6rem, 4.1vw, 2.2rem);

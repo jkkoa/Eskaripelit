@@ -60,7 +60,7 @@
 | **Sarjoittaminen** | Matikka | `Tapa`: Jatka / Puuttuva / Matriisi; `Sarja`: `AAB · ABC` / `AABB · ABCD`; `Taso` (Matriisi): `2×2` / `3×3` |
 | **Laskut** | Matikka | `Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10` (hidden in `Kymppiparit`); `Lasku`: `+` / `−` / `+ −` (hidden in `Kymppiparit`); `Tuki`: `Ruudukko` / `Ei` (default `Ei`) |
 | **Laskumato** | Matikka | `Luvut`: `1–5` / `1–10` / `1–20` (6×6 grid with `2×2` center target, 4 grids/round × 4 disjoint 2–5 tile solutions/grid, Sage/Sky/Lavender/Berry loops, no live sum during drag) |
-| **Tavutus** | Kirjaimet | `Tavut`: `1–3` / `1–4` / `1–5`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
+| **Tavutus** | Kirjaimet | `Tavut`: `1–3` / `1–4` / `1–6`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Puuttuva kirjain** | Kirjaimet | `Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` (3–6 letters) / `Kaikki`; `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 | **Tavut sekaisin** | Kirjaimet | `Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` (`3+` only); `Kierros`: `8` / Vapaa (SVG infinity icon); session-only topbar mute (`🔊/🔇`) |
 
@@ -88,5 +88,5 @@
 - `shared/` — `palette.css`, `style.css`, `math.css`, `games.js`, `hub-icons.js`, `ui.js`, `scheduler.js`, `quantities.js`, `audio.js`, `words.js`, `art.js`
 - `games/` — `subitisaatio`, `lukumaarien-vertailu`, `lukusuora`, `lukujonot`, `sarjoittaminen`, `yhteen-ja-vahennyslasku`, `laskumato`, `tavutus`, `puuttuva-kirjain`, `tavut-sekaisin`
 - `fonts/` — Self-hosted SIL Andika (`andika-regular.woff2`, `andika-bold.woff2`)
-- `img/` — `textures/*-2x.webp`, `words/*.webp` (60 illustrations)
+- `img/` — `textures/*-2x.webp`, `words/*.webp` (84 illustrations)
 - `scripts/` — `check-ui.mjs` (UI/token/SW-hash/fairness/CVD guardrails), `check-fairness.mjs` (1,000-round simulation & CVD suite), `sw-hash.mjs`, `sync-sw-cache.mjs`

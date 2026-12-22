@@ -327,7 +327,7 @@
       domain: 'literacy',
       title: 'Tavutus',
       defaults: {
-        syllables: '1-5',
+        syllables: '1-6',
         round: '8'
       },
       groups: [
@@ -338,7 +338,7 @@
           opts: [
             { v: '1-3', l: '1–3' },
             { v: '1-4', l: '1–4' },
-            { v: '1-5', l: '1–5' }
+            { v: '1-6', l: '1–6' }
           ]
         },
         {

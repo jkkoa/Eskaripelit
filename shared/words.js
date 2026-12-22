@@ -1,17 +1,18 @@
-/* Eskaripelit — Shared Finnish Esikoulu Word Deck (60-Word KÄTS Deck)
- * Balanced across 1–5 syllables, 20 initial phonemes, and 10 final phonemes.
+/* Eskaripelit — Shared Finnish Esikoulu Word Deck (84-Word KÄTS Deck)
+ * Balanced across 1–6 syllables, 20 initial phonemes, and 11 final phonemes.
  * Matching 640x640 transparent flat-2D .webp files live in img/words/<id>.webp.
  */
 window.ESKARI_WORDS = [
-  // 1 tavu (6)
+  // 1 tavu (7)
   { id: 'kuu', syllables: ['KUU'] },
   { id: 'luu', syllables: ['LUU'] },
   { id: 'puu', syllables: ['PUU'] },
   { id: 'suu', syllables: ['SUU'] },
   { id: 'vyo', syllables: ['VYÖ'] },
   { id: 'hai', syllables: ['HAI'] },
+  { id: 'tie', syllables: ['TIE'] },
 
-  // 2 tavua (22)
+  // 2 tavua (29)
   { id: 'kissa', syllables: ['KIS', 'SA'] },
   { id: 'koira', syllables: ['KOI', 'RA'] },
   { id: 'pilvi', syllables: ['PIL', 'VI'] },
@@ -34,8 +35,15 @@ window.ESKARI_WORDS = [
   { id: 'talo', syllables: ['TA', 'LO'] },
   { id: 'tahti', syllables: ['TÄH', 'TI'] },
   { id: 'uuni', syllables: ['UU', 'NI'] },
+  { id: 'nena', syllables: ['NE', 'NÄ'] },
+  { id: 'rapu', syllables: ['RA', 'PU'] },
+  { id: 'lammas', syllables: ['LAM', 'MAS'] },
+  { id: 'sormus', syllables: ['SOR', 'MUS'] },
+  { id: 'tyyny', syllables: ['TYY', 'NY'] },
+  { id: 'poyta', syllables: ['PÖY', 'TÄ'] },
+  { id: 'joutsen', syllables: ['JOUT', 'SEN'] },
 
-  // 3 tavua (16)
+  // 3 tavua (23)
   { id: 'banaani', syllables: ['BA', 'NAA', 'NI'] },
   { id: 'kirahvi', syllables: ['KI', 'RAH', 'VI'] },
   { id: 'kitara', syllables: ['KI', 'TA', 'RA'] },
@@ -52,8 +60,15 @@ window.ESKARI_WORDS = [
   { id: 'robotti', syllables: ['RO', 'BOT', 'TI'] },
   { id: 'traktori', syllables: ['TRAK', 'TO', 'RI'] },
   { id: 'ampari', syllables: ['ÄM', 'PÄ', 'RI'] },
+  { id: 'paaryna', syllables: ['PÄÄ', 'RY', 'NÄ'] },
+  { id: 'kynttila', syllables: ['KYNT', 'TI', 'LÄ'] },
+  { id: 'vasara', syllables: ['VA', 'SA', 'RA'] },
+  { id: 'hevonen', syllables: ['HE', 'VO', 'NEN'] },
+  { id: 'raketti', syllables: ['RA', 'KET', 'TI'] },
+  { id: 'porkkana', syllables: ['PORK', 'KA', 'NA'] },
+  { id: 'sammakko', syllables: ['SAM', 'MAK', 'KO'] },
 
-  // 4 tavua (10)
+  // 4 tavua (15)
   { id: 'krokotiili', syllables: ['KRO', 'KO', 'TII', 'LI'] },
   { id: 'lumiukko', syllables: ['LU', 'MI', 'UK', 'KO'] },
   { id: 'paloauto', syllables: ['PA', 'LO', 'AU', 'TO'] },
@@ -64,14 +79,25 @@ window.ESKARI_WORDS = [
   { id: 'leppakerttu', syllables: ['LEP', 'PÄ', 'KERT', 'TU'] },
   { id: 'mustekala', syllables: ['MUS', 'TE', 'KA', 'LA'] },
   { id: 'polkupyora', syllables: ['POL', 'KU', 'PYÖ', 'RÄ'] },
+  { id: 'uimalasit', syllables: ['UI', 'MA', 'LA', 'SIT'] },
+  { id: 'tietokone', syllables: ['TIE', 'TO', 'KO', 'NE'] },
+  { id: 'hamahakki', syllables: ['HÄ', 'MÄ', 'HÄK', 'KI'] },
+  { id: 'lentokone', syllables: ['LEN', 'TO', 'KO', 'NE'] },
+  { id: 'kilpikonna', syllables: ['KIL', 'PI', 'KON', 'NA'] },
 
-  // 5 tavua (6)
+  // 5 tavua (9)
   { id: 'helikopteri', syllables: ['HE', 'LI', 'KOP', 'TE', 'RI'] },
   { id: 'suurennuslasi', syllables: ['SUU', 'REN', 'NUS', 'LA', 'SI'] },
   { id: 'liikennevalot', syllables: ['LII', 'KEN', 'NE', 'VA', 'LOT'] },
   { id: 'aurinkolasit', syllables: ['AU', 'RIN', 'KO', 'LA', 'SIT'] },
   { id: 'poliisiauto', syllables: ['PO', 'LII', 'SI', 'AU', 'TO'] },
-  { id: 'yksisarvinen', syllables: ['YK', 'SI', 'SAR', 'VI', 'NEN'] }
+  { id: 'yksisarvinen', syllables: ['YK', 'SI', 'SAR', 'VI', 'NEN'] },
+  { id: 'vesimeloni', syllables: ['VE', 'SI', 'ME', 'LO', 'NI'] },
+  { id: 'sukellusvene', syllables: ['SU', 'KEL', 'LUS', 'VE', 'NE'] },
+  { id: 'lumihiutale', syllables: ['LU', 'MI', 'HIU', 'TA', 'LE'] },
+
+  // 6 tavua (1)
+  { id: 'kuumailmapallo', syllables: ['KUU', 'MA', 'IL', 'MA', 'PAL', 'LO'] }
 ];
 
 window.ESKARI_ALPHABET = [
