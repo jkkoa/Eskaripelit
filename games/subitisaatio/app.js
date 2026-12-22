@@ -238,6 +238,8 @@
       el.revealBadge.classList.remove('teacher', 'assisted');
     });
 
+    // Closes gently between questions, but fast after a flash (hiding the dots is part of the task)
+    el.curtain.classList.add('is-turn-change');
     el.curtain.classList.remove('open');
     el.btnCurtainLook.classList.remove('hidden');
     el.curtainQuestion.classList.add('hidden');
@@ -277,6 +279,7 @@
       el.btnGmReveal.disabled = true;
     }
 
+    el.curtain.classList.remove('is-turn-change');
     el.curtain.classList.add('open');
 
     if (!EskariUI.prefersReducedMotion()) {

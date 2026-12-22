@@ -11,7 +11,7 @@
 .stimulus-layer.is-swapping {
   opacity: 0;
   transform: scale(var(--zoom-xs));
-  transition: opacity var(--dur-quick) ease, transform var(--dur-quick) var(--ease-out);
+  transition: opacity var(--dur-turn-out) ease, transform var(--dur-turn-out) var(--ease-out);
 }
 
 .qty-svg {
@@ -84,6 +84,12 @@
               opacity var(--dur-curtain) var(--ease-out) var(--dur-zero);
   transition-delay: var(--dur-zero);
   z-index: 10;
+}
+
+.curtain.is-turn-change:not(.open) {
+  transition-duration: var(--dur-turn-in);
+  transition-timing-function: var(--ease-soft);
+  transition-delay: var(--dur-turn-out);
 }
 
 .curtain.open {

@@ -95,6 +95,12 @@ html.is-vt-reveal #teacher-bar > :not(.hidden),
   display: none;
 }
 
+/* Loaded but not shown yet: just above zero, so the browser really draws the game before its fade-in starts */
+.game-stage-host.is-warming {
+  opacity: 0.004;
+  transition: none;
+}
+
 .game-stage-host.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
@@ -1613,11 +1619,11 @@ button {
 }
 
 .answer-dock > :not(.hidden):not(.is-dock-settled) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dock-enter-delay, var(--dur-zero)) backwards;
+  animation: dockEnter var(--dur-turn-in) var(--ease-soft) var(--dock-enter-delay, var(--dur-zero)) backwards;
 }
 
 #teacher-bar > :not(.hidden):not(.is-dock-settled) {
-  animation: dockEnter var(--dur-quick) var(--ease-out) var(--dock-enter-delay, var(--dur-zero)) backwards;
+  animation: dockEnter var(--dur-turn-in) var(--ease-soft) var(--dock-enter-delay, var(--dur-zero)) backwards;
 }
 
 .dock-action-bar {

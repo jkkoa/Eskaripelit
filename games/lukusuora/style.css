@@ -154,7 +154,7 @@
 
 .reveal-fade.is-after-swap,
 .pin-group.pin-appear.is-after-swap .pin-head-wrap {
-  animation-delay: var(--dur-swap-out);
+  animation-delay: var(--dur-turn-out);
 }
 
 @keyframes rulerFade {

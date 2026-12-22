@@ -152,7 +152,9 @@ window.EskariAudio = (() => {
         softTapPcm = renderSoftWoodTapPcm();
       }
     }
-    scheduleIdle(step);
+    // In a game, wait until it has finished opening
+    if (window.EskariUI) EskariUI.afterStageLive(() => scheduleIdle(step));
+    else scheduleIdle(step);
   })();
 
   function pcmToAudioBuffer(ac, pcm) {

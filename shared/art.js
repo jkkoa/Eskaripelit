@@ -99,7 +99,9 @@ window.EskariArt = (() => {
         else idleInFlight = false;
       });
     }
-    scheduleIdle(step);
+    // The current picture loads right away; the rest can wait until the game has finished opening
+    if (window.EskariUI) EskariUI.afterStageLive(() => scheduleIdle(step));
+    else scheduleIdle(step);
   }
 
   return {

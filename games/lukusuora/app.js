@@ -765,7 +765,7 @@
     el.layerPin.after(copy);
     const remove = () => copy.remove();
     copy.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: EskariUI.motionMs('--dur-swap-out'),
+      duration: EskariUI.motionMs('--dur-turn-out'),
       easing: 'ease-in',
       fill: 'forwards'
     }).finished.then(remove, remove);
@@ -781,7 +781,7 @@
     const range = getRange();
     phase = 'answering';
     advanceGate.reset();
-    swapReadyAt = animate ? performance.now() + EskariUI.motionMs('--dur-fast') : 0;
+    swapReadyAt = animate ? performance.now() + EskariUI.motionMs('--dur-turn-out') : 0;
     isDragging = false;
     activePointerId = null;
     placedVal = null;
