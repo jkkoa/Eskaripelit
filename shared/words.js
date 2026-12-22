@@ -61,7 +61,7 @@ window.ESKARI_WORDS = [
   { id: 'traktori', syllables: ['TRAK', 'TO', 'RI'] },
   { id: 'ampari', syllables: ['ÄM', 'PÄ', 'RI'] },
   { id: 'paaryna', syllables: ['PÄÄ', 'RY', 'NÄ'] },
-  { id: 'kypara', syllables: ['KY', 'PÄ', 'RÄ'] },
+  { id: 'kynttila', syllables: ['KYNT', 'TI', 'LÄ'] },
   { id: 'vasara', syllables: ['VA', 'SA', 'RA'] },
   { id: 'hevonen', syllables: ['HE', 'VO', 'NEN'] },
   { id: 'raketti', syllables: ['RA', 'KET', 'TI'] },
