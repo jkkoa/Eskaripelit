@@ -48,90 +48,92 @@ window.EskariHubIcons = (() => {
     /* 1. Subitisaatio: the die */
     subitisaatio: () => svg(`
         <g transform="rotate(-6 60 60)">
-          ${card(12, 12, 96, 96, 24, 'var(--cutout-coral)')}
-          ${[[36, 36], [84, 36], [60, 60], [36, 84], [84, 84]].map(([x, y]) => dot(x, y, 10.5, 'var(--surface)')).join('')}
+          ${card(17, 17, 86, 86, 21, 'var(--cutout-coral)')}
+          ${[[39, 39], [81, 39], [60, 60], [39, 81], [81, 81]].map(([x, y]) => dot(x, y, 8.5, 'var(--surface)')).join('')}
         </g>`),
 
     /* 2. Vertailu: two dot cards, one with more */
     'lukumaarien-vertailu': () => svg(`
-        ${card(3, 15, 54, 90, 14, 'var(--cutout-yellow)')}
-        ${[41, 79].map(y => dot(30, y, 8)).join('')}
-        ${card(63, 15, 54, 90, 14, 'var(--cutout-petrol)')}
-        ${[[78, 41], [102, 41], [78, 79], [102, 79]].map(([x, y]) => dot(x, y, 8, 'var(--surface)')).join('')}`),
+        ${card(9, 20, 47, 80, 12, 'var(--cutout-yellow)')}
+        ${[44, 76].map(y => dot(32.5, y, 6.5)).join('')}
+        ${card(64, 20, 47, 80, 12, 'var(--cutout-petrol)')}
+        ${[[77, 44], [98, 44], [77, 76], [98, 76]].map(([x, y]) => dot(x, y, 6.5, 'var(--surface)')).join('')}`),
 
     /* 3. Lukusuora: the number marker standing on its line */
     lukusuora: () => svg(`
-        <path d="M8,98 H112 M12,84 V112 M108,84 V112" fill="none" stroke="var(--cutout-petrol)" stroke-width="7.5" stroke-linecap="round" />
-        <path d="M60,60 V96" stroke="var(--cutout-green)" stroke-width="8" />
-        ${card(27, 6, 66, 60, 17, 'var(--cutout-green)')}
-        ${glyph('5', 59.5, 36, 35, 'var(--surface)')}
-        ${dot(60, 98, 9.5, 'var(--cutout-green)')}`),
+        <path d="M12,95 H108 M15,84 V106 M105,84 V106" fill="none" stroke="var(--cutout-petrol)" stroke-width="5.5" stroke-linecap="round" />
+        <path d="M60,58 V94" stroke="var(--cutout-green)" stroke-width="5.5" />
+        ${card(33, 11, 54, 50, 14, 'var(--cutout-green)')}
+        ${glyph('5', 59.5, 36, 28, 'var(--surface)')}
+        ${dot(60, 95, 7.5, 'var(--cutout-green)')}`),
 
     /* 4. Lukujonot: number cards in order, the next one missing */
     lukujonot: () => svg(`
-        ${card(1, 79, 40, 40, 11, 'var(--cutout-coral)')}
-        ${glyph('1', 21, 99, 24, 'var(--surface)')}
-        ${card(40, 40, 40, 40, 11, 'var(--cutout-coral)')}
-        ${glyph('2', 60, 60, 24, 'var(--surface)')}
-        ${slot(80.3, 2.3, 37.4, 37.4, 10)}`),
+        ${card(8, 76, 35, 35, 9, 'var(--cutout-coral)')}
+        ${glyph('1', 25.5, 93.5, 19, 'var(--surface)')}
+        ${card(42.5, 42.5, 35, 35, 9, 'var(--cutout-coral)')}
+        ${glyph('2', 60, 60, 19, 'var(--surface)')}
+        ${slot(78.3, 10.3, 32.4, 32.4, 8)}`),
 
     /* 5. Sarjoittaminen: a repeating pattern with a gap */
     sarjoittaminen: () => svg(`
-        ${dot(32, 32, 25, 'var(--cutout-yellow)')}
-        ${card(65, 9, 46, 46, 11, 'var(--cutout-petrol)')}
-        ${dot(32, 88, 25, 'var(--cutout-yellow)')}
-        ${slot(66.3, 66.3, 43.4, 43.4, 10)}`),
+        ${dot(35, 35, 21, 'var(--cutout-yellow)')}
+        ${card(65, 15, 40, 40, 9, 'var(--cutout-petrol)')}
+        ${dot(35, 85, 21, 'var(--cutout-yellow)')}
+        ${slot(66.3, 66.3, 37.4, 37.4, 8)}`),
 
     /* 6. Laskut: plus and minus */
     'yhteen-ja-vahennyslasku': () => svg(`
-        <path d="M43,14 V74 M13,44 H73" stroke="var(--cutout-green)" stroke-width="22" stroke-linecap="round" />
-        <path d="M65,97 H107" stroke="var(--cutout-petrol)" stroke-width="22" stroke-linecap="round" />`),
+        <path d="M45,19 V71 M19,45 H71" stroke="var(--cutout-green)" stroke-width="15.5" stroke-linecap="round" />
+        <path d="M66,94 H102" stroke="var(--cutout-petrol)" stroke-width="15.5" stroke-linecap="round" />`),
 
     /* 7. Laskumato: a loop of numbers around the target sum */
     laskumato: () => svg(`
-        <path d="M24,98 V24 H98" fill="none" stroke="var(--cutout-yellow)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
-        ${glyph('1', 24, 97, 20)}
-        ${glyph('2', 25, 25, 20)}
-        ${glyph('2', 97, 24, 20)}
-        ${card(51, 51, 62, 62, 16, 'var(--cutout-petrol)')}
-        ${glyph('5', 81.5, 82, 34, 'var(--surface)')}`),
+        <path d="M27,95 V27 H95" fill="none" stroke="var(--cutout-yellow)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" />
+        ${glyph('1', 27, 94, 16)}
+        ${glyph('2', 28, 28, 16)}
+        ${glyph('2', 94, 27, 16)}
+        ${card(52, 52, 54, 54, 13, 'var(--cutout-petrol)')}
+        ${glyph('5', 78.5, 79, 28, 'var(--surface)')}`),
 
     /* 8. Kello: the game's own clock face at four o'clock */
     kello: () => svg(`
-        <circle cx="60" cy="60" r="57.5" fill="var(--tap)" stroke="var(--edge)" stroke-width="2.6" />
-        ${dot(60, 60, 52.5, 'var(--surface)')}
-        ${Array.from({ length: 12 }, (_, i) => clockNumeral(i + 1)).join('')}
-        ${clockHand(120, 23, 5.5, 13, 'var(--clock-hour)')}
-        ${clockHand(0, 32, 4.5, 11, 'var(--clock-minute)')}
-        ${dot(60, 60, 6.5, 'var(--clock-minute)')}
-        ${dot(60, 60, 2.5, 'var(--surface)')}`),
+        <g transform="translate(60 60) scale(0.93) translate(-60 -60)">
+          <circle cx="60" cy="60" r="57.5" fill="var(--tap)" stroke="var(--edge)" stroke-width="2.6" />
+          ${dot(60, 60, 52.5, 'var(--surface)')}
+          ${Array.from({ length: 12 }, (_, i) => clockNumeral(i + 1)).join('')}
+          ${clockHand(120, 23, 5.5, 13, 'var(--clock-hour)')}
+          ${clockHand(0, 32, 4.5, 11, 'var(--clock-minute)')}
+          ${dot(60, 60, 6.5, 'var(--clock-minute)')}
+          ${dot(60, 60, 2.5, 'var(--surface)')}
+        </g>`),
 
     /* 9. Tavutus: the drum on the tap button */
     tavutus: () => svg(`
-        <path d="M8,40 V84 C8,98 31,108 60,108 C89,108 112,98 112,84 V40 Z" fill="var(--cutout-coral)" />
-        <path d="M29,65 V92 M60,71 V98 M91,65 V92" stroke="var(--surface)" stroke-width="7.5" stroke-linecap="round" />
-        <ellipse cx="60" cy="38" rx="52" ry="25" fill="var(--cutout-petrol)" />
-        <ellipse cx="60" cy="37" rx="42" ry="17" fill="var(--cutout-mist)" />`),
+        <path d="M14,43 V80 C14,93 35,102 60,102 C85,102 106,93 106,80 V43 Z" fill="var(--cutout-coral)" />
+        <path d="M33,67 V88 M60,72 V93 M87,67 V88" stroke="var(--surface)" stroke-width="5" stroke-linecap="round" />
+        <ellipse cx="60" cy="41" rx="46" ry="22" fill="var(--cutout-petrol)" />
+        <ellipse cx="60" cy="40.5" rx="39" ry="16.5" fill="var(--cutout-mist)" />`),
 
     /* 10. Puuttuva kirjain: the letter card on its way into the gap */
     'puuttuva-kirjain': () => svg(`
-        ${slot(38, 38, 72, 72, 16)}
-        <g transform="rotate(-10 48 46)">
-          ${card(10, 8, 74, 74, 17, 'var(--cutout-yellow)')}
-          ${glyph('A', 47, 45, 44)}
+        ${slot(41, 41, 63, 63, 14)}
+        <g transform="rotate(-10 49 47)">
+          ${card(16, 14, 64, 64, 14, 'var(--cutout-yellow)')}
+          ${glyph('A', 48, 46, 36)}
         </g>`),
 
     /* 11. Tavut sekaisin: two syllable cards in the wrong order */
     'tavut-sekaisin': () => svg(`
-        <g transform="rotate(-8 36 30)">
-          ${card(3, 5, 66, 50, 14, 'var(--cutout-coral)')}
-          ${glyph('L', 22, 30, 26, 'var(--surface)')}
-          ${glyph('A', 47, 30, 26, 'var(--surface)')}
+        <g transform="rotate(-8 38 34)">
+          ${card(8, 12, 60, 44, 12, 'var(--cutout-coral)')}
+          ${glyph('L', 27, 34, 21, 'var(--surface)')}
+          ${glyph('A', 49, 34, 21, 'var(--surface)')}
         </g>
-        <g transform="rotate(7 84 90)">
-          ${card(51, 65, 66, 50, 14, 'var(--cutout-petrol)')}
-          ${glyph('K', 71, 90, 26, 'var(--surface)')}
-          ${glyph('A', 97, 90, 26, 'var(--surface)')}
+        <g transform="rotate(7 82 86)">
+          ${card(52, 64, 60, 44, 12, 'var(--cutout-petrol)')}
+          ${glyph('K', 71, 86, 21, 'var(--surface)')}
+          ${glyph('A', 94, 86, 21, 'var(--surface)')}
         </g>`),
 
     /* 12. Etsi kuva: the word on top, and the picture that belongs to it */
