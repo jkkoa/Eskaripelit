@@ -1,5 +1,5 @@
 /* Kello — Clock Reading (Lue) & Clock Setting (Aseta) for full and half hours
- * Answers follow spoken Finnish ("puoli 4"); the digital form (3:30) appears only after the turn is solved.
+ * Answers follow spoken Finnish ("puoli 4"); the digital form (3:30) replaces it once the turn is solved.
  * Both hands are always geared together. In Aseta the child winds them with the roller below the clock,
  * without snapping, and ✓ accepts a time within TOLERANCE_MIN.
  */
@@ -372,13 +372,14 @@
     EskariUI.renderProgressDots(el.progressDots, session.progress());
   }
 
-  function renderTimeLabel(verified) {
-    if (!isSetting && !verified) {
+  /* One form at a time: 'hidden' (Lue asks for it), 'spoken' (PUOLI 4) or 'digital' (3:30) */
+  function renderTimeLabel(form) {
+    if (form === 'hidden') {
       el.timeLabel.innerHTML = '<div class="time-slot" aria-hidden="true">?</div>';
       return;
     }
-    const digital = verified ? `<span class="time-digital">${digitalLabel(targetTime)}</span>` : '';
-    el.timeLabel.innerHTML = `<div class="time-spoken">${screenLabel(targetTime)}${digital}</div>`;
+    const isDigital = form === 'digital';
+    el.timeLabel.innerHTML = `<div class="time-value${isDigital ? ' is-new' : ''}">${isDigital ? digitalLabel(targetTime) : screenLabel(targetTime)}</div>`;
   }
 
   function buildKeypad() {
@@ -438,7 +439,7 @@
       goalTime = startTime;
       drawHands();
     }, animate);
-    EskariUI.swapContent(el.timeLabel, () => renderTimeLabel(false), { animate });
+    EskariUI.swapContent(el.timeLabel, () => renderTimeLabel(isSetting ? 'spoken' : 'hidden'), { animate });
 
     el.teacherBar.classList.toggle('hidden', !isTeacher);
     el.confirmBar.classList.toggle('hidden', isTeacher || !isSetting);
@@ -462,7 +463,8 @@
     el.stageCard.classList.remove('state-correct', 'state-retry');
     el.stageCard.classList.add(cardState);
     el.roller.classList.add('is-resting');
-    renderTimeLabel(true);
+    /* In Lue a revealed answer is the word itself: the child has not found "PUOLI 4" yet, and 3:30 would not tell it */
+    renderTimeLabel(isSetting || cardState === 'state-correct' ? 'digital' : 'spoken');
     if (isSetting) glideToTarget();
     advanceGate.arm();
   }

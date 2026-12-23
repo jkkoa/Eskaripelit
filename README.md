@@ -12,7 +12,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Sarjoittaminen** — Jatka säännönmukaista sarjaa (`Jatka`), täydennä puuttuva (`Puuttuva`: `AAB · ABC` / `AABB · ABCD`) tai ratkaise kuvamatriisi (`Matriisi`: `2×2` / `3×3`).
 - **Laskut** — Yhteen- ja vähennyslaskut, puuttuva luku ja kymppiparit ThinkMathin 2×5-kymppiruudukolla (`Tapa`: `Laske` / `Puuttuva` / `Kymppiparit`; `Luvut`: `1–5` / `1–10`; `Lasku`: `+` / `−` / `+ −`; `Tuki`: `Ruudukko` / `Ei`).
 - **Laskumato** — Kosketusvedolla koottavat tavoitesummat 6×6-ruudukolla, jossa tavoitesumma on keskellä isossa 2×2-ruudussa (`Luvut`: `1–5` / `1–10` / `1–20`; 4 erillistä ratkaisua ruudukkoa kohti, 4 ruudukkoa kierroksessa). Ei juoksevaa summaa vedon aikana — vapaasti 2–5 yhteenlaskettavaa, selkeät värikynämäiset silmukat (salvia, taivas, laventeli, marja) ja rehellinen loppusumma vapautettaessa.
-- **Kello** — Lue pyöreää kelloa tai aseta aika kiertämällä rullaa kellon alla (`Kellonajat`: `Tasatunnit` / `Puolet` / `Sekoitus`; `Tapa`: `Lue` / `Aseta`). Vastaukset ovat puhuttua suomea (`PUOLI 4`), ja digitaalinen aika (`3:30`) näkyy vasta ratkaisun jälkeen. Molemmat viisarit liikkuvat aina yhdessä kuten oikeassa kellossa.
+- **Kello** — Lue pyöreää kelloa tai aseta aika kiertämällä rullaa kellon alla (`Kellonajat`: `Tasatunnit` / `Puolet` / `Sekoitus`; `Tapa`: `Lue` / `Aseta`). Vastaukset ovat puhuttua suomea (`PUOLI 4`), ja oikean vastauksen jälkeen näkyy digitaalinen aika (`3:30`). Molemmat viisarit liikkuvat aina yhdessä kuten oikeassa kellossa.
 
 ### Kirjaimet
 - **Tavutus** — Taputa sanan tavut rytmissä 84 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–6`; `Kierros`: `8` tai vapaa yhteistuokio).
