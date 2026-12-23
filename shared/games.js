@@ -323,6 +323,36 @@
       ]
     },
     {
+      id: 'kello',
+      domain: 'math',
+      title: 'Kello',
+      defaults: {
+        times: 'tasa',
+        task: 'lue'
+      },
+      groups: [
+        {
+          key: 'times',
+          label: 'Kellonajat',
+          type: 'seg',
+          opts: [
+            { v: 'tasa',   l: 'Tasatunnit' },
+            { v: 'puolet', l: 'Puolet' },
+            { v: 'sekoitus', l: 'Sekoitus' }
+          ]
+        },
+        {
+          key: 'task',
+          label: 'Tapa',
+          type: 'seg',
+          opts: [
+            { v: 'lue',   l: 'Lue' },
+            { v: 'aseta', l: 'Aseta' }
+          ]
+        }
+      ]
+    },
+    {
       id: 'tavutus',
       domain: 'literacy',
       title: 'Tavutus',

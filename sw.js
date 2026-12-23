@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-73e98e4084)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-177c93946e)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-73e98e4084';
+const CACHE_NAME = 'eskaripelit-cache-177c93946e';
 
 const CORE_ASSETS = [
   './',
@@ -49,6 +49,10 @@ const CORE_ASSETS = [
   './games/yhteen-ja-vahennyslasku/index.html',
   './games/yhteen-ja-vahennyslasku/style.css',
   './games/yhteen-ja-vahennyslasku/app.js',
+  './games/kello/',
+  './games/kello/index.html',
+  './games/kello/style.css',
+  './games/kello/app.js',
   './games/laskumato/',
   './games/laskumato/index.html',
   './games/laskumato/style.css',
@@ -161,6 +165,9 @@ const MEDIA_ASSETS = [
 const ASSET_HASHES = {
   './fonts/andika-bold.woff2': '3a04a1f525e932aa',
   './fonts/andika-regular.woff2': '9477bb13a3e7de3b',
+  './games/kello/app.js': '518bce941ae4b84d',
+  './games/kello/index.html': 'fb4bba6d46a363ec',
+  './games/kello/style.css': '3223245723ef27f5',
   './games/laskumato/app.js': '9537fafce95c0b27',
   './games/laskumato/index.html': 'b1ed2df8e26ef24f',
   './games/laskumato/style.css': 'b18f78099002e978',
@@ -285,10 +292,10 @@ const ASSET_HASHES = {
   './manifest.json': '0e2672ef14f764af',
   './shared/art.js': '45369ac6d6e2f4b3',
   './shared/audio.js': '1086b3f75941d493',
-  './shared/games.js': 'ff8ceef168bbfae8',
-  './shared/hub-icons.js': '316e23a2fe9499dd',
+  './shared/games.js': '739667b5045c138d',
+  './shared/hub-icons.js': 'ab03bcbc45ec0017',
   './shared/math.css': 'cd845ee5231b3a65',
-  './shared/palette.css': 'a3b14a115a8bf7f3',
+  './shared/palette.css': '922265c0adab82fa',
   './shared/quantities.js': 'bce89e37c4d6ba22',
   './shared/scheduler.js': '2cfdd6cfa2172f5f',
   './shared/style.css': '7b564d11a418c511',

@@ -1,0 +1,247 @@
+/* Kello — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+.kello-screen {
+  --stage-max-h: clamp(300px, 66vh, 660px);
+  --stage-taulu-max-h: clamp(420px, 70vh, 820px);
+}
+
+.kello-screen .stage-card {
+  padding: clamp(14px, 2.2vh, 26px) clamp(14px, 2.2vw, 30px);
+}
+
+/* The clock stays centred in every state; the time sits in the free space beside it */
+.clock-layout {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template: 'gap clock time' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.clock-svg {
+  grid-area: clock;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+
+.time-label {
+  grid-area: time;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.time-spoken {
+  color: var(--ink);
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+}
+
+.time-digital {
+  color: var(--ink-soft);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  visibility: hidden;
+}
+
+.time-digital.is-on {
+  visibility: visible;
+  animation: kelloFade var(--dur-quick) var(--ease-out) backwards;
+}
+
+@keyframes kelloFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Clock face */
+.clock-rim {
+  fill: var(--tap);
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+
+.clock-dial,
+.clock-pin {
+  fill: var(--surface);
+}
+
+.clock-dot,
+.clock-hub {
+  fill: var(--clock-minute);
+}
+
+.clock-numeral {
+  font-family: var(--font-main);
+  font-size: 42px;
+  font-weight: 700;
+  fill: var(--clock-hour);
+  text-anchor: middle;
+}
+
+/* Hands */
+.hand {
+  stroke-width: 6;
+  stroke-linejoin: round;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.hand-hour {
+  fill: var(--clock-hour);
+  stroke: var(--clock-hour);
+}
+
+.hand-minute {
+  fill: var(--clock-minute);
+  stroke: var(--clock-minute);
+}
+
+.hand-minute.is-dim {
+  opacity: 0.35;
+}
+
+.hand-ghost,
+.hand-halo {
+  opacity: 0;
+}
+
+.hand-ghost.is-on {
+  opacity: 0.28;
+}
+
+.hand-halo {
+  fill: var(--ochre);
+  stroke: var(--ochre);
+  stroke-width: 24;
+  stroke-linejoin: round;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.hand-halo.is-on {
+  opacity: 1;
+}
+
+.clock-hint {
+  fill: var(--clock-hour);
+  opacity: 0.25;
+  animation: kelloHint var(--dur-quick) var(--ease-out) backwards;
+}
+
+@keyframes kelloHint {
+  from { opacity: 0; }
+  to   { opacity: 0.25; }
+}
+
+/* Winding strip below the clock, so the hand that winds never covers it */
+.roller {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, var(--stage-max, var(--stage-lg)));
+  height: clamp(64px, 9.4vh, 84px);
+  border-radius: var(--radius-art);
+  border: var(--stroke-w) solid var(--edge);
+  background: var(--tap);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.roller.dragging {
+  cursor: grabbing;
+}
+
+.roller.is-resting {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.roller-window {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 7%, black 38%, black 62%, transparent 93%);
+  mask-image: linear-gradient(90deg, transparent 7%, black 38%, black 62%, transparent 93%);
+}
+
+.roller-ribs {
+  position: absolute;
+  inset: 0 -40px;
+  background: repeating-linear-gradient(90deg, transparent 0 18px, var(--edge) 18px 22px, transparent 22px 40px);
+  will-change: transform;
+}
+
+.roller-arrow {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.roller-arrow.is-left { left: 16px; }
+.roller-arrow.is-right { right: 16px; }
+
+/* "puoli 12" needs wider keys than a bare number */
+.kello-screen .keypad.keypad-choices-4 {
+  max-width: 760px;
+}
+
+.kello-screen .num-btn {
+  font-size: clamp(1.4rem, 2.7vw, 2rem);
+  white-space: nowrap;
+}
+
+@media (orientation: portrait) {
+  .kello-screen {
+    --stage-max-h: clamp(300px, 72vh, 960px);
+  }
+  .clock-layout {
+    grid-template: 'clock' minmax(0, 1fr) 'time' auto / minmax(0, 1fr);
+    gap: clamp(6px, 1.2vh, 16px);
+  }
+  .time-label {
+    min-height: clamp(84px, 12vh, 150px);
+  }
+  .time-spoken {
+    font-size: clamp(2.2rem, 7vw, 3.8rem);
+  }
+  .time-digital {
+    font-size: clamp(1.4rem, 4.2vw, 2.4rem);
+  }
+}
+
+.kello-screen.mode-teacher .roller {
+  width: min(92vw, var(--stage-taulu-max, var(--stage-taulu-lg)));
+}
+
+@media (min-width: 1400px) {
+  .time-spoken {
+    font-size: clamp(2.8rem, 3.5vw, 4.4rem);
+  }
+  .time-digital {
+    font-size: clamp(2.2rem, 3vw, 3.6rem);
+  }
+  .kello-screen:not(.mode-teacher) .keypad.keypad-choices-4 {
+    max-width: 1040px;
+  }
+}
+
+@media (max-width: 720px) {
+  .kello-screen .num-btn {
+    padding: 0 2px;
+    font-size: 0.95rem;
+  }
+}
