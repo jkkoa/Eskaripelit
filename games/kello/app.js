@@ -172,6 +172,8 @@
   el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const isSetting = config.taskId === 'aseta';
+  /* Lue writes the word in capitals, the letters preschoolers read first */
+  const screenLabel = (time) => (isSetting ? spokenLabel(time) : spokenLabel(time).toUpperCase());
   const isTeacher = config.modeId === 'teacher';
 
   function polar(deg, r) {
@@ -373,7 +375,7 @@
   function renderTimeLabel(verified) {
     const showSpoken = isSetting || verified;
     el.timeLabel.innerHTML = showSpoken
-      ? `<div class="time-spoken">${spokenLabel(targetTime)}</div>`
+      ? `<div class="time-spoken">${screenLabel(targetTime)}</div>`
         + `<div class="time-digital${verified ? ' is-on' : ''}">${digitalLabel(targetTime)}</div>`
       : '';
   }
@@ -384,7 +386,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'num-btn';
-      btn.textContent = spokenLabel(time);
+      btn.textContent = screenLabel(time);
       EskariUI.bindFastTap(btn, () => {
         if (!btn.disabled) handleChoice(time, btn);
       });

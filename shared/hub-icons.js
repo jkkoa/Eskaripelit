@@ -86,11 +86,11 @@ window.EskariHubIcons = (() => {
 
     /* 8. Kello: the round clock at four o'clock */
     kello: () => svg(`
-        ${dot(60, 60, 55)}
-        ${dot(60, 60, 42, 'var(--surface)')}
-        <path d="M60,60 L79,71" stroke="var(--cutout-coral)" stroke-width="12" stroke-linecap="round" />
-        <path d="M60,60 V29" stroke="var(--cutout-petrol)" stroke-width="9" stroke-linecap="round" />
-        ${dot(60, 60, 8)}`),
+        ${dot(60, 60, 56)}
+        ${[[60, 17], [103, 60], [60, 103], [17, 60]].map(([x, y]) => dot(x, y, 5.5, 'var(--surface)')).join('')}
+        <path d="M60,60 L80,71.5" stroke="var(--cutout-yellow)" stroke-width="13" stroke-linecap="round" />
+        <path d="M60,60 V33" stroke="var(--surface)" stroke-width="11" stroke-linecap="round" />
+        ${dot(60, 60, 8, 'var(--surface)')}`),
 
     /* 9. Tavutus: the drum on the tap button */
     tavutus: () => svg(`
