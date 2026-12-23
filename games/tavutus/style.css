@@ -335,6 +335,32 @@
   padding: 0 clamp(18px, 2.2vw, 26px);
 }
 
+/* Portrait: a taller card, and the picture grows into the extra height */
+@media (orientation: portrait) {
+  .tavutus-screen {
+    --stage-max-h: clamp(320px, min(69vh, 100vw + 150px), 680px);
+    --stage-taulu-max-h: clamp(440px, min(72vh, 100vw + 170px), 760px);
+  }
+  .tavutus-screen .word-img {
+    max-width: min(100%, 480px);
+    max-height: min(100%, 480px);
+  }
+  .tavutus-screen.mode-teacher .word-img {
+    max-width: min(100%, 560px);
+    max-height: min(100%, 560px);
+  }
+}
+
+/* Phones: the picture fills the card's width, so it sits low to stay clear of the syllable count in the corner */
+@media (orientation: portrait) and (max-width: 520px) {
+  .tavutus-screen .word-art-wrap {
+    align-items: flex-end;
+  }
+  .tavutus-screen .word-img {
+    object-position: center bottom;
+  }
+}
+
 /* In-Card 8-Word Tappable End Gallery inside .stage-card */
 .game-screen.is-end-gallery .stage-zone {
   max-height: clamp(500px, 84vh, 720px);

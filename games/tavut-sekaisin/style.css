@@ -597,6 +597,22 @@
   }
 }
 
+/* Portrait: a taller card, and the picture grows into the extra height */
+@media (orientation: portrait) {
+  .tavu-screen {
+    --stage-max-h: clamp(320px, 69vh, 800px);
+    --stage-taulu-max-h: clamp(440px, 72vh, 900px);
+  }
+  .tavu-screen .word-img {
+    max-width: min(100%, 480px);
+    max-height: min(100%, 480px);
+  }
+  .tavu-screen.mode-teacher .word-img {
+    max-width: min(100%, 560px);
+    max-height: min(100%, 560px);
+  }
+}
+
 /* Compact End-of-Round 8-Word Tappable Gallery (plain whole words; tap flashes syllable beats) */
 .game-screen.is-end-gallery .stage-zone {
   max-height: clamp(500px, 84vh, 720px);

@@ -1841,7 +1841,7 @@ button {
 }
 
 .game-screen.mode-teacher .stage-zone {
-  max-height: clamp(440px, 64vh, 660px);
+  max-height: var(--stage-taulu-max-h, clamp(440px, 64vh, 660px));
 }
 
 .game-screen.mode-teacher .stage-card,
