@@ -172,8 +172,8 @@
   el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const isSetting = config.taskId === 'aseta';
-  /* Lue writes the word in capitals, the letters preschoolers read first */
-  const screenLabel = (time) => (isSetting ? spokenLabel(time) : spokenLabel(time).toUpperCase());
+  /* The word is in capitals, the letters preschoolers read first */
+  const screenLabel = (time) => spokenLabel(time).toUpperCase();
   const isTeacher = config.modeId === 'teacher';
 
   function polar(deg, r) {

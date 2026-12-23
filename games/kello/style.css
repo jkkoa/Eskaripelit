@@ -7,7 +7,7 @@
 }
 
 .kello-screen .stage-card {
-  padding: clamp(14px, 2.2vh, 24px) clamp(14px, 2.2vw, 30px) clamp(14px, 1.9vh, 20px);
+  padding: clamp(20px, 3.8vmin, 44px) clamp(14px, 2.2vw, 30px) clamp(16px, 2.8vmin, 32px);
 }
 
 .clock-layout {
@@ -17,7 +17,7 @@
   min-height: 0;
   display: grid;
   grid-template: 'clock' minmax(0, 1fr) 'time' auto / minmax(0, 1fr);
-  gap: clamp(6px, 1.2vh, 14px);
+  gap: clamp(10px, 1.9vmin, 22px);
 }
 
 .clock-svg {

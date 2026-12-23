@@ -462,6 +462,47 @@
           ]
         }
       ]
+    },
+    {
+      id: 'etsi-kuva',
+      domain: 'literacy',
+      title: 'Etsi kuva',
+      defaults: {
+        mode: 'alku',
+        words: 'lyhyet',
+        round: '8'
+      },
+      groups: [
+        {
+          key: 'mode',
+          label: 'Tapa',
+          type: 'seg',
+          opts: [
+            { v: 'alku',     l: 'Alku' },
+            { v: 'tavu',     l: 'Tavu' },
+            { v: 'sana',     l: 'Sana' },
+            { v: 'kuvasana', l: 'Kuva → sana', wide: true }
+          ]
+        },
+        {
+          key: 'words',
+          label: 'Sanat',
+          type: 'seg',
+          opts: [
+            { v: 'lyhyet', l: 'Lyhyet' },
+            { v: 'kaikki', l: 'Kaikki' }
+          ]
+        },
+        {
+          key: 'round',
+          label: 'Kierros',
+          type: 'seg',
+          opts: [
+            { v: '8',     l: '8' },
+            { v: 'vapaa', l: '', icon: 'infinity', ariaLabel: 'Vapaa' }
+          ]
+        }
+      ]
     }
   ];
 

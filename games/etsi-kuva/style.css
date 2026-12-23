@@ -1,0 +1,501 @@
+/* Etsi kuva — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
+
+/* One prompt above four choices. All sizes come from these four values, so the stage is exactly as tall as its contents. */
+.find-screen {
+  --prompt-h: clamp(92px, 14vh, 124px);
+  --pic-gap: clamp(12px, 1.6vw, 20px);
+  --pic: min(calc((100vw - 112px) / 4), calc(100vh - 390px), 290px);
+  --pic-rows: var(--pic);
+  --pic-cols: 4;
+  --prompt-fs: clamp(2.9rem, 5.4vw, 3.9rem);
+}
+
+.game-screen.find-screen .stage-zone {
+  max-height: calc(var(--prompt-h) + var(--pic-gap) + var(--pic-rows));
+}
+
+.find-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pic-gap);
+}
+
+/* Prompt: a flat sheet without a lip, so it does not look like something to tap */
+.prompt-card {
+  position: relative;
+  flex: 0 0 var(--prompt-h);
+  width: min(100%, calc(var(--pic) * 2 + var(--pic-gap)));
+  min-width: min(100%, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--stroke-w) var(--edge);
+  transition: box-shadow var(--dur-quick) ease;
+}
+
+.prompt-card.state-retry {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
+  animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
+}
+
+.prompt-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: var(--prompt-fs);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.prompt-word.len-med {
+  font-size: calc(var(--prompt-fs) * 0.82);
+}
+
+.prompt-word.len-long {
+  font-size: calc(var(--prompt-fs) * 0.64);
+  letter-spacing: 0.02em;
+}
+
+.prompt-hyphen {
+  color: var(--ink-soft);
+  padding: 0 0.06em;
+}
+
+/* Second hint: the first syllable that tells the two remaining pictures apart (colour and underline, zero layout shift) */
+.prompt-syl.is-cue {
+  background: var(--ochre-soft);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0.05em 0 0 var(--ochre-deep);
+}
+
+.prompt-lead.is-solved {
+  color: var(--sage);
+}
+
+.prompt-lead.is-assisted {
+  color: var(--ochre-ink);
+  box-shadow: inset 0 -0.1em 0 0 var(--ochre);
+}
+
+/* Picture cards */
+.pic-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--pic-cols), var(--pic));
+  grid-auto-rows: var(--pic);
+  gap: var(--pic-gap);
+}
+
+.pic-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11%;
+  border: var(--stroke-w) solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 var(--offset-lg-y) 0 0 var(--edge);
+  cursor: pointer;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
+}
+
+.pic-card:disabled {
+  cursor: default;
+}
+
+.pic-card:active:not(:disabled),
+.pic-card.pressed:not(:disabled) {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(0, var(--offset-lg-y), 0);
+  box-shadow: 0 0 0 0 var(--edge);
+}
+
+.pic-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.pic-card.is-wrong {
+  background: var(--muted-fill);
+  border-color: var(--muted-under);
+  box-shadow: 0 0 0 0 var(--muted-under);
+  animation: answerWrongNudge var(--dur-nudge) var(--ease-out);
+}
+
+.pic-card.is-wrong .pic-img {
+  opacity: 0.3;
+}
+
+.pic-card.is-faded .pic-img {
+  opacity: 0.4;
+}
+
+.pic-card.is-right {
+  border-color: var(--cutout-green);
+  box-shadow: inset 0 0 0 calc(var(--frame-w) - var(--stroke-w)) var(--cutout-green);
+  animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
+}
+
+.pic-card.is-assisted {
+  border-color: var(--ochre);
+  box-shadow: inset 0 0 0 calc(var(--frame-w) - var(--stroke-w)) var(--ochre);
+}
+
+.pic-card.is-teacher {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 calc(var(--frame-w) - var(--stroke-w)) var(--accent);
+}
+
+@media (hover: hover) {
+  .pic-card:not(:disabled):hover {
+    background: var(--brand-soft);
+  }
+}
+
+/* Kuva → sana: the picture on top, four written words below */
+.is-picture-prompt .prompt-card {
+  width: var(--card-w);
+  min-width: 0;
+}
+
+.is-picture-prompt .prompt-word {
+  width: min(calc(var(--prompt-h) * 0.7), 90%);
+  height: 70%;
+}
+
+.is-picture-prompt .pic-grid {
+  grid-template-columns: repeat(var(--word-cols), var(--word-w));
+  grid-auto-rows: var(--word-h);
+}
+
+.word-btn {
+  font-size: var(--word-fs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.pic-grid.len-long .word-btn {
+  font-size: calc(var(--word-fs) * 0.72);
+  letter-spacing: 0.01em;
+}
+
+/* The letters that tell the last two words apart */
+.word-btn .is-cue {
+  background: var(--ochre);
+  border-radius: var(--radius-control);
+}
+
+.word-btn:disabled:not(.is-wrong) {
+  opacity: 1;
+}
+
+.word-btn.is-faded {
+  color: var(--muted-ink);
+}
+
+.word-btn.is-wrong {
+  background: var(--muted-fill);
+  border-color: var(--muted-under);
+  color: var(--muted-ink);
+  opacity: 1;
+  animation: answerWrongNudge var(--dur-nudge) var(--ease-out);
+}
+
+.word-btn.is-right {
+  background: var(--sage);
+  border-color: var(--sage-deep);
+  color: #FFFFFF;
+  animation: answerRightPop var(--dur-tap-pop) var(--ease-spring);
+}
+
+.word-btn.is-right .is-cue,
+.word-btn.is-wrong .is-cue,
+.word-btn.is-assisted .is-cue {
+  background: none;
+}
+
+.word-btn.is-assisted {
+  background: var(--ochre);
+  border-color: var(--ochre-deep);
+}
+
+.word-btn.is-teacher {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #FFFFFF;
+}
+
+.prompt-card.is-right {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green);
+}
+
+.prompt-card.is-assisted {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
+}
+
+.prompt-card.is-teacher {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--accent);
+}
+
+/* The pause card keeps a calm size on the tall portrait stage */
+.game-screen.find-screen:not(.is-round-ended):not(.is-end-layout) .compare-overlay-card {
+  max-height: 520px;
+}
+
+/* Portrait: two by two. The picture size follows the long side (vh) just as landscape follows it (vw), so both match. */
+@media (orientation: portrait) {
+  .find-screen {
+    --prompt-h: clamp(88px, 11vh, 124px);
+    --pic-cols: 2;
+    --pic: min(calc((100vw - 76px) / 2), calc((100vh - 112px) / 4), 290px);
+    --pic-rows: calc(var(--pic) * 2 + var(--pic-gap));
+    --prompt-fs: clamp(2.4rem, 7.4vw, 3.9rem);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  .find-screen {
+    --pic: min(calc((100vw - 48px) / 2), calc((100vh - 350px) / 2));
+  }
+}
+
+/* Phone on its side */
+@media (orientation: landscape) and (max-height: 560px) {
+  .find-screen {
+    --prompt-h: 58px;
+    --pic-gap: 10px;
+    --pic: calc(100vh - 262px);
+    --prompt-fs: 2rem;
+  }
+}
+
+/* 65" board */
+@media (min-width: 1400px) and (orientation: landscape) {
+  .find-screen {
+    --prompt-h: clamp(120px, 17vh, 190px);
+    --pic-gap: clamp(20px, 1.6vw, 32px);
+    --pic: min(calc((100vw - 220px) / 4), calc(100vh - 500px), 420px);
+    --prompt-fs: clamp(4rem, 5vw, 6rem);
+  }
+}
+
+/* Kuva → sana sizes: the picture sits on the same large card as in the other word games (Tavut sekaisin) */
+.find-screen.is-picture-prompt {
+  --card-w: min(calc(100vw - 36px), 790px);
+  --word-cols: 2;
+  --word-h: clamp(72px, 8.5vh, 100px);
+  --word-w: calc((var(--card-w) - var(--pic-gap)) / 2);
+  --word-fs: clamp(1.7rem, 5vw, 2.7rem);
+  --pic-rows: calc(var(--word-h) * 2 + var(--pic-gap));
+  --prompt-h: min(clamp(320px, 56vh, 480px), calc(100vh - 256px - var(--pic-gap) - var(--pic-rows)));
+}
+
+@media (orientation: landscape) {
+  .find-screen.is-picture-prompt {
+    --word-cols: 4;
+    --word-h: clamp(72px, 11vh, 93px);
+    --word-w: calc((var(--card-w) - var(--pic-gap) * 3) / 4);
+    --word-fs: 2rem;
+    --pic-rows: var(--word-h);
+  }
+
+  /* Kaikki: words of up to 14 letters need wider buttons */
+  .find-screen.is-picture-prompt.has-long-words {
+    --word-w: min(calc((100vw - 112px) / 4), 290px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .find-screen.is-picture-prompt,
+  .find-screen.is-picture-prompt.has-long-words {
+    --word-h: 54px;
+    --word-w: calc((100vw - 64px) / 4);
+    --word-fs: 1.15rem;
+    --prompt-h: min(calc(100vh - 262px), 160px);
+  }
+}
+
+/* Phones in portrait: one word per row, so the longest words stay readable */
+@media (max-width: 480px) and (orientation: portrait) {
+  .find-screen.is-picture-prompt {
+    --word-cols: 1;
+    --word-h: clamp(52px, 8.5vh, 72px);
+    --word-w: var(--card-w);
+    --pic-rows: calc(var(--word-h) * 4 + var(--pic-gap) * 3);
+    --prompt-h: min(calc(100vh - 460px), 260px);
+  }
+}
+
+@media (min-width: 1400px) and (orientation: landscape) {
+  .find-screen.is-picture-prompt {
+    --card-w: 1120px;
+    --word-h: clamp(96px, 11vh, 124px);
+    --word-fs: 3rem;
+    --prompt-h: min(clamp(420px, 60vh, 620px), calc(100vh - 310px - var(--word-h)));
+  }
+
+  .find-screen.is-picture-prompt.has-long-words {
+    --word-w: min(calc((100vw - 112px) / 4), 400px);
+  }
+}
+
+/* Compact End-of-Round 8-Word Gallery (Zero-scroll at 1024x700 & 768x1024) */
+.game-screen.is-end-gallery .stage-zone {
+  max-height: clamp(500px, 84vh, 720px);
+}
+
+.game-screen.is-end-gallery .stage-card {
+  width: min(94vw, 860px);
+}
+
+.in-card-end.has-gallery {
+  padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.6vw, 30px);
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+.gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.gallery-card {
+  position: relative;
+  background: var(--surface);
+  border: var(--stroke-w-soft) solid var(--edge);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--edge);
+  border-radius: var(--radius-tile);
+  padding: clamp(7px, 1.1vh, 12px) 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  isolation: isolate;
+  contain: layout style;
+  transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              box-shadow var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-press)),
+              background-color var(--dur-quick) ease,
+              border-color var(--dur-quick) ease;
+}
+
+.gallery-card:active,
+.gallery-card.pressed {
+  --press-t: var(--dur-press-in);
+  --press-e: var(--ease-press);
+  transform: translate3d(0, var(--offset-sm-y), 0);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+@media (hover: hover) {
+  .gallery-card:not(.playing):hover {
+    background: var(--brand-soft);
+    border-color: var(--brand-riso);
+  }
+}
+
+.gallery-card.playing {
+  background: var(--brand-soft);
+  border-color: var(--brand-riso);
+  box-shadow: 0 var(--offset-sm-y) 0 0 var(--brand-riso);
+  transform: scale(calc(1 + var(--motion) * 0.025));
+}
+
+.gallery-img {
+  width: clamp(50px, 8.8vh, 88px);
+  height: clamp(50px, 8.8vh, 88px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.gallery-word {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  font-size: clamp(0.84rem, 1.28vw, 1.04rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gallery-ch {
+  display: inline-block;
+}
+
+.gallery-ch.is-practiced {
+  color: var(--brand);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  /* The highlight spreads as a shadow so the word keeps its normal letter spacing */
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.gallery-card.playing .gallery-ch.is-practiced {
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand);
+  color: #FFFFFF;
+}
+
+@media (orientation: portrait) {
+  .game-screen.is-end-gallery .stage-card {
+    width: min(94vw, 680px);
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gallery-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    gap: 10px;
+  }
+  .gallery-img {
+    width: clamp(50px, 6.2vh, 66px);
+    height: clamp(50px, 6.2vh, 66px);
+    flex-shrink: 0;
+  }
+  .gallery-word {
+    justify-content: flex-start;
+    font-size: 0.96rem;
+  }
+}
+
+@media (max-height: 710px) {
+  .in-card-end.has-gallery .end-reward--compact {
+    height: clamp(62px, 9.2vh, 80px);
+  }
+  .in-card-end.has-gallery .end-icon-btn {
+    width: 66px;
+    height: 66px;
+  }
+  .gallery-img {
+    width: clamp(46px, 8vh, 68px);
+    height: clamp(46px, 8vh, 68px);
+  }
+}
