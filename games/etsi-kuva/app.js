@@ -1,9 +1,8 @@
 /* Etsi kuva — Find the Picture: Initial Sounds & KÄTS Word Decoding
- * One prompt above four choices. Tapa: Alku (K) | Tavu (KA) | Sana (KALA) | Kuva → sana (a picture, four written words),
+ * One prompt above four choices. Tapa: Alku (K) | Tavu (KA) | Kuva → sana (a picture, four written words),
  * Sanat: Lyhyet (3–6 letters) | Kaikki, Kierros: 8 | Vapaa (∞, forced to 8 in locked Lapsitila).
  * Alku uses only pictures with one obvious name, and all four pictures start with a different letter.
  * Tavu uses the same clearly named pictures, but the others share the first letter and never start with the shown syllable.
- * Sana always includes 1–2 pictures with the same first letter, so the whole word must be read.
  * Kuva → sana puts look-alike words side by side (KALA, KANA, PALA), so every letter counts.
  * 3-step ochre scaffolding, Taulu mode (Näytä) and compact 8-word End gallery.
  */
@@ -18,7 +17,7 @@
   const ROUND_LENGTH = 8;
   const CHOICE_COUNT = 4;
   const MAX_SAME_INITIAL_PER_ROUND = 2;
-  const VALID_MODES = new Set(['alku', 'tavu', 'sana', 'kuvasana']);
+  const VALID_MODES = new Set(['alku', 'tavu', 'kuvasana']);
   const VALID_WORDS = new Set(['lyhyet', 'kaikki']);
   const CONTINUANT_ONSETS = new Set(['A', 'E', 'I', 'O', 'U', 'Y', 'Ä', 'Ö', 'H', 'J', 'L', 'M', 'N', 'R', 'S', 'V']);
 
@@ -227,12 +226,6 @@
     return shuffle(picks);
   }
 
-  /* How many syllables must be read before the target differs from the other word */
-  function countTellingSyllables(target, other) {
-    const n = target.syllables.findIndex((syl, i) => syl !== other.syllables[i]);
-    return n === -1 ? target.syllables.length : n + 1;
-  }
-
   /* Where two written words differ: KA[L]A / KA[N]A. When little is shared, only the first differing letter. */
   function findDifference(a, b) {
     let start = 0;
@@ -298,7 +291,7 @@
   }
 
   /* Syllables with hyphens between them; the first cueCount ones are highlighted */
-  function showSyllables(cueCount = 0) {
+  function showSyllables(cueCount) {
     const html = target.syllables
       .map((syl, i) => `<span class="prompt-syl${i < cueCount ? ' is-cue' : ''}">${syl}</span>`)
       .join('<span class="prompt-hyphen">-</span>');
@@ -312,15 +305,11 @@
 
   function showQuestion() {
     if (showsOnlyStart(config.modeId)) setPrompt(leadOf(target), leadOf(target).length);
-    else if (isPicturePrompt) el.promptWord.innerHTML = pictureHtml(target);
-    else setPrompt(textOf(target), textOf(target).length);
+    else el.promptWord.innerHTML = pictureHtml(target);
   }
 
   function showHint() {
-    if (missCount === 1) {
-      if (config.modeId === 'sana') showSyllables();
-      return;
-    }
+    if (missCount === 1) return;
     if (config.modeId === 'alku') {
       const [first] = target.syllables;
       setPrompt(`<span class="prompt-syl is-cue">${first}</span>`, first.length);
@@ -330,12 +319,7 @@
       showSyllables(1);
       return;
     }
-    const other = choices.find((w, i) => w !== target && !cards[i].disabled);
-    if (isPicturePrompt) {
-      markDifference(other);
-      return;
-    }
-    showSyllables(countTellingSyllables(target, other));
+    markDifference(choices.find((w, i) => w !== target && !cards[i].disabled));
   }
 
   function markDifference(other) {
@@ -351,12 +335,8 @@
   function showAnswerWord(leadCls) {
     if (isPicturePrompt) return;
     const text = textOf(target);
-    if (showsOnlyStart(config.modeId)) {
-      const lead = leadOf(target);
-      setPrompt(`<span class="prompt-lead ${leadCls}">${lead}</span>${text.slice(lead.length)}`, text.length);
-    } else {
-      setPrompt(text, text.length);
-    }
+    const lead = leadOf(target);
+    setPrompt(`<span class="prompt-lead ${leadCls}">${lead}</span>${text.slice(lead.length)}`, text.length);
   }
 
   /* ---------- Turns ---------- */
@@ -572,7 +552,6 @@
       buildRound,
       buildOpenStream,
       buildChoices,
-      countTellingSyllables,
       findDifference
     };
   }
