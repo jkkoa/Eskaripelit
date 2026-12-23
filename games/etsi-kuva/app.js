@@ -1,22 +1,24 @@
 /* Etsi kuva — Find the Picture: Initial Sounds & KÄTS Word Decoding
- * One prompt above four picture cards. Tapa: Alku (K) | Tavu (KA) | Tavutettu (KA-LA) | Sana (KALA),
+ * One prompt above four choices. Tapa: Alku (K) | Tavu (KA) | Sana (KALA) | Kuva → sana (a picture, four written words),
  * Sanat: Lyhyet (3–6 letters) | Kaikki, Kierros: 8 | Vapaa (∞, forced to 8 in locked Lapsitila).
  * Alku uses only pictures with one obvious name, and all four pictures start with a different letter.
  * Tavu uses the same clearly named pictures, but the others share the first letter and never start with the shown syllable.
- * Tavutettu and Sana always include 1–2 pictures with the same first letter, so the whole word must be read.
+ * Sana always includes 1–2 pictures with the same first letter, so the whole word must be read.
+ * Kuva → sana puts look-alike words side by side (KALA, KANA, PALA), so every letter counts.
  * 3-step ochre scaffolding, Taulu mode (Näytä) and compact 8-word End gallery.
  */
 (() => {
   const { EskariUI, EskariAudio, EskariArt, EskariScheduler } = window;
   const GAME_ID = 'etsi-kuva';
   const ALL_WORDS = window.ESKARI_WORDS || [];
+  const SIMILAR_WORDS = window.ESKARI_SIMILAR_WORDS || {};
   const WORD_BY_ID = new Map(ALL_WORDS.map(w => [w.id, w]));
   EskariUI.setLastGameId(GAME_ID);
 
   const ROUND_LENGTH = 8;
   const CHOICE_COUNT = 4;
   const MAX_SAME_INITIAL_PER_ROUND = 2;
-  const VALID_MODES = new Set(['alku', 'tavu', 'tavutettu', 'sana']);
+  const VALID_MODES = new Set(['alku', 'tavu', 'sana', 'kuvasana']);
   const VALID_WORDS = new Set(['lyhyet', 'kaikki']);
   const CONTINUANT_ONSETS = new Set(['A', 'E', 'I', 'O', 'U', 'Y', 'Ä', 'Ö', 'H', 'J', 'L', 'M', 'N', 'R', 'S', 'V']);
 
@@ -48,6 +50,7 @@
     audioId: saved.audio === 'off' ? 'off' : 'on'
   };
   const isTeacher = config.playMode === 'teacher';
+  const isPicturePrompt = config.modeId === 'kuvasana';
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -199,7 +202,12 @@
         count -= 1;
       }
     };
-    const pool = getPictureWords(mode, wordsFilter);
+    if (mode === 'kuvasana' && SIMILAR_WORDS[target.id]) {
+      return shuffle([target, ...SIMILAR_WORDS[target.id].map(text => ({ id: null, syllables: [text] }))]);
+    }
+
+    const isLong = (w) => textOf(w).length > 6;
+    const pool = getPictureWords(mode, wordsFilter).filter(w => mode !== 'kuvasana' || isLong(w));
     const letter = initialOf(target);
 
     if (mode === 'alku') {
@@ -223,6 +231,17 @@
   function countTellingSyllables(target, other) {
     const n = target.syllables.findIndex((syl, i) => syl !== other.syllables[i]);
     return n === -1 ? target.syllables.length : n + 1;
+  }
+
+  /* Where two written words differ: KA[L]A / KA[N]A. When little is shared, only the first differing letter. */
+  function findDifference(a, b) {
+    let start = 0;
+    while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
+    let tail = 0;
+    while (tail < Math.min(a.length, b.length) - start && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail += 1;
+    const size = Math.max(a.length, b.length) - start - tail;
+    const endOf = (text) => (size <= 3 ? text.length - tail : Math.min(text.length, start + 1));
+    return [[start, endOf(a)], [start, endOf(b)]];
   }
 
   /* ---------- Round state ---------- */
@@ -260,6 +279,7 @@
     solvedWords = [];
     prepared = null;
     el.gameScreen.classList.toggle('mode-teacher', isTeacher);
+    el.gameScreen.classList.toggle('is-picture-prompt', isPicturePrompt);
     el.progressDots.classList.toggle('hidden', openEnded);
     loadTurn(false);
   }
@@ -287,9 +307,11 @@
   /* The part of the word that Alku and Tavu ask for */
   const leadOf = (word) => (config.modeId === 'alku' ? initialOf(word) : word.syllables[0]);
 
+  const pictureHtml = (word) => `<img class="pic-img" src="${EskariArt.wordUrl(word.id)}" alt="" decoding="sync" draggable="false" />`;
+
   function showQuestion() {
     if (showsOnlyStart(config.modeId)) setPrompt(leadOf(target), leadOf(target).length);
-    else if (config.modeId === 'tavutettu') showSyllables();
+    else if (isPicturePrompt) el.promptWord.innerHTML = pictureHtml(target);
     else setPrompt(textOf(target), textOf(target).length);
   }
 
@@ -308,16 +330,29 @@
       return;
     }
     const other = choices.find((w, i) => w !== target && !cards[i].disabled);
+    if (isPicturePrompt) {
+      markDifference(other);
+      return;
+    }
     showSyllables(countTellingSyllables(target, other));
   }
 
+  function markDifference(other) {
+    const words = [target, other];
+    findDifference(textOf(target), textOf(other)).forEach(([from, to], i) => {
+      const text = textOf(words[i]);
+      cards[choices.indexOf(words[i])].innerHTML = from < to
+        ? `${text.slice(0, from)}<span class="is-cue">${text.slice(from, to)}</span>${text.slice(to)}`
+        : text;
+    });
+  }
+
   function showAnswerWord(leadCls) {
+    if (isPicturePrompt) return;
     const text = textOf(target);
     if (showsOnlyStart(config.modeId)) {
       const lead = leadOf(target);
       setPrompt(`<span class="prompt-lead ${leadCls}">${lead}</span>${text.slice(lead.length)}`, text.length);
-    } else if (config.modeId === 'tavutettu') {
-      showSyllables();
     } else {
       setPrompt(text, text.length);
     }
@@ -326,25 +361,35 @@
   /* ---------- Turns ---------- */
 
   function buildCards() {
+    const longest = Math.max(...choices.map(w => textOf(w).length));
+    el.picGrid.classList.toggle('len-long', longest > 9);
     cards = choices.map((word) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pic-card';
       btn.disabled = isTeacher;
-      btn.setAttribute('aria-label', textOf(word).toLowerCase());
-      btn.innerHTML = `<img class="pic-img" src="${EskariArt.wordUrl(word.id)}" alt="" decoding="sync" draggable="false" />`;
+      if (isPicturePrompt) {
+        btn.className = 'num-btn word-btn';
+        btn.textContent = textOf(word);
+      } else {
+        btn.className = 'pic-card';
+        btn.setAttribute('aria-label', textOf(word).toLowerCase());
+        btn.innerHTML = pictureHtml(word);
+      }
       EskariUI.bindFastTap(btn, () => handlePick(word, btn));
       return btn;
     });
     el.picGrid.replaceChildren(...cards);
   }
 
-  /* Pick and decode the next question's pictures ahead of time */
+  const picturesOf = (word, options) => (isPicturePrompt ? [word] : options);
+
+  /* Pick the next question's choices and decode its pictures ahead of time */
   function prepareNext() {
     const next = session.peekNext();
     if (!next || (prepared && prepared.key === next.key)) return;
-    prepared = { key: next.key, choices: buildChoices(WORD_BY_ID.get(next.key)) };
-    EskariArt.preloadWords(prepared.choices);
+    const word = WORD_BY_ID.get(next.key);
+    prepared = { key: next.key, choices: buildChoices(word) };
+    EskariArt.preloadWords(picturesOf(word, prepared.choices));
   }
 
   function loadTurn(animate) {
@@ -364,8 +409,7 @@
     renderProgress();
 
     const swap = EskariUI.beginSwap([el.promptWord, el.picGrid], { animate });
-    el.promptCard.classList.remove('state-retry');
-    showQuestion();
+    el.promptCard.classList.remove('state-retry', 'is-right', 'is-assisted', 'is-teacher');
 
     const token = ++turnToken;
     const showPictures = () => {
@@ -373,17 +417,19 @@
         swap.cancel();
         return;
       }
+      showQuestion();
       buildCards();
       swap.commit();
       EskariUI.afterStageLive(() => {
         if (token === turnToken) prepareNext();
       });
     };
-    if (choices.every(w => EskariArt.isDecoded(w.id))) {
+    const pictures = picturesOf(target, choices);
+    if (pictures.every(w => EskariArt.isDecoded(w.id))) {
       showPictures();
     } else {
       if (!animate) el.picGrid.replaceChildren();
-      const ready = EskariArt.preloadWords(choices).then(showPictures);
+      const ready = EskariArt.preloadWords(pictures).then(showPictures);
       if (!animate) EskariUI.waitForReady(ready);
     }
 
@@ -421,6 +467,7 @@
     el.promptCard.classList.remove('state-retry');
     showAnswerWord(cardCls === 'is-assisted' ? 'is-assisted' : 'is-solved');
 
+    if (isPicturePrompt) el.promptCard.classList.add(cardCls);
     cards.forEach((card, i) => {
       card.disabled = true;
       if (choices[i] === target) card.classList.add(cardCls);
@@ -524,7 +571,8 @@
       buildRound,
       buildOpenStream,
       buildChoices,
-      countTellingSyllables
+      countTellingSyllables,
+      findDifference
     };
   }
 

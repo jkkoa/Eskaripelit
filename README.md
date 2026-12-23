@@ -18,7 +18,7 @@ Esikoulun (6–7 v.) matematiikka- ja lukivalmiuspelit iPadille (vaaka & pysty) 
 - **Tavutus** — Taputa sanan tavut rytmissä 84 kuvitetun sanan pakalla ja marimba-äänillä (`Tavut`: `1–3` / `1–4` / `1–6`; `Kierros`: `8` tai vapaa yhteistuokio).
 - **Puuttuva kirjain** — Yhdistetty äänne- ja kirjainpeli (`Tapa`: `Alku` / `Loppu` / `Sekoitus`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio) 84 kuvitetun sanan pakalla.
 - **Tavut sekaisin** — Rakenna sana sekaisin olevista tavuista (`Tavut`: `2` / `3+`; `Lisätavu`: `Ei` / `Kyllä` vain `3+`-tilassa; `Kierros`: `8` tai vapaa yhteistuokio) 84 kuvitetun sanan pakalla, lyhyellä tavuviivasillalla ja koko sanan häivytyksellä.
-- **Etsi kuva** — Etsi neljästä kuvasta se, joka sopii alkukirjaimeen, alkutavuun tai sanaan (`Tapa`: `Alku` `K` / `Tavu` `KA` / `Tavutettu` `KA-LA` / `Sana` `KALA`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio). Lukutiloissa mukana on aina toinen samalla kirjaimella alkava kuva, jos sellainen löytyy, joten pelkkä ensimmäinen kirjain ei riitä.
+- **Etsi kuva** — Etsi neljästä kuvasta se, joka sopii alkukirjaimeen, alkutavuun tai sanaan (`Tapa`: `Alku` `K` / `Tavu` `KA` / `Sana` `KALA` / `Kuva → sana`; `Sanat`: `Lyhyet` 3–6 kirjainta / `Kaikki`; `Kierros`: `8` tai vapaa yhteistuokio). `Sana`-tilassa mukana on toinen samalla kirjaimella alkava kuva, jos sellainen löytyy, joten pelkkä ensimmäinen kirjain ei riitä. `Kuva → sana` on sama toisin päin: kuvalle etsitään oikea sana neljästä samannäköisestä (`KALA`, `KANA`, `PALA`, `KYLÄ`).
 
 Katso tarkempi tiekartta ja suunnitteluperiaatteet tiedostosta [`ROADMAP.md`](./ROADMAP.md).
 

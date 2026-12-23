@@ -165,6 +165,7 @@ function loadGameHooks(rootDir, gameRelPath, extraScripts = []) {
     EskariScheduler: sandbox.window.EskariScheduler,
     EskariQuantities: sandbox.window.EskariQuantities,
     ESKARI_WORDS: sandbox.window.ESKARI_WORDS,
+    ESKARI_SIMILAR_WORDS: sandbox.window.ESKARI_SIMILAR_WORDS,
     hooks: sandbox.window.__ESKARI_HOOKS
   };
 }
@@ -1158,7 +1159,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
 
   /* 8c. Etsi kuva (games/etsi-kuva/) initial-sound rounds, same-letter distractors & lookalike pictures */
   {
-    const { hooks, ESKARI_WORDS } = loadGameHooks(rootDir, 'games/etsi-kuva/app.js', ['shared/words.js']);
+    const { hooks, ESKARI_WORDS, ESKARI_SIMILAR_WORDS: similar } = loadGameHooks(rootDir, 'games/etsi-kuva/app.js', ['shared/words.js']);
     const E = hooks['etsi-kuva'];
     if (!E || !E.buildRound || !E.buildOpenStream || !E.buildChoices) {
       fail('Etsi kuva hooks missing on window.__ESKARI_HOOKS');
@@ -1169,12 +1170,17 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       for (const id of E.LOOKALIKE_GROUPS.flat()) {
         if (!deckIds.has(id)) fail(`Etsi kuva lookalike list names unknown word "${id}"`);
       }
+      const shortIds = ESKARI_WORDS.filter(w => textOf(w).length <= 6).map(w => w.id);
+      if (shortIds.length !== Object.keys(similar).length) fail('Etsi kuva similar words must cover exactly the short words');
+      for (const w of ESKARI_WORDS.filter(x => shortIds.includes(x.id))) {
+        if (new Set([textOf(w), ...(similar[w.id] || [])]).size !== 4) fail(`Etsi kuva needs three different similar words for "${w.id}"`);
+      }
       const promptWords = E.getEligibleWords('alku', 'kaikki').map(w => w.id);
       for (const id of ['muki', 'ampari', 'uuni', 'paloauto', 'poliisiauto', 'pollo', 'reppu', 'nalle', 'puhelin']) {
         if (promptWords.includes(id)) fail(`Etsi kuva Alku must not use "${id}" (it has another common name)`);
       }
 
-      for (const mode of ['alku', 'tavu', 'tavutettu', 'sana']) {
+      for (const mode of ['alku', 'tavu', 'sana', 'kuvasana']) {
         for (const wordsFilter of ['lyhyet', 'kaikki']) {
           const label = `Etsi kuva ${mode} ${wordsFilter}`;
           const eligible = E.getEligibleWords(mode, wordsFilter);
@@ -1188,7 +1194,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
           const checkChoices = (target) => {
             const choices = E.buildChoices(target, mode, wordsFilter);
             const ids = choices.map(w => w.id);
-            if (choices.length !== 4 || new Set(ids).size !== 4 || !ids.includes(target.id)) choiceViolations += 1;
+            if (choices.length !== 4 || new Set(choices.map(textOf)).size !== 4 || !choices.includes(target)) choiceViolations += 1;
             const sameLetter = choices.filter(w => w !== target && initialOf(w) === initialOf(target)).length;
             if (mode === 'alku') {
               if (new Set(choices.map(initialOf)).size !== 4 || !choices.every(w => promptWords.includes(w.id))) letterViolations += 1;
@@ -1197,12 +1203,14 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
               const others = choices.filter(w => w !== target);
               if (syl.length < 2 || target.syllables.length < 2 || sameLetter < 1) letterViolations += 1;
               if (others.some(w => textOf(w).startsWith(syl)) || !choices.every(w => promptWords.includes(w.id))) letterViolations += 1;
+            } else if (mode === 'kuvasana' && textOf(target).length <= 6) {
+              if (choices.some(w => w !== target && !similar[target.id].includes(textOf(w)))) letterViolations += 1;
             } else {
               const hasPartner = ESKARI_WORDS.some(w => w.id !== target.id && initialOf(w) === initialOf(target));
               if (sameLetter > 2 || (hasPartner && sameLetter < 1)) letterViolations += 1;
             }
             if (E.LOOKALIKE_GROUPS.some(g => g.filter(id => ids.includes(id)).length > 1)) lookalikeViolations += 1;
-            posCounts[ids.indexOf(target.id)] += 1;
+            posCounts[choices.indexOf(target)] += 1;
           };
 
           for (let r = 0; r < SIM_ROUNDS; r++) {
@@ -1237,6 +1245,11 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             if (pct < 22 || pct > 28) fail(`${label}: biased answer position ${i + 1} (${pct.toFixed(1)}%, expected 22–28%)`);
           });
         }
+      }
+
+      const marked = (a, b) => E.findDifference(a, b).map(([from, to], i) => [a, b][i].slice(from, to)).join('/');
+      for (const [a, b, expected] of [['KALA', 'KANA', 'L/N'], ['RAPU', 'APU', 'R/'], ['KUKKA', 'KAKKU', 'U/A'], ['KUU', 'LUU', 'K/L'], ['UUNI', 'UNI', 'U/']]) {
+        if (marked(a, b) !== expected) fail(`Etsi kuva marks ${marked(a, b)} between ${a} and ${b} (expected ${expected})`);
       }
 
       const word = (id) => ESKARI_WORDS.find(w => w.id === id);

@@ -1147,6 +1147,11 @@ button {
   transition: opacity var(--dur-quick) ease;
 }
 
+/* A longer label gets a wider share of its row */
+.seg-pill-wide {
+  flex-grow: 1.6;
+}
+
 .seg-pill:active:not(:disabled) > .riso-face,
 .seg-pill.pressed:not(:disabled) > .riso-face {
   transform: scale(0.97);

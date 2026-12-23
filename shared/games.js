@@ -478,10 +478,10 @@
           label: 'Tapa',
           type: 'seg',
           opts: [
-            { v: 'alku',      l: 'Alku' },
-            { v: 'tavu',      l: 'Tavu' },
-            { v: 'tavutettu', l: 'Tavutettu' },
-            { v: 'sana',      l: 'Sana' }
+            { v: 'alku',     l: 'Alku' },
+            { v: 'tavu',     l: 'Tavu' },
+            { v: 'sana',     l: 'Sana' },
+            { v: 'kuvasana', l: 'Kuva → sana', wide: true }
           ]
         },
         {

@@ -1,6 +1,6 @@
 /* Etsi kuva — Game-Specific Styles (Shared shell lives in ../../shared/style.css) */
 
-/* One prompt above four picture cards. All sizes come from these four values, so the stage is exactly as tall as its contents. */
+/* One prompt above four choices. All sizes come from these four values, so the stage is exactly as tall as its contents. */
 .find-screen {
   --prompt-h: clamp(92px, 14vh, 124px);
   --pic-gap: clamp(12px, 1.6vw, 20px);
@@ -170,6 +170,92 @@
   }
 }
 
+/* Kuva → sana: the picture on top, four written words below */
+.is-picture-prompt .prompt-card {
+  width: var(--prompt-h);
+  min-width: 0;
+  padding: calc(var(--prompt-h) * 0.1);
+}
+
+.is-picture-prompt .prompt-word {
+  width: 100%;
+  height: 100%;
+}
+
+.is-picture-prompt .pic-grid {
+  grid-template-columns: repeat(2, var(--word-w));
+  grid-auto-rows: var(--word-h);
+}
+
+.word-btn {
+  font-size: var(--word-fs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.pic-grid.len-long .word-btn {
+  font-size: calc(var(--word-fs) * 0.78);
+  letter-spacing: 0.01em;
+}
+
+/* The letters that tell the last two words apart */
+.word-btn .is-cue {
+  background: var(--ochre);
+  border-radius: var(--radius-control);
+}
+
+.word-btn:disabled:not(.is-wrong) {
+  opacity: 1;
+}
+
+.word-btn.is-faded {
+  color: var(--muted-ink);
+}
+
+.word-btn.is-wrong {
+  background: var(--muted-fill);
+  border-color: var(--muted-under);
+  color: var(--muted-ink);
+  opacity: 1;
+  animation: answerWrongNudge var(--dur-nudge) var(--ease-out);
+}
+
+.word-btn.is-right {
+  background: var(--sage);
+  border-color: var(--sage-deep);
+  color: #FFFFFF;
+  animation: answerRightPop var(--dur-tap-pop) var(--ease-spring);
+}
+
+.word-btn.is-right .is-cue,
+.word-btn.is-wrong .is-cue,
+.word-btn.is-assisted .is-cue {
+  background: none;
+}
+
+.word-btn.is-assisted {
+  background: var(--ochre);
+  border-color: var(--ochre-deep);
+}
+
+.word-btn.is-teacher {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #FFFFFF;
+}
+
+.prompt-card.is-right {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--cutout-green);
+}
+
+.prompt-card.is-assisted {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
+}
+
+.prompt-card.is-teacher {
+  box-shadow: inset 0 0 0 var(--frame-w) var(--accent);
+}
+
 /* The pause card keeps a calm size on the tall portrait stage */
 .game-screen.find-screen:not(.is-round-ended):not(.is-end-layout) .compare-overlay-card {
   max-height: 520px;
@@ -209,6 +295,53 @@
     --pic-gap: clamp(20px, 1.6vw, 32px);
     --pic: min(calc((100vw - 220px) / 4), calc(100vh - 500px), 420px);
     --prompt-fs: clamp(4rem, 5vw, 6rem);
+  }
+}
+
+/* Kuva → sana sizes: the picture is as big as in the other modes wherever the words leave room for it */
+.find-screen.is-picture-prompt {
+  --word-h: clamp(72px, 10.5vh, 96px);
+  --word-w: min(calc((100vw - 52px) / 2), 320px);
+  --word-fs: clamp(1.5rem, 4.6vw, 2.4rem);
+  --prompt-h: min(calc((max(100vw, 100vh) - 112px) / 4), calc(100vh - 480px), 290px);
+  --pic-rows: calc(var(--word-h) * 2 + var(--pic-gap));
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .find-screen.is-picture-prompt {
+    --word-h: 54px;
+    --word-w: calc((100vw - 64px) / 4);
+    --word-fs: 1.15rem;
+    --prompt-h: min(calc(100vh - 262px), 160px);
+    --pic-rows: var(--word-h);
+  }
+
+  .is-picture-prompt .pic-grid {
+    grid-template-columns: repeat(4, var(--word-w));
+  }
+}
+
+/* Phones in portrait: one word per row, so the longest words stay readable */
+@media (max-width: 480px) and (orientation: portrait) {
+  .find-screen.is-picture-prompt {
+    --word-h: clamp(52px, 8.5vh, 72px);
+    --word-w: min(calc(100vw - 40px), 320px);
+    --word-fs: 1.7rem;
+    --prompt-h: min(calc(100vh - 460px), 190px);
+    --pic-rows: calc(var(--word-h) * 4 + var(--pic-gap) * 3);
+  }
+
+  .is-picture-prompt .pic-grid {
+    grid-template-columns: var(--word-w);
+  }
+}
+
+@media (min-width: 1400px) and (orientation: landscape) {
+  .find-screen.is-picture-prompt {
+    --word-h: clamp(96px, 11vh, 124px);
+    --word-w: 460px;
+    --word-fs: 3.4rem;
+    --prompt-h: min(calc(100vh - 640px), 420px);
   }
 }
 
