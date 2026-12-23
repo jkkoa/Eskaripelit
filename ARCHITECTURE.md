@@ -30,7 +30,7 @@
   - Sarjoittaminen 6-color shape palette: CVD-verified in CIELAB across normal vision, protanopia, deuteranopia, and tritanopia.
 - **Classroom Touch & Input Hygiene (`shared/ui.js`, `shared/style.css`)**:
   - Global module-level ghost-click shield (~550 ms after touch while preserving keyboard clicks).
-  - In portrait the three word games use a taller stage card (`--stage-max-h`, and `--stage-taulu-max-h` in `Taulu`) and the word picture grows into the extra height. Landscape and the maths games keep the shared card height.
+  - In the three word games the picture is about the same size in both orientations: portrait iPads size the card and picture from the screen's short side (`vw`), landscape from its height (`vh`). `Tavut sekaisin` uses a taller portrait card (`.has-long-words`) for `3+` rounds, which can need two rows of tiles.
   - Transitions never show old and new at once: old content fades out fully before new content fades in (`--dur-turn-out` / `--dur-turn-in` with `--ease-soft` between questions, the quicker `--dur-swap-out` for the pause card and End screen). This covers turn swaps (`beginSwap` / `swapContent`), dock buttons (`initDockFade` fades a copy of any button bar hidden with `.hidden`) and the End screen (content fades → card resizes under `is-end-layout` → reward fades in).
   - Multi-touch and resting-palm tolerant pointer handling across buttons and drag surfaces (`Lukusuora` pin drag, `Lukujonot` tile drag).
   - `touch-action: none` on `html, body` + iOS `gesturestart`/`gesturechange` prevention; generous pointer release slop (~28 px on buttons, ~32 px on lock hold).

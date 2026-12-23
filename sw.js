@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-edf4dab01b)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-73e98e4084)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-edf4dab01b';
+const CACHE_NAME = 'eskaripelit-cache-73e98e4084';
 
 const CORE_ASSETS = [
   './',
@@ -175,19 +175,19 @@ const ASSET_HASHES = {
   './games/lukusuora/style.css': '9506df7113bc7c99',
   './games/puuttuva-kirjain/app.js': '8719a888479a14b2',
   './games/puuttuva-kirjain/index.html': 'dfd50a7de4a482b4',
-  './games/puuttuva-kirjain/style.css': '3c55fe79089a708d',
+  './games/puuttuva-kirjain/style.css': 'f3833349c5f31f98',
   './games/sarjoittaminen/app.js': '37cf2893bfe0fd44',
   './games/sarjoittaminen/index.html': '71d5e2bf432fb0b5',
   './games/sarjoittaminen/style.css': 'f687a27fd3db9691',
   './games/subitisaatio/app.js': '052e36cfe00af729',
   './games/subitisaatio/index.html': '183cabdc54af78a0',
   './games/subitisaatio/style.css': 'a4c79faaacde447d',
-  './games/tavut-sekaisin/app.js': 'eec3155f1717f7df',
+  './games/tavut-sekaisin/app.js': '2a0726e73a8b2509',
   './games/tavut-sekaisin/index.html': 'ef6ae433daf0d0bd',
-  './games/tavut-sekaisin/style.css': '8e235871fb4eec41',
+  './games/tavut-sekaisin/style.css': '2027e32ad5a5dcf1',
   './games/tavutus/app.js': 'bfd008130c265ff2',
   './games/tavutus/index.html': '8930ebd97f89ee7c',
-  './games/tavutus/style.css': 'b43fad668f6fc4da',
+  './games/tavutus/style.css': '9bbd82c927d94411',
   './games/yhteen-ja-vahennyslasku/app.js': 'b1c0705bcc52c13c',
   './games/yhteen-ja-vahennyslasku/index.html': 'e4c9fe901c218ab9',
   './games/yhteen-ja-vahennyslasku/style.css': 'c5133eeae9c8f886',

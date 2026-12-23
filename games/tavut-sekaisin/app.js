@@ -307,6 +307,7 @@
 
     solvedWords = [];
     el.gameScreen.classList.toggle('mode-teacher', isTeacher);
+    el.gameScreen.classList.toggle('has-long-words', config.syllablesId === '3+');
     el.progressDots.classList.toggle('hidden', openEnded);
 
     EskariArt.preloadIdle(words.slice(0, 10).map(w => w.id));
