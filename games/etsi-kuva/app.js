@@ -1,5 +1,5 @@
 /* Etsi kuva — Find the Picture: Initial Sounds & KÄTS Word Decoding
- * One prompt above four picture cards. Tapa: Alku (K ···) | Tavutettu (KA-LA) | Sana (KALA),
+ * One prompt above four picture cards. Tapa: Alku (K) | Tavutettu (KA-LA) | Sana (KALA),
  * Sanat: Lyhyet (3–6 letters) | Kaikki, Kierros: 8 | Vapaa (∞, forced to 8 in locked Lapsitila).
  * Alku uses only pictures with one obvious name, and all four pictures start with a different letter.
  * Tavutettu and Sana always include 1–2 pictures with the same first letter, so the whole word must be read.
@@ -248,8 +248,6 @@
 
   /* ---------- Prompt ---------- */
 
-  const DOTS = '<span class="prompt-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
-
   function setPrompt(html, length) {
     el.promptWord.classList.toggle('len-med', length > 7 && length <= 11);
     el.promptWord.classList.toggle('len-long', length > 11);
@@ -265,7 +263,7 @@
   }
 
   function showQuestion() {
-    if (config.modeId === 'alku') setPrompt(`<span class="prompt-initial">${initialOf(target)}</span>${DOTS}`, 4);
+    if (config.modeId === 'alku') setPrompt(`<span class="prompt-initial">${initialOf(target)}</span>`, 1);
     else if (config.modeId === 'tavutettu') showSyllables();
     else setPrompt(textOf(target), textOf(target).length);
   }
@@ -277,8 +275,7 @@
     }
     if (config.modeId === 'alku') {
       const [first] = target.syllables;
-      const rest = target.syllables.length > 1 ? DOTS : '';
-      setPrompt(`<span class="prompt-syl is-cue">${first}</span>${rest}`, 4);
+      setPrompt(`<span class="prompt-syl is-cue">${first}</span>`, first.length);
       return;
     }
     const other = choices.find((w, i) => w !== target && !cards[i].disabled);

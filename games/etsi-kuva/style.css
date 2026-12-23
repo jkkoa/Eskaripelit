@@ -70,20 +70,6 @@
   padding: 0 0.06em;
 }
 
-/* "K ···": the rest of the word, not written out yet */
-.prompt-dots {
-  display: inline-flex;
-  gap: 0.2em;
-  margin-left: 0.26em;
-}
-
-.prompt-dots > i {
-  width: 0.17em;
-  height: 0.17em;
-  border-radius: var(--radius-dot);
-  background: var(--edge);
-}
-
 /* Second hint: the first syllable that tells the two remaining pictures apart (colour and underline, zero layout shift) */
 .prompt-syl.is-cue {
   background: var(--ochre-soft);
@@ -189,14 +175,14 @@
   max-height: 520px;
 }
 
-/* Portrait: two by two */
+/* Portrait: two by two. The picture size follows the long side (vh) just as landscape follows it (vw), so both match. */
 @media (orientation: portrait) {
   .find-screen {
-    --prompt-h: clamp(88px, 12vh, 140px);
+    --prompt-h: clamp(88px, 11vh, 124px);
     --pic-cols: 2;
-    --pic: min(calc((100vw - 76px) / 2), calc((100vh - 460px) / 2), 400px);
+    --pic: min(calc((100vw - 76px) / 2), calc((100vh - 112px) / 4), 290px);
     --pic-rows: calc(var(--pic) * 2 + var(--pic-gap));
-    --prompt-fs: clamp(2.4rem, 8vw, 4.4rem);
+    --prompt-fs: clamp(2.4rem, 7.4vw, 3.9rem);
   }
 }
 
