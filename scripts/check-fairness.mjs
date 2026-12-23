@@ -1180,7 +1180,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
         if (promptWords.includes(id)) fail(`Etsi kuva Alku must not use "${id}" (it has another common name)`);
       }
 
-      for (const mode of ['alku', 'tavu', 'sana', 'kuvasana']) {
+      for (const mode of ['alku', 'tavu', 'kuvasana']) {
         for (const wordsFilter of ['lyhyet', 'kaikki']) {
           const label = `Etsi kuva ${mode} ${wordsFilter}`;
           const eligible = E.getEligibleWords(mode, wordsFilter);
@@ -1250,13 +1250,6 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
       const marked = (a, b) => E.findDifference(a, b).map(([from, to], i) => [a, b][i].slice(from, to)).join('/');
       for (const [a, b, expected] of [['KALA', 'KANA', 'L/N'], ['RAPU', 'APU', 'R/'], ['KUKKA', 'KAKKU', 'U/A'], ['KUU', 'LUU', 'K/L'], ['UUNI', 'UNI', 'U/']]) {
         if (marked(a, b) !== expected) fail(`Etsi kuva marks ${marked(a, b)} between ${a} and ${b} (expected ${expected})`);
-      }
-
-      const word = (id) => ESKARI_WORDS.find(w => w.id === id);
-      const telling = [['kala', 'kissa', 1], ['omena', 'orava', 2], ['aurinkolasit', 'aurinko', 4], ['kuu', 'kuumailmapallo', 1]];
-      for (const [a, b, expected] of telling) {
-        const got = E.countTellingSyllables(word(a), word(b));
-        if (got !== expected) fail(`Etsi kuva hint for ${a} next to ${b} marks ${got} syllable(s) (expected ${expected})`);
       }
     }
   }

@@ -70,7 +70,7 @@
   padding: 0 0.06em;
 }
 
-/* Second hint: the first syllable that tells the two remaining pictures apart (colour and underline, zero layout shift) */
+/* Second hint: the first syllable of the word (colour and underline, zero layout shift) */
 .prompt-syl.is-cue {
   background: var(--ochre-soft);
   border-radius: var(--radius-control);
