@@ -1,6 +1,6 @@
 /* Eskaripelit — Unified Lineless Paper-Cutout Hub Icons
  * One big shape per game, taken from what the child sees in that game, so every tile has its own outline.
- * At most two strong colours per icon from the word-picture palette, on a white tile.
+ * At most two strong colours per icon from the word-picture palette, on a white tile. Kello copies its in-game clock face.
  * A dashed soft-blue slot always means "something is missing here".
  */
 window.EskariHubIcons = (() => {
@@ -28,6 +28,18 @@ window.EskariHubIcons = (() => {
 
   function slot(x, y, w, h, rx) {
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="var(--tap)" stroke="var(--edge)" stroke-width="2.6" stroke-dasharray="6 5" />`;
+  }
+
+  function clockNumeral(hour) {
+    const a = (hour * Math.PI) / 6;
+    const x = (60 + 41.5 * Math.sin(a)).toFixed(1);
+    const y = (60 - 41.5 * Math.cos(a)).toFixed(1);
+    return `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-family="var(--font-main)" font-size="14" font-weight="700" fill="var(--clock-hour)">${hour}</text>`;
+  }
+
+  function clockHand(deg, len, shaft, head, fill) {
+    const neck = 60 - len + 9;
+    return `<path d="M${60 - shaft / 2} 60V${neck}H${60 - head / 2}L60 ${60 - len}L${60 + head / 2} ${neck}H${60 + shaft / 2}V60Z" fill="${fill}" stroke="${fill}" stroke-width="2" stroke-linejoin="round" transform="rotate(${deg} 60 60)" />`;
   }
 
   const svg = (inner) => `<svg viewBox="0 0 120 120" aria-hidden="true">${inner}</svg>`;
@@ -84,13 +96,15 @@ window.EskariHubIcons = (() => {
         ${card(51, 51, 62, 62, 16, 'var(--cutout-petrol)')}
         ${glyph('5', 81.5, 82, 34, 'var(--surface)')}`),
 
-    /* 8. Kello: the round clock at four o'clock */
+    /* 8. Kello: the game's own clock face at four o'clock */
     kello: () => svg(`
-        ${dot(60, 60, 56)}
-        ${[[60, 17], [103, 60], [60, 103], [17, 60]].map(([x, y]) => dot(x, y, 5.5, 'var(--surface)')).join('')}
-        <path d="M60,60 L80,71.5" stroke="var(--cutout-yellow)" stroke-width="13" stroke-linecap="round" />
-        <path d="M60,60 V33" stroke="var(--surface)" stroke-width="11" stroke-linecap="round" />
-        ${dot(60, 60, 8, 'var(--surface)')}`),
+        <circle cx="60" cy="60" r="57.5" fill="var(--tap)" stroke="var(--edge)" stroke-width="2.6" />
+        ${dot(60, 60, 52.5, 'var(--surface)')}
+        ${Array.from({ length: 12 }, (_, i) => clockNumeral(i + 1)).join('')}
+        ${clockHand(120, 23, 5.5, 13, 'var(--clock-hour)')}
+        ${clockHand(0, 32, 4.5, 11, 'var(--clock-minute)')}
+        ${dot(60, 60, 6.5, 'var(--clock-minute)')}
+        ${dot(60, 60, 2.5, 'var(--surface)')}`),
 
     /* 9. Tavutus: the drum on the tap button */
     tavutus: () => svg(`
