@@ -12,9 +12,9 @@
   const DAY = 720; // one lap of the hour hand, in minutes
   const TOLERANCE_MIN = 5;
 
-  const ROLLER_PX_PER_HOUR = 440;
-  const MAX_SPEED = 40;  // clock minutes per second, so the minute hand stays easy to follow
-  const MAX_LEAD = 6;    // how far (clock minutes) a fast swipe may run ahead of the hands
+  const ROLLER_PX_PER_HOUR = 370;
+  const MAX_SPEED = 48;  // clock minutes per second, so the minute hand stays easy to follow
+  const MAX_LEAD = 7;    // how far (clock minutes) a fast swipe may run ahead of the hands
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
@@ -172,8 +172,8 @@
   el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const isSetting = config.taskId === 'aseta';
-  /* Lue writes the word in capitals, the letters preschoolers read first */
-  const screenLabel = (time) => (isSetting ? spokenLabel(time) : spokenLabel(time).toUpperCase());
+  /* The word is in capitals, the letters preschoolers read first */
+  const screenLabel = (time) => spokenLabel(time).toUpperCase();
   const isTeacher = config.modeId === 'teacher';
 
   function polar(deg, r) {
@@ -373,11 +373,12 @@
   }
 
   function renderTimeLabel(verified) {
-    const showSpoken = isSetting || verified;
-    el.timeLabel.innerHTML = showSpoken
-      ? `<div class="time-spoken">${screenLabel(targetTime)}</div>`
-        + `<div class="time-digital${verified ? ' is-on' : ''}">${digitalLabel(targetTime)}</div>`
-      : '';
+    if (!isSetting && !verified) {
+      el.timeLabel.innerHTML = '<div class="time-slot" aria-hidden="true">?</div>';
+      return;
+    }
+    const digital = verified ? `<span class="time-digital">${digitalLabel(targetTime)}</span>` : '';
+    el.timeLabel.innerHTML = `<div class="time-spoken">${screenLabel(targetTime)}${digital}</div>`;
   }
 
   function buildKeypad() {
