@@ -84,14 +84,22 @@ window.EskariHubIcons = (() => {
         ${card(51, 51, 62, 62, 16, 'var(--cutout-petrol)')}
         ${glyph('5', 81.5, 82, 34, 'var(--surface)')}`),
 
-    /* 8. Tavutus: the drum on the tap button */
+    /* 8. Kello: the round clock at four o'clock */
+    kello: () => svg(`
+        ${dot(60, 60, 55)}
+        ${dot(60, 60, 42, 'var(--surface)')}
+        <path d="M60,60 L79,71" stroke="var(--cutout-coral)" stroke-width="12" stroke-linecap="round" />
+        <path d="M60,60 V29" stroke="var(--cutout-petrol)" stroke-width="9" stroke-linecap="round" />
+        ${dot(60, 60, 8)}`),
+
+    /* 9. Tavutus: the drum on the tap button */
     tavutus: () => svg(`
         <path d="M8,40 V84 C8,98 31,108 60,108 C89,108 112,98 112,84 V40 Z" fill="var(--cutout-coral)" />
         <path d="M29,65 V92 M60,71 V98 M91,65 V92" stroke="var(--surface)" stroke-width="7.5" stroke-linecap="round" />
         <ellipse cx="60" cy="38" rx="52" ry="25" fill="var(--cutout-petrol)" />
         <ellipse cx="60" cy="37" rx="42" ry="17" fill="var(--cutout-mist)" />`),
 
-    /* 9. Puuttuva kirjain: the letter card on its way into the gap */
+    /* 10. Puuttuva kirjain: the letter card on its way into the gap */
     'puuttuva-kirjain': () => svg(`
         ${slot(38, 38, 72, 72, 16)}
         <g transform="rotate(-10 48 46)">
@@ -99,7 +107,7 @@ window.EskariHubIcons = (() => {
           ${glyph('A', 47, 45, 44)}
         </g>`),
 
-    /* 10. Tavut sekaisin: two syllable cards in the wrong order */
+    /* 11. Tavut sekaisin: two syllable cards in the wrong order */
     'tavut-sekaisin': () => svg(`
         <g transform="rotate(-8 36 30)">
           ${card(3, 5, 66, 50, 14, 'var(--cutout-coral)')}

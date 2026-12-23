@@ -131,6 +131,10 @@
   --art-lavender: #7C73B4;
   --lavender-ink: #3E3768;
 
+  /* Kello: same coding as the classroom teaching clock (red hour hand + numerals, blue minute hand + dots) */
+  --clock-hour: var(--cutout-coral);
+  --clock-minute: #1F5FA8;
+
   /* Layer 1 Atmosphere & Veils */
   --mist-slip-back: #DCE8EA;
   --mist-slip-front: #E8EEEF;

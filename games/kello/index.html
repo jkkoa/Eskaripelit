@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F1F6F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kello" />
+  <title>Kello – Eskaripelit</title>
+  <link rel="manifest" href="../../manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="../../icons/icon-192.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../icons/icon-180.png" />
+  <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../shared/palette.css" />
+  <link rel="stylesheet" href="../../shared/style.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-surface="game">
+  <main id="game-screen" class="screen game-screen kello-screen">
+    <header class="game-topbar">
+      <div id="progress-dots" class="progress-beads" aria-label="Edistyminen"></div>
+      <div class="topbar-tools">
+        <button id="btn-exit" type="button" aria-label="Päävalikko"></button>
+      </div>
+    </header>
+
+    <div class="play-cluster stage-lg">
+      <section class="stage-zone">
+        <div id="stage-card" class="stage-card">
+          <div class="clock-layout">
+            <svg id="clock-svg" class="clock-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Kello">
+              <g id="layer-face"></g>
+              <g id="layer-hint"></g>
+              <g id="layer-hands">
+                <path id="ghost-hour" class="hand hand-hour hand-ghost" />
+                <path id="ghost-minute" class="hand hand-minute hand-ghost" />
+                <path id="halo-hour" class="hand-halo" />
+                <path id="halo-minute" class="hand-halo" />
+                <path id="hand-hour" class="hand hand-hour" />
+                <path id="hand-minute" class="hand hand-minute" />
+              </g>
+              <circle class="clock-hub" cx="200" cy="200" r="19" />
+              <circle class="clock-pin" cx="200" cy="200" r="7" />
+            </svg>
+            <div id="time-label" class="time-label" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="roller" class="roller hidden" role="slider" tabindex="0" aria-label="Kierrä kelloa">
+        <div class="roller-window"><div id="roller-ribs" class="roller-ribs"></div></div>
+        <svg class="roller-arrow is-left" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+        <svg class="roller-arrow is-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </div>
+
+      <section id="answer-dock" class="answer-dock">
+        <div id="confirm-bar" class="dock-action-bar hidden">
+          <button id="btn-check" type="button" class="btn-primary btn-check" aria-label="Tarkista" disabled></button>
+        </div>
+
+        <div id="keypad" class="keypad keypad-choices-4 hidden" role="group" aria-label="Valitse kellonaika"></div>
+
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
+        </div>
+
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Päävalikko"></div>
+  <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis"></div>
+
+  <script src="../../shared/games.js"></script>
+  <script src="../../shared/ui.js"></script>
+  <script src="../../shared/scheduler.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
