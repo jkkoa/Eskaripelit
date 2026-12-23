@@ -656,9 +656,10 @@ button {
   --hub-stage-w: min(calc(100vw - 2 * var(--hub-pad-x)), 1180px);
   --hub-stage-h: calc(100vh - var(--hub-pad-top) - var(--hub-pad-bottom));
   --hub-stage-h: calc(100dvh - var(--hub-pad-top) - var(--hub-pad-bottom));
-  --grid-cols: var(--cols-l, 5);
-  --grid-rows: var(--rows-l, 2);
-  --pebble-max: clamp(148px, min(17vw, 24vh), 198px);
+  --grid-cols: 4;
+  --grid-rows: 3;
+  /* vmax/vmin: the same tile size whichever way the iPad is held */
+  --pebble-max: clamp(148px, min(17vmax, 24vmin), 198px);
   --pebble-size: min(
     var(--pebble-max),
     calc((var(--hub-stage-w) - (var(--grid-cols) - 1) * var(--hub-gap)) / var(--grid-cols)),
@@ -678,7 +679,7 @@ button {
 
 /* Cap tile size in Kid Mode (1–4 games) so squares feel big & friendly, never comically huge */
 .hub-stage[data-size-tier="compact"] {
-  --pebble-max: clamp(156px, min(18.5vw, 25vh), 206px);
+  --pebble-max: clamp(156px, min(18.5vmax, 25vmin), 206px);
 }
 
 .hub-grid-wrap {
@@ -1311,11 +1312,6 @@ button {
 @media (orientation: portrait) {
   .hub-screen {
     --hub-gap: clamp(12px, 2vw, 18px);
-  }
-
-  .hub-stage {
-    --grid-cols: var(--cols-p, 4);
-    --grid-rows: var(--rows-p, 3);
   }
 
   .played-stamp {
