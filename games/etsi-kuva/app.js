@@ -280,6 +280,7 @@
     prepared = null;
     el.gameScreen.classList.toggle('mode-teacher', isTeacher);
     el.gameScreen.classList.toggle('is-picture-prompt', isPicturePrompt);
+    el.gameScreen.classList.toggle('has-long-words', config.wordsId === 'kaikki');
     el.progressDots.classList.toggle('hidden', openEnded);
     loadTurn(false);
   }

@@ -172,18 +172,17 @@
 
 /* Kuva → sana: the picture on top, four written words below */
 .is-picture-prompt .prompt-card {
-  width: var(--prompt-h);
+  width: var(--card-w);
   min-width: 0;
-  padding: calc(var(--prompt-h) * 0.1);
 }
 
 .is-picture-prompt .prompt-word {
-  width: 100%;
-  height: 100%;
+  width: min(calc(var(--prompt-h) * 0.7), 90%);
+  height: 70%;
 }
 
 .is-picture-prompt .pic-grid {
-  grid-template-columns: repeat(2, var(--word-w));
+  grid-template-columns: repeat(var(--word-cols), var(--word-w));
   grid-auto-rows: var(--word-h);
 }
 
@@ -194,7 +193,7 @@
 }
 
 .pic-grid.len-long .word-btn {
-  font-size: calc(var(--word-fs) * 0.78);
+  font-size: calc(var(--word-fs) * 0.72);
   letter-spacing: 0.01em;
 }
 
@@ -298,50 +297,63 @@
   }
 }
 
-/* Kuva → sana sizes: the picture is as big as in the other modes wherever the words leave room for it */
+/* Kuva → sana sizes: the picture sits on the same large card as in the other word games (Tavut sekaisin) */
 .find-screen.is-picture-prompt {
-  --word-h: clamp(72px, 10.5vh, 96px);
-  --word-w: min(calc((100vw - 52px) / 2), 320px);
-  --word-fs: clamp(1.5rem, 4.6vw, 2.4rem);
-  --prompt-h: min(calc((max(100vw, 100vh) - 112px) / 4), calc(100vh - 480px), 290px);
+  --card-w: min(calc(100vw - 36px), 790px);
+  --word-cols: 2;
+  --word-h: clamp(72px, 8.5vh, 100px);
+  --word-w: calc((var(--card-w) - var(--pic-gap)) / 2);
+  --word-fs: clamp(1.7rem, 5vw, 2.7rem);
   --pic-rows: calc(var(--word-h) * 2 + var(--pic-gap));
+  --prompt-h: min(clamp(320px, 56vh, 480px), calc(100vh - 256px - var(--pic-gap) - var(--pic-rows)));
+}
+
+@media (orientation: landscape) {
+  .find-screen.is-picture-prompt {
+    --word-cols: 4;
+    --word-h: clamp(72px, 11vh, 93px);
+    --word-w: calc((var(--card-w) - var(--pic-gap) * 3) / 4);
+    --word-fs: 2rem;
+    --pic-rows: var(--word-h);
+  }
+
+  /* Kaikki: words of up to 14 letters need wider buttons */
+  .find-screen.is-picture-prompt.has-long-words {
+    --word-w: min(calc((100vw - 112px) / 4), 290px);
+  }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
-  .find-screen.is-picture-prompt {
+  .find-screen.is-picture-prompt,
+  .find-screen.is-picture-prompt.has-long-words {
     --word-h: 54px;
     --word-w: calc((100vw - 64px) / 4);
     --word-fs: 1.15rem;
     --prompt-h: min(calc(100vh - 262px), 160px);
-    --pic-rows: var(--word-h);
-  }
-
-  .is-picture-prompt .pic-grid {
-    grid-template-columns: repeat(4, var(--word-w));
   }
 }
 
 /* Phones in portrait: one word per row, so the longest words stay readable */
 @media (max-width: 480px) and (orientation: portrait) {
   .find-screen.is-picture-prompt {
+    --word-cols: 1;
     --word-h: clamp(52px, 8.5vh, 72px);
-    --word-w: min(calc(100vw - 40px), 320px);
-    --word-fs: 1.7rem;
-    --prompt-h: min(calc(100vh - 460px), 190px);
+    --word-w: var(--card-w);
     --pic-rows: calc(var(--word-h) * 4 + var(--pic-gap) * 3);
-  }
-
-  .is-picture-prompt .pic-grid {
-    grid-template-columns: var(--word-w);
+    --prompt-h: min(calc(100vh - 460px), 260px);
   }
 }
 
 @media (min-width: 1400px) and (orientation: landscape) {
   .find-screen.is-picture-prompt {
+    --card-w: 1120px;
     --word-h: clamp(96px, 11vh, 124px);
-    --word-w: 460px;
-    --word-fs: 3.4rem;
-    --prompt-h: min(calc(100vh - 640px), 420px);
+    --word-fs: 3rem;
+    --prompt-h: min(clamp(420px, 60vh, 620px), calc(100vh - 310px - var(--word-h)));
+  }
+
+  .find-screen.is-picture-prompt.has-long-words {
+    --word-w: min(calc((100vw - 112px) / 4), 400px);
   }
 }
 
