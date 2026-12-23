@@ -1084,7 +1084,11 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
         fail('Kello wrongHands must point at the hand that is off');
       }
 
-      for (const timesId of ['tasa', 'puolet']) {
+      for (const timesId of ['tasa', 'puolet', 'sekoitus']) {
+        const mixed = timesId === 'sekoitus';
+        const halfCount = { tasa: 0, puolet: 8, sekoitus: 4 }[timesId];
+        const halfChoices = { tasa: 0, puolet: 4, sekoitus: 2 }[timesId];
+        const near = { below: 0, above: 0, both: 0 };
         const rankCounts = [0, 0, 0, 0];
         const starts = { back: 0 };
         let bad = 0;
@@ -1098,7 +1102,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             pool.length !== K.ROUND_LENGTH
             || new Set(pool).size !== K.ROUND_LENGTH
             || pool.some(t => t < 0 || t >= 720 || t % 30 !== 0)
-            || halves !== (timesId === 'puolet' ? 5 : 0)
+            || halves !== halfCount
             || pool[0] === 0
             || pool.some((t, i) => i > 0 && K.spokenNumber(t) === K.spokenNumber(pool[i - 1]))
           ) bad += 1;
@@ -1110,9 +1114,14 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             const choices = K.buildChoices(target, timesId);
             const labels = new Set(choices.map(K.spokenLabel));
             if (choices.length !== 4 || labels.size !== 4 || !choices.includes(target)) bad += 1;
-            if (choices.filter(K.isHalf).length !== (timesId === 'puolet' ? 2 : 0)) leaks += 1;
+            if (choices.filter(K.isHalf).length !== halfChoices) leaks += 1;
             rankCounts[choices.indexOf(target)] += 1;
-            if (timesId === 'puolet' && K.isHalf(target)) {
+            const below = choices.includes((target + 660) % 720);
+            const above = choices.includes((target + 60) % 720);
+            if (below) near.below += 1;
+            if (above) near.above += 1;
+            if (below && above) near.both += 1;
+            if (mixed && K.isHalf(target)) {
               halfTurns += 1;
               // The hour just passed ("puoli 3" at 3:30) is the key Finnish misreading and must always be offered
               if (!choices.includes((target + 660) % 720)) bad += 1;
@@ -1120,15 +1129,22 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             }
 
             const off = K.buildStartOffset(timesId);
-            if (off === 0 || Math.abs(off) > 120 || off % (timesId === 'puolet' ? 30 : 60) !== 0) bad += 1;
+            if (off === 0 || Math.abs(off) > 120 || off % (timesId === 'tasa' ? 60 : 30) !== 0) bad += 1;
             if (off < 0) starts.back += 1;
           }
         }
         const label = `Kello(${timesId})`;
         if (bad > 0) fail(`${label}: ${bad} invalid pools, choice sets or start offsets`);
         if (leaks > 0) fail(`${label}: ${leaks} choice sets reveal the answer through the full/half mix`);
-        if (timesId === 'puolet' && (loneRight / halfTurns < 0.1 || loneRight / halfTurns > 0.4)) {
+        if (mixed && (loneRight / halfTurns < 0.1 || loneRight / halfTurns > 0.4)) {
           fail(`${label}: the right number is repeated too predictably (${((loneRight / halfTurns) * 100).toFixed(1)}% unrepeated)`);
+        }
+        if (!mixed) {
+          // Neighbours on both sides every time would make "the middle number" the answer
+          const turns = SIM_ROUNDS * K.ROUND_LENGTH;
+          if (near.both / turns > 0.6 || Math.abs(near.below - near.above) / turns > 0.05 || near.below / turns < 0.65) {
+            fail(`${label}: answer sits predictably among its neighbours (both ${near.both}, below ${near.below}, above ${near.above} of ${turns})`);
+          }
         }
         const back = starts.back / (SIM_ROUNDS * K.ROUND_LENGTH);
         if (back < 0.45 || back > 0.55) fail(`${label}: winding direction is biased (${(back * 100).toFixed(1)}% backwards)`);

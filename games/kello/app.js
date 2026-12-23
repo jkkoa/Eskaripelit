@@ -54,48 +54,54 @@
 
   const isCloseEnough = (time, target) => Math.abs(offsetFrom(time, target)) <= TOLERANCE_MIN;
 
-  /* Tasatunnit: 8 of the 12 hours. Puolet: 5 half hours + 3 full hours, so both hands have to be read.
+  /* Tasatunnit: 8 full hours. Puolet: 8 half hours. Sekoitus: 4 of each, so both hands have to be read.
      Never opens on 12:00 (the hands overlap) and never says the same number twice in a row. */
   function buildTimePool(timesId) {
     const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+    const pick = (count, toTime) => shuffle(hours).slice(0, count).map(toTime);
     let pool = [];
     for (let attempt = 0; attempt < 200; attempt++) {
-      pool = timesId === 'puolet'
-        ? shuffle([...shuffle(hours).slice(0, 5).map(halfTo), ...shuffle(hours).slice(0, 3).map(fullHour)])
-        : shuffle(hours).slice(0, ROUND_LENGTH).map(fullHour);
+      if (timesId === 'sekoitus') pool = shuffle([...pick(ROUND_LENGTH / 2, halfTo), ...pick(ROUND_LENGTH / 2, fullHour)]);
+      else pool = pick(ROUND_LENGTH, timesId === 'puolet' ? halfTo : fullHour);
       const repeats = pool.some((t, i) => i > 0 && spokenNumber(t) === spokenNumber(pool[i - 1]));
       if (pool[0] !== 0 && !repeats) break;
     }
     return pool;
   }
 
-  /* Four options built from real misreadings. In Puolet there are always two full and two half hours,
-     and the option sets vary, so neither the wording nor a repeated number gives the answer away. */
+  /* Four options built from real misreadings, varied so that their pattern never gives the answer away */
   function buildChoices(target, timesId) {
+    return shuffle(timesId === 'sekoitus' ? mixedChoices(target) : sameKindChoices(target));
+  }
+
+  /* Tasatunnit & Puolet: four neighbouring numbers with the answer equally often in each place.
+     Half the time the furthest one is swapped for the number the minute hand points at. */
+  function sameKindChoices(target) {
+    const toTime = isHalf(target) ? halfTo : fullHour;
+    const minuteHandAt = toTime(isHalf(target) ? 6 : 12);
+    const n = spokenNumber(target);
+    const place = Math.floor(Math.random() * 4);
+    const picks = [0, 1, 2, 3].map((i) => toTime(n - place + i));
+    if (coin() && !picks.includes(minuteHandAt)) picks[place < 2 ? 3 : 0] = minuteHandAt;
+    return picks;
+  }
+
+  /* Sekoitus: always two full and two half hours, and which number is repeated varies */
+  function mixedChoices(target) {
     const n = spokenNumber(target);
     const picks = [target];
-    const add = (time, limit = 4) => {
-      if (picks.length < limit && !picks.includes(wrap(time))) picks.push(wrap(time));
+    const add = (time) => {
+      if (picks.length < 4 && !picks.includes(time)) picks.push(time);
     };
-
-    if (timesId !== 'puolet') {
-      if (coin()) add(0); // read the minute hand instead
-      shuffle([n - 1, n + 1]).forEach((h) => add(fullHour(h)));
-      shuffle([n + 6, n + 2, n - 2]).forEach((h) => add(fullHour(h)));
-      return shuffle(picks);
-    }
 
     if (isHalf(target)) {
       add(halfTo(n - 1)); // the hour just passed
       if (coin()) {
-        add(fullHour(n));
-        add(fullHour(n - 1));
-      } else {
         add(fullHour(coin() ? n : n - 1)); // missed the half
         add(fullHour(6));                  // read the minute hand
-        add(fullHour(n));
-        add(fullHour(n - 1));
       }
+      add(fullHour(n));
+      add(fullHour(n - 1));
     } else {
       const near = coin() ? n + 1 : n - 1;
       if (coin()) {
@@ -109,12 +115,12 @@
         add(halfTo(n - 1));
       }
     }
-    return shuffle(picks);
+    return picks;
   }
 
   /* Aseta starts one step to two hours away from the answer, in either direction */
   function buildStartOffset(timesId) {
-    const step = timesId === 'puolet' ? 30 : 60;
+    const step = timesId === 'tasa' ? 60 : 30;
     const steps = 1 + Math.floor(Math.random() * (120 / step));
     return steps * step * (coin() ? 1 : -1);
   }

@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-0d6055a9e8)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-5447c85865)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-0d6055a9e8';
+const CACHE_NAME = 'eskaripelit-cache-5447c85865';
 
 const CORE_ASSETS = [
   './',
@@ -165,7 +165,7 @@ const MEDIA_ASSETS = [
 const ASSET_HASHES = {
   './fonts/andika-bold.woff2': '3a04a1f525e932aa',
   './fonts/andika-regular.woff2': '9477bb13a3e7de3b',
-  './games/kello/app.js': '31f543dab21dcd92',
+  './games/kello/app.js': '1c35a844282e9122',
   './games/kello/index.html': 'fb4bba6d46a363ec',
   './games/kello/style.css': 'c06aa3788824b3e5',
   './games/laskumato/app.js': '9537fafce95c0b27',
@@ -292,7 +292,7 @@ const ASSET_HASHES = {
   './manifest.json': '0e2672ef14f764af',
   './shared/art.js': '45369ac6d6e2f4b3',
   './shared/audio.js': '1086b3f75941d493',
-  './shared/games.js': '76bb6d81e12db17f',
+  './shared/games.js': '739667b5045c138d',
   './shared/hub-icons.js': 'c4276d7c7aeb6b59',
   './shared/math.css': 'cd845ee5231b3a65',
   './shared/palette.css': '922265c0adab82fa',

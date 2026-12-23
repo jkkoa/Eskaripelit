@@ -337,7 +337,8 @@
           type: 'seg',
           opts: [
             { v: 'tasa',   l: 'Tasatunnit' },
-            { v: 'puolet', l: 'Puolet' }
+            { v: 'puolet', l: 'Puolet' },
+            { v: 'sekoitus', l: 'Sekoitus' }
           ]
         },
         {
