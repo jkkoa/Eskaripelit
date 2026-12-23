@@ -480,7 +480,6 @@
           opts: [
             { v: 'alku',     l: 'Alku' },
             { v: 'tavu',     l: 'Tavu' },
-            { v: 'sana',     l: 'Sana' },
             { v: 'kuvasana', l: 'Kuva → sana', wide: true }
           ]
         },
