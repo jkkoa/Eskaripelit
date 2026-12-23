@@ -28,7 +28,6 @@
   display: block;
 }
 
-/* The time stays centred under the clock; the digital form appears beside it without moving it */
 .time-label {
   grid-area: time;
   height: calc(var(--time-fs) * 1.4);
@@ -41,17 +40,11 @@
   white-space: nowrap;
 }
 
-.time-spoken {
-  position: relative;
+.time-value {
   color: var(--ink);
 }
 
-.time-digital {
-  position: absolute;
-  left: calc(100% + 0.8em);
-  bottom: 0;
-  color: var(--ink-soft);
-  font-size: 0.74em;
+.time-value.is-new {
   animation: kelloFade var(--dur-quick) var(--ease-out) backwards;
 }
 
