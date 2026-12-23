@@ -1950,31 +1950,15 @@ window.EskariUI = (() => {
     let renderedSetupGameId = null;
     let modeDrawerCloseTimer = 0;
 
+    /* Same grid in both orientations. With all 12 games it is 4 × 3, so the literacy games fill the last row. */
     function computeHubGridLayout(count) {
       const n = Math.max(1, count);
-      let colsL;
-      let rowsL;
-      if (n <= 3) { colsL = n; rowsL = 1; }
-      else if (n === 4) { colsL = 2; rowsL = 2; }
-      else if (n <= 6) { colsL = 3; rowsL = 2; }
-      else if (n <= 8) { colsL = 4; rowsL = 2; }
-      else if (n <= 10) { colsL = 5; rowsL = 2; }
-      else if (n <= 12) { colsL = 4; rowsL = 3; }
-      else if (n <= 15) { colsL = 5; rowsL = 3; }
-      else { colsL = 5; rowsL = Math.ceil(n / 5); }
-
-      let colsP;
-      let rowsP;
-      if (n <= 3) { colsP = n; rowsP = 1; }
-      else if (n === 4) { colsP = 2; rowsP = 2; }
-      else if (n <= 6) { colsP = 3; rowsP = 2; }
-      else if (n <= 9) { colsP = 3; rowsP = 3; }
-      else if (n <= 11) { colsP = 4; rowsP = 3; }
-      else if (n === 12) { colsP = 3; rowsP = 4; }
-      else if (n <= 15) { colsP = 3; rowsP = 5; }
-      else { colsP = 3; rowsP = Math.ceil(n / 3); }
-
-      return { colsL, rowsL, colsP, rowsP };
+      if (n <= 3) return { cols: n, rows: 1 };
+      if (n === 4) return { cols: 2, rows: 2 };
+      if (n <= 6) return { cols: 3, rows: 2 };
+      if (n <= 8) return { cols: 4, rows: 2 };
+      if (n <= 12) return { cols: 4, rows: 3 };
+      return { cols: 5, rows: Math.ceil(n / 5) };
     }
 
     function clearKidPrepIdleTimer() {
@@ -2849,10 +2833,8 @@ window.EskariUI = (() => {
         hubScreen.classList.toggle('is-kid-prep', isKidPrep);
         hubScreen.classList.toggle('is-taulu-mode', isTaulu);
 
-        hubStage.style.setProperty('--cols-l', String(layout.colsL));
-        hubStage.style.setProperty('--rows-l', String(layout.rowsL));
-        hubStage.style.setProperty('--cols-p', String(layout.colsP));
-        hubStage.style.setProperty('--rows-p', String(layout.rowsP));
+        hubStage.style.setProperty('--grid-cols', String(layout.cols));
+        hubStage.style.setProperty('--grid-rows', String(layout.rows));
         hubStage.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
         hubGrid.dataset.count = String(shownCount);
         hubGrid.dataset.sizeTier = shownCount <= 4 ? 'compact' : 'grid';
