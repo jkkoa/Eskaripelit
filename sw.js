@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-f079ed753f)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-b1d2dd1116)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-f079ed753f';
+const CACHE_NAME = 'eskaripelit-cache-b1d2dd1116';
 
 const CORE_ASSETS = [
   './',
@@ -165,9 +165,9 @@ const MEDIA_ASSETS = [
 const ASSET_HASHES = {
   './fonts/andika-bold.woff2': '3a04a1f525e932aa',
   './fonts/andika-regular.woff2': '9477bb13a3e7de3b',
-  './games/kello/app.js': '518bce941ae4b84d',
-  './games/kello/index.html': 'fb4bba6d46a363ec',
-  './games/kello/style.css': '3223245723ef27f5',
+  './games/kello/app.js': '8a103750ed0719ca',
+  './games/kello/index.html': '00fd98ecc1331f05',
+  './games/kello/style.css': '570ef25e04c2219f',
   './games/laskumato/app.js': '9537fafce95c0b27',
   './games/laskumato/index.html': 'b1ed2df8e26ef24f',
   './games/laskumato/style.css': 'b18f78099002e978',
