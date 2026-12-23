@@ -2115,7 +2115,7 @@ window.EskariUI = (() => {
         const ariaLbl = opt.ariaLabel ? `aria-label="${opt.ariaLabel}"` : '';
         const inner = opt.icon === 'infinity' ? ICON_INFINITY : opt.l;
         return RisoShapes.btn({
-          cls: 'seg-pill',
+          cls: opt.wide ? 'seg-pill seg-pill-wide' : 'seg-pill',
           attrs: `data-opt-act="set-opt" data-game="${game.id}" data-key="${grp.key}" data-val="${opt.v}" aria-pressed="false" ${ariaLbl}`,
           inner
         });
