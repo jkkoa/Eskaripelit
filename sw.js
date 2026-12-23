@@ -1,9 +1,9 @@
-/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-3bf99bbaac)
+/* Eskaripelit — Atomic Offline PWA Service Worker (eskaripelit-cache-c0b6979251)
  * Versioned Cache-First for all HTML, JS, CSS, icons, fonts, and media from one atomic cache.
  * Updates are incremental: files whose content hash is unchanged are copied from the previous cache, only the
  * rest are downloaded ({ cache: 'reload' } bypasses HTTP caches). Activates on SKIP_WAITING from Hub.
  */
-const CACHE_NAME = 'eskaripelit-cache-3bf99bbaac';
+const CACHE_NAME = 'eskaripelit-cache-c0b6979251';
 
 const CORE_ASSETS = [
   './',
@@ -68,7 +68,11 @@ const CORE_ASSETS = [
   './games/tavut-sekaisin/',
   './games/tavut-sekaisin/index.html',
   './games/tavut-sekaisin/style.css',
-  './games/tavut-sekaisin/app.js'
+  './games/tavut-sekaisin/app.js',
+  './games/etsi-kuva/',
+  './games/etsi-kuva/index.html',
+  './games/etsi-kuva/style.css',
+  './games/etsi-kuva/app.js'
 ];
 
 const MEDIA_ASSETS = [
@@ -165,6 +169,9 @@ const MEDIA_ASSETS = [
 const ASSET_HASHES = {
   './fonts/andika-bold.woff2': '3a04a1f525e932aa',
   './fonts/andika-regular.woff2': '9477bb13a3e7de3b',
+  './games/etsi-kuva/app.js': 'ae3361802aa0835d',
+  './games/etsi-kuva/index.html': '48e93f23d4dea988',
+  './games/etsi-kuva/style.css': 'c44e62e88927815a',
   './games/kello/app.js': '518bce941ae4b84d',
   './games/kello/index.html': 'fb4bba6d46a363ec',
   './games/kello/style.css': '3223245723ef27f5',
@@ -292,8 +299,8 @@ const ASSET_HASHES = {
   './manifest.json': '0e2672ef14f764af',
   './shared/art.js': '45369ac6d6e2f4b3',
   './shared/audio.js': '1086b3f75941d493',
-  './shared/games.js': '739667b5045c138d',
-  './shared/hub-icons.js': '4855ea626a904bc8',
+  './shared/games.js': 'd85d55a7cef5e5a6',
+  './shared/hub-icons.js': '8f5c57c4edfe93df',
   './shared/math.css': 'cd845ee5231b3a65',
   './shared/palette.css': '922265c0adab82fa',
   './shared/quantities.js': 'bce89e37c4d6ba22',

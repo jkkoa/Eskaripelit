@@ -132,7 +132,15 @@ window.EskariHubIcons = (() => {
           ${card(51, 65, 66, 50, 14, 'var(--cutout-petrol)')}
           ${glyph('K', 71, 90, 26, 'var(--surface)')}
           ${glyph('A', 97, 90, 26, 'var(--surface)')}
-        </g>`)
+        </g>`),
+
+    /* 12. Etsi kuva: the word on top, and the picture that belongs to it */
+    'etsi-kuva': () => svg(`
+        <rect x="13.3" y="10.3" width="93.4" height="37.4" rx="11" fill="var(--surface)" stroke="var(--edge)" stroke-width="2.6" />
+        ${['K', 'A', 'L', 'A'].map((ch, i) => glyph(ch, [31.5, 51, 70.5, 88.5][i], 29, 19)).join('')}
+        <path d="M75,85 L101,64 Q95,85 101,106 Z" fill="var(--cutout-coral)" stroke="var(--cutout-coral)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M15,85 C27,56 65,52 84,85 C65,118 27,114 15,85 Z" fill="var(--cutout-coral)" />
+        ${dot(36, 79, 4.8, 'var(--surface)')}`)
   };
 
   function render(id) {
