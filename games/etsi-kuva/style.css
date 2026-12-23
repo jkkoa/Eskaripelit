@@ -77,11 +77,11 @@
   box-shadow: 0 0.05em 0 0 var(--ochre-deep);
 }
 
-.prompt-initial.is-solved {
+.prompt-lead.is-solved {
   color: var(--sage);
 }
 
-.prompt-initial.is-assisted {
+.prompt-lead.is-assisted {
   color: var(--ochre-ink);
   box-shadow: inset 0 -0.1em 0 0 var(--ochre);
 }

@@ -1174,7 +1174,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
         if (promptWords.includes(id)) fail(`Etsi kuva Alku must not use "${id}" (it has another common name)`);
       }
 
-      for (const mode of ['alku', 'tavutettu', 'sana']) {
+      for (const mode of ['alku', 'tavu', 'tavutettu', 'sana']) {
         for (const wordsFilter of ['lyhyet', 'kaikki']) {
           const label = `Etsi kuva ${mode} ${wordsFilter}`;
           const eligible = E.getEligibleWords(mode, wordsFilter);
@@ -1192,6 +1192,11 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
             const sameLetter = choices.filter(w => w !== target && initialOf(w) === initialOf(target)).length;
             if (mode === 'alku') {
               if (new Set(choices.map(initialOf)).size !== 4 || !choices.every(w => promptWords.includes(w.id))) letterViolations += 1;
+            } else if (mode === 'tavu') {
+              const [syl] = target.syllables;
+              const others = choices.filter(w => w !== target);
+              if (syl.length < 2 || target.syllables.length < 2 || sameLetter < 1) letterViolations += 1;
+              if (others.some(w => textOf(w).startsWith(syl)) || !choices.every(w => promptWords.includes(w.id))) letterViolations += 1;
             } else {
               const hasPartner = ESKARI_WORDS.some(w => w.id !== target.id && initialOf(w) === initialOf(target));
               if (sameLetter > 2 || (hasPartner && sameLetter < 1)) letterViolations += 1;
@@ -1208,6 +1213,7 @@ export function runFairnessAndCvdChecks(rootDir, fail) {
               round.length !== 8
               || new Set(round).size !== 8
               || maxPerLetter > (mode === 'alku' ? 1 : 2)
+              || (mode === 'tavu' && new Set(round.map(w => w.syllables[0])).size !== 8)
               || round.slice(0, 2).some(w => w.syllables.length !== 2)
               || (wordsFilter === 'lyhyet' && round.some(w => textOf(w).length > 6))
             ) roundViolations += 1;

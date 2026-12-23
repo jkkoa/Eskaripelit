@@ -479,6 +479,7 @@
           type: 'seg',
           opts: [
             { v: 'alku',      l: 'Alku' },
+            { v: 'tavu',      l: 'Tavu' },
             { v: 'tavutettu', l: 'Tavutettu' },
             { v: 'sana',      l: 'Sana' }
           ]

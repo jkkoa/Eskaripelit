@@ -1,7 +1,8 @@
 /* Etsi kuva — Find the Picture: Initial Sounds & KÄTS Word Decoding
- * One prompt above four picture cards. Tapa: Alku (K) | Tavutettu (KA-LA) | Sana (KALA),
+ * One prompt above four picture cards. Tapa: Alku (K) | Tavu (KA) | Tavutettu (KA-LA) | Sana (KALA),
  * Sanat: Lyhyet (3–6 letters) | Kaikki, Kierros: 8 | Vapaa (∞, forced to 8 in locked Lapsitila).
  * Alku uses only pictures with one obvious name, and all four pictures start with a different letter.
+ * Tavu uses the same clearly named pictures, but the others share the first letter and never start with the shown syllable.
  * Tavutettu and Sana always include 1–2 pictures with the same first letter, so the whole word must be read.
  * 3-step ochre scaffolding, Taulu mode (Näytä) and compact 8-word End gallery.
  */
@@ -15,13 +16,13 @@
   const ROUND_LENGTH = 8;
   const CHOICE_COUNT = 4;
   const MAX_SAME_INITIAL_PER_ROUND = 2;
-  const VALID_MODES = new Set(['alku', 'tavutettu', 'sana']);
+  const VALID_MODES = new Set(['alku', 'tavu', 'tavutettu', 'sana']);
   const VALID_WORDS = new Set(['lyhyet', 'kaikki']);
   const CONTINUANT_ONSETS = new Set(['A', 'E', 'I', 'O', 'U', 'Y', 'Ä', 'Ö', 'H', 'J', 'L', 'M', 'N', 'R', 'S', 'V']);
 
   /* Pictures a child may well call something that starts with another letter
-     (muki/kuppi, nalle/karhu, puhelin/kännykkä, tie/katu, talo/koti): never used in Alku */
-  const AMBIGUOUS_IN_ALKU = new Set([
+     (muki/kuppi, nalle/karhu, puhelin/kännykkä, tie/katu, talo/koti): never used in Alku or Tavu */
+  const AMBIGUOUS_NAMES = new Set([
     'ampari', 'aurinkolasit', 'hai', 'helikopteri', 'ilmapallo', 'joutsen', 'kuumailmapallo', 'leipa',
     'liikennevalot', 'lumihiutale', 'muki', 'mustekala', 'nalle', 'paloauto', 'poliisiauto', 'pollo',
     'puhelin', 'rapu', 'reppu', 'sieni', 'sormus', 'sukellusvene', 'suu', 'suurennuslasi', 'talo',
@@ -119,10 +120,28 @@
     return LOOKALIKE_GROUPS.some(group => group.includes(a.id) && group.includes(b.id));
   }
 
-  function getEligibleWords(mode = config.modeId, wordsFilter = config.wordsId) {
+  /* Alku and Tavu show only the beginning of the word, so the picture's name has to be obvious */
+  const showsOnlyStart = (mode) => mode === 'alku' || mode === 'tavu';
+
+  function getPictureWords(mode, wordsFilter) {
     return ALL_WORDS.filter(w =>
       (wordsFilter === 'kaikki' || textOf(w).length <= 6)
-      && (mode !== 'alku' || !AMBIGUOUS_IN_ALKU.has(w.id)));
+      && !(showsOnlyStart(mode) && AMBIGUOUS_NAMES.has(w.id)));
+  }
+
+  /* Tavu: KI also fits KISSA, so no other picture may begin with the shown syllable */
+  const startsWithSyllable = (word, syl) => textOf(word).startsWith(syl);
+
+  function isTavuTarget(word) {
+    const [first] = word.syllables;
+    return word.syllables.length > 1 && first.length > 1
+      && getPictureWords('tavu', 'kaikki').some(w => initialOf(w) === first[0] && !startsWithSyllable(w, first));
+  }
+
+  /* Words that can be asked for */
+  function getEligibleWords(mode = config.modeId, wordsFilter = config.wordsId) {
+    const words = getPictureWords(mode, wordsFilter);
+    return mode === 'tavu' ? words.filter(isTavuTarget) : words;
   }
 
   /* Alku: draw the letter first, so that E and J come up as often as K */
@@ -134,7 +153,8 @@
     return matching[Math.floor(Math.random() * matching.length)];
   }
 
-  /* Two easy two-syllable words first. Alku: eight different letters. Tavutettu & Sana: a letter at most twice, never in a row. */
+  /* Two easy two-syllable words first. Alku: eight different letters. Others: a letter at most twice, never in a row.
+     Tavu: eight different syllables. */
   function buildRound(mode = config.modeId, wordsFilter = config.wordsId) {
     const words = getEligibleWords(mode, wordsFilter);
     const maxPerInitial = mode === 'alku' ? 1 : MAX_SAME_INITIAL_PER_ROUND;
@@ -145,6 +165,7 @@
     while (round.length < ROUND_LENGTH) {
       const last = round[round.length - 1];
       const open = words.filter(w => !round.includes(w)
+        && !(mode === 'tavu' && round.some(r => r.syllables[0] === w.syllables[0]))
         && !(last && initialOf(last) === initialOf(w))
         && round.filter(r => initialOf(r) === initialOf(w)).length < maxPerInitial);
       const easy = round.length < 2 ? open.filter(isWarmup) : [];
@@ -168,7 +189,8 @@
 
   function buildChoices(target, mode = config.modeId, wordsFilter = config.wordsId) {
     const picks = [target];
-    const fits = (w) => !picks.includes(w) && !picks.some(p => areLookalikes(p, w));
+    const fits = (w) => !picks.includes(w) && !picks.some(p => areLookalikes(p, w))
+      && !(mode === 'tavu' && startsWithSyllable(w, target.syllables[0]));
     const add = (candidates, count) => {
       for (const word of shuffle(candidates)) {
         if (count <= 0) break;
@@ -177,7 +199,7 @@
         count -= 1;
       }
     };
-    const pool = getEligibleWords(mode, wordsFilter);
+    const pool = getPictureWords(mode, wordsFilter);
     const letter = initialOf(target);
 
     if (mode === 'alku') {
@@ -190,9 +212,9 @@
     }
 
     const sameLetter = (w) => initialOf(w) === letter;
-    add(pool.filter(sameLetter), 1 + Math.floor(Math.random() * 2));
+    add(pool.filter(sameLetter), (mode === 'tavu' ? 2 : 1) + Math.floor(Math.random() * 2));
     // A few short words have no short partner (MUKI, JUNA): borrow one from the whole deck
-    if (picks.length === 1) add(ALL_WORDS.filter(sameLetter), 1);
+    if (picks.length === 1) add(getPictureWords(mode, 'kaikki').filter(sameLetter), 1);
     add(pool.filter(w => !sameLetter(w)), CHOICE_COUNT - picks.length);
     return shuffle(picks);
   }
@@ -262,8 +284,11 @@
     setPrompt(html, textOf(target).length + target.syllables.length - 1);
   }
 
+  /* The part of the word that Alku and Tavu ask for */
+  const leadOf = (word) => (config.modeId === 'alku' ? initialOf(word) : word.syllables[0]);
+
   function showQuestion() {
-    if (config.modeId === 'alku') setPrompt(`<span class="prompt-initial">${initialOf(target)}</span>`, 1);
+    if (showsOnlyStart(config.modeId)) setPrompt(leadOf(target), leadOf(target).length);
     else if (config.modeId === 'tavutettu') showSyllables();
     else setPrompt(textOf(target), textOf(target).length);
   }
@@ -278,14 +303,19 @@
       setPrompt(`<span class="prompt-syl is-cue">${first}</span>`, first.length);
       return;
     }
+    if (config.modeId === 'tavu') {
+      showSyllables(1);
+      return;
+    }
     const other = choices.find((w, i) => w !== target && !cards[i].disabled);
     showSyllables(countTellingSyllables(target, other));
   }
 
-  function showAnswerWord(initialCls) {
+  function showAnswerWord(leadCls) {
     const text = textOf(target);
-    if (config.modeId === 'alku') {
-      setPrompt(`<span class="prompt-initial ${initialCls}">${text[0]}</span>${text.slice(1)}`, text.length);
+    if (showsOnlyStart(config.modeId)) {
+      const lead = leadOf(target);
+      setPrompt(`<span class="prompt-lead ${leadCls}">${lead}</span>${text.slice(lead.length)}`, text.length);
     } else if (config.modeId === 'tavutettu') {
       showSyllables();
     } else {
@@ -427,8 +457,9 @@
       card.type = 'button';
       card.className = 'gallery-card';
       card.setAttribute('role', 'listitem');
-      const label = config.modeId === 'alku'
-        ? `<span class="gallery-ch is-practiced">${text[0]}</span>${text.slice(1)}`
+      const lead = showsOnlyStart(config.modeId) ? leadOf(word) : '';
+      const label = lead
+        ? `<span class="gallery-ch is-practiced">${lead}</span>${text.slice(lead.length)}`
         : text;
       card.innerHTML = `
         <img class="gallery-img" src="${EskariArt.wordUrl(word.id)}" alt="" decoding="async" draggable="false" />
