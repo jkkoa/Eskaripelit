@@ -266,6 +266,22 @@
   }
 }
 
+/* Portrait: a taller card, and the picture grows into the extra height */
+@media (orientation: portrait) {
+  .letter-screen {
+    --stage-max-h: clamp(320px, min(69vh, 100vw + 150px), 700px);
+    --stage-taulu-max-h: clamp(440px, min(72vh, 100vw + 170px), 780px);
+  }
+  .letter-screen .word-img {
+    max-width: min(100%, 480px);
+    max-height: min(100%, 480px);
+  }
+  .letter-screen.mode-teacher .word-img {
+    max-width: min(100%, 560px);
+    max-height: min(100%, 560px);
+  }
+}
+
 /* Compact End-of-Round 8-Word Gallery (Zero-scroll at 1024x700 & 768x1024) */
 .game-screen.is-end-gallery .stage-zone {
   max-height: clamp(500px, 84vh, 720px);
