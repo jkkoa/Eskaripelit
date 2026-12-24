@@ -168,16 +168,6 @@
   gap: clamp(8px, 1.3vw, 14px);
 }
 
-.btn-gm-icon {
-  max-width: 140px !important;
-  padding: 0 !important;
-}
-
-.subit-screen.mode-teacher .qty-svg {
-  max-width: 780px;
-  max-height: 520px;
-}
-
 /* Subtle 5-group visual cue revealed on miss 2 in Subitisaatio 1-10 */
 .five-cue-halo {
   fill: var(--ochre-soft);
@@ -194,14 +184,14 @@
 }
 
 @media (min-width: 1400px) {
-  .subit-screen:not(.mode-teacher) .qty-svg {
+  .game-screen.subit-screen .qty-svg {
     max-width: 740px;
     max-height: 460px;
   }
-  .subit-screen:not(.mode-teacher) .answer-dock {
+  .game-screen.subit-screen .answer-dock {
     --dock-h: clamp(160px, 22vh, 210px);
   }
-  .subit-screen:not(.mode-teacher) .answer-dock.compact {
+  .game-screen.subit-screen .answer-dock.compact {
     --dock-h: clamp(96px, 13vh, 120px);
   }
 }

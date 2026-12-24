@@ -25,10 +25,9 @@ Katso tarkempi tiekartta ja suunnitteluperiaatteet tiedostosta [`ROADMAP.md`](./
 ## Käyttö luokassa
 
 1. **Opettajan tilavalitsin (oikea yläkulma):** Valitse tila avattavasta kuvakevalikosta:
-   - **Opettaja:** Napauta pelikuvaketta avataksesi pelin asetukset ja käynnistä peli `Pelaaja`-tilassa.
-   - **Taulu:** Napauta pelikuvaketta avataksesi asetukset yhteistaulun `Taulu`-tilaan (opettajajohtoinen näyttö ja eteneminen, isot tekstit ja vastausmerkit takariviin asti).
+   - **Opettaja:** Napauta pelikuvaketta avataksesi pelin asetukset ja käynnistä peli.
    - **Lapsitila:** Valitse pysäkille mukaan otettavat pelit kulman merkistä, säädä tarvittaessa pelikohtaiset asetukset (`OK`) ja lukitse näkymä **`Valmis`**-painikkeella.
-2. **Lukittu lapsitila (`🔒`):** Oikeassa yläkulmassa näkyy vain hillitty `🔒`-kuvake (avaa takaisin Lapsitila-valmisteluun pitämällä pohjassa ~2 s; valmisteleva Lapsitila lukittuu myös automaattisesti 60 s toimettomuuden jälkeen). Lapsi käynnistää pelin yhdellä napautuksella aina `Pelaaja`-tilassa.
+2. **Lukittu lapsitila (`🔒`):** Oikeassa yläkulmassa näkyy vain hillitty `🔒`-kuvake (avaa takaisin Lapsitila-valmisteluun pitämällä pohjassa ~2 s; valmisteleva Lapsitila lukittuu myös automaattisesti 60 s toimettomuuden jälkeen). Lapsi käynnistää pelin yhdellä napautuksella.
 3. **Pysäkkiseuranta (`✓`):** Valmiiksi pelatut pelit saavat istuntokohtaisen vihreän `✓`-leiman. Kun näkyvissä on vähintään kaksi peliä, jokainen peli pelataan kerran ennen vapaata uudelleenpeluuta. Leimat nollautuvat opettajan **`Nollaa`**-painikkeella tai 20 minuutin tauon jälkeen.
 4. **Offline-käyttö:** Palvelutyöntekijä lataa kaikki tiedostot yhteen versioituun välimuistiin. Päivitykset otetaan käyttöön vasta päävalikkoon palatessa, ei koskaan kesken pelin.
 

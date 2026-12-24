@@ -125,7 +125,7 @@ function loadGameHooks(rootDir, gameRelPath, extraScripts = []) {
       RisoShapes: { setBtnContent() {} },
       decorateTopbarTool() {},
       setLastGameId() {},
-      getGameConfig: () => ({ playMode: 'player' }),
+      getGameConfig: () => ({}),
       wireExitModal: () => ({ open() {}, close() {} }),
       createEndScreen: () => ({ show() {}, hide() {}, canReplay: () => true, isReady: () => true }),
       createAdvanceGate: () => ({ arm() {}, reset() {}, ready: () => true }),

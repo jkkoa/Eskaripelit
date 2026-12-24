@@ -78,11 +78,6 @@
   border-color: var(--ochre-deep);
 }
 
-.sol-dot.is-teacher {
-  background: var(--accent);
-  border-color: var(--accent-deep);
-}
-
 .sol-dot.is-just-found {
   animation: matoDotPop var(--dur-settle) var(--ease-spring);
 }
@@ -167,13 +162,6 @@
 .sol-readout.is-assisted {
   background: var(--ochre);
   color: var(--ink);
-  box-shadow: none;
-  animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
-}
-
-.sol-readout.is-teacher {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
   box-shadow: none;
   animation: matoChipPop var(--dur-settle) var(--ease-out) backwards;
 }
@@ -333,10 +321,6 @@
   color: var(--ink-deep);
 }
 
-.grid-cell.is-teacher {
-  color: var(--accent-ink);
-}
-
 .grid-cell.is-hint-start:not(.is-in-loop) {
   background: var(--ochre);
   border-color: var(--ochre-deep);
@@ -415,10 +399,6 @@
 .loop-state--crayon-berry .loop-outline { stroke: var(--art-berry); }
 .loop-state--crayon-berry .loop-fill { stroke: var(--crayon-berry); }
 
-.loop-state--teacher .loop-shadow { stroke: var(--accent-riso); }
-.loop-state--teacher .loop-outline { stroke: var(--accent); }
-.loop-state--teacher .loop-fill { stroke: var(--accent-soft); }
-
 .loop-hint-arrow {
   fill: none;
   stroke: var(--ochre-deep);
@@ -448,65 +428,29 @@
   --dock-h: clamp(74px, 10.5vh, 92px);
 }
 
-/* Taulu (65" Clevertouch 1920×1080) scaling */
-.laskumato-screen.mode-teacher {
-  --stage-max-h: clamp(580px, 78vh, 820px);
-}
-
-.laskumato-screen.mode-teacher .stage-zone {
-  max-height: clamp(580px, 78vh, 820px);
-}
-
-.laskumato-screen.mode-teacher .mato-turn {
-  --board-size: min(620px, calc(100vw - 120px), calc(100vh - 290px));
-  --board-size: min(620px, calc(100vw - 120px), calc(100dvh - 290px));
-}
-
-.laskumato-screen.mode-teacher .grid-target-box {
-  font-size: clamp(3.6rem, 5.2vw, 5rem);
-}
-
-.laskumato-screen.mode-teacher .grid-cell {
-  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
-}
-
-.laskumato-screen.mode-teacher .sol-dot {
-  width: clamp(22px, 2.5vh, 28px);
-  height: clamp(22px, 2.5vh, 28px);
-}
-
-.laskumato-screen.mode-teacher .sol-readout {
-  height: clamp(48px, 6vh, 58px);
-  font-size: clamp(1.25rem, 1.8vw, 1.72rem);
-}
-
-.laskumato-screen.mode-teacher .answer-dock.compact {
-  --dock-h: clamp(92px, 12vh, 116px);
-}
-
-/* 65" Pelaaja scaling */
+/* 65" classroom board scaling */
 @media (min-width: 1400px) {
-  .laskumato-screen:not(.mode-teacher) {
+  .game-screen.laskumato-screen {
     --stage-max-h: clamp(560px, 78vh, 800px);
   }
-  .laskumato-screen:not(.mode-teacher) .stage-zone {
+  .game-screen.laskumato-screen .stage-zone {
     max-height: clamp(560px, 78vh, 800px);
   }
-  .laskumato-screen:not(.mode-teacher) .mato-turn {
+  .game-screen.laskumato-screen .mato-turn {
     --board-size: min(620px, calc(100vw - 120px), calc(100vh - 290px));
     --board-size: min(620px, calc(100vw - 120px), calc(100dvh - 290px));
   }
-  .laskumato-screen:not(.mode-teacher) .grid-target-box {
+  .game-screen.laskumato-screen .grid-target-box {
     font-size: clamp(3.5rem, 5vw, 4.8rem);
   }
-  .laskumato-screen:not(.mode-teacher) .grid-cell {
+  .game-screen.laskumato-screen .grid-cell {
     font-size: clamp(1.65rem, 2.4vw, 2.25rem);
   }
-  .laskumato-screen:not(.mode-teacher) .sol-dot {
+  .game-screen.laskumato-screen .sol-dot {
     width: clamp(21px, 2.4vh, 26px);
     height: clamp(21px, 2.4vh, 26px);
   }
-  .laskumato-screen:not(.mode-teacher) .sol-readout {
+  .game-screen.laskumato-screen .sol-readout {
     height: clamp(46px, 5.8vh, 56px);
     font-size: clamp(1.2rem, 1.75vw, 1.66rem);
   }
@@ -571,7 +515,6 @@
   .sol-readout.is-crayon-sky,
   .sol-readout.is-crayon-lavender,
   .sol-readout.is-crayon-berry,
-  .sol-readout.is-teacher,
   .sol-readout.is-assisted,
   .grid-cell.is-hint-start,
   .grid-cell.is-drag-cue,

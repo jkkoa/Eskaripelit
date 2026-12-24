@@ -63,14 +63,6 @@
   color: var(--sage-deep);
 }
 
-.stage-card.state-teacher-focus .sort-bookend,
-.swap-ghost.from-teacher-focus .sort-bookend {
-  background: var(--surface);
-  border-color: var(--accent-riso);
-  box-shadow: none;
-  color: var(--accent-deep);
-}
-
 /* Bank tiles sit on the exact same 6-column grid, aligned flush under slots 2..5 */
 .sort-bank {
   width: min(100%, var(--sort-max));
@@ -187,15 +179,6 @@
   box-shadow: 0 var(--offset-md-y) 0 0 var(--ochre-deep);
   cursor: default;
   animation: slotLand var(--dur-quick) var(--ease-out) backwards;
-}
-
-.sort-slot.is-teacher-verified {
-  border-style: solid;
-  border-color: var(--accent-deep);
-  background: var(--accent);
-  color: #FFFFFF;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
-  cursor: default;
 }
 
 .sort-slot.is-dragging-source {
@@ -348,13 +331,6 @@
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
 }
 
-.seq-tile.is-teacher-verified {
-  background: var(--accent);
-  border: var(--stroke-w) solid var(--accent-deep);
-  color: #FFFFFF;
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
-}
-
 .reveal-fade {
   animation: seqFadeIn var(--dur-quick) var(--ease-out) backwards;
 }
@@ -362,27 +338,6 @@
 @keyframes seqFadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-.seq-screen.mode-teacher .sort-workspace {
-  --sort-max: 1220px;
-  --sort-gap: clamp(14px, 1.8vw, 24px);
-}
-
-.seq-screen.mode-teacher .sort-bookend,
-.seq-screen.mode-teacher .sort-slot,
-.seq-screen.mode-teacher .bank-tile {
-  height: clamp(104px, 16vh, 148px);
-  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
-}
-
-.seq-screen.mode-teacher .seq-row {
-  width: min(100%, 1180px);
-}
-
-.seq-screen.mode-teacher .seq-tile {
-  max-height: clamp(118px, 20vh, 178px);
-  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
 }
 
 @media (max-width: 720px) {

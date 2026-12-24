@@ -19,8 +19,7 @@
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
     timesId: saved.times || 'tasa',
-    taskId: saved.task || 'lue',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    taskId: saved.task || 'lue'
   };
 
   /* ---------- Pure time helpers (a time is minutes past 12, 0–719) ---------- */
@@ -160,21 +159,16 @@
     keypad: $('keypad'),
     nextBar: $('next-bar'),
     btnNext: $('btn-next'),
-    teacherBar: $('teacher-bar'),
-    btnGmReveal: $('btn-gm-reveal'),
-    btnGmNext: $('btn-gm-next'),
     exitModal: $('exit-modal'),
     endScreen: $('end-screen')
   };
 
   el.btnCheck.innerHTML = EskariUI.ICON_CHECK;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const isSetting = config.taskId === 'aseta';
   /* The word is in capitals, the letters preschoolers read first */
   const screenLabel = (time) => spokenLabel(time).toUpperCase();
-  const isTeacher = config.modeId === 'teacher';
 
   function polar(deg, r) {
     const a = (deg * Math.PI) / 180;
@@ -308,7 +302,7 @@
     ribOffset += ((next - goalTime) / 60) * ROLLER_PX_PER_HOUR;
     goalTime = next;
     el.rollerRibs.style.transform = `translate3d(${(ribOffset % 40).toFixed(1)}px, 0, 0)`;
-    if (!isTeacher) el.btnCheck.disabled = false;
+    el.btnCheck.disabled = false;
     if (phase === 'retry') {
       el.stageCard.classList.remove('state-retry');
       showHalo(null);
@@ -403,10 +397,9 @@
       pool: buildTimePool(config.timesId),
       roundLength: ROUND_LENGTH,
       preserveOrder: true,
-      maxExtraTurns: isTeacher ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2
     });
-    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
     el.gameScreen.classList.toggle('is-setting', isSetting);
     el.roller.classList.toggle('hidden', !isSetting);
     prepareTurn(false);
@@ -428,7 +421,7 @@
     const startTime = isSetting ? targetTime + buildStartOffset(config.timesId) : targetTime;
 
     renderProgress();
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.btnCheck.classList.remove('is-chosen', 'pressed');
     el.roller.classList.remove('is-resting');
     el.nextBar.classList.add('hidden');
@@ -441,13 +434,9 @@
     }, animate);
     EskariUI.swapContent(el.timeLabel, () => renderTimeLabel(isSetting ? 'spoken' : 'hidden'), { animate });
 
-    el.teacherBar.classList.toggle('hidden', !isTeacher);
-    el.confirmBar.classList.toggle('hidden', isTeacher || !isSetting);
-    el.keypad.classList.toggle('hidden', isTeacher || isSetting);
-    if (isTeacher) {
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else if (isSetting) {
+    el.confirmBar.classList.toggle('hidden', !isSetting);
+    el.keypad.classList.toggle('hidden', isSetting);
+    if (isSetting) {
       el.btnCheck.disabled = true;
     } else {
       buildKeypad();
@@ -490,7 +479,7 @@
   }
 
   function handleChoice(time, btn) {
-    if (!isOpen() || isTeacher || isSetting) return;
+    if (!isOpen() || isSetting) return;
     if (performance.now() < swapReadyAt) return;
 
     if (time === targetTime) {
@@ -512,7 +501,7 @@
   }
 
   function handleCheck() {
-    if (!isOpen() || isTeacher || !isSetting || el.btnCheck.disabled) return;
+    if (!isOpen() || !isSetting || el.btnCheck.disabled) return;
     stopClock();
     goalTime = shownTime;
 
@@ -531,14 +520,6 @@
     EskariUI.showRetry(el.stageCard);
     showHalo(wrongHands(shownTime, targetTime));
     if (missCount >= 2) showGhostHands();
-  }
-
-  function revealForTeacher() {
-    if (!isOpen() || performance.now() < swapReadyAt) return;
-    session.record({ correct: true, assisted: false });
-    settleTurn('state-teacher-focus');
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
   }
 
   function nextTurn() {
@@ -589,8 +570,6 @@
 
   EskariUI.bindFastTap(el.btnCheck, handleCheck);
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -614,13 +593,10 @@
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && canWind()) {
         e.preventDefault();
         wind(e.key === 'ArrowRight' ? 5 : -5);
-      } else if (isGo && isTeacher) {
-        e.preventDefault();
-        revealForTeacher();
       } else if (isGo && isSetting) {
         e.preventDefault();
         handleCheck();
-      } else if (!isTeacher && !isSetting && /^[1-4]$/.test(e.key)) {
+      } else if (!isSetting && /^[1-4]$/.test(e.key)) {
         const btn = choiceBtns[Number(e.key) - 1];
         if (btn && !btn.disabled) {
           e.preventDefault();

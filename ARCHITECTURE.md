@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards (*Taulu* and full-scale *Pelaaja*). It consolidates eight numeracy (*Matikka*) games and four early literacy (*Kirjaimet*) games under a unified, character-free Nordic Risograph visual system.
+**Eskaripelit** is a zero-PII, offline-first static PWA designed for Finnish preschool (*esikoulu*, ages 6–7) classrooms on iPads (Landscape & Portrait) and 65" Clevertouch interactive boards. It consolidates eight numeracy (*Matikka*) games and four early literacy (*Kirjaimet*) games under a unified, character-free Nordic Risograph visual system.
 
 ### Isolated-Iframe Stage Host + Standalone Fallback
 - Each game lives cleanly isolated in its own directory under `games/<id>/index.html`, eliminating timer/memory leaks across long school iPad days and preventing CSS bleed between games.
@@ -23,7 +23,6 @@
 - **Self-Hosted Typography & Hub**: SIL Andika (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`) is used throughout for early-reader legibility. The Hub is character-free, placing the square paper game tiles directly on the pale page; each tile shows the game's name under its icon in every mode, the locked child view included (phone-sized screens show icons only). The grid has the same rows and columns, and about the same tile size, in both orientations: all 12 games make three rows of four, with the literacy games on the last row. It scales up to 15+ games (and is size-capped in compact 1–4 game Kid Mode).
 - **Semantic Palette (`shared/palette.css`)**:
   - Lead highlight: **Fjord Petrol** (`--brand`)
-  - Teacher `Taulu`: **Chalkboard Slate** (`--accent`)
   - Correct / Next (`→`) / Completed `✓`: **Sage** (`--sage`)
   - Kid Retry & Assisted Reveal (sole retry cue — **never red on kid answers**): **Sunny Yellow** (`--ochre`), also the chosen setup option
   - Hub: every tile is white with the shared `--edge`. Each icon is one big shape taken from what the child sees in that game, in at most two strong illustration colours, so every tile has its own outline; a dashed soft-blue slot means something is missing. Active mode tints the top-right trigger button and setup sheet border.
@@ -36,18 +35,16 @@
   - `touch-action: none` on `html, body` + iOS `gesturestart`/`gesturechange` prevention; generous pointer release slop (~28 px on buttons, ~32 px on lock hold).
   - Time-based advance gates (`EskariUI.createAdvanceGate(450)`) and release-triggered (`{ on: 'up' }`) Next/Exit/End navigation to stop accidental skip-throughs.
 - **Dual-Viewport Scaling**:
-  - `Taulu` (`mode-teacher`): Widened stages, enlarged reveal badges, and bold centered Lukusuora typography readable from the back of the classroom.
-  - 65" `Pelaaja` (`@media (min-width: 1400px)`): Scales non-teacher stages, keypads, stimuli, and choice tiles up so children playing directly on the 65" board get a full-sized stage.
+  - 65" board (`@media (min-width: 1400px)`): Scales stages, keypads, stimuli, and choice tiles up so children playing directly on the 65" board get a full-sized stage.
 
 ## Hub Modes, Tile-to-Sheet Setup & Stealth Kid Lock
 
-- **Collapsible Top-Right Mode Switcher (`Opettaja` / `Taulu` / `Lapsitila`, 52–66 px):**
-  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the pale page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` launches `Pelaaja` mode). Tapping outside the sheet or pressing Escape closes it.
-  - **`Taulu`:** Mode trigger and setup sheet border/shadow use Chalkboard Slate styling (`▶ Aloita` launches teacher-paced `Taulu` mode).
+- **Collapsible Top-Right Mode Switcher (`Opettaja` / `Lapsitila`, 52–66 px):**
+  - **`Opettaja` (default):** Tapping any game tile smoothly fades all hub tiles to the pale page in both Landscape and Portrait while opening a consistently sized white setup sheet (`#hub-stage`, `vmin`-proportioned with a unified Sage green `▶ Aloita` CTA) via a uniform-scale, origin-guided WAAPI glide (`▶ Aloita` starts the game). Tapping outside the sheet or pressing Escape closes it.
   - **`Lapsitila` (Kid Station Prep):** Mode trigger and setup sheet use Fjord Petrol styling; corner on/off toggles appear on tiles (≥ 1 visible guardrail); tapping a tile zooms into its options with `OK`; floating bottom-right controls provide **`Valmis`** (and **`Nollaa`** when played stamps exist). Idle `Lapsitila` prep auto-relocks after 60 s so an unlocked iPad left on a table returns safely to Kid Lock.
 - **Locked Kid Mode (`kidLocked: true`, persisted in `localStorage`):**
   - Top-right mode bar hides with real `inert`, leaving only a quiet muted **`🔒`** pebble requiring a stealth **2000 ms** hold (no progress ring, no keyboard shortcut) to unlock back into `Lapsitila` prep with the mode drawer automatically opened (guarded briefly so lifting a finger cannot accidentally close it).
-  - Shows only included games for 1-tap launch (capped in size so 1–4 games never look oversized), always enforcing `Pelaaja` mode (and forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion).
+  - Shows only included games for 1-tap launch (capped in size so 1–4 games never look oversized), forcing any `round: 'vapaa'` game such as `Tavutus` or `Puuttuva kirjain` to an `8`-word round so `Vapaa` cannot block station completion.
   - **Automatic Each-Once → Free Play:** With 2+ visible games, completed games receive a quiet Sage `✓` stamp and gently rest until all visible games are played, at which point the Hub grid pulses with a celebratory wave across the `✓` stamps and all pebbles reopen for free play while keeping their `✓` badges visible.
 
 ## Active Game Settings (`shared/games.js`)
@@ -70,16 +67,16 @@
 ## Zero-PII Storage Boundaries
 
 - **`localStorage` (`eskaripelit:v1:config`):** Stores only teacher configuration:
-  `{ version: 1, playMode, kidLocked, hiddenIds, lastGameId, games: { [id]: { ... } } }`.
+  `{ version: 1, kidLocked, hiddenIds, lastGameId, games: { [id]: { ... } } }`.
 - **`sessionStorage` (`eskaripelit:v1:played`):** Stores `{ playedIds, justPlayedId, stationCelebrated, updatedAt }` with a 20-minute inactivity auto-clear.
 - Zero child names, zero scores, zero usage counters, zero analytics, zero third-party network calls.
 
 ## Gameplay Shell, Scheduler & Pedagogical Guardrails
 
-- **Finite 8 Rounds & Expanding Retrieval (`shared/scheduler.js`):** All games run 8-turn rounds (+ up to 3 expanding-retrieval review turns in `Pelaaja` mode, `maxExtraTurns: 0` in `Taulu`). Missed or assisted items re-enter at expanding lag (2 turns, then 4–5 turns) using nearest non-adjacent slot search so duplicate items (and `Lukujonot` base sequences) never appear back-to-back.
+- **Finite 8 Rounds & Expanding Retrieval (`shared/scheduler.js`):** All games run 8-turn rounds (+ up to 3 expanding-retrieval review turns). Missed or assisted items re-enter at expanding lag (2 turns, then 4–5 turns) using nearest non-adjacent slot search so duplicate items (and `Lukujonot` base sequences) never appear back-to-back.
 - **Fair Distractor Generation:** `Lukujonot` (`buildSequenceChoices`), `Lukusuora` (`buildArvioiChoices`), and `Laskut` (`buildChoices`) sample a uniform sorted answer rank before drawing below/above distractors to eliminate middle-answer bias. `Laskut` enforces stratified 8-turn rounds (warm-up, exact 4/4 operator mix with max 2 identical ops in a row, max 1 zero-result per round, zero back-to-back duplicate answers or commutative pairs) and ThinkMath always-2×5 ten-frame dot/slash visuals (`renderEquationFrame`). `Sarjoittaminen` matrices guarantee ≥ 2 novel off-board choices on every `2×2` and `3×3` rule, `dual` strips never pair color-only distractors, and `Jatka` always shows 2 full core repeats. `Puuttuva kirjain` enforces Finnish KÄTS phonetic guardrails (no medial double-letter splits, no `-UU` finals, no blanked `N` in `NK`, 8 distinct target letters per round, and 4 uniformly shuffled same-class core Finnish letter choices).
 - **Picture Choices (`Etsi kuva`):** `Alku` and `Tavu` leave out pictures a child may name differently (`AMBIGUOUS_NAMES`: muki/kuppi, nalle/karhu). `Tavu` adds up to 3 pictures with the target's first letter, and no other picture begins with the shown syllable. Pictures that could share a name (`LOOKALIKE_GROUPS`) are never side by side. `Kuva → sana` takes its look-alike words from `ESKARI_SIMILAR_WORDS` in `shared/words.js`. The next question's four pictures are chosen and decoded while the current one is being solved.
-- **Clock Motion (`Kello`):** one time value drives both hands, so they can never disagree. The roller (370 px per clock hour) sets a goal that the hands follow at 48 clock minutes per second at most, and a fast swipe may run only 7 minutes ahead. The hands never snap while winding; after `✓` or `Näytä` they glide to the exact time so a slightly-off clock is never the model.
+- **Clock Motion (`Kello`):** one time value drives both hands, so they can never disagree. The roller (370 px per clock hour) sets a goal that the hands follow at 48 clock minutes per second at most, and a fast swipe may run only 7 minutes ahead. The hands never snap while winding; after `✓` they glide to the exact time so a slightly-off clock is never the model.
 - **Calm Assisted Scaffolding:** `Lukusuora` (`sijoita`/`hypyt`), `Subitisaatio` (`1–10`), `Laskut` (default `Tuki: Ei` keeps the grid hidden on first-try correct, then uses 2-tier ochre hints — Miss 1 reveals `a` dots only, Miss 2 adds white-outlined dots or diagonal slashes; `Ruudukko` uses ochre cues), `Laskumato` (honest no-live-sum 4 progress dots + single dynamic equation readout showing addends only during drag, true sum on release in calm ochre on miss, dynamic DFS-backed Miss 1 start halo → Miss 2 directional ochre cue → Miss 3 locks just that single solution in ochre with fresh-grid expanding retrieval), `Tavutus` (uncapped 8-beat drum input, hyphenated retry on miss 1, ochre count-up model on miss 2), `Lukujonot` `Järjestä` (correct tiles lock in Sage, first tile given after miss 2 if none are locked), and `Puuttuva kirjain` (miss 1 syllable grouping + ochre target syllable, miss 2 narrowed choices + focus ring) progress through calm visual cues and finish with an ochre `assisted: true` reveal on miss 3 so children never stall indefinitely while the scheduler resurfaces the item later.
 - **Bounded Image Memory (`shared/art.js`):** `EskariArt` maintains a 16-entry LRU decoded bitmap cache so long `Tavutus` and `Puuttuva kirjain` sessions stay light on school iPad RAM.
 - **Progress Trail & Non-Reader Overlays:** Monochrome Fjord Petrol progress beads track turns cleanly (with a subtle completion pop). In-card Exit (`▶` / `⌂`) and End (animated star stamp + fading sunburst rays + `↻` / `⌂`) overlays are 100% text-free.

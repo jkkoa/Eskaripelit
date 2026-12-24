@@ -28,7 +28,6 @@
     syllablesId: VALID_SYL_MODES.has(saved.syllables) ? saved.syllables : '2',
     distractorOn: saved.syllables === '3+' && saved.distractor === 'on',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
-    playMode: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
   };
 
@@ -51,9 +50,6 @@
     btnCheck: document.getElementById('btn-check'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -63,7 +59,6 @@
   EskariUI.decorateTopbarTool(el.btnSound, EskariUI.ICON_SOUND_ON, 'pebble-1');
   el.btnCheck.innerHTML = EskariUI.ICON_CHECK;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   function syncSoundButton() {
     const muted = EskariAudio.isMuted();
@@ -245,7 +240,7 @@
   let pulseSlotIdx = -1;
 
   let attempts = 0;
-  let phase = 'idle'; // 'solving' | 'checking' | 'solved' | 'assisted' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let phase = 'idle'; // 'solving' | 'checking' | 'solved' | 'assisted' | 'end'
   let timers = [];
   let solvedWords = [];
   let cardRenderToken = 0;
@@ -271,7 +266,7 @@
   }
 
   function isInteractive() {
-    return phase === 'solving' || phase === 'teacher-wait';
+    return phase === 'solving';
   }
 
   function getBridgeStepMs(sylCount) {
@@ -293,7 +288,6 @@
     syncSoundButton();
 
     const openEnded = config.roundId === 'vapaa';
-    const isTeacher = config.playMode === 'teacher';
     const words = buildStratifiedPool(config.syllablesId, openEnded);
     const pool = words.map(w => w.id);
 
@@ -302,11 +296,10 @@
       roundLength: ROUND_LENGTH,
       openEnded,
       preserveOrder: true,
-      maxExtraTurns: isTeacher ? 0 : 3
+      maxExtraTurns: 3
     });
 
     solvedWords = [];
-    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
     el.gameScreen.classList.toggle('has-long-words', config.syllablesId === '3+');
     el.progressDots.classList.toggle('hidden', openEnded);
 
@@ -343,8 +336,7 @@
     pulseSlotIdx = -1;
     attempts = 0;
 
-    const isTeacher = config.playMode === 'teacher';
-    phase = isTeacher ? 'teacher-wait' : 'solving';
+    phase = 'solving';
 
     renderProgressDots();
 
@@ -352,9 +344,9 @@
     const imgSwap = EskariUI.beginSwap(el.wordImg, { animate });
     const stageSwap = EskariUI.beginSwap([el.assemblyWrap, el.bankRow], { animate });
 
-    el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.slotRow.classList.remove('is-hidden-for-reveal');
-    el.wordReveal.classList.remove('is-visible', 'is-merged', 'is-assisted', 'is-teacher');
+    el.wordReveal.classList.remove('is-visible', 'is-merged', 'is-assisted');
     el.wordReveal.classList.add('hidden');
     el.bankRow.classList.remove('is-faded');
 
@@ -393,18 +385,9 @@
       }
     }
 
-    if (isTeacher) {
-      el.confirmBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.confirmBar.classList.remove('hidden');
-      syncCheckButton();
-    }
+    el.nextBar.classList.add('hidden');
+    el.confirmBar.classList.remove('hidden');
+    syncCheckButton();
   }
 
   /* ========================================================================
@@ -778,11 +761,10 @@
     // Build syllable spans separated by collapsing hyphen spans (O-ME-NA → OMENA)
     const syls = word.syllables;
     const textLen = syls.join('').length;
-    el.wordReveal.classList.remove('len-med', 'len-long', 'is-merged', 'is-assisted', 'is-teacher', 'hidden');
+    el.wordReveal.classList.remove('len-med', 'len-long', 'is-merged', 'is-assisted', 'hidden');
     if (textLen >= 10) el.wordReveal.classList.add('len-long');
     else if (textLen >= 8) el.wordReveal.classList.add('len-med');
     if (styleMode === 'assisted') el.wordReveal.classList.add('is-assisted');
-    else if (styleMode === 'teacher') el.wordReveal.classList.add('is-teacher');
 
     const frag = document.createDocumentFragment();
     const sylEls = [];
@@ -913,7 +895,7 @@
     pulseSlotIdx = -1;
     hintFirstLetterSlotIdx = -1;
 
-    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-retry');
     el.stageCard.classList.add('state-correct');
     syncBoardState();
 
@@ -933,7 +915,7 @@
     pulseSlotIdx = -1;
     hintFirstLetterSlotIdx = -1;
 
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct');
     el.stageCard.classList.add('state-retry');
 
     recordSolvedWord(currentWord);
@@ -945,24 +927,6 @@
     advanceGate.arm();
 
     playHyphenBridgeReveal(currentWord, 'assisted');
-  }
-
-  function handleTeacherReveal() {
-    if (phase !== 'teacher-wait') return;
-    if (EskariUI.isSwapping(el.wordImg)) return;
-    phase = 'teacher-revealed';
-    cancelDrag(false);
-
-    el.stageCard.classList.add('state-teacher-focus');
-    recordSolvedWord(currentWord);
-    session.record({ correct: true });
-    renderProgressDots();
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
-
-    playHyphenBridgeReveal(currentWord, 'teacher');
   }
 
   /* ========================================================================
@@ -1041,8 +1005,6 @@
   const goToNextCard = () => loadCurrentCard(true);
   EskariUI.bindFastTap(el.btnCheck, handleCheckAnswer, { on: 'up' });
   EskariUI.bindFastTap(el.btnNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
-  EskariUI.bindFastTap(el.btnGmNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -1091,16 +1053,6 @@
         }
       }
     } else if (phase === 'solved' || phase === 'assisted') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        goToNextCard();
-      }
-    } else if (phase === 'teacher-wait') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        handleTeacherReveal();
-      }
-    } else if (phase === 'teacher-revealed') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         goToNextCard();

@@ -243,13 +243,6 @@
   color: var(--sage);
 }
 
-.syl-chip.teacher-lit {
-  background: var(--surface);
-  border-color: var(--accent-riso);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
-  color: var(--accent);
-}
-
 .syl-chip.pulse {
   transform: scale(calc(1 + var(--motion) * 0.11));
 }
@@ -324,30 +317,14 @@
   padding: 0 !important;
 }
 
-.tavutus-screen.mode-teacher .word-img {
-  max-width: clamp(260px, 40vh, 410px);
-  max-height: clamp(260px, 40vh, 410px);
-}
-
-.tavutus-screen.mode-teacher .syl-chip {
-  min-height: clamp(56px, 7.6vh, 72px);
-  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
-  padding: 0 clamp(18px, 2.2vw, 26px);
-}
-
 /* Portrait iPad: sizes follow the screen's short side (vw), so the picture matches landscape (vh) */
 @media (orientation: portrait) and (min-width: 600px) {
   .tavutus-screen {
     --stage-max-h: clamp(400px, 60vw, 480px);
-    --stage-taulu-max-h: clamp(440px, 68vw, 660px);
   }
   .tavutus-screen .word-img {
     max-width: clamp(180px, 31vw, 275px);
     max-height: clamp(180px, 31vw, 275px);
-  }
-  .tavutus-screen.mode-teacher .word-img {
-    max-width: clamp(260px, 40vw, 410px);
-    max-height: clamp(260px, 40vw, 410px);
   }
 }
 

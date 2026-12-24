@@ -2,7 +2,7 @@
  * Strictly silent Math game (zero shared/audio.js).
  * Direct launch from Hub config, Finite 8 rounds (+ up to 3 expanding-retrieval review turns),
  * always-2×5 ThinkMath ten-frame, 5 ordered choice pebbles, 3-step calm ochre scaffolding,
- * Taulu Kuva + Näytä discussion flow, muted ⌂ exit modal, static T-Rex End screen.
+ * muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler, EskariQuantities } = window;
@@ -17,8 +17,7 @@
     mode: saved.mode === 'missing' || saved.mode === 'tens' ? saved.mode : 'calc',
     range: saved.range === '1-10' ? '1-10' : '1-5',
     op: saved.op === 'sub' || saved.op === 'mix' ? saved.op : 'add',
-    support: saved.support === 'grid' ? 'grid' : 'none',
-    playMode: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    support: saved.support === 'grid' ? 'grid' : 'none'
   };
 
   const el = {
@@ -35,19 +34,12 @@
     keypad: document.getElementById('keypad'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmVisual: document.getElementById('btn-gm-visual'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
   };
 
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  const gmVisualIcon = (EskariUI.ICON_EYE || '').replace('<svg ', '<svg class="btn-ico-eye" ');
-  el.btnGmVisual.innerHTML = `${gmVisualIcon}<span>Kuva</span>`;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -633,11 +625,6 @@
     el.visualStage.classList.toggle('is-collapsed', !visualVisible);
     el.turnContent.classList.toggle('is-symbolic', !visualVisible);
 
-    if (config.playMode === 'teacher' && config.support === 'none') {
-      el.btnGmVisual.classList.toggle('is-active', visualVisible);
-      el.btnGmVisual.setAttribute('aria-pressed', String(visualVisible));
-      el.btnGmVisual.setAttribute('aria-label', visualVisible ? 'Piilota ruudukko' : 'Näytä ruudukko');
-    }
   }
 
   function renderFrame() {
@@ -689,22 +676,14 @@
       pool: roundFacts.map(f => f.key),
       roundLength: ROUND_LENGTH,
       preserveOrder: true,
-      maxExtraTurns: config.playMode === 'teacher' ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2,
       sameGroup: (k1, k2) => areAdjacentForbidden(factMap.get(k1), factMap.get(k2))
     });
 
-    el.gameScreen.classList.toggle('mode-teacher', config.playMode === 'teacher');
 
-    if (config.playMode === 'teacher') {
-      el.keypad.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-    } else {
-      el.keypad.classList.remove('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.add('hidden');
-    }
+    el.keypad.classList.remove('hidden');
+    el.nextBar.classList.add('hidden');
 
     prepareTurn(false);
   }
@@ -732,23 +711,17 @@
       frameState = 'initial';
 
       renderProgress();
-      el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+      el.stageCard.classList.remove('state-correct', 'state-retry');
 
       buildEquationDom(fact);
       renderFrame();
       syncVisualStage();
 
-      if (config.playMode === 'player') {
-        activeChoices = buildChoices(fact, config);
-        buildChoiceButtons(activeChoices);
-        setChoicesEnabled(true);
-        el.keypad.classList.remove('hidden');
-        el.nextBar.classList.add('hidden');
-      } else {
-        el.btnGmVisual.classList.toggle('hidden', config.support !== 'none');
-        el.btnGmReveal.classList.remove('hidden');
-        el.btnGmNext.classList.add('hidden');
-      }
+      activeChoices = buildChoices(fact, config);
+      buildChoiceButtons(activeChoices);
+      setChoicesEnabled(true);
+      el.keypad.classList.remove('hidden');
+      el.nextBar.classList.add('hidden');
     };
 
     if (animate) {
@@ -761,7 +734,7 @@
   function revealSlot(value, variantClass) {
     if (!slotEl) return;
     slotEl.textContent = String(value);
-    slotEl.classList.remove('is-retry-focus', 'is-correct', 'is-teacher', 'is-assisted');
+    slotEl.classList.remove('is-retry-focus', 'is-correct', 'is-assisted');
     slotEl.classList.add(variantClass);
     slotEl.setAttribute('aria-label', String(value));
   }
@@ -847,35 +820,6 @@
     advanceGate.arm();
   }
 
-  function toggleTeacherVisual() {
-    if (config.playMode !== 'teacher' || config.support !== 'none') return;
-    if (phase !== 'answering' && phase !== 'verified') return;
-    visualVisible = !visualVisible;
-    if (visualVisible && el.visualInner.childElementCount === 0) renderFrame();
-    syncVisualStage();
-  }
-
-  function revealForTeacher() {
-    if (phase !== 'answering' || !currentFact) return;
-    phase = 'verified';
-
-    session.record({ correct: true, assisted: false });
-    renderProgress();
-
-    el.stageCard.classList.add('state-teacher-focus');
-    revealSlot(currentFact.answer, 'is-teacher');
-
-    visualVisible = true;
-    frameState = 'solved';
-    renderFrame();
-    syncVisualStage();
-
-    el.btnGmVisual.classList.add('hidden');
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
-  }
-
   function nextTurn() {
     if (phase !== 'verified' || !advanceGate.ready()) return;
     advanceGate.reset();
@@ -893,9 +837,6 @@
   }
 
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmVisual, toggleTeacherVisual);
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -916,12 +857,7 @@
       return;
     }
     if (phase === 'answering' || phase === 'retry') {
-      if (config.playMode === 'teacher') {
-        if (e.code === 'Space' || e.key === 'Enter') {
-          e.preventDefault();
-          revealForTeacher();
-        }
-      } else if (/^[1-5]$/.test(e.key)) {
+      if (/^[1-5]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
         if (idx < choiceBtns.length) {
           const btn = choiceBtns[idx];

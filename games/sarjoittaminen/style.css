@@ -81,12 +81,6 @@
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
-.pat-tile.is-teacher-verified {
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--accent-riso);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
-}
-
 .reveal-pop {
   animation: patPop var(--dur-settle) var(--ease-out) backwards;
 }
@@ -146,12 +140,6 @@
 .swap-ghost.from-correct .unit-seg {
   background: var(--sage);
   opacity: 0.85;
-}
-
-.stage-card.state-teacher-focus .unit-seg,
-.swap-ghost.from-teacher-focus .unit-seg {
-  background: var(--accent);
-  opacity: 0.88;
 }
 
 .matrix-grid {
@@ -219,23 +207,10 @@
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
 }
 
-.stage-card.state-teacher-focus .mat-tile.is-axis-hint,
-.swap-ghost.from-teacher-focus .mat-tile.is-axis-hint {
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--accent-riso);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
-}
-
 .mat-tile.is-verified {
   background: var(--surface);
   border: var(--stroke-w) solid var(--sage-riso);
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-riso);
-}
-
-.mat-tile.is-teacher-verified {
-  background: var(--surface);
-  border: var(--stroke-w) solid var(--accent-riso);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
 }
 
 .choice-pad {
@@ -311,44 +286,27 @@
   }
 }
 
-.pattern-screen.mode-teacher .pat-tile {
-  max-height: clamp(98px, 18.5vh, 172px);
-}
-
-.pattern-screen.mode-teacher .pattern-row,
-.pattern-screen.mode-teacher .unit-bar {
-  --row-max: 1240px;
-}
-
-.pattern-screen.mode-teacher .matrix-grid {
-  --cell-size: clamp(150px, 26vh, 230px);
-}
-
-.pattern-screen.mode-teacher .matrix-grid.dim-3 {
-  --cell-size: clamp(110px, 18vh, 166px);
-}
-
 @media (min-width: 1400px) {
-  .pattern-screen:not(.mode-teacher) .pat-tile {
+  .game-screen.pattern-screen .pat-tile {
     max-height: clamp(92px, 17.5vh, 158px);
   }
-  .pattern-screen:not(.mode-teacher) .pattern-row,
-  .pattern-screen:not(.mode-teacher) .unit-bar {
+  .game-screen.pattern-screen .pattern-row,
+  .game-screen.pattern-screen .unit-bar {
     width: min(100%, 1180px);
   }
-  .pattern-screen:not(.mode-teacher) .matrix-grid {
+  .game-screen.pattern-screen .matrix-grid {
     --cell-size: clamp(144px, 24vh, 212px);
   }
-  .pattern-screen:not(.mode-teacher) .matrix-grid.dim-3 {
+  .game-screen.pattern-screen .matrix-grid.dim-3 {
     --cell-size: clamp(104px, 17vh, 152px);
   }
-  .pattern-screen:not(.mode-teacher) .choice-pad.choices-3 {
+  .game-screen.pattern-screen .choice-pad.choices-3 {
     max-width: 580px;
   }
-  .pattern-screen:not(.mode-teacher) .choice-pad.choices-4 {
+  .game-screen.pattern-screen .choice-pad.choices-4 {
     max-width: 740px;
   }
-  .pattern-screen:not(.mode-teacher) .choice-btn {
+  .game-screen.pattern-screen .choice-btn {
     height: clamp(92px, 12.5vh, 118px);
   }
 }

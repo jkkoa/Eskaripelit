@@ -86,15 +86,6 @@
   animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
 }
 
-.eq-slot.is-teacher {
-  border-style: solid;
-  border-color: var(--accent-riso);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-riso);
-  animation: eqSlotPop var(--dur-settle) var(--ease-out) backwards;
-}
-
 .eq-slot.is-assisted {
   border-style: solid;
   border-color: var(--ochre-deep);
@@ -239,28 +230,6 @@
   to { opacity: 1; }
 }
 
-/* Teacher Kuva toggle button */
-.btn-gm-visual {
-  max-width: 190px;
-}
-
-.btn-gm-visual .btn-ico-eye {
-  width: 26px;
-  height: 26px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: 0 0 auto;
-}
-
-.btn-gm-visual.is-active {
-  --riso-fill: var(--ochre);
-  --riso-under: var(--ochre-deep);
-  color: var(--ink);
-}
-
 /* Compact answer dock fits 5 pebbles cleanly on every viewport */
 .laskut-screen .answer-dock {
   --dock-h: clamp(82px, 12vh, 102px);
@@ -270,88 +239,38 @@
   gap: clamp(8px, 1.4vw, 16px);
 }
 
-/* Taulu (65" Clevertouch 1920×1080) scaling */
-.laskut-screen.mode-teacher {
-  --stage-max-h: clamp(440px, 64vh, 660px);
-}
-
-.laskut-screen.mode-teacher .laskut-turn {
-  gap: clamp(18px, 3vh, 36px);
-}
-
-.laskut-screen.mode-teacher .eq-num {
-  font-size: clamp(3.6rem, 6.2vw, 5.8rem);
-}
-
-.laskut-screen.mode-teacher .eq-op {
-  font-size: clamp(3rem, 5vw, 4.6rem);
-}
-
-.laskut-screen.mode-teacher .eq-slot {
-  min-width: clamp(92px, 9.2vw, 134px);
-  height: clamp(92px, 9.2vw, 134px);
-  font-size: clamp(3.2rem, 5.4vw, 4.8rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-num {
-  font-size: clamp(4.8rem, 8.2vw, 7.6rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-op {
-  font-size: clamp(3.8rem, 6.4vw, 5.8rem);
-}
-
-.laskut-screen.mode-teacher .laskut-turn.is-symbolic .eq-slot {
-  min-width: clamp(114px, 11vw, 164px);
-  height: clamp(114px, 11vw, 164px);
-  font-size: clamp(4.2rem, 6.8vw, 6.2rem);
-}
-
-.laskut-screen.mode-teacher .visual-stage {
-  max-height: clamp(240px, 38vh, 380px);
-}
-
-.laskut-screen.mode-teacher .visual-stage .qty-svg {
-  max-width: 740px;
-  max-height: 370px;
-}
-
-.laskut-screen.mode-teacher .answer-dock {
-  --dock-h: clamp(98px, 13vh, 124px);
-}
-
-/* 65" Pelaaja scaling */
+/* 65" classroom board scaling */
 @media (min-width: 1400px) {
-  .laskut-screen:not(.mode-teacher) .eq-num {
+  .game-screen.laskut-screen .eq-num {
     font-size: clamp(3.4rem, 5.4vw, 5.2rem);
   }
-  .laskut-screen:not(.mode-teacher) .eq-op {
+  .game-screen.laskut-screen .eq-op {
     font-size: clamp(2.8rem, 4.4vw, 4.2rem);
   }
-  .laskut-screen:not(.mode-teacher) .eq-slot {
+  .game-screen.laskut-screen .eq-slot {
     min-width: clamp(86px, 8.2vw, 118px);
     height: clamp(86px, 8.2vw, 118px);
     font-size: clamp(3rem, 4.6vw, 4.4rem);
   }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-num {
+  .game-screen.laskut-screen .laskut-turn.is-symbolic .eq-num {
     font-size: clamp(4.4rem, 7.2vw, 6.8rem);
   }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-op {
+  .game-screen.laskut-screen .laskut-turn.is-symbolic .eq-op {
     font-size: clamp(3.5rem, 5.6vw, 5.2rem);
   }
-  .laskut-screen:not(.mode-teacher) .laskut-turn.is-symbolic .eq-slot {
+  .game-screen.laskut-screen .laskut-turn.is-symbolic .eq-slot {
     min-width: clamp(106px, 10vw, 148px);
     height: clamp(106px, 10vw, 148px);
     font-size: clamp(3.8rem, 6vw, 5.6rem);
   }
-  .laskut-screen:not(.mode-teacher) .visual-stage {
+  .game-screen.laskut-screen .visual-stage {
     max-height: clamp(220px, 36vh, 340px);
   }
-  .laskut-screen:not(.mode-teacher) .visual-stage .qty-svg {
+  .game-screen.laskut-screen .visual-stage .qty-svg {
     max-width: 680px;
     max-height: 340px;
   }
-  .laskut-screen:not(.mode-teacher) .answer-dock {
+  .game-screen.laskut-screen .answer-dock {
     --dock-h: clamp(96px, 13vh, 120px);
   }
 }
@@ -398,7 +317,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eq-slot.is-correct,
-  .eq-slot.is-teacher,
   .eq-slot.is-assisted,
   .eq-five-halo,
   .eq-cell-cue,

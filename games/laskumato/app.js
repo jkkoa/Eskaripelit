@@ -6,7 +6,6 @@
  * zero worm body/eyes/antennae/faces), 4-way orthogonal drag with cached inner hit radius (0.44 * tileSize),
  * drag-back undo, zero-penalty single-tile tap forgiveness, honest no-live-sum equation strip,
  * dynamic remaining-path 3-step calm ochre scaffolding (Miss 3 locks only that single solution),
- * Taulu live multi-student circling + reveal-one-at-a-time Näytä flow,
  * muted ⌂ exit modal, static star-holding T-Rex End screen.
  */
 (() => {
@@ -32,8 +31,7 @@
 
   const saved = EskariUI.getGameConfig(GAME_ID);
   const config = {
-    range: saved.range === '1-10' || saved.range === '1-20' ? saved.range : '1-5',
-    playMode: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    range: saved.range === '1-10' || saved.range === '1-20' ? saved.range : '1-5'
   };
 
   const el = {
@@ -52,16 +50,12 @@
 
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
   };
 
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -733,7 +727,6 @@
   let hadAssistedThisGrid = false;
   let singleTapStreak = 0;
   let gridComplete = false;
-  let teacherRecordedThisGrid = false;
   let boardRectCache = null;
   let lastDragPoint = null;
   let dragPointerId = null;
@@ -1170,7 +1163,6 @@
     const expr = values.join(' + ');
     let paletteClass;
     if (variant === 'assisted') paletteClass = 'assisted';
-    else if (variant === 'teacher') paletteClass = 'teacher';
     else paletteClass = LOOP_PALETTES[foundSolutions.length % LOOP_PALETTES.length];
 
     foundSolutions.push({ path, indices, values, expr, paletteClass, variant });
@@ -1188,25 +1180,7 @@
     hintStep = 0;
     activeHintPath = null;
 
-    if (config.playMode === 'teacher') {
-      el.btnGmReveal.classList.add('hidden');
-      el.btnGmNext.classList.remove('hidden');
-      if (!teacherRecordedThisGrid) {
-        teacherRecordedThisGrid = true;
-        session.record({ correct: true, assisted: false });
-        renderProgress();
-        advanceGate.arm();
-      }
-      el.stageCard.classList.remove('state-retry');
-      if (foundSolutions.some(s => s.variant === 'teacher') && !foundSolutions.some(s => s.variant === 'found')) {
-        el.stageCard.classList.add('state-teacher-focus');
-      } else {
-        el.stageCard.classList.add('state-correct');
-      }
-      return true;
-    }
-
-    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-retry');
     if (!hadAssistedThisGrid) el.stageCard.classList.add('state-correct');
 
     session.record({
@@ -1258,20 +1232,6 @@
 
       lockSolution(path, 'found');
 
-      if (config.playMode === 'teacher') {
-        if (!teacherRecordedThisGrid) {
-          teacherRecordedThisGrid = true;
-          session.record({ correct: true, assisted: false });
-          renderProgress();
-          el.btnGmNext.classList.remove('hidden');
-          advanceGate.arm();
-        }
-        checkAndFinishIfComplete();
-        renderSolutionsStrip();
-        renderLoops();
-        return;
-      }
-
       const finished = checkAndFinishIfComplete();
       if (!finished) phase = 'answering';
       renderSolutionsStrip();
@@ -1284,22 +1244,6 @@
     activeVariant = 'wrong';
     lastReadout = null;
     wrongFeedback = { expr, sum };
-
-    if (config.playMode === 'teacher') {
-      renderSolutionsStrip();
-      renderLoops();
-      wrongClearTimer = setTimeout(() => {
-        wrongClearTimer = null;
-        if (activeVariant === 'wrong') {
-          activeChain = [];
-          activeVariant = 'brand';
-          wrongFeedback = null;
-          renderSolutionsStrip();
-          renderLoops();
-        }
-      }, WRONG_CLEAR_MS);
-      return;
-    }
 
     missCountForCurrent += 1;
     totalMissesThisGrid += 1;
@@ -1498,7 +1442,7 @@
   });
 
   /* ==========================================================================
-     ROUND LIFECYCLE & TAULU MODE
+     ROUND LIFECYCLE
      ========================================================================== */
   function startRound() {
     cancelTimers();
@@ -1511,7 +1455,7 @@
       pool: roundPuzzles.map(p => p.key),
       roundLength: ROUND_LENGTH,
       preserveOrder: true,
-      maxExtraTurns: config.playMode === 'teacher' ? 0 : 2,
+      maxExtraTurns: 2,
       maxRequeuesPerKey: 1,
       sameGroup: (k1, k2) => {
         const p1 = turnMap.get(k1);
@@ -1520,15 +1464,8 @@
       }
     });
 
-    el.gameScreen.classList.toggle('mode-teacher', config.playMode === 'teacher');
 
-    if (config.playMode === 'teacher') {
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-    } else {
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.add('hidden');
-    }
+    el.nextBar.classList.add('hidden');
 
     prepareTurn(false);
   }
@@ -1576,21 +1513,15 @@
       hadAssistedThisGrid = false;
       singleTapStreak = 0;
       gridComplete = false;
-      teacherRecordedThisGrid = false;
       kbFocusIdx = 0;
 
       renderProgress();
-      el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+      el.stageCard.classList.remove('state-correct', 'state-retry');
 
       renderSolutionsStrip();
       renderGrid(puzzle);
 
-      if (config.playMode === 'player') {
-        el.nextBar.classList.add('hidden');
-      } else {
-        el.btnGmReveal.classList.remove('hidden');
-        el.btnGmNext.classList.add('hidden');
-      }
+      el.nextBar.classList.add('hidden');
     };
 
     if (animate) {
@@ -1600,38 +1531,8 @@
     }
   }
 
-  function revealForTeacher() {
-    if (config.playMode !== 'teacher' || !currentPuzzle || gridComplete) return;
-    cancelTimers();
-    clearWrongFeedbackNow();
-
-    const path = pickRemainingHintPath();
-    if (!path) {
-      checkAndFinishIfComplete();
-      renderSolutionsStrip();
-      renderLoops();
-      return;
-    }
-
-    lockSolution(path, 'teacher');
-
-    if (!teacherRecordedThisGrid) {
-      teacherRecordedThisGrid = true;
-      session.record({ correct: true, assisted: false });
-      renderProgress();
-      el.btnGmNext.classList.remove('hidden');
-      advanceGate.arm();
-    }
-
-    checkAndFinishIfComplete();
-    renderSolutionsStrip();
-    renderLoops();
-  }
-
   function canAdvanceNow() {
-    if (!advanceGate.ready()) return false;
-    if (gridComplete) return true;
-    return config.playMode === 'teacher' && teacherRecordedThisGrid;
+    return gridComplete && advanceGate.ready();
   }
 
   function nextTurn() {
@@ -1652,8 +1553,6 @@
   }
 
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: canAdvanceNow });
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: canAdvanceNow });
 
   /* ==========================================================================
      KEYBOARD SUPPORT (Arrows skip 2×2 center block, Space toggle/extend, Enter submit)
@@ -1744,9 +1643,6 @@
       if (canAdvanceNow()) {
         nextTurn();
         return;
-      }
-      if (config.playMode === 'teacher' && !gridComplete) {
-        revealForTeacher();
       }
     }
   });

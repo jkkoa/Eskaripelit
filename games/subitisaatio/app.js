@@ -24,8 +24,7 @@
   const config = {
     rangeId: saved.range || '1-5',
     formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'dice']),
-    speedId: saved.speed || 'slow',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    speedId: saved.speed || 'slow'
   };
 
   const el = {
@@ -47,10 +46,6 @@
     keypad: document.getElementById('keypad'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmPeek: document.getElementById('btn-gm-peek'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -60,8 +55,6 @@
   EskariUI.decorateTopbarTool(el.btnPeek, EskariUI.ICON_EYE, 'pebble-1');
   el.btnCurtainLook.innerHTML = EskariUI.ICON_EYE;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmPeek.innerHTML = EskariUI.ICON_EYE;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -130,7 +123,7 @@
     const isSmall = range.max <= 5;
     const maxBtn = isSmall ? 5 : 10;
 
-    el.answerDock.classList.toggle('compact', isSmall || config.modeId === 'teacher');
+    el.answerDock.classList.toggle('compact', isSmall);
 
     const btns = [];
     const frag = document.createDocumentFragment();
@@ -182,24 +175,15 @@
     session = EskariScheduler.createSession({
       pool,
       roundLength: ROUND_LENGTH,
-      maxExtraTurns: config.modeId === 'teacher' ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2
     });
 
-    el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
 
     buildKeypad();
-    if (config.modeId === 'teacher') {
-      el.keypad.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnPeek.classList.add('hidden');
-    } else {
-      el.keypad.classList.remove('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.add('hidden');
-      el.btnPeek.classList.remove('hidden');
-    }
+    el.keypad.classList.remove('hidden');
+    el.nextBar.classList.add('hidden');
+    el.btnPeek.classList.remove('hidden');
 
     prepareTurn();
   }
@@ -232,10 +216,10 @@
 
     el.stimulusLayer.classList.add('is-swapping');
     el.stimulusLayer.classList.remove('is-five-cue');
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     EskariUI.swapContent(el.revealBadge, () => {
       el.revealBadge.classList.add('hidden');
-      el.revealBadge.classList.remove('teacher', 'assisted');
+      el.revealBadge.classList.remove('assisted');
     });
 
     // Closes gently between questions, but fast after a flash (hiding the dots is part of the task)
@@ -244,18 +228,10 @@
     el.btnCurtainLook.classList.remove('hidden');
     el.curtainQuestion.classList.add('hidden');
 
-    if (config.modeId === 'player') {
-      el.keypad.classList.remove('hidden');
-      el.nextBar.classList.add('hidden');
-      resetKeypadVisuals();
-      el.btnPeek.disabled = true;
-    } else {
-      el.btnGmPeek.disabled = true;
-      el.btnGmReveal.disabled = true;
-      el.btnGmPeek.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    }
+    el.keypad.classList.remove('hidden');
+    el.nextBar.classList.add('hidden');
+    resetKeypadVisuals();
+    el.btnPeek.disabled = true;
   }
 
   function runFlash(isPeek = false) {
@@ -273,11 +249,6 @@
     el.curtainQuestion.classList.add('hidden');
     el.btnPeek.disabled = true;
     setKeypadEnabled(false);
-
-    if (config.modeId === 'teacher') {
-      el.btnGmPeek.disabled = true;
-      el.btnGmReveal.disabled = true;
-    }
 
     el.curtain.classList.remove('is-turn-change');
     el.curtain.classList.add('open');
@@ -304,13 +275,8 @@
       el.curtainQuestion.classList.remove('hidden');
 
       phase = 'answering';
-      if (config.modeId === 'player') {
-        setKeypadEnabled(true);
-        el.btnPeek.disabled = false;
-      } else {
-        el.btnGmPeek.disabled = false;
-        el.btnGmReveal.disabled = false;
-      }
+      setKeypadEnabled(true);
+      el.btnPeek.disabled = false;
     }, duration);
   }
 
@@ -375,26 +341,6 @@
     }
   }
 
-  function revealForTeacher() {
-    if (phase !== 'answering') return;
-    phase = 'verified';
-
-    session.record({ correct: true, assisted: false });
-    renderProgress();
-
-    el.curtain.classList.add('open');
-    el.stageCard.classList.add('state-teacher-focus');
-
-    el.revealBadge.textContent = String(currentValue);
-    el.revealBadge.classList.add('teacher');
-    el.revealBadge.classList.remove('hidden');
-
-    el.btnGmPeek.classList.add('hidden');
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
-  }
-
   function nextTurn() {
     if (phase !== 'verified' || !advanceGate.ready()) return;
     advanceGate.reset();
@@ -432,9 +378,6 @@
   });
 
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmPeek, () => runFlash(true));
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -460,10 +403,7 @@
         runFlash(false);
       }
     } else if (phase === 'answering' || phase === 'retry') {
-      if (config.modeId === 'teacher' && (e.code === 'Space' || e.key === 'Enter')) {
-        e.preventDefault();
-        revealForTeacher();
-      } else if (config.modeId === 'player' && /^[0-9]$/.test(e.key)) {
+      if (/^[0-9]$/.test(e.key)) {
         const num = e.key === '0' ? 10 : Number(e.key);
         const btn = el.keypad.querySelector(`.num-btn[data-num="${num}"]`);
         if (btn && !btn.disabled) {

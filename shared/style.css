@@ -68,11 +68,8 @@ html.is-vt-settled .game-screen:not(.hidden) .stage-zone,
 html.is-vt-reveal .hub-stamp.is-entering,
 html.is-vt-settled .hub-stamp.is-entering,
 html.is-embedded:not(.is-stage-live) .answer-dock > :not(.hidden),
-html.is-embedded:not(.is-stage-live) #teacher-bar > :not(.hidden),
 html.is-vt-reveal .answer-dock > :not(.hidden),
-html.is-vt-reveal #teacher-bar > :not(.hidden),
-.answer-dock > .is-dock-settled,
-#teacher-bar > .is-dock-settled {
+.answer-dock > .is-dock-settled {
   animation: none;
 }
 
@@ -313,13 +310,6 @@ button {
   0%   { opacity: 0; transform: scale(calc(1 + var(--motion) * 0.42)); }
   65%  { opacity: 1; transform: scale(calc(1 - var(--motion) * 0.06)); }
   100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes hubIconTap {
-  0%   { transform: scale(1) rotate(0deg); }
-  28%  { transform: scale(calc(1 - var(--motion) * 0.08)) rotate(calc(var(--motion) * -2.5deg)); }
-  64%  { transform: scale(calc(1 + var(--motion) * 0.09)) rotate(calc(var(--motion) * 2deg)); }
-  100% { transform: scale(1) rotate(0deg); }
 }
 
 @keyframes beadDonePop {
@@ -595,12 +585,6 @@ button {
 }
 
 /* Active mode cues on trigger button */
-.hub-screen.is-taulu-mode .hub-mode-trigger {
-  --riso-fill: var(--accent);
-  --riso-stroke: var(--accent-deep);
-  color: #FFFFFF;
-}
-
 .hub-screen.is-kid-prep .hub-mode-trigger {
   --riso-fill: var(--brand);
   --riso-stroke: var(--brand-deep);
@@ -804,18 +788,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--dur-quick) var(--ease-out),
-              transform var(--dur-quick) var(--ease-spring);
-}
-
-.hub-stamp.is-tapped .hub-stamp-art {
-  animation: hubIconTap var(--dur-tap-pop) var(--ease-spring);
-}
-
-@media (hover: hover) {
-  .hub-stamp:not(:disabled):not(.is-rested):not(.is-excluded):hover .hub-stamp-art {
-    transform: scale(calc(1 + var(--motion) * 0.045)) rotate(calc(var(--motion) * -1.8deg));
-  }
+  transition: opacity var(--dur-quick) var(--ease-out);
 }
 
 .hub-stamp.is-rested .hub-stamp-art {
@@ -1025,10 +998,6 @@ button {
   opacity: 1;
   pointer-events: auto;
   will-change: transform, opacity;
-}
-
-.hub-setup-sheet.is-taulu {
-  box-shadow: inset 0 0 0 2.5px var(--accent-riso), var(--shadow-sheet);
 }
 
 .hub-setup-sheet.is-kid-prep {
@@ -1488,9 +1457,9 @@ button {
   width: 100%;
 }
 
-.stage-sm { --stage-max: var(--stage-sm); --stage-taulu-max: var(--stage-taulu-sm); }
-.stage-md { --stage-max: var(--stage-md); --stage-taulu-max: var(--stage-taulu-md); }
-.stage-lg { --stage-max: var(--stage-lg); --stage-taulu-max: var(--stage-taulu-lg); }
+.stage-sm { --stage-max: var(--stage-sm); }
+.stage-md { --stage-max: var(--stage-md); }
+.stage-lg { --stage-max: var(--stage-lg); }
 
 .stage-zone {
   position: relative;
@@ -1546,10 +1515,6 @@ button {
   animation: stageCorrectPop var(--dur-settle) var(--ease-spring);
 }
 
-.stage-card.state-teacher-focus {
-  --riso-shadow: inset 0 0 0 var(--frame-w) var(--accent);
-}
-
 .stage-card.state-retry {
   --riso-shadow: inset 0 0 0 var(--frame-w) var(--ochre);
   animation: cardRetryNudge var(--dur-nudge) var(--ease-out);
@@ -1575,13 +1540,6 @@ button {
   justify-content: center;
   line-height: 1;
   box-shadow: 0 var(--offset-md-y) 0 0 var(--sage-deep);
-}
-
-.reveal-badge.teacher {
-  background: var(--accent);
-  border-color: var(--accent-deep);
-  box-shadow: 0 var(--offset-md-y) 0 0 var(--accent-deep);
-  color: #FFFFFF;
 }
 
 .reveal-badge.neutral {
@@ -1623,10 +1581,6 @@ button {
   animation: dockEnter var(--dur-turn-in) var(--ease-soft) var(--dock-enter-delay, var(--dur-zero)) backwards;
 }
 
-#teacher-bar > :not(.hidden):not(.is-dock-settled) {
-  animation: dockEnter var(--dur-turn-in) var(--ease-soft) var(--dock-enter-delay, var(--dur-zero)) backwards;
-}
-
 .dock-action-bar {
   display: flex;
   align-items: center;
@@ -1639,8 +1593,6 @@ button {
 .btn-primary,
 .btn-brand,
 .btn-next,
-.btn-teacher,
-.btn-teacher-soft,
 .btn-secondary {
   height: clamp(64px, 9.4vh, 82px);
   font-family: inherit;
@@ -1653,7 +1605,7 @@ button {
   --riso-dy: var(--offset-md-y);
 }
 
-:is(.btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary) > .riso-face > .riso-content {
+:is(.btn-primary, .btn-brand, .btn-next, .btn-secondary) > .riso-face > .riso-content {
   padding: 0 28px;
   gap: 8px;
 }
@@ -1676,18 +1628,6 @@ button {
   color: #FFFFFF;
 }
 
-.btn-teacher {
-  --riso-fill: var(--accent);
-  --riso-under: var(--accent-deep);
-  color: #FFFFFF;
-}
-
-.btn-teacher-soft {
-  --riso-fill: var(--accent-soft);
-  --riso-under: var(--accent-riso);
-  color: var(--accent-ink);
-}
-
 .btn-secondary {
   --riso-fill: var(--tap);
   --riso-under: var(--edge);
@@ -1705,13 +1645,7 @@ button {
   cursor: not-allowed;
 }
 
-.btn-teacher:disabled,
-.btn-teacher-soft:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-:is(.btn-check, .btn-next, .btn-dock-icon, .btn-gm-icon) > .riso-face > .riso-content > svg {
+:is(.btn-check, .btn-next, .btn-dock-icon) > .riso-face > .riso-content > svg {
   width: 34px;
   height: 34px;
   stroke: currentColor;
@@ -1829,79 +1763,38 @@ button {
 }
 
 /* ==========================================================================
-   10. UNIFIED TAULU (65" CLEVERTOUCH 1920x1080) SCALING
+   10. 65" CLASSROOM BOARD SCALING (kids playing directly on the big screen)
    ========================================================================== */
-.game-screen.mode-teacher .prog-bead {
-  width: clamp(22px, 1.9vw, 30px);
-  height: clamp(22px, 1.9vw, 30px);
-}
-
-.game-screen.mode-teacher .icon-pebble {
-  width: clamp(50px, 4.4vw, 62px);
-  height: clamp(50px, 4.4vw, 62px);
-}
-
-.game-screen.mode-teacher .stage-zone {
-  max-height: var(--stage-taulu-max-h, clamp(440px, 64vh, 660px));
-}
-
-.game-screen.mode-teacher .stage-card,
-.game-screen.mode-teacher .answer-dock {
-  width: min(92vw, var(--stage-taulu-max, var(--stage-taulu-lg)));
-}
-
-.game-screen.mode-teacher .reveal-badge {
-  top: clamp(18px, 2.4vh, 28px);
-  right: clamp(20px, 2.4vw, 32px);
-  min-width: clamp(88px, 8.2vw, 128px);
-  height: clamp(88px, 8.2vw, 128px);
-  padding: 0 18px;
-  border-radius: var(--radius-art);
-  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
-}
-
-.game-screen.mode-teacher .dock-action-bar .btn-primary,
-.game-screen.mode-teacher .dock-action-bar .btn-brand,
-.game-screen.mode-teacher .dock-action-bar .btn-next,
-.game-screen.mode-teacher .dock-action-bar .btn-teacher,
-.game-screen.mode-teacher .dock-action-bar .btn-teacher-soft,
-.game-screen.mode-teacher .dock-action-bar .btn-secondary {
-  height: clamp(78px, 10vh, 96px);
-  max-width: 340px;
-  font-size: clamp(1.38rem, 2.2vw, 1.82rem);
-}
-
-/* 65" Classroom Board Scaling for Pelaaja Mode (kids playing directly on the big screen) */
 @media (min-width: 1400px) {
-  .game-screen:not(.mode-teacher) .stage-sm { --stage-max: 900px; }
-  .game-screen:not(.mode-teacher) .stage-md { --stage-max: 1120px; }
-  .game-screen:not(.mode-teacher) .stage-lg { --stage-max: 1360px; }
+  .screen.game-screen .stage-sm { --stage-max: 900px; }
+  .screen.game-screen .stage-md { --stage-max: 1120px; }
+  .screen.game-screen .stage-lg { --stage-max: 1360px; }
 
-  .game-screen:not(.mode-teacher) .prog-bead {
+  .screen.game-screen .prog-bead {
     width: clamp(20px, 1.6vw, 28px);
     height: clamp(20px, 1.6vw, 28px);
   }
-  .game-screen:not(.mode-teacher) .icon-pebble {
+  .screen.game-screen .icon-pebble {
     width: clamp(50px, 4vw, 60px);
     height: clamp(50px, 4vw, 60px);
   }
-  .game-screen:not(.mode-teacher) .stage-zone {
+  .screen.game-screen .stage-zone {
     max-height: clamp(420px, 60vh, 620px);
   }
-  .game-screen:not(.mode-teacher) .answer-dock {
+  .screen.game-screen .answer-dock {
     --dock-h: clamp(112px, 15vh, 148px);
   }
-  .game-screen:not(.mode-teacher) .keypad.keypad-choices-4 {
+  .screen.game-screen .keypad.keypad-choices-4 {
     max-width: 720px;
   }
-  .game-screen:not(.mode-teacher) .keypad.keypad-choices-5 {
+  .screen.game-screen .keypad.keypad-choices-5 {
     max-width: 880px;
   }
-  .game-screen:not(.mode-teacher) .num-btn {
+  .screen.game-screen .num-btn {
     min-height: clamp(74px, 9.8vh, 96px);
     font-size: clamp(2rem, 2.7vw, 2.7rem);
   }
-  .game-screen:not(.mode-teacher) .reveal-badge {
+  .screen.game-screen .reveal-badge {
     min-width: clamp(72px, 6.8vw, 102px);
     height: clamp(72px, 6.8vw, 102px);
     font-size: clamp(2.3rem, 4.1vw, 3.4rem);
