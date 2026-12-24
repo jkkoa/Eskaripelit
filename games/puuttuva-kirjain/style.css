@@ -205,50 +205,28 @@
   letter-spacing: 0.01em;
 }
 
-/* Taulu (65" Clevertouch 1920x1080) scaling */
-.letter-screen.mode-teacher .word-img {
-  max-width: clamp(250px, 38vh, 390px);
-  max-height: clamp(250px, 38vh, 390px);
-}
-
-.letter-screen.mode-teacher .word-slots {
-  --word-fs: clamp(3.4rem, 4.4vw, 4.6rem);
-  --ch-gap: clamp(7px, 0.8vw, 13px);
-  --syl-pad-x: clamp(5px, 0.6vw, 9px);
-}
-
-.letter-screen.mode-teacher .word-slots.len-med {
-  --word-fs: clamp(2.8rem, 3.6vw, 3.85rem);
-  --ch-gap: clamp(5px, 0.6vw, 10px);
-}
-
-.letter-screen.mode-teacher .word-slots.len-long {
-  --word-fs: clamp(2.25rem, 2.9vw, 3.1rem);
-  --ch-gap: clamp(3px, 0.4vw, 6px);
-}
-
-/* 65" Board Pelaaja scaling */
+/* 65" classroom board scaling */
 @media (min-width: 1400px) {
-  .letter-screen:not(.mode-teacher) .word-img {
+  .game-screen.letter-screen .word-img {
     max-width: clamp(220px, 32vh, 320px);
     max-height: clamp(220px, 32vh, 320px);
   }
-  .letter-screen:not(.mode-teacher) .word-slots {
+  .game-screen.letter-screen .word-slots {
     --word-fs: clamp(3.1rem, 3.6vw, 4rem);
     --ch-gap: clamp(6px, 0.65vw, 11px);
   }
-  .letter-screen:not(.mode-teacher) .word-slots.len-med {
+  .game-screen.letter-screen .word-slots.len-med {
     --word-fs: clamp(2.6rem, 3vw, 3.35rem);
     --ch-gap: clamp(5px, 0.5vw, 8px);
   }
-  .letter-screen:not(.mode-teacher) .word-slots.len-long {
+  .game-screen.letter-screen .word-slots.len-long {
     --word-fs: clamp(2.1rem, 2.5vw, 2.75rem);
     --ch-gap: clamp(3px, 0.35vw, 6px);
   }
-  .letter-screen:not(.mode-teacher) .letter-choices.keypad-choices-4 {
+  .game-screen.letter-screen .letter-choices.keypad-choices-4 {
     max-width: 760px;
   }
-  .letter-screen:not(.mode-teacher) .letter-btn {
+  .game-screen.letter-screen .letter-btn {
     min-height: clamp(88px, 11vh, 108px);
     font-size: clamp(2.3rem, 3vw, 3rem);
   }
@@ -270,15 +248,10 @@
 @media (orientation: portrait) and (min-width: 600px) {
   .letter-screen {
     --stage-max-h: clamp(400px, 60vw, 480px);
-    --stage-taulu-max-h: clamp(440px, 68vw, 660px);
   }
   .letter-screen .word-img {
     max-width: clamp(176px, 30vw, 270px);
     max-height: clamp(176px, 30vw, 270px);
-  }
-  .letter-screen.mode-teacher .word-img {
-    max-width: clamp(250px, 38vw, 390px);
-    max-height: clamp(250px, 38vw, 390px);
   }
 }
 

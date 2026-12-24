@@ -26,7 +26,6 @@
   const config = {
     syllablesId: Object.prototype.hasOwnProperty.call(SYLLABLES_MAX, saved.syllables) ? saved.syllables : '1-6',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
   };
 
@@ -43,7 +42,6 @@
     beatRow: document.getElementById('beat-row'),
     syllableStrip: document.getElementById('syllable-strip'),
 
-    answerDock: document.querySelector('.answer-dock'),
     tapDock: document.getElementById('tap-dock'),
     btnTaputa: document.getElementById('btn-taputa'),
     btnValmis: document.getElementById('btn-valmis'),
@@ -52,10 +50,6 @@
     btnReplay: document.getElementById('btn-replay'),
     btnNext: document.getElementById('btn-next'),
 
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmReplay: document.getElementById('btn-gm-replay'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -67,8 +61,6 @@
   el.btnValmis.innerHTML = EskariUI.ICON_CHECK;
   el.btnReplay.innerHTML = EskariUI.ICON_REPLAY;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmReplay.innerHTML = EskariUI.ICON_REPLAY;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   function syncSoundButton() {
     const muted = EskariAudio.isMuted();
@@ -164,7 +156,7 @@
   let currentWord = null;
   let beats = 0;
   let attempts = 0;
-  let phase = 'idle'; // 'solving' | 'retry' | 'retry-model' | 'solved' | 'assisted' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let phase = 'idle'; // 'solving' | 'retry' | 'retry-model' | 'solved' | 'assisted' | 'end'
   let lastTapAt = 0;
   let playbackTimers = [];
   let solvedWords = [];
@@ -193,7 +185,6 @@
     syncSoundButton();
 
     const openEnded = config.roundId === 'vapaa';
-    const isTeacher = config.modeId === 'teacher';
     const pool = buildStratifiedWordPool(openEnded, config.syllablesId);
 
     session = EskariScheduler.createSession({
@@ -201,12 +192,10 @@
       roundLength: ROUND_LENGTH,
       openEnded,
       preserveOrder: true,
-      maxExtraTurns: isTeacher ? 0 : 3
+      maxExtraTurns: 3
     });
 
     solvedWords = [];
-    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
-    el.answerDock.classList.toggle('compact', isTeacher);
     el.progressDots.classList.toggle('hidden', openEnded);
 
     // Preload opening word art eagerly
@@ -267,8 +256,7 @@
     beats = 0;
     attempts = 0;
 
-    const isTeacher = config.modeId === 'teacher';
-    phase = isTeacher ? 'teacher-wait' : 'solving';
+    phase = 'solving';
 
     renderProgressDots();
 
@@ -276,9 +264,9 @@
     const imgSwap = EskariUI.beginSwap(el.wordImg, { animate });
     const stageSwap = EskariUI.beginSwap([el.stripSlot, el.revealBadge], { animate });
 
-    el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher', 'assisted');
+    el.revealBadge.classList.remove('assisted');
     el.revealBadge.textContent = '';
     el.beatRow.classList.remove('is-many');
     el.beatRow.textContent = '';
@@ -321,20 +309,9 @@
       }
     }
 
-    if (isTeacher) {
-      el.beatRow.classList.add('hidden');
-      el.tapDock.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmReplay.classList.add('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.tapDock.classList.remove('hidden');
-      renderEmergingBeats();
-    }
+    el.nextBar.classList.add('hidden');
+    el.tapDock.classList.remove('hidden');
+    renderEmergingBeats();
   }
 
   function clearExtraBeatDots() {
@@ -349,7 +326,7 @@
     extraBeatDots = [];
     const frag = document.createDocumentFragment();
     const chips = [];
-    const startPending = mode === 'solved' || mode === 'teacher' || mode === 'assisted';
+    const startPending = mode === 'solved' || mode === 'assisted';
 
     currentWord.syllables.forEach((syl, idx) => {
       if (idx > 0) {
@@ -450,7 +427,6 @@
   function tickBadge(num, mode) {
     el.revealBadge.textContent = String(num);
     el.revealBadge.classList.remove('hidden');
-    el.revealBadge.classList.toggle('teacher', mode === 'teacher');
     el.revealBadge.classList.toggle('assisted', mode === 'assisted');
     if (EskariUI.prefersReducedMotion()) return;
     if (typeof el.revealBadge.animate === 'function') {
@@ -468,10 +444,10 @@
   function playCountUpReveal(word = currentWord, mode = 'solved') {
     clearPlaybackTimers();
     const chips = currentSyllableChips;
-    const activeCls = mode === 'teacher' ? 'teacher-lit' : (mode === 'assisted' ? 'model-lit' : 'solved');
+    const activeCls = mode === 'assisted' ? 'model-lit' : 'solved';
 
     for (let i = 0; i < chips.length; i++) {
-      chips[i].classList.remove('solved', 'teacher-lit', 'lit', 'model-lit', 'pulse');
+      chips[i].classList.remove('solved', 'lit', 'model-lit', 'pulse');
       chips[i].classList.add('pending');
     }
 
@@ -582,7 +558,7 @@
     phase = 'solved';
     beats = currentWord.syllables.length;
 
-    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-retry');
     el.stageCard.classList.add('state-correct');
 
     buildSyllableStrip('solved');
@@ -607,7 +583,7 @@
     phase = 'assisted';
     beats = currentWord.syllables.length;
 
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct');
     el.stageCard.classList.add('state-retry');
 
     buildSyllableStrip('assisted');
@@ -623,28 +599,6 @@
     el.btnTaputa.disabled = true;
     el.tapDock.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    advanceGate.arm();
-  }
-
-  function handleTeacherReveal() {
-    if (phase !== 'teacher-wait') return;
-    if (EskariUI.isSwapping(el.wordImg)) return;
-    phase = 'teacher-revealed';
-
-    el.stageCard.classList.add('state-teacher-focus');
-    buildSyllableStrip('teacher');
-    playCountUpReveal(currentWord, 'teacher');
-
-    if (!solvedWords.some(w => w.id === currentWord.id)) {
-      solvedWords.push(currentWord);
-    }
-
-    session.record({ correct: true });
-    renderProgressDots();
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmReplay.classList.remove('hidden');
-    el.btnGmNext.classList.remove('hidden');
     advanceGate.arm();
   }
 
@@ -716,9 +670,6 @@
   const goToNextCard = () => loadCurrentCard(true);
   EskariUI.bindFastTap(el.btnNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
-  EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
-  EskariUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, 'teacher'));
-  EskariUI.bindFastTap(el.btnGmNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -753,16 +704,6 @@
         else syncRetrySyllables();
       }
     } else if (phase === 'solved' || phase === 'assisted') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        goToNextCard();
-      }
-    } else if (phase === 'teacher-wait') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        handleTeacherReveal();
-      }
-    } else if (phase === 'teacher-revealed') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         goToNextCard();

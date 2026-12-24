@@ -15,7 +15,6 @@
  *   - Correct / Aloita / Next / Completed ✓: Leaf Green (--sage).
  *   - Chosen setup option & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
  *   - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
- *   - Teacher Taulu controls & reveals: Soft Slate-Petrol (--accent).
  */
 
 :root {
@@ -58,13 +57,6 @@
   --brand-ink: #174348;
   --brand-border: rgba(33, 90, 96, 0.36);
   --brand-dot: rgba(33, 90, 96, 0.14);
-
-  /* Teacher Taulu: Soft Slate-Petrol */
-  --accent: #466974;
-  --accent-deep: #2E4952;
-  --accent-soft: #E0EBEE;
-  --accent-riso: #93B0B9;
-  --accent-ink: #29414A;
 
   /* Correct / Aloita / Next / Completed ✓: Leaf Green (matched to illustrations) */
   --sage: #2E8450;
@@ -182,13 +174,10 @@
   --lip-md: 3px;
   --lip-lg: 4px;
 
-  /* Stage Width Presets (iPad + 65" Clevertouch Taulu) */
+  /* Stage Width Presets (iPad; the 65" board widens them in style.css) */
   --stage-sm: 660px;
   --stage-md: 790px;
   --stage-lg: 960px;
-  --stage-taulu-sm: 940px;
-  --stage-taulu-md: 1180px;
-  --stage-taulu-lg: 1440px;
 
   /* Keyboard Focus Ring */
   --focus-offset: 3px;

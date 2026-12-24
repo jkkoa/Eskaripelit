@@ -1,6 +1,6 @@
 /* Lukujonot — Evidence-Based Number Sequence Engine
  * Direct launch from Hub config, Finite 8 rounds, 700ms misplaced-tile ochre flash,
- * clear bookend contrast with directional cue (‹ / ›), interactive drag in Taulu mode,
+ * clear bookend contrast with directional cue (‹ / ›),
  * muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
@@ -24,8 +24,7 @@
     rangeId: saved.range || '0-10',
     taskId: saved.task || 'jarjesta',
     stepId: saved.step || '2',
-    dirId: saved.dir || 'eteen',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    dirId: saved.dir || 'eteen'
   };
 
   const el = {
@@ -49,9 +48,6 @@
     keypad: document.getElementById('keypad'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -59,7 +55,6 @@
 
   el.btnCheck.innerHTML = EskariUI.ICON_CHECK;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -717,12 +712,11 @@
     for (let i = 0; i < SORT_COUNT; i++) {
       const btn = slotBtns[i];
       const entry = sortSlots[i];
-      btn.classList.remove('is-filled', 'is-next-target', 'is-locked', 'is-misplaced', 'is-verified', 'is-teacher-verified', 'is-assisted');
+      btn.classList.remove('is-filled', 'is-next-target', 'is-locked', 'is-misplaced', 'is-verified', 'is-assisted');
 
       if (verifiedMode) {
         btn.textContent = String(currentTurn.expected[i]);
-        if (verifiedMode === 'teacher') btn.classList.add('is-teacher-verified');
-        else if (verifiedMode === 'assisted') btn.classList.add(entry && entry.locked ? 'is-locked' : 'is-assisted');
+        if (verifiedMode === 'assisted') btn.classList.add(entry && entry.locked ? 'is-locked' : 'is-assisted');
         else btn.classList.add('is-verified');
         btn.disabled = true;
       } else if (entry) {
@@ -756,7 +750,7 @@
 
     el.sortBank.classList.toggle('is-faded', Boolean(verifiedMode));
 
-    if (config.modeId === 'player' && !verifiedMode) {
+    if (!verifiedMode) {
       const allFilled = sortSlots.every(s => s !== null);
       const isFlashingMiss = misplacedMask.some(Boolean);
       el.btnCheck.disabled = !allFilled || isFlashingMiss;
@@ -771,7 +765,6 @@
     btn.classList.add('is-landing');
   }
 
-  // §6: Keep interactive tile drag active in Taulu mode before Näytä
   function isSortInteractive() {
     if (config.taskId !== 'jarjesta') return false;
     if (phase !== 'answering' && phase !== 'retry') return false;
@@ -989,9 +982,6 @@
         if (mode === 'correct') {
           tile.classList.add('is-verified', 'reveal-fade');
           tile.textContent = String(nums[i]);
-        } else if (mode === 'teacher') {
-          tile.classList.add('is-teacher-verified', 'reveal-fade');
-          tile.textContent = String(nums[i]);
         } else {
           tile.classList.add('is-missing');
           tile.textContent = '?';
@@ -1055,12 +1045,11 @@
     session = EskariScheduler.createSession({
       pool,
       roundLength: ROUND_LENGTH,
-      maxExtraTurns: config.modeId === 'teacher' ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2,
       sameGroup: (a, b) => getBaseSequenceKey(a) === getBaseSequenceKey(b)
     });
 
-    el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
     prepareTurn(false);
   }
 
@@ -1083,7 +1072,7 @@
 
     const swap = EskariUI.beginSwap([el.sortWorkspace, el.seqWorkspace], { animate });
     renderProgress();
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.btnCheck.classList.remove('is-chosen', 'pressed');
 
     if (currentTurn.kind === 'sort') {
@@ -1106,19 +1095,11 @@
 
     el.nextBar.classList.add('hidden');
 
-    if (config.modeId === 'teacher') {
-      el.confirmBar.classList.add('hidden');
-      el.keypad.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else if (currentTurn.kind === 'sort') {
-      el.teacherBar.classList.add('hidden');
+    if (currentTurn.kind === 'sort') {
       el.keypad.classList.add('hidden');
       el.confirmBar.classList.remove('hidden');
       el.btnCheck.disabled = true;
     } else {
-      el.teacherBar.classList.add('hidden');
       el.confirmBar.classList.add('hidden');
       el.keypad.classList.remove('hidden');
       buildKeypad(range);
@@ -1169,7 +1150,7 @@
 
   function handleSortConfirm() {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || currentTurn.kind !== 'sort') return;
+    if (currentTurn.kind !== 'sort') return;
     if (sortSlots.some(s => s === null) || misplacedMask.some(Boolean)) return;
 
     let allCorrect = true;
@@ -1228,7 +1209,7 @@
 
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || currentTurn.kind === 'sort') return;
+    if (currentTurn.kind === 'sort') return;
     if (EskariUI.isSwapping(el.seqWorkspace)) return;
 
     if (val === currentTurn.target) {
@@ -1245,27 +1226,6 @@
     EskariUI.showRetry(el.stageCard);
 
     renderSeqTiles('retry');
-  }
-
-  function revealForTeacher() {
-    if (phase !== 'answering' && phase !== 'retry') return;
-    if (EskariUI.isSwapping(el.sortWorkspace) || EskariUI.isSwapping(el.seqWorkspace)) return;
-    clearRetryTimer();
-    cancelDrag(false);
-    phase = 'verified';
-
-    session.record({ correct: true, assisted: false });
-    renderProgress();
-
-    el.stageCard.classList.remove('state-retry');
-    el.stageCard.classList.add('state-teacher-focus');
-
-    if (currentTurn.kind === 'sort') renderJarjestaState('teacher');
-    else renderSeqTiles('teacher');
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
   }
 
   function nextTurn() {
@@ -1285,8 +1245,6 @@
 
   EskariUI.bindFastTap(el.btnCheck, handleSortConfirm);
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -1308,14 +1266,6 @@
     }
 
     if (phase === 'answering' || phase === 'retry') {
-      if (config.modeId === 'teacher') {
-        if (e.code === 'Space' || e.key === 'Enter') {
-          e.preventDefault();
-          revealForTeacher();
-        }
-        return;
-      }
-
       if (currentTurn && currentTurn.kind === 'sort') {
         if (/^[1-4]$/.test(e.key)) {
           const idx = Number(e.key) - 1;

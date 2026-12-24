@@ -46,7 +46,7 @@ window.EskariUI = (() => {
   const settledDockNodes = new WeakSet();
 
   function settleInitialDock() {
-    const nodes = document.querySelectorAll('.answer-dock > :not(.hidden), #teacher-bar > :not(.hidden)');
+    const nodes = document.querySelectorAll('.answer-dock > :not(.hidden)');
     nodes.forEach((node) => {
       if (settledDockNodes.has(node)) return;
       settledDockNodes.add(node);
@@ -220,15 +220,6 @@ window.EskariUI = (() => {
       <polygon points="12 4.5 2.5 9.5 12 14.5 21.5 9.5 12 4.5"></polygon>
       <path d="M6.5 12v4.6c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6V12"></path>
       <path d="M20.5 10.2v5.3"></path>
-    </svg>`;
-
-  const ICON_TAULU = `
-    <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="4.5" width="18" height="12" rx="2"></rect>
-      <line x1="7" y1="9.5" x2="13.5" y2="9.5"></line>
-      <line x1="7" y1="13" x2="11.5" y2="13"></line>
-      <line x1="9" y1="16.5" x2="7" y2="20.5"></line>
-      <line x1="15" y1="16.5" x2="17" y2="20.5"></line>
     </svg>`;
 
   const ICON_KID = `
@@ -411,7 +402,7 @@ window.EskariUI = (() => {
       if (btn.classList.contains('riso-btn')) return;
       if (btn.classList.contains('num-btn')) return;
       if (btn.classList.contains('choice-tile')) return;
-      if (btn.matches('.sym-btn, .btn-taputa, .btn-primary, .btn-brand, .btn-next, .btn-teacher, .btn-teacher-soft, .btn-secondary')) {
+      if (btn.matches('.sym-btn, .btn-taputa, .btn-primary, .btn-brand, .btn-next, .btn-secondary')) {
         RisoShapes.decorateBtn(btn);
       }
     });
@@ -462,7 +453,6 @@ window.EskariUI = (() => {
     }
     return {
       version: 1,
-      playMode: 'player',
       kidLocked: false,
       hiddenIds: [],
       lastGameId: catalog[0] ? catalog[0].id : 'subitisaatio',
@@ -513,7 +503,6 @@ window.EskariUI = (() => {
     const catalog = getCatalog();
     const validIds = new Set(catalog.map(g => g.id));
 
-    const playMode = raw.playMode === 'teacher' ? 'teacher' : 'player';
     const kidLocked = Boolean(raw.kidLocked);
 
     let hiddenIds = Array.isArray(raw.hiddenIds)
@@ -534,7 +523,6 @@ window.EskariUI = (() => {
 
     return {
       version: 1,
-      playMode,
       kidLocked,
       hiddenIds,
       lastGameId,
@@ -622,7 +610,6 @@ window.EskariUI = (() => {
         }
       }
     }
-    base.playMode = cfg.kidLocked ? 'player' : cfg.playMode;
     base.kidLocked = cfg.kidLocked;
     if (cfg.kidLocked && base.round === 'vapaa') {
       base.round = '8';
@@ -950,7 +937,6 @@ window.EskariUI = (() => {
     if (card) {
       if (card.classList.contains('state-correct')) ghost.classList.add('from-correct');
       if (card.classList.contains('state-retry')) ghost.classList.add('from-retry');
-      if (card.classList.contains('state-teacher-focus')) ghost.classList.add('from-teacher-focus');
     }
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
@@ -989,13 +975,11 @@ window.EskariUI = (() => {
   function initDockFade() {
     const dock = document.querySelector('.game-screen .answer-dock');
     if (!dock || typeof MutationObserver !== 'function' || typeof dock.animate !== 'function') return;
-    const teacherBar = dock.querySelector('#teacher-bar');
 
     const observer = new MutationObserver((records) => {
       const oldClass = new Map();
       for (const { target, oldValue } of records) {
-        const isUnit = target.parentElement === dock || (teacherBar && target.parentElement === teacherBar);
-        if (isUnit && !oldClass.has(target)) oldClass.set(target, oldValue || '');
+        if (target.parentElement === dock && !oldClass.has(target)) oldClass.set(target, oldValue || '');
       }
       if (oldClass.size === 0) return;
       const tk = motionTokens();
@@ -1007,43 +991,22 @@ window.EskariUI = (() => {
 
       for (const bar of Array.from(dock.children)) {
         if (bar.classList.contains('dock-ghost') || wasHidden(bar)) continue;
-        const barGone = isHidden(bar);
-        const kids = bar === teacherBar ? Array.from(bar.children) : [];
-        if (!barGone && !kids.some((k) => !wasHidden(k) && isHidden(k))) continue;
+        if (!isHidden(bar)) continue;
 
         const ghost = bar.cloneNode(true);
         if (oldClass.has(bar)) ghost.className = oldClass.get(bar);
         ghost.classList.add('swap-ghost', 'dock-ghost');
         ghost.setAttribute('aria-hidden', 'true');
         ghost.inert = true;
-        const staying = [];
-        kids.forEach((kid, i) => {
-          const copy = ghost.children[i];
-          if (oldClass.has(kid)) copy.className = oldClass.get(kid);
-          if (!barGone && !wasHidden(kid) && !isHidden(kid)) {
-            copy.style.visibility = 'hidden';
-            staying.push([kid, copy]);
-          }
-        });
         ghost.removeAttribute('id');
         ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-        ghosts.push({ ghost, staying });
+        ghosts.push(ghost);
       }
       if (ghosts.length === 0) return;
 
       delayDockEntrance(dock, tk.turnOut);
-      for (const { ghost } of ghosts) dock.appendChild(ghost);
-      for (const { ghost, staying } of ghosts) {
-        // A button that stays (Laskumato's Näytä) glides to its new place instead of jumping
-        for (const [kid, copy] of staying) {
-          const dx = copy.getBoundingClientRect().left - kid.getBoundingClientRect().left;
-          if (Math.abs(dx) > 1) {
-            kid.animate(
-              [{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-              { duration: tk.quick, easing: tk.easeOut }
-            );
-          }
-        }
+      for (const ghost of ghosts) {
+        dock.appendChild(ghost);
         const remove = () => ghost.remove();
         ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tk.turnOut, easing: tk.easeIn, fill: 'forwards' })
           .finished.then(remove, remove);
@@ -1791,7 +1754,7 @@ window.EskariUI = (() => {
       } catch (_) {}
     }
 
-    let hubMode = loadConfig().playMode === 'teacher' ? 'taulu' : 'teacher';
+    let hubMode = 'teacher';
     let modeDrawerOpen = false;
     let openSetupGameId = null;
     let setupOpenRaf = 0;
@@ -1824,7 +1787,6 @@ window.EskariUI = (() => {
 
     const MODE_META = {
       teacher: { label: 'Opettaja' },
-      taulu: { label: 'Taulu' },
       'kid-prep': { label: 'Lapsitila' }
     };
 
@@ -1832,7 +1794,6 @@ window.EskariUI = (() => {
     const triggerIconsHtml = `
       <span class="hub-mode-trigger-stack" aria-hidden="true">
         <span class="hub-mode-trigger-ico" data-trigger-ico="teacher">${ICON_TEACHER}</span>
-        <span class="hub-mode-trigger-ico" data-trigger-ico="taulu">${ICON_TAULU}</span>
         <span class="hub-mode-trigger-ico" data-trigger-ico="kid-prep">${ICON_KID}</span>
       </span>`;
 
@@ -1855,11 +1816,6 @@ window.EskariUI = (() => {
                 cls: 'hub-mode-ico',
                 attrs: 'data-mode-btn="teacher" aria-label="Opettaja" title="Opettaja"',
                 inner: ICON_TEACHER
-              })}
-              ${RisoShapes.btn({
-                cls: 'hub-mode-ico',
-                attrs: 'data-mode-btn="taulu" aria-label="Taulu" title="Taulu"',
-                inner: ICON_TAULU
               })}
               ${RisoShapes.btn({
                 cls: 'hub-mode-ico',
@@ -2272,10 +2228,8 @@ window.EskariUI = (() => {
       openSetupGameId = gameId;
       setLastGameId(gameId, { deferStorage: true });
 
-      const isTaulu = hubMode === 'taulu';
       const isKidPrep = hubMode === 'kid-prep';
 
-      hubSetupSheet.classList.toggle('is-taulu', isTaulu);
       hubSetupSheet.classList.toggle('is-kid-prep', isKidPrep);
       setupThumb.innerHTML = window.EskariHubIcons.render(game.id);
       setupTitle.textContent = game.title;
@@ -2822,7 +2776,6 @@ window.EskariUI = (() => {
 
         const isLocked = cfg.kidLocked;
         const isKidPrep = !isLocked && hubMode === 'kid-prep';
-        const isTaulu = !isLocked && hubMode === 'taulu';
 
         const allVisiblePlayed = visibleGames.length >= 2 && visibleGames.every(g => playedSet.has(g.id));
         const enforceEachOnce = isLocked && visibleGames.length >= 2 && !allVisiblePlayed;
@@ -2831,7 +2784,6 @@ window.EskariUI = (() => {
 
         hubScreen.classList.toggle('is-kid-locked', isLocked);
         hubScreen.classList.toggle('is-kid-prep', isKidPrep);
-        hubScreen.classList.toggle('is-taulu-mode', isTaulu);
 
         hubStage.style.setProperty('--grid-cols', String(layout.cols));
         hubStage.style.setProperty('--grid-rows', String(layout.rows));
@@ -2969,14 +2921,6 @@ window.EskariUI = (() => {
         setModeDrawerOpen(false);
         if (next === hubMode) return;
         hubMode = next;
-        const cfg = loadConfig();
-        if (next === 'taulu') {
-          cfg.playMode = 'teacher';
-          saveConfig(cfg, { deferStorage: true });
-        } else if (next === 'teacher') {
-          cfg.playMode = 'player';
-          saveConfig(cfg, { deferStorage: true });
-        }
         closeBlobSetup();
         syncHubState();
       });
@@ -3042,15 +2986,6 @@ window.EskariUI = (() => {
     // Pebble clicks: 1-tap launch in Locked Kid Mode (or wiggle if rested), tile-to-sheet setup otherwise
     pebbleNodes.forEach((btn) => {
       const gameId = btn.dataset.game;
-      // Only for direct launches: when the setup sheet opens it covers the tile at once
-      const playTapPop = () => {
-        btn.classList.remove('is-tapped');
-        void btn.offsetWidth;
-        btn.classList.add('is-tapped');
-        btn.addEventListener('animationend', () => {
-          btn.classList.remove('is-tapped');
-        }, { once: true });
-      };
       bindFastTap(btn, (e) => {
         if (e && e.target && e.target.closest('[data-hub-toggle]')) return;
         const cfg = loadConfig();
@@ -3066,7 +3001,6 @@ window.EskariUI = (() => {
             btn.classList.add('is-wiggle');
             return;
           }
-          playTapPop();
           goToGame(gameId);
         } else {
           openBlobSetup(gameId);
@@ -3150,7 +3084,7 @@ window.EskariUI = (() => {
       }
       const cfg = loadConfig();
       if (!cfg.kidLocked) {
-        hubMode = cfg.playMode === 'teacher' ? 'taulu' : 'teacher';
+        hubMode = 'teacher';
       }
       const visibleGames = getVisibleGames(cfg);
       const visibleIds = visibleGames.map(g => g.id);
@@ -3199,7 +3133,6 @@ window.EskariUI = (() => {
     ROOT_BASE,
     ICON_HOME,
     ICON_TEACHER,
-    ICON_TAULU,
     ICON_KID,
     ICON_LOCK,
     ICON_EYE,

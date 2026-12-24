@@ -1,5 +1,5 @@
 /* Sarjoittaminen — Evidence-Based Patterning & 2D Visual Matrix Engine
- * Direct launch from Hub config, unified Finite 8 rounds in BOTH Pelaaja & Taulu,
+ * Direct launch from Hub config, Finite 8 rounds,
  * ~160ms inter-slot tap guard in Jatka, CVD-verified 6-color PALETTE_COLORS,
  * 2 full repeats in Jatka, >= 2 novel matrix choices, muted ⌂ exit modal, static T-Rex End screen.
  */
@@ -15,8 +15,7 @@
   const config = {
     taskId: saved.task || 'jatka',
     tierId: saved.tier || 'tri',
-    matrixTierId: saved.matrixTier || '2x2',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    matrixTierId: saved.matrixTier || '2x2'
   };
 
   /* DUAL-CODED GEOMETRIC SHAPES & CVD-VERIFIED 6-COLOR PALETTE (Non-State Colors)
@@ -196,16 +195,12 @@
     choicePad: document.getElementById('choice-pad'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
   };
 
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -590,16 +585,12 @@
     return generateStandardStrip(ruleId, attrMode, isExtend, tierId);
   }
 
-  /* Unified Finite 8 Session State (Pelaaja AND Taulu) */
+  /* Finite 8 Session State */
   const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
   let currentItem = null;
   let slotLockUntil = 0;
   let turnState = { activeSlotPos: 0, hadMistake: false, solved: false };
-
-  function isTeacherMode() {
-    return config.modeId === 'teacher';
-  }
 
   function updateProgress() {
     EskariUI.renderProgressDots(el.progressDots, session.progress());
@@ -660,10 +651,7 @@
     const total = item.tiles.length;
     el.patternRow.style.setProperty('--cols', String(total));
 
-    const isTeacher = isTeacherMode();
-    const rowMax = isTeacher
-      ? (total <= 6 ? '1060px' : (total >= 9 ? '1320px' : '1240px'))
-      : (total <= 6 ? '740px' : (total >= 9 ? '910px' : '850px'));
+    const rowMax = total <= 6 ? '740px' : (total >= 9 ? '910px' : '850px');
     const tileGap = total >= 9 ? 'clamp(5px, 0.9vw, 10px)' : 'clamp(8px, 1.3vw, 14px)';
 
     el.patternRow.style.setProperty('--row-max', rowMax);
@@ -694,18 +682,9 @@
     renderUnitBar(el.unitBar, total, item.unitLen);
     el.unitBar.classList.add('is-concealed');
 
-    if (isTeacher) {
-      el.choicePad.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.choicePad.classList.remove('hidden');
-      renderChoicePad(item.choices, handleStripChoice);
-    }
+    el.nextBar.classList.add('hidden');
+    el.choicePad.classList.remove('hidden');
+    renderChoicePad(item.choices, handleStripChoice);
   }
 
   function disableChoicePad() {
@@ -713,7 +692,7 @@
   }
 
   function handleStripChoice(btn, choiceId) {
-    if (!currentItem || currentItem.kind !== 'strip' || turnState.solved || isTeacherMode()) return;
+    if (!currentItem || currentItem.kind !== 'strip' || turnState.solved) return;
     if (EskariUI.isSwapping(el.stripWorkspace)) return;
     if (performance.now() < slotLockUntil) return;
     if (btn.disabled) return;
@@ -808,22 +787,13 @@
 
     el.matrixGrid.replaceChildren(frag);
 
-    if (isTeacherMode()) {
-      el.choicePad.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.choicePad.classList.remove('hidden');
-      renderChoicePad(item.choices, handleMatrixChoice);
-    }
+    el.nextBar.classList.add('hidden');
+    el.choicePad.classList.remove('hidden');
+    renderChoicePad(item.choices, handleMatrixChoice);
   }
 
   function handleMatrixChoice(btn, choiceId) {
-    if (!currentItem || currentItem.kind !== 'matrix' || turnState.solved || isTeacherMode()) return;
+    if (!currentItem || currentItem.kind !== 'matrix' || turnState.solved) return;
     if (EskariUI.isSwapping(el.matrixWorkspace)) return;
     if (btn.disabled) return;
 
@@ -858,44 +828,6 @@
     }
   }
 
-  function revealTeacherAnswer() {
-    if (!currentItem || turnState.solved || !isTeacherMode()) return;
-    if (EskariUI.isSwapping(getActiveWorkspace())) return;
-    turnState.solved = true;
-    session.record({ correct: true });
-    updateProgress();
-
-    el.stageCard.classList.add('state-teacher-focus');
-
-    if (currentItem.kind === 'strip') {
-      currentItem.blankIndices.forEach(idx => {
-        const tile = el.patternRow.children[idx];
-        if (!tile) return;
-        tile.classList.remove('is-active-slot', 'is-queued-slot');
-        tile.classList.add('is-teacher-verified');
-        tile.innerHTML = currentItem.tiles[idx].svg;
-        tile.setAttribute('aria-label', currentItem.tiles[idx].label);
-        const svgEl = tile.querySelector('svg');
-        if (svgEl) svgEl.classList.add('reveal-pop');
-      });
-      el.unitBar.classList.remove('is-concealed');
-    } else {
-      const targetTile = el.matrixGrid.children[currentItem.targetIdx];
-      if (targetTile) {
-        targetTile.classList.remove('is-active-slot');
-        targetTile.classList.add('is-teacher-verified');
-        targetTile.innerHTML = currentItem.answer.svg;
-        targetTile.setAttribute('aria-label', currentItem.answer.label);
-        const svgEl = targetTile.querySelector('svg');
-        if (svgEl) svgEl.classList.add('reveal-pop');
-      }
-    }
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
-  }
-
   function getActiveWorkspace() {
     return config.taskId === 'matriisi' ? el.matrixWorkspace : el.stripWorkspace;
   }
@@ -916,7 +848,7 @@
       slotLockUntil = 0;
       turnState = { activeSlotPos: 0, hadMistake: false, solved: false };
 
-      el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
+      el.stageCard.classList.remove('state-correct', 'state-retry');
       updateProgress();
 
       if (currentItem.kind === 'matrix') renderMatrixWorkspace(currentItem);
@@ -929,14 +861,13 @@
     slotLockUntil = 0;
     endScreenCtrl.hide();
     if (exitModalCtrl) exitModalCtrl.close({ immediate: true });
-    el.gameScreen.classList.toggle('mode-teacher', isTeacherMode());
 
     lastFirstSymId = null;
 
     session = EskariScheduler.createSession({
       pool: getPoolForConfig(),
       roundLength: ROUND_LENGTH,
-      maxExtraTurns: isTeacherMode() ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2
     });
 
@@ -944,8 +875,6 @@
   }
 
   EskariUI.bindFastTap(el.btnNext, () => loadNextTurn(true), { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, revealTeacherAnswer);
-  EskariUI.bindFastTap(el.btnGmNext, () => loadNextTurn(true), { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -970,14 +899,6 @@
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         loadNextTurn(true);
-      }
-      return;
-    }
-
-    if (isTeacherMode()) {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        revealTeacherAnswer();
       }
       return;
     }

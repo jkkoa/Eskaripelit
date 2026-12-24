@@ -3,7 +3,6 @@
 /* Same card width as the word games, and about the same card and clock size in both orientations */
 .kello-screen {
   --stage-max-h: clamp(300px, 62vh, 540px);
-  --stage-taulu-max-h: clamp(420px, 70vh, 820px);
 }
 
 .kello-screen .stage-card {
@@ -223,15 +222,11 @@
   }
 }
 
-.kello-screen.mode-teacher .roller {
-  width: min(92vw, var(--stage-taulu-max, var(--stage-taulu-lg)));
-}
-
 @media (min-width: 1400px) {
   .clock-layout {
     --time-fs: clamp(2.8rem, 6.2vh, 4.6rem);
   }
-  .kello-screen:not(.mode-teacher) .num-btn {
+  .game-screen.kello-screen .num-btn {
     font-size: clamp(1.8rem, 3vh, 2.1rem);
   }
 }

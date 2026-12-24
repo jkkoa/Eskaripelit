@@ -1,6 +1,6 @@
 /* Lukusuora — Evidence-Based Mental Number Line Engine
  * Direct launch from Hub config, Finite 8 rounds, swapReadyAt guard on lineSvg pointerdown,
- * interactive pin drag active in Taulu mode before Näytä, muted ⌂ exit modal, static T-Rex End screen.
+ * muted ⌂ exit modal, static T-Rex End screen.
  */
 (() => {
   const { EskariUI, EskariScheduler } = window;
@@ -19,8 +19,7 @@
   const config = {
     rangeId: saved.range || '0-10',
     scaleId: saved.scale || 'puolivali',
-    taskId: saved.task || 'sijoita',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    taskId: saved.task || 'sijoita'
   };
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -45,10 +44,7 @@
     ochre: 'var(--ochre)',
     ochreSoft: 'var(--ochre-soft)',
     ochreDeep: 'var(--ochre-deep)',
-    ochreInk: 'var(--ochre-ink)',
-    accent: 'var(--accent)',
-    accentDeep: 'var(--accent-deep)',
-    accentSoft: 'var(--accent-soft)'
+    ochreInk: 'var(--ochre-ink)'
   };
 
   const el = {
@@ -72,9 +68,6 @@
     keypad: document.getElementById('keypad'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -82,7 +75,6 @@
 
   el.btnCheck.innerHTML = EskariUI.ICON_CHECK;
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -349,7 +341,6 @@
     return config.taskId === 'sijoita' || config.taskId === 'hypyt';
   }
 
-  // §6: Keep interactive pin drag active in Taulu mode before teacher presses Näytä
   function isLineInteractive() {
     if (phase !== 'answering' && phase !== 'retry') return false;
     return isPlacementTask();
@@ -533,13 +524,9 @@
     draftArcPath = null;
     draftArcHead = null;
 
-    const color = style === 'correct'
-      ? COLORS.sage
-      : (style === 'assisted' ? COLORS.ochreDeep : COLORS.accent);
+    const color = style === 'assisted' ? COLORS.ochreDeep : COLORS.sage;
     const signStr = jumpDelta > 0 ? `+${jumpDelta}` : `−${Math.abs(jumpDelta)}`;
-    const pillBg = style === 'teacher'
-      ? COLORS.accentSoft
-      : (style === 'assisted' ? COLORS.ochreSoft : COLORS.sageSoft);
+    const pillBg = style === 'assisted' ? COLORS.ochreSoft : COLORS.sageSoft;
     const apexY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
     const ly = Math.max(86, apexY - 2);
     const labelMarkup = `
@@ -646,14 +633,9 @@
   }
 
   function renderVerifiedTarget(range, style = 'correct') {
-    const mode = style === true ? 'teacher' : (style === false ? 'correct' : style);
     const tx = valToX(targetVal, range);
-    const fill = mode === 'teacher'
-      ? COLORS.accent
-      : (mode === 'assisted' ? COLORS.ochre : COLORS.sage);
-    const stroke = mode === 'teacher'
-      ? COLORS.accentDeep
-      : (mode === 'assisted' ? COLORS.ochreDeep : COLORS.sageDeep);
+    const fill = style === 'assisted' ? COLORS.ochre : COLORS.sage;
+    const stroke = style === 'assisted' ? COLORS.ochreDeep : COLORS.sageDeep;
 
     let calibrationMarkup = '';
     if (isPlacementTask() && placedVal !== null) {
@@ -676,7 +658,7 @@
       </g>`;
 
     if (config.taskId === 'hypyt') {
-      renderJumpArc(range, targetVal, mode);
+      renderJumpArc(range, targetVal, style);
     }
   }
 
@@ -743,11 +725,10 @@
     session = EskariScheduler.createSession({
       pool,
       roundLength: ROUND_LENGTH,
-      maxExtraTurns: config.modeId === 'teacher' ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2
     });
 
-    el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
     prepareTurn(false);
   }
 
@@ -802,7 +783,7 @@
 
     renderProgress();
 
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     el.btnCheck.classList.remove('is-chosen', 'pressed');
     el.lineSvg.classList.toggle('interactive', isLineInteractive());
     el.lineSvg.classList.remove('dragging');
@@ -828,19 +809,11 @@
 
     el.nextBar.classList.add('hidden');
 
-    if (config.modeId === 'teacher') {
-      el.confirmBar.classList.add('hidden');
-      el.keypad.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else if (config.taskId === 'arvioi') {
-      el.teacherBar.classList.add('hidden');
+    if (config.taskId === 'arvioi') {
       el.confirmBar.classList.add('hidden');
       el.keypad.classList.remove('hidden');
       buildArvioiKeypad(range);
     } else {
-      el.teacherBar.classList.add('hidden');
       el.keypad.classList.add('hidden');
       el.confirmBar.classList.remove('hidden');
       el.btnCheck.disabled = true;
@@ -899,7 +872,7 @@
 
   function handlePlacementConfirm() {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || !isPlacementTask()) return;
+    if (!isPlacementTask()) return;
     if (placedVal === null) return;
 
     const range = getRange();
@@ -931,7 +904,7 @@
 
   function handleKeypadTap(val, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || config.taskId !== 'arvioi') return;
+    if (config.taskId !== 'arvioi') return;
     if (performance.now() < swapReadyAt) return;
 
     if (val === targetVal) {
@@ -949,30 +922,6 @@
 
     const range = getRange();
     renderRulerLayer(range, missCountThisTurn >= 2 ? 'retry2' : 'retry1');
-  }
-
-  function revealForTeacher() {
-    if (phase !== 'answering' && phase !== 'retry') return;
-    const range = getRange();
-    phase = 'verified';
-    isDragging = false;
-    activePointerId = null;
-    cancelPendingDragFrame();
-
-    session.record({ correct: true, assisted: false });
-    renderProgress();
-
-    el.lineSvg.classList.remove('interactive', 'dragging');
-    el.stageCard.classList.remove('state-retry');
-    el.stageCard.classList.add('state-teacher-focus');
-
-    renderPrompt(true);
-    renderRulerLayer(range, 'full');
-    renderVerifiedTarget(range, true);
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
   }
 
   function nextTurn() {
@@ -1041,7 +990,7 @@
     if (!forceRender && nextVal === placedVal) return;
     placedVal = nextVal;
     renderActivePin(range);
-    if (config.modeId === 'player' && el.btnCheck.disabled) {
+    if (el.btnCheck.disabled) {
       el.btnCheck.disabled = false;
     }
   }
@@ -1110,8 +1059,6 @@
 
   EskariUI.bindFastTap(el.btnCheck, handlePlacementConfirm);
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -1133,14 +1080,6 @@
     }
 
     if (phase === 'answering' || phase === 'retry') {
-      if (config.modeId === 'teacher') {
-        if (e.code === 'Space' || e.key === 'Enter') {
-          e.preventDefault();
-          revealForTeacher();
-        }
-        return;
-      }
-
       if (isPlacementTask()) {
         const range = getRange();
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

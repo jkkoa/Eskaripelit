@@ -20,8 +20,7 @@
   const config = {
     rangeId: saved.range || '1-5',
     formats: new Set(Array.isArray(saved.formats) && saved.formats.length ? saved.formats : ['subgroups', 'tenframe', 'dice']),
-    taskId: saved.task || 'more',
-    modeId: saved.playMode === 'teacher' ? 'teacher' : 'player'
+    taskId: saved.task || 'more'
   };
 
   const el = {
@@ -47,9 +46,6 @@
     symbolBtns: Array.from(document.querySelectorAll('#symbol-bar .sym-btn')),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -57,7 +53,6 @@
 
   /* Static icons & shared modals */
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   const exitModalCtrl = EskariUI.wireExitModal({
     triggerBtn: el.btnExit,
@@ -241,15 +236,14 @@
     session = EskariScheduler.createSession({
       pool,
       roundLength: ROUND_LENGTH,
-      maxExtraTurns: config.modeId === 'teacher' ? 0 : 3,
+      maxExtraTurns: 3,
       maxRequeuesPerKey: 2
     });
 
     lastSideBias = null;
     sameSideStreak = 0;
 
-    el.gameScreen.classList.toggle('mode-teacher', config.modeId === 'teacher');
-    el.gameScreen.classList.toggle('is-card-tap', config.modeId === 'player' && config.taskId !== 'symbol');
+    el.gameScreen.classList.toggle('is-card-tap', config.taskId !== 'symbol');
 
     if (config.taskId === 'more') {
       el.taskPill.innerHTML = `${MAG_ICON_MORE}<span>Enemmän</span>`;
@@ -266,34 +260,32 @@
 
   function resetSlotVisuals() {
     const isCardTapTask = config.taskId !== 'symbol';
-    el.compareSlot.classList.remove('filled', 'teacher');
+    el.compareSlot.classList.remove('filled');
     el.compareSlot.classList.toggle('quiet', isCardTapTask);
     el.slotPlaceholder.classList.toggle('hidden', isCardTapTask);
     el.slotStick.classList.add('hidden');
   }
 
-  function showSlotVisual(rel, isTeacher) {
+  function showSlotVisual(rel) {
     el.compareSlot.classList.remove('quiet');
     el.compareSlot.classList.add('filled');
-    el.compareSlot.classList.toggle('teacher', isTeacher);
     el.slotPlaceholder.classList.add('hidden');
     el.slotStick.innerHTML = STICK_SVG[rel] || STICK_SVG.eq;
     el.slotStick.classList.remove('hidden');
   }
 
   function resetTurnUI() {
-    const isPlayer = config.modeId === 'player';
-    const isCardTap = isPlayer && config.taskId !== 'symbol';
+    const isCardTap = config.taskId !== 'symbol';
 
-    el.cardLeft.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong', 'pressed');
-    el.cardRight.classList.remove('state-correct', 'state-teacher-focus', 'state-retry', 'state-wrong', 'pressed');
+    el.cardLeft.classList.remove('state-correct', 'state-retry', 'state-wrong', 'pressed');
+    el.cardRight.classList.remove('state-correct', 'state-retry', 'state-wrong', 'pressed');
     el.cardLeft.classList.toggle('tappable', isCardTap);
     el.cardRight.classList.toggle('tappable', isCardTap);
 
     el.badgeLeft.classList.add('hidden');
     el.badgeRight.classList.add('hidden');
-    el.badgeLeft.classList.remove('neutral', 'teacher');
-    el.badgeRight.classList.remove('neutral', 'teacher');
+    el.badgeLeft.classList.remove('neutral');
+    el.badgeRight.classList.remove('neutral');
 
     el.alignLeft.classList.add('hidden');
     el.alignRight.classList.add('hidden');
@@ -307,17 +299,10 @@
 
     el.nextBar.classList.add('hidden');
 
-    if (!isPlayer) {
-      el.symbolBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else if (config.taskId === 'symbol') {
+    if (config.taskId === 'symbol') {
       el.symbolBar.classList.remove('hidden');
-      el.teacherBar.classList.add('hidden');
     } else {
       el.symbolBar.classList.add('hidden');
-      el.teacherBar.classList.add('hidden');
     }
   }
 
@@ -375,36 +360,32 @@
     el.alignRight.classList.remove('hidden');
   }
 
-  function revealComparison(isTeacher) {
-    const focusClass = isTeacher ? 'state-teacher-focus' : 'state-correct';
-
+  function revealComparison() {
     el.cardLeft.classList.remove('tappable', 'state-retry', 'state-wrong');
     el.cardRight.classList.remove('tappable', 'state-retry', 'state-wrong');
 
     if (correctRel === 'eq') {
-      el.cardLeft.classList.add(focusClass);
-      el.cardRight.classList.add(focusClass);
+      el.cardLeft.classList.add('state-correct');
+      el.cardRight.classList.add('state-correct');
     } else {
       const targetIsLeft = config.taskId === 'less'
         ? (leftVal < rightVal)
         : (leftVal > rightVal);
-      (targetIsLeft ? el.cardLeft : el.cardRight).classList.add(focusClass);
+      (targetIsLeft ? el.cardLeft : el.cardRight).classList.add('state-correct');
     }
 
-    showSlotVisual(correctRel, isTeacher);
+    showSlotVisual(correctRel);
 
     const leftTarget = correctRel === 'eq' || (config.taskId === 'less' ? leftVal < rightVal : leftVal > rightVal);
     const rightTarget = correctRel === 'eq' || (config.taskId === 'less' ? rightVal < leftVal : rightVal > leftVal);
 
     if (leftFmt !== 'numeral') {
       el.badgeLeft.textContent = String(leftVal);
-      el.badgeLeft.classList.toggle('teacher', isTeacher && leftTarget);
       el.badgeLeft.classList.toggle('neutral', !leftTarget);
       el.badgeLeft.classList.remove('hidden');
     }
     if (rightFmt !== 'numeral') {
       el.badgeRight.textContent = String(rightVal);
-      el.badgeRight.classList.toggle('teacher', isTeacher && rightTarget);
       el.badgeRight.classList.toggle('neutral', !rightTarget);
       el.badgeRight.classList.remove('hidden');
     }
@@ -416,7 +397,7 @@
     renderProgress();
 
     for (const btn of el.symbolBtns) btn.disabled = true;
-    revealComparison(false);
+    revealComparison();
 
     EskariUI.showChosenThen(chosenBtn, () => {
       el.symbolBar.classList.add('hidden');
@@ -448,7 +429,7 @@
 
   function handleSymbolTap(rel, btn) {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || config.taskId !== 'symbol') return;
+    if (config.taskId !== 'symbol') return;
     if (EskariUI.isSwapping(el.stimLeft) || EskariUI.isSwapping(el.stimRight)) return;
 
     if (rel === correctRel) completeCorrectPlayerTurn(btn);
@@ -457,7 +438,7 @@
 
   function handleCardTap(side, cardEl) {
     if (phase !== 'answering' && phase !== 'retry') return;
-    if (config.modeId !== 'player' || config.taskId === 'symbol') return;
+    if (config.taskId === 'symbol') return;
     if (EskariUI.isSwapping(el.stimLeft) || EskariUI.isSwapping(el.stimRight)) return;
     if (cardEl.classList.contains('state-wrong')) return;
 
@@ -467,20 +448,6 @@
 
     if (isCorrect) completeCorrectPlayerTurn();
     else handleMiss(cardEl);
-  }
-
-  function revealForTeacher() {
-    if (phase !== 'answering') return;
-    if (EskariUI.isSwapping(el.stimLeft) || EskariUI.isSwapping(el.stimRight)) return;
-    phase = 'verified';
-
-    session.record({ correct: true, assisted: false });
-    renderProgress();
-    revealComparison(true);
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
-    advanceGate.arm();
   }
 
   function nextTurn() {
@@ -511,8 +478,6 @@
   });
 
   EskariUI.bindFastTap(el.btnNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, revealForTeacher);
-  EskariUI.bindFastTap(el.btnGmNext, nextTurn, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -533,27 +498,22 @@
       return;
     }
     if (phase === 'answering' || phase === 'retry') {
-      if (config.modeId === 'teacher' && (e.code === 'Space' || e.key === 'Enter')) {
-        e.preventDefault();
-        revealForTeacher();
-      } else if (config.modeId === 'player') {
-        if (config.taskId === 'symbol') {
-          const map = { '>': 'gt', '1': 'gt', '=': 'eq', '2': 'eq', '<': 'lt', '3': 'lt' };
-          const rel = map[e.key];
-          if (rel) {
-            const btn = el.symbolBtns.find(b => b.dataset.rel === rel);
-            if (btn && !btn.disabled) {
-              e.preventDefault();
-              handleSymbolTap(rel, btn);
-            }
+      if (config.taskId === 'symbol') {
+        const map = { '>': 'gt', '1': 'gt', '=': 'eq', '2': 'eq', '<': 'lt', '3': 'lt' };
+        const rel = map[e.key];
+        if (rel) {
+          const btn = el.symbolBtns.find(b => b.dataset.rel === rel);
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            handleSymbolTap(rel, btn);
           }
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          handleCardTap('left', el.cardLeft);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          handleCardTap('right', el.cardRight);
         }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleCardTap('left', el.cardLeft);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleCardTap('right', el.cardRight);
       }
     } else if (phase === 'verified') {
       if (e.code === 'Space' || e.key === 'Enter') {

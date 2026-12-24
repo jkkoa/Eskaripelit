@@ -4,7 +4,7 @@
  * Alku uses only pictures with one obvious name, and all four pictures start with a different letter.
  * Tavu uses the same clearly named pictures, but the others share the first letter and never start with the shown syllable.
  * Kuva → sana puts look-alike words side by side (KALA, KANA, PALA), so every letter counts.
- * 3-step ochre scaffolding, Taulu mode (Näytä) and compact 8-word End gallery.
+ * 3-step ochre scaffolding and compact 8-word End gallery.
  */
 (() => {
   const { EskariUI, EskariAudio, EskariArt, EskariScheduler } = window;
@@ -45,10 +45,8 @@
     modeId: VALID_MODES.has(saved.mode) ? saved.mode : 'alku',
     wordsId: VALID_WORDS.has(saved.words) ? saved.words : 'lyhyet',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
-    playMode: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
   };
-  const isTeacher = config.playMode === 'teacher';
   const isPicturePrompt = config.modeId === 'kuvasana';
 
   const $ = (id) => document.getElementById(id);
@@ -62,16 +60,12 @@
     picGrid: $('pic-grid'),
     nextBar: $('next-bar'),
     btnNext: $('btn-next'),
-    teacherBar: $('teacher-bar'),
-    btnGmReveal: $('btn-gm-reveal'),
-    btnGmNext: $('btn-gm-next'),
     exitModal: $('exit-modal'),
     endScreen: $('end-screen')
   };
 
   EskariUI.decorateTopbarTool(el.btnSound, EskariUI.ICON_SOUND_ON, 'pebble-1');
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   function syncSoundButton() {
     const muted = EskariAudio.isMuted();
@@ -241,7 +235,7 @@
 
   const advanceGate = EskariUI.createAdvanceGate(450);
   let session = null;
-  let phase = 'idle'; // 'solving' | 'solved' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let phase = 'idle'; // 'solving' | 'solved' | 'end'
   let target = null;
   let choices = [];
   let cards = [];
@@ -265,13 +259,12 @@
       roundLength: ROUND_LENGTH,
       openEnded,
       preserveOrder: true,
-      maxExtraTurns: isTeacher ? 0 : 3,
+      maxExtraTurns: 3,
       sameGroup: (a, b) => initialOf(WORD_BY_ID.get(a)) === initialOf(WORD_BY_ID.get(b))
     });
 
     solvedWords = [];
     prepared = null;
-    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
     el.gameScreen.classList.toggle('is-picture-prompt', isPicturePrompt);
     el.gameScreen.classList.toggle('has-long-words', config.wordsId === 'kaikki');
     el.progressDots.classList.toggle('hidden', openEnded);
@@ -347,7 +340,6 @@
     cards = choices.map((word) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.disabled = isTeacher;
       if (isPicturePrompt) {
         btn.className = 'num-btn word-btn';
         btn.textContent = textOf(word);
@@ -386,11 +378,11 @@
     choices = prepared && prepared.key === key ? prepared.choices : buildChoices(target);
     prepared = null;
     missCount = 0;
-    phase = isTeacher ? 'teacher-wait' : 'solving';
+    phase = 'solving';
     renderProgress();
 
     const swap = EskariUI.beginSwap([el.promptWord, el.picGrid], { animate });
-    el.promptCard.classList.remove('state-retry', 'is-right', 'is-assisted', 'is-teacher');
+    el.promptCard.classList.remove('state-retry', 'is-right', 'is-assisted');
 
     const token = ++turnToken;
     const showPictures = () => {
@@ -415,9 +407,6 @@
     }
 
     el.nextBar.classList.add('hidden');
-    el.teacherBar.classList.toggle('hidden', !isTeacher);
-    el.btnGmReveal.classList.remove('hidden');
-    el.btnGmNext.classList.add('hidden');
   }
 
   function handlePick(word, btn) {
@@ -444,7 +433,7 @@
   }
 
   function finishTurn(cardCls, result) {
-    phase = isTeacher ? 'teacher-revealed' : 'solved';
+    phase = 'solved';
     el.promptCard.classList.remove('state-retry');
     showAnswerWord(cardCls === 'is-assisted' ? 'is-assisted' : 'is-solved');
 
@@ -460,18 +449,7 @@
     renderProgress();
     advanceGate.arm();
 
-    if (isTeacher) {
-      el.btnGmReveal.classList.add('hidden');
-      el.btnGmNext.classList.remove('hidden');
-    } else {
-      el.nextBar.classList.remove('hidden');
-    }
-  }
-
-  function handleTeacherReveal() {
-    if (phase !== 'teacher-wait' || EskariUI.isSwapping(el.picGrid) || cards.length === 0) return;
-    EskariAudio.playSyllable(2, 0);
-    finishTurn('is-teacher', { correct: true });
+    el.nextBar.classList.remove('hidden');
   }
 
   /* ---------- End gallery ---------- */
@@ -511,8 +489,6 @@
 
   const goToNext = () => loadTurn(true);
   EskariUI.bindFastTap(el.btnNext, goToNext, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
-  EskariUI.bindFastTap(el.btnGmNext, goToNext, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -536,12 +512,9 @@
       e.preventDefault();
       if (endScreenCtrl.canReplay()) startGame();
       else EskariUI.goHome();
-    } else if (phase === 'solved' || phase === 'teacher-revealed') {
+    } else if (phase === 'solved') {
       e.preventDefault();
       goToNext();
-    } else if (phase === 'teacher-wait') {
-      e.preventDefault();
-      handleTeacherReveal();
     }
   });
 

@@ -4,7 +4,7 @@
  * Phonetic guardrails: no double-letter splits on medial slots, no -UU monosyllables on final slots,
  * no blanked N in NK (äng-äänne), 8 distinct target letters per round, 4 uniformly shuffled
  * uppercase choices matched by vowel/consonant class, 3-step calm ochre retry scaffolding,
- * Taulu mode (Näytä), and compact 8-word End gallery.
+ * and compact 8-word End gallery.
  */
 (() => {
   const { EskariUI, EskariAudio, EskariArt, EskariScheduler } = window;
@@ -35,7 +35,6 @@
     modeId: VALID_MODES.has(saved.mode) ? saved.mode : 'alku',
     wordsId: VALID_WORDS.has(saved.words) ? saved.words : 'lyhyet',
     roundId: saved.round === 'vapaa' ? 'vapaa' : '8',
-    playMode: saved.playMode === 'teacher' ? 'teacher' : 'player',
     audioId: saved.audio === 'off' ? 'off' : 'on'
   };
 
@@ -50,14 +49,10 @@
     slotsWrap: document.querySelector('.word-slots-wrap'),
     wordSlots: document.getElementById('word-slots'),
 
-    answerDock: document.querySelector('.answer-dock'),
     choiceBar: document.getElementById('choice-bar'),
     nextBar: document.getElementById('next-bar'),
     btnNext: document.getElementById('btn-next'),
 
-    teacherBar: document.getElementById('teacher-bar'),
-    btnGmReveal: document.getElementById('btn-gm-reveal'),
-    btnGmNext: document.getElementById('btn-gm-next'),
 
     exitModal: document.getElementById('exit-modal'),
     endScreen: document.getElementById('end-screen')
@@ -66,7 +61,6 @@
   /* Static icons, muted topbar utility pebbles & shared modals */
   EskariUI.decorateTopbarTool(el.btnSound, EskariUI.ICON_SOUND_ON, 'pebble-1');
   el.btnNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
-  el.btnGmNext.innerHTML = EskariUI.ICON_ARROW_RIGHT;
 
   function syncSoundButton() {
     const muted = EskariAudio.isMuted();
@@ -406,7 +400,7 @@
   let choiceButtons = [];
   let blankTileEl = null;
   let attempts = 0;
-  let phase = 'idle'; // 'solving' | 'solved' | 'assisted' | 'teacher-wait' | 'teacher-revealed' | 'end'
+  let phase = 'idle'; // 'solving' | 'solved' | 'assisted' | 'end'
   let playbackTimers = [];
   let solvedTurns = [];
   let cardRenderToken = 0;
@@ -424,7 +418,6 @@
     syncSoundButton();
 
     const openEnded = config.roundId === 'vapaa';
-    const isTeacher = config.playMode === 'teacher';
     const turns = buildStratifiedRound(config.modeId, config.wordsId, openEnded);
     const pool = turns.map(t => t.key);
 
@@ -433,7 +426,7 @@
       roundLength: ROUND_LENGTH,
       openEnded,
       preserveOrder: true,
-      maxExtraTurns: isTeacher ? 0 : 3,
+      maxExtraTurns: 3,
       sameGroup: (a, b) => {
         const ta = parseTurnKey(a);
         const tb = parseTurnKey(b);
@@ -442,8 +435,6 @@
     });
 
     solvedTurns = [];
-    el.gameScreen.classList.toggle('mode-teacher', isTeacher);
-    el.answerDock.classList.toggle('compact', isTeacher);
     el.progressDots.classList.toggle('hidden', openEnded);
 
     // Preload opening word illustrations eagerly
@@ -529,8 +520,7 @@
     currentTurn = parseTurnKey(entry.key);
     attempts = 0;
 
-    const isTeacher = config.playMode === 'teacher';
-    phase = isTeacher ? 'teacher-wait' : 'solving';
+    phase = 'solving';
 
     renderProgressDots();
 
@@ -538,7 +528,7 @@
     const imgSwap = EskariUI.beginSwap(el.wordImg, { animate });
     const stageSwap = EskariUI.beginSwap([el.slotsWrap], { animate });
 
-    el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct', 'state-retry');
     buildWordSlots(currentTurn);
     stageSwap.commit();
 
@@ -573,19 +563,10 @@
       }
     }
 
-    if (isTeacher) {
-      el.choiceBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.teacherBar.classList.remove('hidden');
-      el.btnGmReveal.classList.remove('hidden');
-      el.btnGmNext.classList.add('hidden');
-    } else {
-      currentChoices = buildLetterChoices(currentTurn.word, currentTurn.blankIndex, config.wordsId);
-      buildChoiceButtons(currentChoices);
-      el.teacherBar.classList.add('hidden');
-      el.nextBar.classList.add('hidden');
-      el.choiceBar.classList.remove('hidden');
-    }
+    currentChoices = buildLetterChoices(currentTurn.word, currentTurn.blankIndex, config.wordsId);
+    buildChoiceButtons(currentChoices);
+    el.nextBar.classList.add('hidden');
+    el.choiceBar.classList.remove('hidden');
   }
 
   function recordSolvedTurn(turn) {
@@ -628,7 +609,7 @@
   function completePlayerCard(wasFirstTryCorrect, chosenBtn) {
     phase = 'solved';
 
-    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-retry');
     el.stageCard.classList.add('state-correct');
     el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
 
@@ -659,7 +640,7 @@
   function completeAssistedCard() {
     phase = 'assisted';
 
-    el.stageCard.classList.remove('state-correct', 'state-teacher-focus');
+    el.stageCard.classList.remove('state-correct');
     el.stageCard.classList.add('state-retry');
     el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
 
@@ -678,32 +659,6 @@
 
     el.choiceBar.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
-    advanceGate.arm();
-  }
-
-  function handleTeacherReveal() {
-    if (phase !== 'teacher-wait') return;
-    if (EskariUI.isSwapping(el.wordImg)) return;
-    phase = 'teacher-revealed';
-
-    el.stageCard.classList.add('state-teacher-focus');
-    el.wordSlots.classList.remove('show-target-syl', 'focus-blank');
-
-    if (blankTileEl) {
-      blankTileEl.textContent = currentTurn.targetLetter;
-      blankTileEl.classList.remove('is-blank');
-      blankTileEl.classList.add('is-solved');
-      blankTileEl.removeAttribute('aria-label');
-    }
-
-    EskariAudio.playSyllable(2, 0);
-
-    recordSolvedTurn(currentTurn);
-    session.record({ correct: true });
-    renderProgressDots();
-
-    el.btnGmReveal.classList.add('hidden');
-    el.btnGmNext.classList.remove('hidden');
     advanceGate.arm();
   }
 
@@ -756,8 +711,6 @@
 
   const goToNextCard = () => loadCurrentCard(true);
   EskariUI.bindFastTap(el.btnNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
-  EskariUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
-  EskariUI.bindFastTap(el.btnGmNext, goToNextCard, { on: 'up', guard: () => advanceGate.ready() });
 
   window.addEventListener('keydown', (e) => {
     if (!EskariUI.isStageLive()) return;
@@ -796,16 +749,6 @@
         }
       }
     } else if (phase === 'solved' || phase === 'assisted') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        goToNextCard();
-      }
-    } else if (phase === 'teacher-wait') {
-      if (e.key === 'Enter' || e.code === 'Space') {
-        e.preventDefault();
-        handleTeacherReveal();
-      }
-    } else if (phase === 'teacher-revealed') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         goToNextCard();
