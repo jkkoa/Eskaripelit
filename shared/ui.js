@@ -106,6 +106,16 @@ window.EskariUI = (() => {
   }
 
   let gameStarted = false;
+  let onPreparedLaunch = null;
+
+  /* The Hub loads a game out of sight before it is started, and removes this mark from its iframe at launch */
+  function isPreparedAhead() {
+    try {
+      return Boolean(window.frameElement && window.frameElement.hasAttribute('data-prepared'));
+    } catch (_) {
+      return false;
+    }
+  }
 
   function signalEmbeddedGameReady() {
     if (!IS_EMBEDDED_GAME || stageReadySent) return;
@@ -142,7 +152,10 @@ window.EskariUI = (() => {
             } catch (_) {}
             const liveFallbackMs = (motionMs('--dur-stage-out') || 180) + (motionMs('--dur-stage-in') || 360) + 280
               + 500; // the Hub's STAGE_WARM_MAX_MS
-            setTimeout(markStageLive, liveFallbackMs);
+            const startLiveFallback = () => setTimeout(markStageLive, liveFallbackMs);
+            // Prepared ahead by the Hub and not opened yet: the fallback counts from the real launch
+            if (isPreparedAhead()) onPreparedLaunch = startLiveFallback;
+            else startLiveFallback();
           });
         });
       });
@@ -180,6 +193,9 @@ window.EskariUI = (() => {
       if (e.origin !== window.location.origin) return;
       if (e.data && e.data.type === 'eskari:stage-live') {
         markStageLive();
+      } else if (e.data && e.data.type === 'eskari:launch' && onPreparedLaunch) {
+        onPreparedLaunch();
+        onPreparedLaunch = null;
       }
     });
     if (document.readyState === 'complete') {
@@ -1777,6 +1793,10 @@ window.EskariUI = (() => {
     const STAGE_LOAD_TIMEOUT_MS = 20 * 1000; // slow network ceiling
     const STAGE_SLOW_CUE_MS = 1000; // later than a normal first open, or the Hub would dim and then fade right after
     const STAGE_LIVE_LEAD_MS = 120;
+    const PREPARE_IDLE_MS = 1200; // after the Hub has appeared
+    const PREPARE_RETURN_MS = 250;
+    const PREPARE_AFTER_GAME_MS = 1500;
+    const PREPARE_OPTION_MS = 350; // the teacher may tap several options in a row
     const STAGE_WARM_MAX_MS = 500; // never hold a ready game back longer than this
     const STAGE_SMOOTH_GAP_MS = 28;
     const STAGE_DOUBLE_TAP_GUARD_MS = 350; // the second tap of a double-tap must never land as an answer
@@ -2150,6 +2170,7 @@ window.EskariUI = (() => {
           cfg.games[gid][key] = val;
           saveConfig(cfg);
           syncSetupGroups(gid);
+          if (hubMode !== 'kid-prep') schedulePrepare(gid, PREPARE_OPTION_MS);
         });
       });
 
@@ -2170,6 +2191,7 @@ window.EskariUI = (() => {
           cfg.games[gid][key] = cur;
           saveConfig(cfg);
           syncSetupGroups(gid);
+          if (hubMode !== 'kid-prep') schedulePrepare(gid, PREPARE_OPTION_MS);
         });
       });
     }
@@ -2286,10 +2308,15 @@ window.EskariUI = (() => {
               { duration: tk.quick, easing: tk.easeOut }
             );
             setupSheetAnim.finished.then(() => {
-              if (setupAnimGen === gen) setupSheetAnim = null;
+              if (setupAnimGen !== gen) return;
+              setupSheetAnim = null;
+              // Loading waits until the sheet has stopped moving
+              if (!isKidPrep) schedulePrepare(gameId, 30);
             }, () => {
               if (setupAnimGen === gen) setupSheetAnim = null;
             });
+          } else if (!isKidPrep) {
+            schedulePrepare(gameId, 0);
           }
         });
       };
@@ -2391,6 +2418,93 @@ window.EskariUI = (() => {
     }
 
     /* Seamless Isolated-Iframe Game Stage Host (Zero-Flash Hub <-> Game Transitions) */
+    function createGameFrame(game) {
+      const frame = document.createElement('iframe');
+      frame.className = 'game-stage-frame';
+      frame.title = game.title;
+      frame.setAttribute('allow', 'autoplay');
+      frame.src = `./games/${game.id}/index.html`;
+      return frame;
+    }
+
+    /* PREPARED GAME: the next game is loaded, started and drawn out of sight while its setup sheet is open, so
+       "Aloita" only has to fade it in. After a long break an iPad reads everything from storage again, and
+       doing that after the tap made every first game stutter. */
+    let prepared = null; // { gameId, configKey, frame, loaded, ready }
+    let prepareTimer = 0;
+
+    const preparedConfigKey = (gameId) => JSON.stringify(getGameConfig(gameId));
+
+    function dropPreparedGame() {
+      clearTimeout(prepareTimer);
+      if (!prepared) return;
+      prepared.frame.remove();
+      prepared = null;
+      if (!activeStage) stageHost.classList.remove('is-mounted', 'is-warming');
+    }
+
+    function prepareGame(gameId) {
+      const game = catalog.find(g => g.id === gameId);
+      if (!game || activeStage || document.hidden || !window.location.protocol.startsWith('http')) return;
+      const configKey = preparedConfigKey(gameId);
+      if (!prepared || prepared.gameId !== gameId || prepared.configKey !== configKey) {
+        dropPreparedGame();
+        flushPendingConfig(); // the game reads its settings from storage as it loads
+        const frame = createGameFrame(game);
+        frame.setAttribute('data-prepared', '');
+        const entry = { gameId, configKey, frame, loaded: false, ready: false };
+        frame.addEventListener('load', () => { entry.loaded = true; }, { once: true });
+        prepared = entry;
+        stageHost.textContent = '';
+        stageHost.appendChild(frame);
+      }
+      stageHost.classList.add('is-mounted', 'is-warming');
+    }
+
+    function schedulePrepare(gameId, delayMs) {
+      clearTimeout(prepareTimer);
+      prepareTimer = setTimeout(() => prepareGame(gameId), delayMs);
+    }
+
+    /* Nothing chosen yet: prepare the likeliest game, which also wakes up everything the games share */
+    function scheduleLikelyGame(delayMs) {
+      clearTimeout(prepareTimer);
+      prepareTimer = setTimeout(() => {
+        if (activeStage || openSetupGameId || hubMode === 'kid-prep') return;
+        const cfg = loadConfig();
+        const visible = getVisibleGames(cfg);
+        const played = new Set(loadPlayed().playedIds);
+        const likely = cfg.kidLocked
+          ? visible.find(g => !played.has(g.id))
+          : visible.find(g => g.id === cfg.lastGameId);
+        prepareGame((likely || visible[0]).id);
+      }, delayMs);
+    }
+
+    /* Hand the prepared game over to the launch, if it is this game with these settings */
+    function takePreparedGame(gameId) {
+      clearTimeout(prepareTimer);
+      const entry = prepared;
+      if (!entry || entry.gameId !== gameId || !entry.frame.isConnected || entry.configKey !== preparedConfigKey(gameId)) {
+        dropPreparedGame();
+        return null;
+      }
+      prepared = null;
+      entry.frame.removeAttribute('data-prepared');
+      try {
+        entry.frame.contentWindow.postMessage({ type: 'eskari:launch' }, window.location.origin);
+      } catch (_) {}
+      return entry;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (activeStage) return;
+      // iPadOS clears the memory of apps in the background: prepare afresh on return
+      if (document.hidden) dropPreparedGame();
+      else if (openSetupGameId && hubMode !== 'kid-prep') schedulePrepare(openSetupGameId, PREPARE_RETURN_MS);
+      else scheduleLikelyGame(PREPARE_RETURN_MS);
+    });
+
     function finalizeStageTeardown(stage) {
       if (!stage) return;
       clearTimeout(stage.hubExitTimer);
@@ -2420,6 +2534,7 @@ window.EskariUI = (() => {
         hubPebbleUnlockAt = performance.now() + HUB_PEBBLE_COOLDOWN_MS;
         syncKidPrepIdleTimer();
         setHubStageActive(false);
+        if (loadConfig().kidLocked) scheduleLikelyGame(PREPARE_AFTER_GAME_MS);
       }
     }
 
@@ -2562,14 +2677,12 @@ window.EskariUI = (() => {
       clearKidPrepIdleTimer();
       setModeDrawerOpen(false);
 
-      const frame = document.createElement('iframe');
-      frame.className = 'game-stage-frame';
-      frame.title = game.title;
-      frame.setAttribute('allow', 'autoplay');
-      frame.src = `./games/${gameId}/index.html`;
-
-      stageHost.textContent = '';
-      stageHost.appendChild(frame);
+      const preparedGame = takePreparedGame(gameId);
+      const frame = preparedGame ? preparedGame.frame : createGameFrame(game);
+      if (!preparedGame) {
+        stageHost.textContent = '';
+        stageHost.appendChild(frame);
+      }
       stageHost.classList.add('is-mounted');
       stageHost.classList.remove('is-visible', 'is-fallback');
       stageHost.setAttribute('aria-hidden', 'true');
@@ -2633,7 +2746,15 @@ window.EskariUI = (() => {
         clearTimeout(stage.fallbackTimer);
         stage.fallbackTimer = setTimeout(failIfNotReady, STAGE_READY_TIMEOUT_MS);
       }, { once: true });
-      stage.fallbackTimer = setTimeout(failIfNotReady, STAGE_LOAD_TIMEOUT_MS);
+      const isLoaded = Boolean(preparedGame && preparedGame.loaded);
+      stage.fallbackTimer = setTimeout(failIfNotReady, isLoaded ? STAGE_READY_TIMEOUT_MS : STAGE_LOAD_TIMEOUT_MS);
+      if (preparedGame && preparedGame.ready) markStageReady(stage);
+    }
+
+    function markStageReady(stage) {
+      clearTimeout(stage.fallbackTimer);
+      stage.ready = true;
+      revealActiveStage(stage);
     }
 
     function closeGameStage({ fromPopstate = false, immediate = false } = {}) {
@@ -2705,14 +2826,21 @@ window.EskariUI = (() => {
 
     window.addEventListener('message', (e) => {
       if (e.origin !== window.location.origin) return;
+      if (prepared && e.source === prepared.frame.contentWindow) {
+        const type = e.data && e.data.type;
+        if (type === 'eskari:game-ready') {
+          prepared.ready = true;
+        } else if (type === 'eskari:game-error') {
+          dropPreparedGame(); // the launch then loads it afresh, with the usual recovery card
+        }
+        return;
+      }
       if (!activeStage || !activeStage.frame || e.source !== activeStage.frame.contentWindow) return;
       const msg = e.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'eskari:game-ready') {
         if (activeStage.errored) return;
-        clearTimeout(activeStage.fallbackTimer);
-        activeStage.ready = true;
-        revealActiveStage(activeStage);
+        markStageReady(activeStage);
       } else if (msg.type === 'eskari:game-error') {
         if (activeStage.ready) return;
         showStageFallback(activeStage);
@@ -3127,6 +3255,7 @@ window.EskariUI = (() => {
     });
 
     bootHubState({ fromBfcache: false });
+    scheduleLikelyGame(PREPARE_IDLE_MS);
   }
 
   return {
